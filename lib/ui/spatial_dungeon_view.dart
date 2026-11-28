@@ -403,8 +403,9 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
           targetHeight: targetHeight,
         );
       } catch (e, st) {
-        if (kDebugMode)
+        if (kDebugMode) {
           debugPrint('DecodedImageCache soft load failed ($asset): $e\n$st');
+        }
         return null;
       }
     }

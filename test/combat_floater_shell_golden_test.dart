@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/menu_router.dart';
 import 'package:idle_party/models/vfx_quality.dart';
