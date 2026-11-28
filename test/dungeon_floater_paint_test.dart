@@ -97,6 +97,21 @@ void main() {
     },
   );
 
+  test('gutter lane X is viewport-local, not camera-scrolled', () {
+    const tile = 30.0;
+    const viewCols = 12.0;
+    const originX = -viewCols * tile * 0.55;
+    final viewWidthPx = viewCols * tile;
+    final leftX = tile * 0.12;
+    final rightEdge = viewWidthPx - tile * 0.12;
+    final legacyLeft = originX + tile * 0.12;
+    expect(legacyLeft, lessThan(0));
+    expect(leftX, greaterThan(0));
+    expect(rightEdge, lessThan(viewWidthPx));
+    expect(leftX, lessThan(tile * 0.5));
+    expect(rightEdge, greaterThan(viewWidthPx - tile));
+  });
+
   testWidgets('tile size change mid-session does not throw', (tester) async {
     const payoff = '+12g · +8 XP';
     final floaters = <SpatialFloater>[

@@ -527,7 +527,7 @@ class _TileRoomPainter extends CustomPainter {
     paintDungeonActors(canvas, tile, originX, originY);
     paintAmbientParticles(canvas, size);
     paintSpellSparks(canvas, tile, originX, originY);
-    paintDungeonFloaters(canvas, tile, originX, originY);
+    paintDungeonFloaters(canvas, size, tile, originX, originY);
   }
 
   void _paintGroundKind(

@@ -3,6 +3,7 @@ part of 'spatial_dungeon_view.dart';
 extension _DungeonPaintFloaters on _TileRoomPainter {
   void paintDungeonFloaters(
     Canvas canvas,
+    Size size,
     double tile,
     double originX,
     double originY,
@@ -30,6 +31,7 @@ extension _DungeonPaintFloaters on _TileRoomPainter {
       showPriorityFloaters: showPriorityFloaters,
       vfxQuality: vfxQuality,
       viewWidthTiles: camera.visibleCols,
+      viewHeightPx: size.height,
       inView: _inView,
       minLabelTop: camera.camY,
       maxLabelBottom: camera.camY + camera.visibleRows,

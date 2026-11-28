@@ -53,15 +53,32 @@ void main() {
   test('stageFightHitProof places hit in right gutter not on scrum', () async {
     final director = await fightHitGoldenDirector();
     addTearDown(director.dispose);
+    stageFightHitProof(director);
     final world = director.spatial!;
-    final hit = world.floaters.where(
-      (f) => f.text.contains('18') || f.text.contains('A 18'),
+    final heals = world.floaters.where(
+      (f) => f.placement == CombatFloaterPlacement.gutterBeneficial,
     );
-    expect(hit, isNotEmpty);
-    final floater = hit.first;
-    expect(floater.placement, CombatFloaterPlacement.gutterHostile);
-    expect(floater.x, CombatFloaterLayout.laneRightX);
-    final gold = world.floaters.where((f) => f.text.contains('g'));
+    expect(heals.length, greaterThanOrEqualTo(2));
+    expect(
+      heals.every((f) => f.x == CombatFloaterLayout.laneLeftX),
+      isTrue,
+    );
+    final hits = world.floaters.where(
+      (f) => f.placement == CombatFloaterPlacement.gutterHostile,
+    );
+    expect(hits.length, greaterThanOrEqualTo(3));
+    expect(
+      hits.every((f) => f.x == CombatFloaterLayout.laneRightX),
+      isTrue,
+    );
+    final hit18 = world.floaters.where(
+      (f) => f.text.contains('18') && !f.text.contains('CRIT'),
+    );
+    expect(hit18, isNotEmpty);
+    expect(hit18.first.text, contains('A'));
+    final dodge = world.floaters.where((f) => f.text == 'DODGE');
+    expect(dodge.single.placement, CombatFloaterPlacement.unitPill);
+    final gold = world.floaters.where((f) => f.text.contains('3g'));
     expect(gold, isNotEmpty);
     expect(
       gold.first.placement,

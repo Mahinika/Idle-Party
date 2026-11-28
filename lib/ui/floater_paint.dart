@@ -185,6 +185,7 @@ void paintFloaterLabels({
   List<FloaterReserve> avoid = const [],
   VfxQuality vfxQuality = VfxQuality.full,
   double viewWidthTiles = 12,
+  double? viewHeightPx,
 }) {
   final rareLoot = floaters.any((f) => f.priority >= 3);
   final showMitigationOnly =
@@ -245,12 +246,21 @@ void paintFloaterLabels({
     leftLane.sort((a, b) => a.spawnOrder.compareTo(b.spawnOrder));
     rightLane.sort((a, b) => a.spawnOrder.compareTo(b.spawnOrder));
 
-    final laneBottomPx = maxLabelBottom != null
+    final viewWidthPx = viewWidthTiles * tile;
+    final laneBottomPx = viewHeightPx != null
+        ? viewHeightPx - tile * 0.35
+        : maxLabelBottom != null
         ? originY + maxLabelBottom * tile - tile * 0.15
         : originY + tile * 10;
+    final laneTopPx = viewHeightPx != null
+        ? tile * 1.1
+        : minLabelTop != null
+        ? originY + minLabelTop * tile + tile * 0.9
+        : tile * 1.0;
     final lineH = tile * 0.34;
-    final leftX = originX + tile * 0.12;
-    final rightMargin = originX + viewWidthTiles * tile - tile * 0.12;
+    // Gutter lanes stay in viewport space — they must not scroll with [originX].
+    final leftX = tile * 0.12;
+    final rightEdge = viewWidthPx - tile * 0.12;
 
     final pairs = <({TextPainter fill, TextPainter outline, HeldFloater floater})>[];
 
@@ -259,10 +269,11 @@ void paintFloaterLabels({
       final age = (visualFrame - floater.born) / floater.span;
       final alpha = (1 - age).clamp(0.0, 1.0);
       final critScale = floater.isCrit ? 1.12 : 1.0;
+      final isPill = floater.placement == CombatFloaterPlacement.unitPill;
       final size =
           tile *
-          (speech ? 0.28 : (floater.placement == CombatFloaterPlacement.unitPill ? 0.24 : 0.30)) *
-          SpatialCombat.floaterReadScale(floater.priority) *
+          (speech ? 0.28 : (isPill ? 0.22 : 0.30)) *
+          (isPill ? 1.0 : SpatialCombat.floaterReadScale(floater.priority)) *
           critScale;
       final snapped = (alpha * 10).round() / 10.0;
       final color = Color(floater.argb).withValues(alpha: snapped);
@@ -272,8 +283,8 @@ void paintFloaterLabels({
         size: size < GameTheme.hudPixel ? GameTheme.hudPixel : size,
         color: color,
         outline: outline,
-        maxWidth: maxW,
-        maxLines: floater.placement == CombatFloaterPlacement.unitPill ? 1 : null,
+        maxWidth: isPill ? tile * 1.15 : maxW,
+        maxLines: isPill ? 1 : null,
       );
       pairs.add((fill: pair.fill, outline: pair.outline, floater: floater));
     }
@@ -335,6 +346,7 @@ void paintFloaterLabels({
           rise: rise,
         );
         anchor = Offset(leftX, laneBottomPx + yOff);
+        anchor = Offset(anchor.dx, anchor.dy.clamp(laneTopPx, laneBottomPx));
       } else if (floater.placement == CombatFloaterPlacement.gutterHostile) {
         final idx = rightLane.indexOf(floater);
         final yOff = gutterLaneYOffset(
@@ -342,7 +354,8 @@ void paintFloaterLabels({
           lineHeight: lineH,
           rise: rise,
         );
-        anchor = Offset(rightMargin - tp.width, laneBottomPx + yOff);
+        anchor = Offset(rightEdge - tp.width, laneBottomPx + yOff);
+        anchor = Offset(anchor.dx, anchor.dy.clamp(laneTopPx, laneBottomPx));
       } else {
         final displayY = floaterDisplayY(
               y: floater.y,
