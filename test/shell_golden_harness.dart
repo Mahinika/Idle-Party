@@ -405,6 +405,9 @@ void stageFightHitProof(
   final world = director.spatial;
   if (world == null) return;
   world.combatPace = combatPace;
+  if (combatPace >= 2 && director.state.combatPace < 2) {
+    director.debugSetCombatPace(2);
+  }
   world.floaters.clear();
   world.bursts.clear();
 
@@ -530,7 +533,7 @@ void stageFightHitProof(
     text: '+3g',
     argb: 0xFFFFE08A,
     life: hold,
-    priority: 2,
+    priority: 1,
     onActor: foe,
   );
 
@@ -538,7 +541,7 @@ void stageFightHitProof(
     f.spawnAt = world.combatElapsed;
   }
   director.setUiPaused(true);
-  director.combatFrame.value++;
+  director.bumpCombatPaintFrame();
 }
 
 /// Sets the docked fight ticker line used in ticker shell goldens.

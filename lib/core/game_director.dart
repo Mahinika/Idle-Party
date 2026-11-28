@@ -573,6 +573,11 @@ class GameDirector extends ChangeNotifier {
     }
   }
 
+  @visibleForTesting
+  void debugSetCombatPace(int pace) {
+    _applyUpgrade(_state.copyWith(combatPace: pace.clamp(1, 2)));
+  }
+
   void cycleCombatPace() {
     final next = _state.combatPace >= 2 ? 1 : 2;
     _applyUpgrade(_state.copyWith(combatPace: next));

@@ -78,6 +78,7 @@ void main() {
     );
     await waitForFightChrome(tester, director);
     stageFightHitProof(director);
+    expect(director.spatial!.floaters.length, greaterThanOrEqualTo(6));
     await pumpGoldenFrames(tester, ms: 120);
     await settleGoldenImages(tester);
     expect(find.text('WELCOME BACK'), findsNothing);

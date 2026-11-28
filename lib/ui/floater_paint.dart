@@ -119,7 +119,10 @@ Offset floaterLabelAnchor({
   bool pill = false,
 }) {
   if (pill) {
-    return Offset(center.dx - width / 2, center.dy - height / 2);
+    return Offset(
+      center.dx - width / 2,
+      center.dy - height / 2 + tile * 0.16,
+    );
   }
   return speech
       ? Offset(center.dx - width / 2, center.dy - height / 2)
@@ -188,9 +191,18 @@ void paintFloaterLabels({
   double? viewHeightPx,
 }) {
   final rareLoot = floaters.any((f) => f.priority >= 3);
+  final laneFloaters = floaters.any(
+    (f) =>
+        f.placement == CombatFloaterPlacement.gutterBeneficial ||
+        f.placement == CombatFloaterPlacement.gutterHostile,
+  );
   final showMitigationOnly =
       vfxQuality == VfxQuality.minimal && !showBursts && !showPriorityFloaters;
-  final show = showBursts || showPriorityFloaters || rareLoot || showMitigationOnly;
+  final show = showBursts ||
+      showPriorityFloaters ||
+      rareLoot ||
+      showMitigationOnly ||
+      laneFloaters;
   FloaterHold.sync(floaters: floaters, frame: visualFrame, show: show);
   FloaterLabelCache.beginFrame();
   if (!show) {
@@ -210,15 +222,6 @@ void paintFloaterLabels({
               CombatFloaterLayout.isAbsorbWord(floater.text));
       final rare = floater.priority >= 3;
       if (vfxQuality == VfxQuality.minimal && !mitigation && !rare) continue;
-      if (!showBursts &&
-          !showPriorityFloaters &&
-          !rare &&
-          !(vfxQuality == VfxQuality.minimal && mitigation)) {
-        if (floater.placement == CombatFloaterPlacement.gutterBeneficial ||
-            floater.placement == CombatFloaterPlacement.gutterHostile) {
-          continue;
-        }
-      }
       if (!showBursts &&
           floater.placement == CombatFloaterPlacement.gutterHostile &&
           floater.priority < 2) {
@@ -248,7 +251,7 @@ void paintFloaterLabels({
 
     final viewWidthPx = viewWidthTiles * tile;
     final laneBottomPx = viewHeightPx != null
-        ? viewHeightPx - tile * 0.35
+        ? viewHeightPx - tile * 2.0
         : maxLabelBottom != null
         ? originY + maxLabelBottom * tile - tile * 0.15
         : originY + tile * 10;
@@ -270,6 +273,12 @@ void paintFloaterLabels({
       final alpha = (1 - age).clamp(0.0, 1.0);
       final critScale = floater.isCrit ? 1.12 : 1.0;
       final isPill = floater.placement == CombatFloaterPlacement.unitPill;
+      final pillMaxW = tile *
+          (CombatFloaterLayout.isMitigationWord(floater.text)
+              ? 2.65
+              : (CombatFloaterLayout.isAbilityOrStatusName(floater.text)
+                  ? 2.05
+                  : 1.35));
       final size =
           tile *
           (speech ? 0.28 : (isPill ? 0.22 : 0.30)) *
@@ -283,7 +292,7 @@ void paintFloaterLabels({
         size: size < GameTheme.hudPixel ? GameTheme.hudPixel : size,
         color: color,
         outline: outline,
-        maxWidth: isPill ? tile * 1.15 : maxW,
+        maxWidth: isPill ? pillMaxW : maxW,
         maxLines: isPill ? 1 : null,
       );
       pairs.add((fill: pair.fill, outline: pair.outline, floater: floater));
@@ -368,10 +377,11 @@ void paintFloaterLabels({
         if (pill) {
           final padX = tile * 0.08;
           final padY = tile * 0.04;
+          final footDy = tile * 0.16;
           final bubble = RRect.fromRectAndRadius(
             Rect.fromLTWH(
               c.dx - tp.width / 2 - padX,
-              c.dy - tp.height / 2 - padY,
+              c.dy - tp.height / 2 - padY + footDy,
               tp.width + padX * 2,
               tp.height + padY * 2,
             ),

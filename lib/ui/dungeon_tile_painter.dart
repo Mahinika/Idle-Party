@@ -31,6 +31,7 @@ class _TileRoomPainter extends CustomPainter {
     required this.camera,
     this.vfxQuality = VfxQuality.full,
     required this.visualFrame,
+    required this.combatPaintEpoch,
     required this.floorEpoch,
     required this.layer,
     this.presentationCalm = false,
@@ -63,6 +64,7 @@ class _TileRoomPainter extends CustomPainter {
   final _TileCamera camera;
   final VfxQuality vfxQuality;
   final int visualFrame;
+  final int combatPaintEpoch;
   final int floorEpoch;
   final _DungeonPaintLayer layer;
   final bool presentationCalm;
@@ -850,7 +852,9 @@ class _TileRoomPainter extends CustomPainter {
           !identical(doorClosed, oldDelegate.doorClosed) ||
           !identical(doorOpen, oldDelegate.doorOpen);
     }
-    return visualFrame != oldDelegate.visualFrame;
+    return visualFrame != oldDelegate.visualFrame ||
+        combatPaintEpoch != oldDelegate.combatPaintEpoch ||
+        world.floaters.length != oldDelegate.world.floaters.length;
   }
 
   bool _sameOpenGates(_TileRoomPainter other) {

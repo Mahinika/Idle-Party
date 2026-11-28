@@ -80,13 +80,7 @@ void main() {
     expect(dodge.single.placement, CombatFloaterPlacement.unitPill);
     final gold = world.floaters.where((f) => f.text.contains('3g'));
     expect(gold, isNotEmpty);
-    expect(
-      gold.first.placement,
-      anyOf(
-        CombatFloaterPlacement.payoff,
-        CombatFloaterPlacement.payoffBanner,
-      ),
-    );
+    expect(gold.first.placement, CombatFloaterPlacement.payoff);
   });
 
   test('reconcileWorldFloaters repairs legacy world-space damage numbers', () {

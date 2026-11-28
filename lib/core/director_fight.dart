@@ -107,6 +107,10 @@ extension GameDirectorFight on GameDirector {
     combatFrame.value = _visualFrame;
   }
 
+  /// Bumps [visualFrame] and [combatFrame] so live-layer floaters repaint.
+  @visibleForTesting
+  void bumpCombatPaintFrame() => _bumpCombatFrame();
+
   /// Real-time spatial combat step, once per screen refresh while in a dungeon.
   ///
   /// [extraSteps] catches up a single dropped ask without a second paint.

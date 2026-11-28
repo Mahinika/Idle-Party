@@ -9,9 +9,16 @@ import 'shell_golden_harness.dart';
 import 'widget_golden.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    await ensureShellGoldenFonts();
+  });
+
   testWidgets('combat fight ticker in real shell under target strip A56', (
     tester,
   ) async {
+    bindA56View(tester);
     debugHoldFloorBake();
     final director = await fightHitGoldenDirector();
     var directorLive = true;
@@ -29,12 +36,14 @@ void main() {
           child: Column(
             key: goldenKey,
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TargetCornerHud(director: director),
               CombatFightTicker(
                 director: director,
                 routerOpen: router.isOpen,
               ),
+              const SizedBox(height: 8),
             ],
           ),
         ),
