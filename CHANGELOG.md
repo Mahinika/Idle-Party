@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Town: locked buildings (the INN on every fresh save) no longer flood the town and HUD with flat beige `#B3A69C`. The dim now uses a greyscale colour matrix that keeps alpha, so only the art itself greys out. Regression test `test/town_locked_dim_test.dart`; the ten town goldens are regenerated because the old ones had the beige baked in.
+
 ## [1.15.0] — prepared 2026-11-29 (not on Play yet)
 
 - Release prep for 1.15.0 (253): version bump, in-game patch notes, Play What's New (en-US, sv-SE), `docs/RELEASE_1.15.0_CHECKLIST.md`, and a docs sync (Play status and IAP prices, privacy policy ad placements and consent wording, README, store listing proposal, analytics catalog, Play skill).
