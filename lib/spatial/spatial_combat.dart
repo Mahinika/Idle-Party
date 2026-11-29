@@ -1197,6 +1197,9 @@ abstract final class SpatialCombat {
       <SpatialProjectile>[];
 
   static int get floaterDamage => colorblindMode ? 0xFFD55E00 : 0xFFFF6A4A;
+
+  /// Damage the party takes — distinct from teal heals in the left lane.
+  static int get floaterPartyDamage => colorblindMode ? 0xFFD55E00 : 0xFFFF3B30;
   static int get _floaterCrit => colorblindMode ? 0xFFF0E442 : 0xFFFFC14A;
   static int get _floaterGold => colorblindMode ? 0xFFE69F00 : 0xFFFFE08A;
   static int get _floaterEssence => colorblindMode ? 0xFF56B4E9 : 0xFF7EC8FF;
@@ -1219,6 +1222,13 @@ abstract final class SpatialCombat {
   static const int _maxBursts = 16;
   static const int _maxProjectiles = 36;
   static const int _maxGroundFx = 6;
+
+  static CombatFloaterTarget _floaterTarget(SpatialActor? actor) {
+    if (actor == null) return CombatFloaterTarget.unknown;
+    return actor.team == SpatialTeam.hero
+        ? CombatFloaterTarget.party
+        : CombatFloaterTarget.enemy;
+  }
 
   static String? _nearestActorId(SpatialWorld world, double x, double y) {
     SpatialActor? best;
@@ -1254,21 +1264,37 @@ abstract final class SpatialCombat {
         continue;
       }
       final speech = f.kind == SpatialFloaterKind.speech;
+      final anchorX = f.x;
+      final anchorY = f.y;
+      f.followActorId ??= _nearestActorId(world, anchorX, anchorY);
+      final targetActor = _actorByIdOrNearest(
+        world,
+        f.followActorId,
+        anchorX,
+        anchorY,
+      );
+      final target = _floaterTarget(targetActor);
       final placement = CombatFloaterLayout.classify(
         text: f.text,
         argb: f.argb,
         priority: f.priority,
         healArgb: floaterHeal,
         speech: speech,
+        target: target,
       );
-      final anchorX = f.x;
-      final anchorY = f.y;
       var isCrit = f.isCrit;
-      if (placement == CombatFloaterPlacement.gutterHostile &&
+      if (placement.isGutter &&
+          CombatFloaterLayout.isHostileNumber(f.text) &&
           (f.priority >= 2 || CombatFloaterLayout.isCritText(f.text))) {
         isCrit = true;
       }
-      f.followActorId ??= _nearestActorId(world, anchorX, anchorY);
+      final partyIncoming =
+          placement.isLeftGutter &&
+          CombatFloaterLayout.isHostileNumber(f.text) &&
+          !CombatFloaterLayout.isBeneficialNumber(f.text, f.argb, floaterHeal);
+      if (partyIncoming && !isCrit && f.argb == floaterDamage) {
+        f.argb = floaterPartyDamage;
+      }
       if (f.sourceInitial.isEmpty) {
         final credit = _actorByIdOrNearest(
           world,
@@ -1277,25 +1303,21 @@ abstract final class SpatialCombat {
           anchorY,
         );
         if (credit != null &&
-            placement == CombatFloaterPlacement.gutterBeneficial) {
+            placement.isLeftGutter &&
+            CombatFloaterLayout.isBeneficialNumber(
+              f.text,
+              f.argb,
+              floaterHeal,
+            )) {
           f.sourceInitial = CombatFloaterLayout.heroInitial(credit.name);
         }
       }
       f.placement = placement;
       f.isCrit = isCrit;
-      if (placement == CombatFloaterPlacement.gutterBeneficial) {
-        f.x = CombatFloaterLayout.laneLeftX;
-        f.y = 0;
-        f.vx = 0;
-        f.vy = 0;
-        f.text = CombatFloaterLayout.formatLaneLabel(
-          placement: placement,
-          text: f.text,
-          sourceInitial: f.sourceInitial,
-          isCrit: false,
-        );
-      } else if (placement == CombatFloaterPlacement.gutterHostile) {
-        f.x = CombatFloaterLayout.laneRightX;
+      if (placement.isGutter) {
+        f.x = placement.isLeftGutter
+            ? CombatFloaterLayout.laneLeftX
+            : CombatFloaterLayout.laneRightX;
         f.y = 0;
         f.vx = 0;
         f.vy = 0;
@@ -1304,7 +1326,12 @@ abstract final class SpatialCombat {
           text: f.text,
           sourceInitial: f.sourceInitial,
           isCrit: isCrit,
+          partyIncoming: partyIncoming,
         );
+        if (f.life < CombatFloaterLayout.gutterLaneLifeSec) {
+          f.life = CombatFloaterLayout.gutterLaneLifeSec;
+          f.initialLife = f.life;
+        }
       } else if (placement == CombatFloaterPlacement.unitPill) {
         f.y = anchorY + 0.35;
         f.vx = 0;
@@ -1363,24 +1390,42 @@ abstract final class SpatialCombat {
     }
 
     final speech = kind == SpatialFloaterKind.speech;
+    final targetActor =
+        onActor ??
+        (followActorId != null ? _actorById(world, followActorId) : null);
+    final target = _floaterTarget(targetActor);
     final placement = CombatFloaterLayout.classify(
       text: text,
       argb: argb,
       priority: priority,
       healArgb: floaterHeal,
       speech: speech,
+      target: target,
     );
-    if (placement == CombatFloaterPlacement.gutterBeneficial ||
-        placement == CombatFloaterPlacement.gutterHostile) {
+    if (placement.isGutter) {
       life = math.max(life, CombatFloaterLayout.gutterLaneLifeSec);
     }
+    final hostileNumber = CombatFloaterLayout.isHostileNumber(text);
+    final healNumber = CombatFloaterLayout.isBeneficialNumber(
+      text,
+      argb,
+      floaterHeal,
+    );
+    final partyIncoming =
+        placement.isLeftGutter && hostileNumber && !healNumber;
+    if (partyIncoming &&
+        priority < 2 &&
+        !CombatFloaterLayout.isCritText(text) &&
+        (argb == floaterDamage || argb == floaterPartyDamage)) {
+      argb = floaterPartyDamage;
+      if (priority < 1) priority = 1;
+    }
     final isCrit =
-        placement == CombatFloaterPlacement.gutterHostile &&
+        hostileNumber &&
         (priority >= 2 || CombatFloaterLayout.isCritText(text));
     final mitigationPill =
-        placement == CombatFloaterPlacement.unitPill &&
-        (CombatFloaterLayout.isMitigationWord(text) ||
-            CombatFloaterLayout.isAbsorbWord(text));
+        CombatFloaterLayout.isMitigationWord(text) ||
+        CombatFloaterLayout.isAbsorbWord(text);
     final quality =
         vfxQuality ?? (world.reducedVfx ? VfxQuality.lite : VfxQuality.full);
     if (!CombatFloaterLayout.visibleAtQuality(
@@ -1392,19 +1437,20 @@ abstract final class SpatialCombat {
       if (!mitigationPill) return;
     }
 
-    if (mergeKey == null && creditActor != null && onActor != null) {
-      mergeKey = switch (placement) {
-        CombatFloaterPlacement.gutterHostile =>
-          'hit:${creditActor.id}:${onActor.id}',
-        CombatFloaterPlacement.gutterBeneficial =>
-          'heal:${creditActor.id}:${onActor.id}',
-        _ => null,
-      };
+    if (mergeKey == null && onActor != null) {
+      final creditId = creditActor?.id ?? '';
+      if (healNumber) {
+        mergeKey = 'heal:$creditId:${onActor.id}';
+      } else if (hostileNumber) {
+        mergeKey = partyIncoming
+            ? 'hurt:$creditId:${onActor.id}'
+            : 'hit:$creditId:${onActor.id}';
+      } else if (mitigationPill) {
+        mergeKey = 'mit:${text.trim().toUpperCase()}:${onActor.id}';
+      }
     }
 
-    if (mergeKey != null &&
-        (placement == CombatFloaterPlacement.gutterBeneficial ||
-            placement == CombatFloaterPlacement.gutterHostile)) {
+    if (mergeKey != null && placement.isGutter) {
       final window = CombatFloaterLayout.mergeWindowForPace(_combatPace(world));
       for (final f in world.floaters) {
         if (f.mergeKey != mergeKey || f.placement != placement) continue;
@@ -1417,8 +1463,10 @@ abstract final class SpatialCombat {
             text: text,
             sourceInitial: sourceInitial,
             isCrit: isCrit,
+            partyIncoming: partyIncoming,
           ),
-          hostile: placement == CombatFloaterPlacement.gutterHostile,
+          hostile: hostileNumber,
+          signed: partyIncoming,
         );
         if (merged != null) {
           f.text = merged;
@@ -1436,25 +1484,26 @@ abstract final class SpatialCombat {
 
     var laneCap = 0;
     const maxLane = 6;
-    for (final f in world.floaters) {
-      if (f.placement == placement &&
-          (placement == CombatFloaterPlacement.gutterBeneficial ||
-              placement == CombatFloaterPlacement.gutterHostile)) {
+    SpatialFloater? oldestLane;
+    if (placement.isGutter) {
+      for (final f in world.floaters) {
+        if (f.placement != placement) continue;
         laneCap++;
+        if (oldestLane == null ||
+            f.spawnAt < oldestLane.spawnAt ||
+            (f.spawnAt == oldestLane.spawnAt && f.life < oldestLane.life)) {
+          oldestLane = f;
+        }
+      }
+      if (laneCap >= maxLane && oldestLane != null) {
+        world.floaters.remove(oldestLane);
       }
     }
-    if (laneCap >= maxLane &&
-        (placement == CombatFloaterPlacement.gutterBeneficial ||
-            placement == CombatFloaterPlacement.gutterHostile)) {
-      return;
-    }
 
-    // One shoutout of the same word nearby (stops stacked OPEN / GO).
-    if (priority >= 2 && placement == CombatFloaterPlacement.payoffBanner) {
+    // One shoutout of the same payoff word (stops stacked OPEN / GO).
+    if (priority >= 2 && CombatFloaterLayout.isPayoffBannerWord(text)) {
       for (final f in world.floaters) {
-        if (f.text == text &&
-            f.priority >= 2 &&
-            f.placement == CombatFloaterPlacement.payoffBanner) {
+        if (f.text == text && f.priority >= 2) {
           return;
         }
       }
@@ -1466,23 +1515,17 @@ abstract final class SpatialCombat {
     var vy = 0.0;
     var pillLife = life;
 
-    if (placement == CombatFloaterPlacement.gutterBeneficial) {
-      wx = CombatFloaterLayout.laneLeftX;
-      wy = 0;
-      text = CombatFloaterLayout.formatLaneLabel(
-        placement: placement,
-        text: text,
-        sourceInitial: sourceInitial,
-        isCrit: false,
-      );
-    } else if (placement == CombatFloaterPlacement.gutterHostile) {
-      wx = CombatFloaterLayout.laneRightX;
+    if (placement.isGutter) {
+      wx = placement.isLeftGutter
+          ? CombatFloaterLayout.laneLeftX
+          : CombatFloaterLayout.laneRightX;
       wy = 0;
       text = CombatFloaterLayout.formatLaneLabel(
         placement: placement,
         text: text,
         sourceInitial: sourceInitial,
         isCrit: isCrit,
+        partyIncoming: partyIncoming,
       );
     } else if (placement == CombatFloaterPlacement.unitPill) {
       wx = anchorX;
@@ -1522,8 +1565,7 @@ abstract final class SpatialCombat {
       ),
     );
     assert(() {
-      if (placement == CombatFloaterPlacement.gutterBeneficial ||
-          placement == CombatFloaterPlacement.gutterHostile) {
+      if (placement.isGutter) {
         assert(
           wx == CombatFloaterLayout.laneLeftX ||
               wx == CombatFloaterLayout.laneRightX,
@@ -2286,8 +2328,7 @@ abstract final class SpatialCombat {
           }
         }
       }
-      if (f.placement == CombatFloaterPlacement.gutterBeneficial ||
-          f.placement == CombatFloaterPlacement.gutterHostile ||
+      if (f.placement.isGutter ||
           f.placement == CombatFloaterPlacement.unitPill) {
         continue;
       }
@@ -4156,6 +4197,7 @@ abstract final class SpatialCombat {
             text: '$dmg',
             argb: floaterDamage,
             life: 0.65,
+            onActor: target,
           );
           if (dmg > 0) {
             CombatPresence.onPulledAggro(world, target, reducedVfx: reducedVfx);

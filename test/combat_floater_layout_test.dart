@@ -14,8 +14,9 @@ void main() {
         priority: 2,
         healArgb: SpatialCombat.floaterHeal,
         speech: false,
+        target: CombatFloaterTarget.party,
       ),
-      CombatFloaterPlacement.unitPill,
+      CombatFloaterPlacement.gutterParty,
     );
     expect(
       CombatFloaterLayout.classify(
@@ -24,8 +25,9 @@ void main() {
         priority: 1,
         healArgb: SpatialCombat.floaterHeal,
         speech: false,
+        target: CombatFloaterTarget.party,
       ),
-      CombatFloaterPlacement.gutterBeneficial,
+      CombatFloaterPlacement.gutterParty,
     );
     expect(
       CombatFloaterLayout.classify(
@@ -34,9 +36,142 @@ void main() {
         priority: 0,
         healArgb: SpatialCombat.floaterHeal,
         speech: false,
+        target: CombatFloaterTarget.enemy,
       ),
-      CombatFloaterPlacement.gutterHostile,
+      CombatFloaterPlacement.gutterEnemy,
     );
+  });
+
+  test('hero damage on an enemy goes to the right lane', () {
+    final hero = _actor('Aegis', SpatialTeam.hero);
+    final enemy = _actor('Gnoll', SpatialTeam.enemy);
+    expect(
+      CombatFloaterLayout.classify(
+        text: '18',
+        argb: SpatialCombat.floaterDamage,
+        priority: 1,
+        healArgb: SpatialCombat.floaterHeal,
+        speech: false,
+        target: CombatFloaterTarget.enemy,
+      ),
+      CombatFloaterPlacement.gutterEnemy,
+    );
+    final world = _world(hero: hero, enemy: enemy);
+    SpatialCombat.spawnFloater(
+      world,
+      x: enemy.x,
+      y: enemy.y,
+      text: '18',
+      argb: SpatialCombat.floaterDamage,
+      onActor: enemy,
+      creditActor: hero,
+    );
+    final floater = world.floaters.single;
+    expect(floater.placement, CombatFloaterPlacement.gutterEnemy);
+    expect(floater.x, CombatFloaterLayout.laneRightX);
+    expect(floater.text, contains('18'));
+    expect(floater.text, isNot(contains('-')));
+  });
+
+  test('enemy damage on a hero goes to the left lane', () {
+    final hero = _actor('Aegis', SpatialTeam.hero);
+    final enemy = _actor('Gnoll', SpatialTeam.enemy);
+    expect(
+      CombatFloaterLayout.classify(
+        text: '11',
+        argb: SpatialCombat.floaterDamage,
+        priority: 1,
+        healArgb: SpatialCombat.floaterHeal,
+        speech: false,
+        target: CombatFloaterTarget.party,
+      ),
+      CombatFloaterPlacement.gutterParty,
+    );
+    final world = _world(hero: hero, enemy: enemy);
+    SpatialCombat.spawnFloater(
+      world,
+      x: hero.x,
+      y: hero.y,
+      text: '11',
+      argb: SpatialCombat.floaterDamage,
+      onActor: hero,
+      creditActor: enemy,
+    );
+    final floater = world.floaters.single;
+    expect(floater.placement, CombatFloaterPlacement.gutterParty);
+    expect(floater.x, CombatFloaterLayout.laneLeftX);
+    expect(floater.text, contains('-11'));
+    expect(floater.argb, SpatialCombat.floaterPartyDamage);
+    expect(floater.argb, isNot(SpatialCombat.floaterHeal));
+  });
+
+  test('hero heal on a hero goes to the left lane', () {
+    final healer = _actor('Vale', SpatialTeam.hero);
+    final tank = _actor('Aegis', SpatialTeam.hero);
+    expect(
+      CombatFloaterLayout.classify(
+        text: '+14',
+        argb: SpatialCombat.floaterHeal,
+        priority: 1,
+        healArgb: SpatialCombat.floaterHeal,
+        speech: false,
+        target: CombatFloaterTarget.party,
+      ),
+      CombatFloaterPlacement.gutterParty,
+    );
+    final world = _world(
+      hero: healer,
+      enemy: _actor('Gnoll', SpatialTeam.enemy),
+    );
+    world.heroes.add(tank);
+    SpatialCombat.spawnFloater(
+      world,
+      x: tank.x,
+      y: tank.y,
+      text: '+14',
+      argb: SpatialCombat.floaterHeal,
+      priority: 1,
+      onActor: tank,
+      creditActor: healer,
+    );
+    final floater = world.floaters.single;
+    expect(floater.placement, CombatFloaterPlacement.gutterParty);
+    expect(floater.x, CombatFloaterLayout.laneLeftX);
+    expect(floater.text, contains('+14'));
+    expect(floater.argb, SpatialCombat.floaterHeal);
+  });
+
+  test('enemy heal on an enemy goes to the right lane', () {
+    final healer = _actor('Shaman', SpatialTeam.enemy);
+    final ally = _actor('Gnoll', SpatialTeam.enemy);
+    expect(
+      CombatFloaterLayout.classify(
+        text: '+9',
+        argb: SpatialCombat.floaterHeal,
+        priority: 1,
+        healArgb: SpatialCombat.floaterHeal,
+        speech: false,
+        target: CombatFloaterTarget.enemy,
+      ),
+      CombatFloaterPlacement.gutterEnemy,
+    );
+    final world = _world(hero: _actor('Aegis', SpatialTeam.hero), enemy: ally);
+    world.enemies.add(healer);
+    SpatialCombat.spawnFloater(
+      world,
+      x: ally.x,
+      y: ally.y,
+      text: '+9',
+      argb: SpatialCombat.floaterHeal,
+      priority: 1,
+      onActor: ally,
+      creditActor: healer,
+    );
+    final floater = world.floaters.single;
+    expect(floater.placement, CombatFloaterPlacement.gutterEnemy);
+    expect(floater.x, CombatFloaterLayout.laneRightX);
+    expect(floater.text, contains('+9'));
+    expect(floater.argb, SpatialCombat.floaterHeal);
   });
 
   test('merge window tightens at 2x pace', () {
@@ -63,6 +198,13 @@ void main() {
       hostile: true,
     );
     expect(crit, 'B CRIT 45');
+    final incoming = CombatFloaterLayout.mergeLaneText(
+      '-8',
+      '-7',
+      hostile: true,
+      signed: true,
+    );
+    expect(incoming, '-15');
   });
 
   test('minimal VFX still allows mitigation pills', () {
@@ -78,31 +220,25 @@ void main() {
     expect(
       CombatFloaterLayout.visibleAtQuality(
         quality: VfxQuality.minimal,
-        placement: CombatFloaterPlacement.gutterHostile,
+        placement: CombatFloaterPlacement.gutterEnemy,
         priority: 0,
         mitigationPill: false,
       ),
       isFalse,
     );
+    expect(
+      CombatFloaterLayout.visibleAtQuality(
+        quality: VfxQuality.minimal,
+        placement: CombatFloaterPlacement.gutterParty,
+        priority: 1,
+        mitigationPill: true,
+      ),
+      isTrue,
+    );
   });
 
   test('spawnFloater merges rapid hits on same target', () {
-    final world = SpatialWorld(
-      map: TileMap(
-        cols: 16,
-        rows: 16,
-        tiles: List.filled(16 * 16, TileKind.floor),
-        spawnPoints: const [(2, 2)],
-        exitPoint: (14, 14),
-        enemySpawns: const [(8, 8)],
-      ),
-      heroes: const [],
-      enemies: const [],
-      projectiles: const [],
-      groundLoot: const [],
-      isTreasure: false,
-      combatElapsed: 0,
-    );
+    final world = _emptyWorld();
     SpatialCombat.spawnFloater(
       world,
       x: 5,
@@ -153,6 +289,14 @@ void main() {
     expect(gutterLaneRise(age: 0.5, span: 0, tile: tile), 0);
   });
 
+  test('gutter width can fit a sourced crit on one line', () {
+    const tile = 18.0;
+    const viewWidthPx = 360.0;
+    final maxW = gutterLaneMaxWidthPx(tile: tile, viewWidthPx: viewWidthPx);
+    expect(maxW, greaterThanOrEqualTo(tile * 5.5));
+    expect(maxW, lessThanOrEqualTo(viewWidthPx * 0.32 + 0.5));
+  });
+
   test('gutter bottom inset sits above the fight action row reserve', () {
     const tile = 30.0;
     expect(CombatFloaterLayout.gutterLaneBottomInsetPx(tile: tile), tile * 2.0);
@@ -164,4 +308,59 @@ void main() {
     expect(inset, reserve + CombatFloaterLayout.gutterHudGapPx);
     expect(inset, greaterThan(reserve));
   });
+}
+
+SpatialActor _actor(String id, SpatialTeam team) {
+  return SpatialActor(
+    id: id,
+    name: id,
+    team: team,
+    x: team == SpatialTeam.hero ? 4 : 10,
+    y: 8,
+    hp: 100,
+    maxHp: 100,
+    attack: 10,
+    defense: 5,
+    moveSpeed: 2,
+    attackRange: 1.2,
+    attackCooldown: 1,
+  );
+}
+
+SpatialWorld _emptyWorld() {
+  return SpatialWorld(
+    map: TileMap(
+      cols: 16,
+      rows: 16,
+      tiles: List.filled(16 * 16, TileKind.floor),
+      spawnPoints: const [(2, 2)],
+      exitPoint: (14, 14),
+      enemySpawns: const [(8, 8)],
+    ),
+    heroes: const [],
+    enemies: const [],
+    projectiles: const [],
+    groundLoot: const [],
+    isTreasure: false,
+    combatElapsed: 0,
+  );
+}
+
+SpatialWorld _world({required SpatialActor hero, required SpatialActor enemy}) {
+  return SpatialWorld(
+    map: TileMap(
+      cols: 16,
+      rows: 16,
+      tiles: List.filled(16 * 16, TileKind.floor),
+      spawnPoints: const [(2, 2)],
+      exitPoint: (14, 14),
+      enemySpawns: const [(8, 8)],
+    ),
+    heroes: [hero],
+    enemies: [enemy],
+    projectiles: const [],
+    groundLoot: const [],
+    isTreasure: false,
+    combatElapsed: 0,
+  );
 }

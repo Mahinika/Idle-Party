@@ -40,9 +40,9 @@ void main() {
     expect(
       world.floaters.every(
         (f) =>
-            (f.placement == CombatFloaterPlacement.gutterBeneficial &&
+            (f.placement == CombatFloaterPlacement.gutterParty &&
                 f.x == CombatFloaterLayout.laneLeftX) ||
-            (f.placement == CombatFloaterPlacement.gutterHostile &&
+            (f.placement == CombatFloaterPlacement.gutterEnemy &&
                 f.x == CombatFloaterLayout.laneRightX),
       ),
       isTrue,
@@ -62,13 +62,18 @@ void main() {
     addTearDown(director.dispose);
     stageFightHitProof(director);
     final world = director.spatial!;
-    final heals = world.floaters.where(
-      (f) => f.placement == CombatFloaterPlacement.gutterBeneficial,
+    final party = world.floaters.where(
+      (f) => f.placement == CombatFloaterPlacement.gutterParty,
     );
-    expect(heals.length, greaterThanOrEqualTo(2));
-    expect(heals.every((f) => f.x == CombatFloaterLayout.laneLeftX), isTrue);
+    expect(party.length, greaterThanOrEqualTo(4));
+    expect(party.every((f) => f.x == CombatFloaterLayout.laneLeftX), isTrue);
+    expect(
+      party.any((f) => f.text.contains('+14') || f.text.contains('+9')),
+      isTrue,
+    );
+    expect(party.any((f) => f.text.contains('-11')), isTrue);
     final hits = world.floaters.where(
-      (f) => f.placement == CombatFloaterPlacement.gutterHostile,
+      (f) => f.placement == CombatFloaterPlacement.gutterEnemy,
     );
     expect(hits.length, greaterThanOrEqualTo(3));
     expect(hits.every((f) => f.x == CombatFloaterLayout.laneRightX), isTrue);
@@ -78,10 +83,17 @@ void main() {
     expect(hit18, isNotEmpty);
     expect(hit18.first.text, contains('A'));
     final dodge = world.floaters.where((f) => f.text == 'DODGE');
-    expect(dodge.single.placement, CombatFloaterPlacement.unitPill);
+    expect(dodge.single.placement, CombatFloaterPlacement.gutterParty);
+    expect(dodge.single.x, CombatFloaterLayout.laneLeftX);
     final gold = world.floaters.where((f) => f.text.contains('3g'));
     expect(gold, isNotEmpty);
-    expect(gold.first.placement, CombatFloaterPlacement.payoff);
+    expect(gold.first.placement, CombatFloaterPlacement.gutterParty);
+    expect(gold.first.x, CombatFloaterLayout.laneLeftX);
+    expect(
+      world.floaters.every((f) => f.placement.isGutter),
+      isTrue,
+      reason: 'staged fight-hit combat text must leave the scrum',
+    );
   });
 
   test('reconcileWorldFloaters repairs legacy world-space damage numbers', () {
@@ -110,9 +122,6 @@ void main() {
     );
     SpatialCombat.reconcileWorldFloaters(world);
     expect(world.floaters.single.x, CombatFloaterLayout.laneRightX);
-    expect(
-      world.floaters.single.placement,
-      CombatFloaterPlacement.gutterHostile,
-    );
+    expect(world.floaters.single.placement, CombatFloaterPlacement.gutterEnemy);
   });
 }

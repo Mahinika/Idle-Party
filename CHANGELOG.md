@@ -8,8 +8,7 @@ checks that this file changed.
 
 ## [Unreleased]
 
-- Combat gutter numbers rise slowly (0.45 tiles over at least 0.8s) and sit above the FARM/PUSH/LEAVE/LIST row instead of under those buttons.
-- Combat floaters use left/right gutter lanes for heals and hits, mitigation pills under units, hit merge within 0.4s, mid-fight toasts under the target strip (not on the scrum).
+- Combat text sits in side gutters by who it happens to: party events (damage taken, heals, DODGE/BLOCK/PARRY, buffs) on the left, enemy events (damage taken including CRIT, enemy mitigation, debuffs) on the right. Party damage taken uses a distinct red and a minus sign so it stays readable next to teal heals. Labels rise slowly (0.45 tiles over at least 0.8s), stay above the FARM/PUSH/LEAVE/LIST row, and keep inside the screen edges. Hit merge stays within 0.4s; mid-fight toasts stay under the target strip.
 
 - ROI round 2: Play leaderboard month fallback, seasonal week rotation past 2026-W53, WISP claim timing, shop unknown SKU safety, Firebase single boot, CI push dedupe + release appbundle on PR, sampled virtual-currency analytics, auto-sell single pass, guides dedupe, FTUE integration_test, status in `docs/roi2_status.md`.
 - ROI batch 2: title PLAY + restore sheet, FARM/PUSH hint through 3 clears, MENU dot for claims only, CAMP coach line, locked town signs, modal budget, notify after first boss, Play Games protect card, hide locked nav tabs.

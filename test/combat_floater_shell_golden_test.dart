@@ -196,16 +196,71 @@ void main() {
     final world = director.spatial!;
     expect(
       world.floaters.any(
-        (f) => f.placement == CombatFloaterPlacement.gutterBeneficial,
+        (f) => f.placement == CombatFloaterPlacement.gutterParty,
       ),
       isTrue,
     );
     expect(
       world.floaters.any(
-        (f) => f.placement == CombatFloaterPlacement.gutterHostile,
+        (f) => f.placement == CombatFloaterPlacement.gutterEnemy,
       ),
       isTrue,
     );
+    expect(
+      world.floaters.every((f) => f.placement.isGutter),
+      isTrue,
+      reason: 'no combat text may stay in the scrum or on unit pills',
+    );
+
+    final viewCols = dungeon.director.state.viewCols.toDouble();
+    final placed = layoutGutterLabelRects(
+      floaters: world.floaters,
+      tile: tile,
+      viewWidthTiles: viewCols,
+      viewHeightPx: viewRect.height,
+      cameraBottomInset: dungeon.cameraBottomInset,
+    );
+    expect(placed, isNotEmpty);
+    final viewLocal = Rect.fromLTWH(0, 0, viewRect.width, viewRect.height);
+    final localLaneBottom = viewRect.height - inset;
+    final center = Rect.fromLTRB(
+      viewRect.width * 0.34,
+      viewRect.height * 0.18,
+      viewRect.width * 0.66,
+      localLaneBottom,
+    );
+    for (final item in placed) {
+      expect(item.rect.left, greaterThanOrEqualTo(viewLocal.left - 0.5));
+      expect(item.rect.top, greaterThanOrEqualTo(viewLocal.top - 0.5));
+      expect(item.rect.right, lessThanOrEqualTo(viewLocal.right + 0.5));
+      expect(item.rect.bottom, lessThanOrEqualTo(viewLocal.bottom + 0.5));
+      expect(
+        item.rect.overlaps(center),
+        isFalse,
+        reason: '${item.floater.text} entered the centre scrum band',
+      );
+      final labelBottom = viewRect.top + item.rect.bottom;
+      for (final rect in blocked) {
+        expect(
+          labelBottom,
+          lessThanOrEqualTo(rect.top + 0.5),
+          reason: '${item.floater.text} overlaps the FARM/PUSH/LEAVE/LIST row',
+        );
+      }
+    }
+    for (var i = 0; i < placed.length; i++) {
+      for (var j = i + 1; j < placed.length; j++) {
+        if (placed[i].floater.placement != placed[j].floater.placement) {
+          continue;
+        }
+        expect(
+          placed[i].rect.overlaps(placed[j].rect),
+          isFalse,
+          reason:
+              '${placed[i].floater.text} overlaps ${placed[j].floater.text}',
+        );
+      }
+    }
 
     director.dispose();
     directorLive = false;

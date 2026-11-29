@@ -14,62 +14,59 @@ void main() {
   setUp(debugResetFloaterCaches);
   tearDown(debugResetFloaterCaches);
 
-  test(
-    'ELITE DOWN, LEVEL UP and ABSORB spawned same step do not overlap',
-    () {
-      // Authored offsets from spatial_combat / combat_damage, no spawn jitter,
-      // so the three banners share one anchor more tightly than in a live fight.
-      const heroX = 8.0;
-      const heroY = 8.0;
-      const tile = 32.0;
-      final banners = <SpatialFloater>[
-        SpatialFloater(
-          x: heroX,
-          y: heroY - 0.7,
-          text: 'ELITE DOWN',
-          argb: 0xFFFFE08A,
-          life: 1.15,
-          priority: 2,
-        ),
-        SpatialFloater(
-          x: heroX,
-          y: heroY - 0.9,
-          text: 'LEVEL UP!',
-          argb: 0xFF9AD0FF,
-          life: 1.45,
-          priority: 2,
-        ),
-        SpatialFloater(
-          x: heroX,
-          y: heroY - 0.5,
-          text: 'ABSORB 12',
-          argb: 0xFF80C0FF,
-          life: 0.4,
-          priority: 0,
-        ),
-      ];
+  test('ELITE DOWN, LEVEL UP and ABSORB spawned same step do not overlap', () {
+    // Authored offsets from spatial_combat / combat_damage, no spawn jitter,
+    // so the three banners share one anchor more tightly than in a live fight.
+    const heroX = 8.0;
+    const heroY = 8.0;
+    const tile = 32.0;
+    final banners = <SpatialFloater>[
+      SpatialFloater(
+        x: heroX,
+        y: heroY - 0.7,
+        text: 'ELITE DOWN',
+        argb: 0xFFFFE08A,
+        life: 1.15,
+        priority: 2,
+      ),
+      SpatialFloater(
+        x: heroX,
+        y: heroY - 0.9,
+        text: 'LEVEL UP!',
+        argb: 0xFF9AD0FF,
+        life: 1.45,
+        priority: 2,
+      ),
+      SpatialFloater(
+        x: heroX,
+        y: heroY - 0.5,
+        text: 'ABSORB 12',
+        argb: 0xFF80C0FF,
+        life: 0.4,
+        priority: 0,
+      ),
+    ];
 
-      final atSpawn = _layout(
-        banners,
-        tile: tile,
-        born: const [0, 1, 2],
-        avoid: [FloaterReserve.heroHead(x: heroX, y: heroY)],
-        minLabelTop: 0,
-      );
-      _expectNoPairOverlaps(atSpawn, reason: 'at spawn');
-      _expectAboveHeroHead(atSpawn, heroX: heroX, heroY: heroY, tile: tile);
+    final atSpawn = _layout(
+      banners,
+      tile: tile,
+      born: const [0, 1, 2],
+      avoid: [FloaterReserve.heroHead(x: heroX, y: heroY)],
+      minLabelTop: 0,
+    );
+    _expectNoPairOverlaps(atSpawn, reason: 'at spawn');
+    _expectAboveHeroHead(atSpawn, heroX: heroX, heroY: heroY, tile: tile);
 
-      final later = _layout(
-        _afterDt(banners, 0.3),
-        tile: tile,
-        born: const [0, 1, 2],
-        avoid: [FloaterReserve.heroHead(x: heroX, y: heroY)],
-        minLabelTop: 0,
-      );
-      _expectNoPairOverlaps(later, reason: 'after 0.3s');
-      _expectAboveHeroHead(later, heroX: heroX, heroY: heroY, tile: tile);
-    },
-  );
+    final later = _layout(
+      _afterDt(banners, 0.3),
+      tile: tile,
+      born: const [0, 1, 2],
+      avoid: [FloaterReserve.heroHead(x: heroX, y: heroY)],
+      minLabelTop: 0,
+    );
+    _expectNoPairOverlaps(later, reason: 'after 0.3s');
+    _expectAboveHeroHead(later, heroX: heroX, heroY: heroY, tile: tile);
+  });
 
   test('stacking order is deterministic', () {
     const tile = 32.0;
@@ -103,7 +100,10 @@ void main() {
     final first = _layout(banners, tile: tile, born: const [0, 1, 2]);
     debugResetFloaterCaches();
     final second = _layout(banners, tile: tile, born: const [0, 1, 2]);
-    expect(first.map((e) => e.displayY).toList(), second.map((e) => e.displayY).toList());
+    expect(
+      first.map((e) => e.displayY).toList(),
+      second.map((e) => e.displayY).toList(),
+    );
     expect(first.map((e) => e.dy).toList(), second.map((e) => e.dy).toList());
 
     // Reverse spawn order, born following that order. Placement is still
@@ -127,36 +127,70 @@ void main() {
     );
   });
 
-  test('ABSORB mitigation pill spawns beside a full hostile lane cap', () {
+  test('ABSORB mitigation still spawns when the enemy lane is full', () {
     final world = _emptyWorld();
+    final foe = SpatialActor(
+      id: 'foe',
+      name: 'Foe',
+      team: SpatialTeam.enemy,
+      x: 4,
+      y: 4,
+      hp: 80,
+      maxHp: 80,
+      attack: 8,
+      defense: 2,
+      moveSpeed: 2,
+      attackRange: 1,
+      attackCooldown: 1,
+    );
+    final hero = SpatialActor(
+      id: 'tank',
+      name: 'Aegis',
+      team: SpatialTeam.hero,
+      x: 8,
+      y: 8,
+      hp: 100,
+      maxHp: 100,
+      attack: 10,
+      defense: 5,
+      moveSpeed: 2,
+      attackRange: 1,
+      attackCooldown: 1,
+    );
+    world.enemies.add(foe);
+    world.heroes.add(hero);
     for (var i = 0; i < 6; i++) {
       SpatialCombat.spawnFloater(
         world,
-        x: 4,
-        y: 4,
+        x: foe.x,
+        y: foe.y,
         text: '${10 + i}',
         argb: 0xFFFF6A4A,
+        onActor: foe,
+        mergeKey: 'hit:cap:$i',
       );
     }
     expect(
       world.floaters
-          .where((f) => f.placement == CombatFloaterPlacement.gutterHostile)
+          .where((f) => f.placement == CombatFloaterPlacement.gutterEnemy)
           .length,
       6,
     );
     SpatialCombat.spawnFloater(
       world,
-      x: 8,
-      y: 8,
+      x: hero.x,
+      y: hero.y,
       text: 'ABSORB 12',
       argb: 0xFF80C0FF,
       priority: 2,
+      onActor: hero,
     );
     expect(
       world.floaters.any(
         (f) =>
             f.text.startsWith('ABSORB') &&
-            f.placement == CombatFloaterPlacement.unitPill,
+            f.placement == CombatFloaterPlacement.gutterParty &&
+            f.x == CombatFloaterLayout.laneLeftX,
       ),
       isTrue,
     );
@@ -193,9 +227,8 @@ void main() {
         life: 0.4,
       );
       expect(world.floaters.any((f) => f.text.startsWith('ABSORB')), isTrue);
-      // spawnFloater also dedupes identical prio>=2 text within 3.5 tiles,
-      // so a second ELITE DOWN at this anchor would not appear. Caps are
-      // unchanged; stacking is paint-only.
+      // spawnFloater also dedupes identical prio>=2 payoff words,
+      // so a second ELITE DOWN does not appear.
       SpatialCombat.spawnFloater(
         world,
         x: 8.2,
@@ -206,16 +239,19 @@ void main() {
         priority: 2,
       );
       expect(world.floaters.where((f) => f.text == 'ELITE DOWN').length, 1);
-
-      final placed = _layout(
-        world.floaters,
-        tile: 32,
-        born: const [0, 1, 2],
-        avoid: [FloaterReserve.heroHead(x: 8, y: 8)],
-        minLabelTop: 0,
+      expect(
+        world.floaters.every((f) => f.placement.isGutter),
+        isTrue,
+        reason: 'payoff words and absorb leave the scrum for a gutter',
       );
-      _expectNoPairOverlaps(placed, reason: 'spawnFloater jitter included');
-      _expectAboveHeroHead(placed, heroX: 8, heroY: 8, tile: 32);
+      expect(
+        world.floaters.where((f) => f.text == 'ELITE DOWN').single.x,
+        CombatFloaterLayout.laneLeftX,
+      );
+      expect(
+        world.floaters.where((f) => f.text == 'LEVEL UP!').single.x,
+        CombatFloaterLayout.laneLeftX,
+      );
     },
   );
 
@@ -404,7 +440,10 @@ List<_PlacedBanner> _layout(
     final speech = floater.kind == SpatialFloaterKind.speech;
     final dy = stackDy[i] ?? 0.0;
     final displayY = displayYs[i] + dy;
-    final center = Offset(originX + floater.x * tile, originY + displayY * tile);
+    final center = Offset(
+      originX + floater.x * tile,
+      originY + displayY * tile,
+    );
     final rect = floaterLabelRect(
       center: center,
       speech: speech,
@@ -425,7 +464,10 @@ List<_PlacedBanner> _layout(
   return placed;
 }
 
-void _expectNoPairOverlaps(List<_PlacedBanner> placed, {required String reason}) {
+void _expectNoPairOverlaps(
+  List<_PlacedBanner> placed, {
+  required String reason,
+}) {
   final ranked = placed.toList()
     ..sort((a, b) => b.priority.compareTo(a.priority));
   final check = ranked.take(FloaterBannerStack.maxVisibleStack).toList();
@@ -434,8 +476,7 @@ void _expectNoPairOverlaps(List<_PlacedBanner> placed, {required String reason})
       expect(
         check[i].rect.overlaps(check[j].rect),
         isFalse,
-        reason:
-            '$reason: ${check[i].floater.text} vs ${check[j].floater.text}',
+        reason: '$reason: ${check[i].floater.text} vs ${check[j].floater.text}',
       );
     }
   }
@@ -502,8 +543,8 @@ SpatialWorld _emptyWorld() {
       exitPoint: (cols - 3, rows - 3),
       enemySpawns: const [(8, 8)],
     ),
-    heroes: const <SpatialActor>[],
-    enemies: const <SpatialActor>[],
+    heroes: <SpatialActor>[],
+    enemies: <SpatialActor>[],
     projectiles: <SpatialProjectile>[],
     groundLoot: const [],
     isTreasure: false,
