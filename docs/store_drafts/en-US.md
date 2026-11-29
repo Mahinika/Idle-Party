@@ -1,5 +1,7 @@
 # Play listing draft — en-US (not published)
 
+> **Superseded (2026-11-29).** This early draft is not the live text and not the next proposal. Use `docs/STORE_LISTING.md` (proposed en-US and sv-SE blocks) and the Operator status table in `docs/PLAY_STORE.md`.
+
 **Title:** Idle Party
 
 **Short description:** A portrait idle RPG. Your party walks the cave. Come back tomorrow.

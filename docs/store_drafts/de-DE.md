@@ -1,5 +1,7 @@
 # Play listing draft — de-DE (not published)
 
+> **Superseded (2026-11-29).** This early draft is not the live text. See `docs/STORE_LISTING.md` and the Operator status table in `docs/PLAY_STORE.md`.
+
 The in-game text is English only.
 
 **Title:** Idle Party

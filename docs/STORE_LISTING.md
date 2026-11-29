@@ -66,56 +66,71 @@ Idle Party: Idle RPG
 
 (20 characters)
 
+### Live text vs. this file (read 2026-11-29)
+
+The live short and full descriptions are the **2026-11-21** rewrite (owner OK
+with 1.14.0). Copies: `store-listings-current.json` in the agent box, not in
+git. That live text still has three claims the game does not make:
+
+- *"Optional SHOP sells convenience such as ad-free and permanent SCROLLS"*:
+  forever scrolls are not on the SHOP shelf and no `perm_scroll_*` product
+  exists in Play.
+- *"Optional rewarded ads in the town (SCROLLS)"*: rewarded ads are opt-in
+  buttons in several places (SCROLLS, WISP, Welcome Back, CAMP, quest reroll,
+  wipe revive), not one town spot.
+- *"At party level 100"*: endgame opens when every active hero is Lv100.
+
+The blocks below fix those lines. They are **proposed, not published**.
+Pasting them into Play (or sending them through the API) needs the owner's
+yes. The title stays **Idle Party: Idle RPG** unless the owner picks the
+2026-11-24 ASO option *Idle Party: Pixel Idle RPG* (26 characters).
+
 ### Short description (80 chars max)
 
-**Paste this** (live line, 75 characters — keep until listing experiments have traffic):
+Live (2026-11-21): `Idle RPG: build a hero party, loot and forge, crush bosses even offline.`
+
+Proposed en-US (77 characters):
 
 ```
-Idle RPG: grow a fantasy party that fights AFK — always know today's chase.
+Watch your hero party crawl dungeons, forge gear and keep fighting while AFK.
 ```
 
-Later A/B only (do not paste until Console experiments can finish):
+Proposed sv-SE (79 characters):
 
 ```
-Idle RPG: a fantasy party dungeon crawl that fights AFK.
-Idle RPG: fantasy party dungeon crawl. Fights AFK on your phone.
-Offline idle RPG: your party keeps the dungeon crawl going AFK.
+Idle-RPG: ditt hjälteparty rensar grottor, smider gear och slåss när du är AFK.
 ```
 
 ### Full description
 
-Match the itch.io page (`tool/store_listing/itch/PAGE.md`) so search and
-community say the same game. Play still hides KEY in the first hour in-app;
-full description may name endgame after party level 100.
+Proposed en-US (1779 characters). Based on the 2026-11-24 corrected
+draft plus one 1.15.0 line (11 abilities per spec):
 
 ```
-Idle fantasy RPG for phones. Watch a party crawl dungeons on screen — they keep fighting while you are away. Return to loot, progress, and one clear TODAY goal.
+Idle RPG and dungeon crawler for phones. Build a hero party, watch them fight on screen, and come back to loot — they keep fighting while you're away.
 
-Idle Party is a portrait idle RPG and dungeon crawl. The camera stays on your heroes as they move, fight, heal, and use their own abilities — the same combat when you AFK or play offline. Free to play, single-player, no Idle Party account. Combat is on screen in about a minute.
+Idle Party is a portrait pixel idle RPG. Your Tank, Healer and DPS walk the dungeon, fight, heal and use their own abilities. The same combat runs while you play, go AFK, or close the app. Single-player, no account, and you're in your first fight in about a minute.
 
-BUILD YOUR PARTY
-• Choose classic fantasy roles: Shield, Healer, and Damage to start, then tanks, healers, melee fighters, ranged heroes, and spellcasters.
-• Discover 10 classes and 31 distinct hero specs.
-• Equip, merge, and craft gear to make the whole party stronger.
-• Battle through 15 dungeon zones filled with room chests, enemies, and bosses.
+BUILD YOUR HERO PARTY
+• Start with Tank, Healer and DPS. Unlock 10 classes and 31 hero specializations.
+• Every hero spec brings 11 abilities with its own spell effects.
+• Equip, merge and forge gear, all the way up to Apex crafts.
+• Push through 15 caves, from the first sandy halls to elite bosses.
 
-IDLE PROGRESS, REAL COMBAT
-• Watch the party fight on its own. Long-press the fight, or tap the fist, to help. Leave a dungeon whenever you want and continue when you are ready — the cave crawl is the same fight AFK.
-• TODAY puts your next useful goal on the main button: claim, equip, or enter.
-• Day-one menus stay small until gold, the shop, and essence mean something.
+IDLE PROGRESS, REAL FIGHTS
+• The party fights on its own. Hold the fight, or tap the fist, to help.
+• Leave any time. The fight goes on while the app is closed — come back to loot, gold and essence.
+• Your town — forge, inn, market and vault — always points at the next useful step.
 
 KEEP GROWING
-• Ascend to unlock more heroes and permanent upgrades. Your party stays; the run bag resets.
-• Reach level 100 to open challenging endgame modes: KEYSTONE, Gauntlet, Rifts, and Greater Rifts.
-• Take on daily, weekly, and long-term quests.
-• Optional Google Play Games adds cloud save and seasonal leaderboards.
+• Ascend to add more heroes to your party. Hero levels, essence, relics and pets stay; gold and floor progress reset.
+• When every hero in your party reaches level 100, endgame opens: KEY, Gauntlet, Farm Rift, Ranked Greater Rift and Ashen Crown.
+• Daily, weekly and long-term quests. Optional Google Play Games adds cloud save and leaderboards.
 
 FAIR PLAY
-• Single-player — no Idle Party account required.
-• Optional rewarded ads (hub SCROLLS) grant timed scrolls and never interrupt a fight.
-• Optional SHOP sells ad-free, Long Away, and a Supporter pack — not pay-to-win gear.
-• Privacy policy covers optional Play Games, ads, and analytics.
-• Designed for portrait phones.
+• Ads are optional rewarded videos you choose to watch. They never interrupt a fight.
+• The optional SHOP sells convenience, like ad-free play and a longer away window — never gear for cash.
+• Game text is in English. Made for portrait phones.
 
 Start your party and take one more floor.
 
@@ -123,27 +138,62 @@ Cognifox Studio · cognifoxstudio@gmail.com
 Privacy: https://github.com/Mahinika/Idle-Party/blob/main/docs/PRIVACY.md
 ```
 
+Proposed sv-SE (1855 characters):
+
+```
+Idle-RPG och dungeon crawler för mobilen. Bygg ett hjälteparty, se dem slåss på skärmen och kom tillbaka till loot — de fortsätter strida medan du är borta.
+
+Idle Party är ett pixel-idle-RPG i stående läge. Din Tank, Healer och DPS går genom grottan, slåss, helar och använder egna förmågor. Samma strid pågår när du spelar, är AFK eller stänger appen. Enspelarläge, inget konto, och du är i din första strid på ungefär en minut.
+
+BYGG DITT HJÄLTEPARTY
+• Börja med Tank, Healer och DPS. Lås upp 10 klasser och 31 specialiseringar.
+• Varje hjältespec har 11 förmågor med egna spell-effekter.
+• Utrusta, slå ihop och smid gear, ända upp till Apex.
+• Ta dig genom 15 grottor, från de första sandsalarna till elite-bossar.
+
+IDLE-PROGRESS, RIKTIGA STRIDER
+• Partyt strider själv. Håll inne på striden, eller tryck på näven, för att hjälpa till.
+• Lämna när du vill. Striden fortsätter när appen är stängd — kom tillbaka till loot, guld och essence.
+• Din stad — smedja, inn, market och vault — visar alltid nästa nyttiga steg.
+
+FORTSÄTT VÄXA
+• Gör Ascend för att få fler hjältar i partyt. Hjältenivåer, essence, reliker och husdjur stannar kvar; guld och våningsprogress återställs.
+• När alla hjältar i partyt når nivå 100 öppnas endgame: KEY, Gauntlet, Farm Rift, Ranked Greater Rift och Ashen Crown.
+• Dagliga, veckovisa och långsiktiga uppdrag. Valfritt Google Play Games ger molnsparning och topplistor.
+
+RÄTTVIST SPEL
+• Reklam är frivilliga belöningsvideor som du själv väljer att titta på. De avbryter aldrig en strid.
+• Den valfria BUTIKEN säljer bekvämlighet, som reklamfritt spel och längre bortatid — aldrig gear för pengar.
+• Spelets text är på engelska. Gjort för mobiler i stående läge.
+
+Starta ditt party och ta en våning till.
+
+Cognifox Studio · cognifoxstudio@gmail.com
+Privacy: https://github.com/Mahinika/Idle-Party/blob/main/docs/PRIVACY.md
+```
+
+The other nine locales (es-ES, pt-BR, de-DE, fr-FR, ru-RU, id, ko-KR, ja-JP,
+pl-PL) carry the same three stale claims. Corrected drafts from 2026-11-24
+exist outside git; fixing them is part of the same owner decision.
+
 ### Release notes — Alpha / Production ship line (en-US)
 
-Live Production before this upload: **1.13.2 (228)**, track `completed` (API **2026-10-28**). **1.13.3 (229)** and **1.13.4 (230)** were never uploaded. **1.13.5 (231)** is the next send.
+Live Production: **1.14.0 (252)**, `completed` at 100% (**2026-11-21**).
+Next send: **1.15.0 (253)**. No version between them was uploaded.
 
-Notes for **1.13.5 (231)**. These lines also cover the unsent **1.13.3** and **1.13.4**. en-US, under 500 characters:
-
-```
-• Heroes stand in a short line in the fight, so a swing is easy to follow.
-• Race on New Game is look only. Specialization sets the abilities.
-• Music stays on in the hub and in a cave — the next song starts when one ends.
-• A missed Ranked GR says seconds over par. A clear says the finish time.
-• Farm Rift ends by naming the best drop, or that nothing dropped.
-```
+The Play notes live in `.github/play/whatsnew-en-US` and
+`.github/play/whatsnew-sv-SE` (each at most 500 characters). Those files are
+the source; `play-upload.yml` and the API recipe read them. Older notes are in
+the release history of `docs/PLAY_STORE.md` and in git history.
 
 ### Full description honesty (SHOP)
 
-SHOP lists ad-free, Long Away, and Supporter. Those are the activated Play
-products. Forever scrolls and the Cinder pouch are not in Console, so they are
-not on the shelf. Do **not** imply whale packs, gacha, or BiS-for-cash.
-SCROLLS ads remain the free path to timed boosts. Cinders come from the Daily
-Vault and Ad Tickets.
+SHOP always lists Ad-free, Long Away, and Supporter. Cinder pouch and Season
+pass premium are ACTIVE in Play since 2026-11-29 and join the shelf once Play
+returns them. Forever scrolls are not in Play, so they are not on the shelf.
+Do **not** imply whale packs, gacha, BiS-for-cash, or "permanent SCROLLS".
+SCROLLS ads remain the free path to timed boosts. Cinders also come from play
+(Daily Vault, Ad Tickets, salvage, Ember trade).
 
 ### Screenshot plan (Play phone carousel)
 
@@ -235,8 +285,8 @@ Locales in `growth/LOCALES.md` stay gated until you say paste.
 | Console field | Paste / file |
 |---------------|----------------|
 | App name | `Idle Party: Idle RPG` (confirm live is not bare “Idle Party”) |
-| Short description | The 75-char line above |
-| Full description | The full block above (crawl-on-screen opening) |
+| Short description | The proposed line above, once the owner says yes (live is the 2026-11-21 line) |
+| Full description | The proposed en-US / sv-SE block above, once the owner says yes |
 | Category | Role Playing / Rollspel only |
 | Tags (max 5) | Keep **Clicker-rollspel** + **Rollspel**. Do not add Clicker-spel or Rogue-liknande |
 | Phone screenshots 1–8 | `tool/store_listing/out/` + `marketing/` per table (shots 1–2 recaptured with party-centered camera) |
@@ -253,7 +303,9 @@ in `docs/PLAY_STORE.md` to `ChangelogCatalog.currentVersion` (or within four
 patches) so `test/store_listing_plan_test.dart` stays green; note in the Notes
 column when Play Console PNGs are still an older upload until A56 recapture.
 
-## Play Console status (2026-09-20)
+## Play Console status (2026-09-20, historical)
+
+Current status lives in the Operator status table of `docs/PLAY_STORE.md`.
 
 - **Listing copy live:** app name **Idle Party: Idle RPG** + crawl-on-screen
   full desc on the public store. Extra locales gated in

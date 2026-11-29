@@ -35,7 +35,9 @@ Push or tag when the batch needs it. **Play AAB upload only when the owner asks 
 
 1. Read `tracks/production`. That is the build players have. If a local version
    between that build and this one was never sent, fold those patch notes into
-   What's New. What's New is `en-US` and at most 500 characters.
+   What's New. What's New lives in `.github/play/whatsnew-en-US` and
+   `.github/play/whatsnew-sv-SE`, each at most 500 characters. The release
+   checklist for the next version is `docs/RELEASE_<version>_CHECKLIST.md`.
 2. Open every composed shot in `tool/store_listing/out/` and the feature
    graphic in `tool/store_listing/marketing/`. Shot 8 must be the ASCEND?
    dialog. The feature graphic must show the whole starter party and the pack.

@@ -132,7 +132,10 @@ PUT /androidpublisher/v3/applications/com.idleparty.app/edits/{id}/tracks/produc
     "name": "1.13.1",
     "status": "completed",
     "versionCodes": ["227"],
-    "releaseNotes": [{ "language": "en-US", "text": "<What's New, ≤500>" }]
+    "releaseNotes": [
+      { "language": "en-US", "text": "<.github/play/whatsnew-en-US, ≤500>" },
+      { "language": "sv-SE", "text": "<.github/play/whatsnew-sv-SE, ≤500>" }
+    ]
   }]
 }
 ```

@@ -3,10 +3,12 @@
 **Status:** Catalog + UI + Play Billing client shipped (`in_app_purchase`).
 Grant math: `lib/core/shop_billing.dart` (`ShopBilling.applyPurchase`) +
 `metaDepth.adFree` / `shopStarterClaimed` / `shopBagBonusSlots`.
-**Play Console (2026-09-10):** all five SKUs **activated** (one active purchase
-option each). Smoke on a **Play-installed** build (license testers OK). Draft
-SKUs do not appear in `queryProductDetails` — that was why SHOP said
-“not in Play Console yet”.
+**Play (API read 2026-11-29):** eight one-time products are **ACTIVE** in
+**174** regions: the five from 2026-09-10, `long_away` (2026-10-05), and
+`cinder_pouch` + `season_pass_premium` (created and activated through the Play
+Developer API on 2026-11-29 with the owner's OK). No `perm_scroll_*` product
+exists in Play. Smoke on a **Play-installed** build (license testers OK).
+Draft products do not appear in `queryProductDetails`.
 
 **POWERUPS path:** Ad Tickets → buff shop — see [AD_POWERUPS_DESIGN.md](AD_POWERUPS_DESIGN.md).
 
@@ -38,43 +40,43 @@ removed the ban on a whale ladder, gacha, and BiS-for-cash.
 **Dev take-home:** Play Billing ~**15%** under $1M/yr (EEA/US/UK: 10% service +
 5% billing). A `$0.99` sale ≈ `$0.84` net — still far above one rewarded ad.
 
-## v1 catalog (USD Play tiers)
+## Catalog and live Play prices
 
-| SKU id | Play type | Price | Offer | Notes |
-|--------|-----------|-------|--------|-------|
-| `starter_boost_6h` | Non-consumable | $0.99 | +6h Full Boost | Legacy — restore only, not listed in SHOP |
-| `boost_12h` | Consumable | $1.99 | +12h Full Boost | Legacy — restore only |
-| `ad_free` | Non-consumable | $2.99 | Ad-free + +2 tickets once | Hide WATCH; daily CLAIM TICKET (UTC) |
-| `day_boost_24h` | Consumable | $2.99 | +24h Full Boost | Legacy — restore only |
-| `supporter_qol` | Non-consumable | $4.99 | +4 bag slots + 12h + thank-you | **no extra combat class** |
-| `long_away` | Non-consumable | $4.99 | Story-cave catch-up 16h (free 8h) and hub chest 24h (free 12h) | Same fight, twice the away window. Gauntlet and rifts stay on their short AFK caps. Once per save |
-| `perm_scroll_atk` (and gold/xp/move/loot/haste/rest) | Non-consumable | $0.99 | Forever that SCROLLS effect | Same % as tickets |
-| `perm_scrolls_all` | Non-consumable | $4.99 | All seven forever scrolls | Cheaper than 7×$0.99 |
+US and SE prices are the Play API read of **2026-11-29** (174 regions each).
+Play shows the player a localized price; the game never hard-codes one.
 
-| `cinder_pouch` | Consumable | (Play) | 8 Cinders | First Play buy pays **×2** (16 total). Repeat buys grant 8. |
-| `season_pass_premium` | Non-consumable | (Play) | Month-pass bonus | +50% essence and +5 Cinders on each month-pass claim. Free track unchanged. |
+| SKU id | App kind | Play state | US | SE | Offer | Notes |
+|--------|----------|-----------|----|----|-------|-------|
+| `ad_free` | Non-consumable | ACTIVE | $2.99 | 36 SEK | Skips rewarded ads; each claim pays what a watch pays | On the shelf |
+| `long_away` | Non-consumable | ACTIVE | $4.99 | 59 SEK | Story-cave catch-up 16h (free 8h) and hub chest 24h (free 12h) | On the shelf. Gauntlet and rifts keep their short AFK caps |
+| `supporter_qol` | Non-consumable | ACTIVE | $4.99 | 59 SEK | +4 bag slots + 12h Scroll of Battle + thank-you | On the shelf. **No extra combat class** |
+| `cinder_pouch` | Consumable | ACTIVE | $1.99 | 25 SEK | 8 Cinders | First Play buy pays **×2** (16 total). Repeat buys grant 8. Shown once Play returns it |
+| `season_pass_premium` | Non-consumable | ACTIVE | $4.99 | 59 SEK | +50% essence and +5 Cinders on each month-pass claim | One-time unlock, not a subscription. New regions default to USD $4.99. Shown once Play returns it |
+| `starter_boost_6h` | Non-consumable | ACTIVE | $0.99 | 12 SEK | +6h Full Boost | Legacy, restore only, never on the shelf |
+| `boost_12h` | Consumable | ACTIVE | $1.49 | 18 SEK | +12h Full Boost | Legacy, restore only. Play still lists $1.49 (see the 2026-09-12 note below) |
+| `day_boost_24h` | Consumable | ACTIVE | $2.99 | 36 SEK | +24h Full Boost | Legacy, restore only |
+| `perm_scroll_atk` (and gold/xp/move/loot/haste/rest) | Non-consumable | not in Play | — | — | Forever that SCROLLS effect | Coupon `FOREVERSCROLLS` only; on the shelf only if Play ever lists the id |
+| `perm_scrolls_all` | Non-consumable | not in Play | — | — | All seven forever scrolls | Same as above |
+| `vip_pass` | Non-consumable | not in Play | — | — | 5 tickets a day, lantern gold, Welcome Back ×3, free CAMP levels and rerolls | Hidden behind Remote Config `vip_pass_listed` (off, not in the template) and a Play product |
 
 Boost duration still caps at **24h** remaining (`AdBoost.maxStackMs`), same as tickets.
 
-**In-game (not SHOP tabs):** GEAR → BAG expands with gold or Cinders; ESSENCE → PETS uses essence hatch, Cinder eggs, errands, and Bigger Shipment. Hub **★ on SHOP** for 24h after first boss highlights **Prospector's Bundle** (`starter_boost_6h`) then **Delver's Kit** (`supporter_qol`) when the window is open.
+**In-game (not SHOP tabs):** GEAR → BAG expands with gold or Cinders; ESSENCE → PETS uses essence hatch, Cinder eggs, errands, and Bigger Shipment. Hub **★ on SHOP** for 24h after first boss (`ShopHubOffer`) highlights **Ad-free**, then **Delver's Kit** (`supporter_qol`) once Ad-free is owned or Play does not list it. The restore-only Prospector's Bundle (`starter_boost_6h`) is no longer featured.
 
-**New SKUs need Play Console create + Activate** before live prices show. Console has the five 2026-09-10 SKUs plus `long_away` (**activated 2026-10-05**, purchase option `long-away`, $4.99, legacy-compatible). This build always shows five chargeable SHOP rows: `ad_free`, `long_away`, `supporter_qol`, `cinder_pouch`, `season_pass_premium`. Each says **Unavailable** until Play returns a price for that id. Hour packs stay restore-only and off the shelf. The eight `perm_scroll_*` ids stay in the catalog for coupons (`FOREVERSCROLLS`) and appear only when Play lists that id. Sideload does not grant a pack; Play has to acknowledge the purchase. Restore applies non-consumables once. A finished consumable is not granted again. An unconsumed one is granted once per purchase id, then consumed.
+**New SKUs need a Play create + Activate** before live prices show. This build always shows `ad_free`, `long_away`, and `supporter_qol` (a row says **Unavailable** until Play returns a price). `cinder_pouch` and `season_pass_premium` join the shelf once Play returns them; both are ACTIVE since 2026-11-29. Hour packs stay restore-only and off the shelf. The eight `perm_scroll_*` ids stay in the catalog for coupons (`FOREVERSCROLLS`) and appear only when Play lists that id. Sideload does not grant a pack; Play has to acknowledge the purchase. Restore applies non-consumables once. A finished consumable is not granted again. An unconsumed one is granted once per purchase id, then consumed.
 
-### Activate `cinder_pouch` + `season_pass_premium` (owner, Console)
+### `cinder_pouch` + `season_pass_premium` (done 2026-11-29)
 
-1. **Monetize → Products → In-app products** (or one-time products per type):
-   - `cinder_pouch` — **Consumable** · purchase option id `cinder-pouch` · suggested tier **$1.99** (adjust to taste) · title **Cinder pouch** · description matches SHOP: *8 Cinders. First buy pays ×2 (16 total).*
-   - `season_pass_premium` — **Non-consumable** · purchase option id `season-pass-premium` · suggested **$4.99** · title **Season pass premium** · description: *+50% essence and +5 Cinders on each month-pass claim. Free track unchanged.*
-2. **Activate** each purchase option (same as the 2026-09-10 five-pack).
-3. Play-installed smoke: open SHOP → prices replace Unavailable → buy/restore once on a license tester account.
-4. Update **Operator status** in `docs/PLAY_STORE.md` when both show active.
+- Created with `monetization.onetimeproducts` (regions version `2026/01`), purchase options `cinder-pouch` and `season-pass-premium`, then activated. Owner set the pricing rule (*"Skapa och bestäm ett vettigt pris själv"*) and approved US $4.99 for the season pass.
+- `cinder_pouch`: 25 SEK / US $1.99, consumable. `season_pass_premium`: 59 SEK / US $4.99, non-consumable; the default for new regions is USD $4.99.
+- Still open: a Play-installed smoke on a license tester (prices replace Unavailable, one buy and one restore). That is a step in [RELEASE_1.15.0_CHECKLIST.md](RELEASE_1.15.0_CHECKLIST.md).
 
 ## Relation to existing systems
 
 | Surface | Currency | Role |
 |---------|----------|------|
 | Hub SCROLLS | Ad Ticket (from ad / playtest / ad-free daily) | Free path to the same buffs |
-| Bottom SHOP | Real money | Ad-free / Long Away / Supporter. Forever SCROLLS only after Play lists them |
+| Bottom SHOP | Real money | Ad-free / Long Away / Supporter, plus Cinder pouch and Season pass premium once Play returns them. Forever SCROLLS only if Play ever lists them |
 | GOLD | Gold | Forge tracks + market |
 | ESSENCE → BLESSING | Essence | AL-gated lasting prestige buys |
 
@@ -92,9 +94,11 @@ Boost duration still caps at **24h** remaining (`AdBoost.maxStackMs`), same as t
    show local currency (e.g. SEK). Until Play returns a price, the row says
    Unavailable.
 6. Data safety / Privacy already mention IAP — keep Console form honest.
-7. **Price change (2026-09-12):** set `boost_12h` default to **$1.99** (was $1.49)
-   so `day_boost_24h` is actually cheaper per hour. Phone SHOP shows Play’s
-   localized price. Until Console catches up, the row says Unavailable.
+7. **Price change (2026-09-12):** the plan was to set `boost_12h` to **$1.99**
+   (was $1.49) so `day_boost_24h` is cheaper per hour. The Play read of
+   **2026-11-29** still shows **$1.49 / 18 SEK**. The pack is restore-only and
+   never on the shelf, so nobody can buy it new; changing it is the owner's
+   call.
 
 App code path: `ShopStore` → `ShopBilling.applyPurchase` → toast + save.
 SHOP UI: **BUY** / **OWNED** + **RESTORE PURCHASES**.

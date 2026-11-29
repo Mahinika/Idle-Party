@@ -97,7 +97,7 @@ class ChangelogRelease {
 /// Patch notes catalog. A version bump edits this file and pubspec.yaml.
 abstract final class ChangelogCatalog {
   /// Current build's changelog version. Keep in sync with pubspec version.
-  static const String currentVersion = '1.14.0';
+  static const String currentVersion = '1.15.0';
 
   /// Last three player-facing versions. Dev-only bullets stay in [releases].
   static List<ChangelogRelease> get playerNotes {
@@ -122,6 +122,38 @@ abstract final class ChangelogCatalog {
   static const List<ChangelogRelease> releases = <ChangelogRelease>[
     ChangelogRelease(
       version: currentVersion,
+      date: 'Nov 29, 2026',
+      summary:
+          'Your party fights on its own. Tap ENTER DUNGEON from town. Town is home.',
+      added: <String>[
+        '61 new abilities: every hero spec now has 11, each with its own spell look in the fight.',
+      ],
+      changed: <String>[
+        'Combat text sits beside the fight: your party on the left, enemies on the right. Damage your party takes is red with a minus sign.',
+        'Melee heroes stand in a short arc around the target, and ranged heroes keep their distance.',
+        'A WISP watch pays at least 2 hours of gold. Welcome Back triples your loot when you watch. Ad-free pays the same without a video.',
+        'Apex max rank follows Ascend: rank 3 through AL4, then one more rank every 5 Ascend levels, up to rank 7 at AL20. CRAFT shows when the next rank opens.',
+        'A boss kill pauses the fight for a moment and throws sparks over the drop. Minimal VFX and fast speeds skip the pause.',
+        'The town square is calmer: soft lawn, shrubs, buildings, and townsfolk at hero size.',
+        'The town GUILD now carries a QUESTS sign, and the forge reads CRAFT. The daily chest is still at the VAULT.',
+        'Clearer words across the title screen, town, FORGE, CRAFT, SHOP, and Welcome Back.',
+        'PATH still runs Sandy through Mothveil (Tidehold, Ashen Vault, Hollow Grove, Stormwake, Rimeglass, Blightfen, Brassvault).',
+        'At party Lv100, MENU → CRAFT still runs a monthly Craft Trial.',
+        'Race still locks after New Game START.',
+        'KEY waits until every active hero is Lv100.',
+        'Ranked GR packs still scale with rank only. TRAIN under the fight does not buff monsters.',
+        'Ascend still says Rebuild your bag. At AL 20, BLESSING still has optional REBORN.',
+      ],
+      fixed: <String>[
+        'A save from a newer version stays on the phone and in the cloud, and asks you to update the app.',
+        'A second tap while an ad is open no longer pays twice, and an old ad reloads before it plays.',
+        'The ad privacy form is no longer cut off on a slow start.',
+        'Leaving the app saves your current gold and essence first.',
+        'Many fight, wipe, and menu fixes from the November audits.',
+      ],
+    ),
+    ChangelogRelease(
+      version: '1.14.0',
       date: 'Nov 21, 2026',
       summary:
           'Your party fights on its own. Tap ENTER DUNGEON from town. Town is home.',
