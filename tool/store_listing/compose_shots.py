@@ -29,12 +29,17 @@ OUT = ROOT / "tool" / "store_listing" / "out"
 # Shots 1–3 are the new-save Sandy minute. 4–8 are the AL3 showcase hub.
 # Captions stay in the top band (CAPTION_H / 1920 ≈ 11%, under Play's 20%).
 SHOTS = [
-    ("01_combat_a.png", "Your party fights on its own", 0.45),
-    ("02_combat_b.png", "They keep fighting while you are away", 0.48),
-    ("03_hub_today.png", "One clear goal when you return", 0.22),
-    ("04_gear.png", "Build and equip your party", 0.08),
-    ("05_party.png", "Shield, healer, damage", 0.28),
-    ("06_path.png", "Explore the World Path", 0.32),
+    # 1.15: shots 1–3 keep the whole HUD and chase panel (0.10 drops only
+    # the status bar); a lower crop cut the panel title in half.
+    ("01_combat_a.png", "Your party fights on its own", 0.10),
+    ("02_combat_b.png", "They keep fighting while you are away", 0.10),
+    ("03_hub_today.png", "One clear goal when you return", 0.10),
+    # 1.15 sheets open at y≈270 on a 2340 frame. 0.43 starts the crop at
+    # the sheet's top edge and keeps its main button above the nav bar.
+    # No top fade there: it would blur the sheet title into the band.
+    ("04_gear.png", "Build and equip your party", 0.43, False),
+    ("05_party.png", "Shield, healer, damage", 0.43, False),
+    ("06_path.png", "Explore the World Path", 0.43, False),
     ("07_return.png", "Come back to loot", 0.18),
     ("08_ascend.png", "Ascend. Your party stays.", 0.32),
 ]
@@ -71,7 +76,9 @@ def font(size: int):
     return ImageFont.load_default()
 
 
-def compose(src: Path, caption: str, dest: Path, bias_y: float) -> None:
+def compose(
+    src: Path, caption: str, dest: Path, bias_y: float, fade_top: bool = True
+) -> None:
     base = Image.open(src)
     play_h = H - CAPTION_H
     play = fit_cover(base, W, play_h, bias_y=bias_y)
@@ -82,8 +89,9 @@ def compose(src: Path, caption: str, dest: Path, bias_y: float) -> None:
     # Soft shadow under caption so the join doesn't look hard-cut.
     shadow = Image.new("RGB", (W, 28), BG)
     canvas.paste(shadow, (0, CAPTION_H))
-    fade = play.crop((0, 0, W, 36)).filter(ImageFilter.GaussianBlur(6))
-    canvas.paste(fade, (0, CAPTION_H))
+    if fade_top:
+        fade = play.crop((0, 0, W, 36)).filter(ImageFilter.GaussianBlur(6))
+        canvas.paste(fade, (0, CAPTION_H))
 
     draw = ImageDraw.Draw(canvas)
     draw.rectangle((0, 0, W, CAPTION_H), fill=CAPTION_BG)
@@ -129,13 +137,14 @@ def compose(src: Path, caption: str, dest: Path, bias_y: float) -> None:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     meta = []
-    for i, (name, caption, bias) in enumerate(SHOTS, start=1):
+    for i, (name, caption, bias, *rest) in enumerate(SHOTS, start=1):
+        fade_top = rest[0] if rest else True
         src = RAW / name
         if not src.exists():
             print("skip missing", src)
             continue
         dest = OUT / f"{i:02d}_{src.stem}.png"
-        compose(src, caption, dest, bias)
+        compose(src, caption, dest, bias, fade_top)
         meta.append({"file": dest.name, "caption": caption, "bias_y": bias})
     (OUT / "manifest.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     print("done", len(meta), "shots")

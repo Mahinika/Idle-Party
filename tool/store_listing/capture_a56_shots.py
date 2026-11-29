@@ -130,10 +130,27 @@ def tap_node(xml: str, label: str) -> bool:
 
 
 def dismiss(xml: str) -> bool:
-    for label in ("SKIP", "CONTINUE", "GOT IT", "NOT NOW", "MAYBE LATER", "SKIP ALL TIPS"):
+    labels = ("SKIP", "CONTINUE", "GOT IT", "NOT NOW", "MAYBE LATER", "SKIP ALL TIPS")
+    if not any(f'"{label}"' in xml for label in labels):
+        return False
+    # Cards slide in. Read the bounds again once they have settled, or the
+    # tap lands on the button above (the Play Games card's SIGN IN).
+    time.sleep(1.0)
+    xml = screen_text() or xml
+    for label in labels:
         if tap_node(xml, label):
             return True
     return False
+
+
+def on_hub(xml: str) -> bool:
+    """Town hub with its action card (1.15 bar: HEROES · ESSENCE · FIGHT · MAP · SHOP)."""
+    return (
+        ("ENTER DUNGEON" in xml or "GEAR" in xml or "Next job" in xml)
+        and "CHOOSE SAVE" not in xml
+        and "Return to town?" not in xml
+        and "Back up your save?" not in xml
+    )
 
 
 def wait_any(labels: tuple[str, ...], timeout: float = 40) -> str:
@@ -200,7 +217,7 @@ def open_played_slot(timeout: float = 35) -> None:
             continue
         if "Welcome back" in xml or 'text="NICE"' in xml or 'content-desc="NICE"' in xml:
             return
-        if ("GEAR" in xml or "Next job" in xml) and "CHOOSE SAVE" not in xml:
+        if on_hub(xml):
             return
         if "CHOOSE SAVE" in xml:
             if tap_save_one(xml):
@@ -224,31 +241,13 @@ def shoot_first_minute() -> None:
     screencap("01_combat_a.png")
     time.sleep(3.0)
     screencap("02_combat_b.png")
-    xml = screen_text()
-    if not tap_node(xml, "LEAVE"):
-        raise SystemExit("LEAVE not on the fight")
-    xml = wait_any(("RETURN",), timeout=12)
-    if not xml or not tap_node(screen_text() or xml, "RETURN"):
-        raise SystemExit("RETURN not on the leave confirm")
-    time.sleep(1.2)
-    # A new version opens Patch Notes over the hub. The listing shot is TODAY.
-    # The button reads GOT IT; semantics often say Dismiss.
-    for _ in range(6):
-        xml = screen_text()
-        if xml and "PATCH NOTES" not in xml and "ENTER DUNGEON" in xml:
-            break
-        if (
-            tap_low(xml, "GOT IT")
-            or tap_exact(xml, "GOT IT")
-            or tap_exact(xml, "Dismiss")
-        ):
-            time.sleep(1.2)
-            continue
-        time.sleep(0.5)
+    # Shot 3 is the chase line on the same fight. Stay in the cave: no
+    # LEAVE, no hub, no ENTER DUNGEON in the lead.
+    time.sleep(4.0)
     screencap("03_hub_today.png")
 
 
-def showcase_for_shoot(bosses: int) -> Path:
+def showcase_for_shoot(bosses: int, stay_in_town: bool = False) -> Path:
     """Hub save that survives a second phone load without moving the clock.
 
     showcase_stable.json was already passed through stateFromJson, so opening
@@ -267,6 +266,11 @@ def showcase_for_shoot(bosses: int) -> Path:
     if isinstance(depth, dict):
         depth["pendingHeroReveals"] = []
         data["metaDepth"] = depth
+    if stay_in_town:
+        # Away time on the hub walks into the last cave by default, and a
+        # live fight is never calm enough for Welcome Back (its summary
+        # expires after 14 s). Stay in town so the card opens on the hub.
+        data["autoCaveOnLeave"] = False
     dest = LISTING / "preview" / "_showcase_shoot.json"
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
@@ -285,23 +289,38 @@ def shoot_showcase() -> None:
     inject(showcase_for_shoot(0), ahead_minutes=30)
     open_played_slot()
     time.sleep(1.0)
-    adb("shell", "input", "tap", "112", "2257", check=False)
-    print("tap GEAR")
-    time.sleep(1.4)
+    # HEROES opens the gear sheet (GEAR · BAG · MERGE · ROSTER tabs).
+    xml = screen_text()
+    if not tap_exact(xml, "HEROES"):
+        adb("shell", "input", "tap", "108", "2202", check=False)
+        print("tap HEROES fallback")
+    time.sleep(1.6)
     screencap("04_gear.png")
-    # Party list is the ROSTER tab on that sheet.
-    adb("shell", "input", "tap", "496", "400", check=False)
-    print("tap ROSTER")
-    time.sleep(1.0)
+    xml = screen_text()
+    if not tap_exact(xml, "ROSTER"):
+        adb("shell", "input", "tap", "896", "505", check=False)
+        print("tap ROSTER fallback")
+    time.sleep(1.2)
     screencap("05_party.png")
     adb("shell", "input", "keyevent", "4", check=False)
-    time.sleep(0.9)
+    time.sleep(1.2)
+    # World Path is the MAP tab (PATH · ENDGAME).
+    xml = screen_text()
+    if not tap_exact(xml, "MAP"):
+        adb("shell", "input", "tap", "756", "2202", check=False)
+        print("tap MAP fallback")
+    time.sleep(2.0)
     screencap("06_path.png")
+    adb("shell", "input", "keyevent", "4", check=False)
+    time.sleep(1.0)
 
     print("inject showcase welcome-back")
-    inject(showcase_for_shoot(4), ahead_minutes=-180)
-    open_played_slot()
-    time.sleep(0.8)
+    inject(showcase_for_shoot(4, stay_in_town=True), ahead_minutes=-180)
+    # Three hours of offline replay keeps "Loading" up for a while.
+    xml = wait_any(("WELCOME BACK", "Welcome back"), timeout=120)
+    if not xml:
+        raise SystemExit("Welcome Back never opened")
+    time.sleep(1.2)
     screencap("07_return.png")
 
     # Welcome Back's main button is ENTER DUNGEON, so dismissing it walks
@@ -312,10 +331,11 @@ def shoot_showcase() -> None:
     open_played_slot()
     time.sleep(0.8)
     xml = screen_text()
-    if not tap_exact(xml, "ASCEND"):
-        adb("shell", "input", "tap", "540", "1888", check=False)
+    # 1.15 reads "ASCEND. Ascend 4/4" on the hub card.
+    if not (tap_exact(xml, "ASCEND") or tap_exact(xml, "ASCEND.")):
+        adb("shell", "input", "tap", "799", "1860", check=False)
         print("tap ASCEND fallback")
-        time.sleep(1.0)
+    time.sleep(1.4)
     screencap("08_ascend.png")
 
 

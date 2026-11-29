@@ -242,6 +242,21 @@ Capture on the A56 (the phone is the product; web is only the fallback):
 `capture_first_minute.py` remains when no emulator is running. It is not
 the default.
 
+1.15 notes (2026-11-29 shoot):
+
+- Shoot the sideload build, not the Play package: set
+  `IDLE_PARTY_PKG=com.idleparty.app.test`. That build is not debuggable, so
+  the scripts write its prefs as root. Run `adb root` on the
+  `google_apis` `Samsung_A56` AVD first (Play Store images cannot do this).
+- Boot that AVD with `-gpu angle_indirect`. With `-gpu host` (and on the
+  no-GPU smoke AVDs) Impeller paints a flat beige (`#B3A69C`) over the town
+  and the HUD.
+- Shot 7: `capture_a56_shots.py` turns off `autoCaveOnLeave` in the injected
+  save. Otherwise three hours away walk into the cave, and Welcome Back
+  never opens in a live fight.
+- Preview: `capture_preview_beats.py crawl fight return` records the Sandy
+  crawl (boss kill, no LEAVE), the AL3 cave, and Welcome Back.
+
 Console paste of those files is a **separate** owner box.
 
 ### Feature graphic note

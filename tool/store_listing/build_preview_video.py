@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build Idle Party Play Store preview videos (16:9 + 9:16).
 
-Shot list from docs/TRAILER.md. Portrait crawl uses owned bed_warm.ogg.
+Shot list from docs/TRAILER.md. Music is the in-game boss track
+boss_fairy.ogg (CC0), cut so its drop lands on the boss kill.
 Requires ffmpeg on PATH (or FFMPEG_BIN). Captions are burned with Pillow
 (Windows-safe) before ffmpeg assemble.
 
@@ -23,19 +24,24 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parents[2]
 LISTING = Path(__file__).resolve().parent
 OUT = LISTING / "preview"
-# Owned Sandy bed (tool/audio_synth). Not hub.ogg — that file is CC0
-# "Heavenly Loop" and can pick up a Content ID claim.
-MUSIC = ROOT / "assets" / "custom" / "audio" / "music" / "bed_warm.ogg"
+# In-game boss track: "Fairy Boss Battles" by MintoDog, CC0
+# (https://opengameart.org/content/fairy-boss-battles, 185 BPM). It already
+# ships in the APK (assets/custom/audio/ATTRIBUTION.md). The calm owned
+# bed_warm.ogg was too quiet for a promo. Not hub.ogg ("Heavenly Loop").
+MUSIC = ROOT / "assets" / "custom" / "audio" / "music" / "boss_fairy.ogg"
+# The track breaks down at 10.37 s and drops back in at 15.57 s. The Earth
+# Kraken dies at ~14.35 s of the film (beat 3), so start the track 1.22 s in
+# and the drop hits the kill. Re-measure both if the crawl beats change.
+MUSIC_START = 1.22
+MUSIC_LUFS = -14.0
 
-# One Sandy crawl. duration, gameplay, fallback still, caption, trim start.
-# Trim starts match crawl_story() in capture_preview_beats.py.
-# Play: real fight in the first 10s, muted autoplay, ~80% the first hour.
-# Endgame hunts stay out of the first 20 seconds.
-# In-points are from the 12-tile retake. The return-to-hub card is at 13.0s,
-# the map is clear by 13.6s, and "Loading floor" is on screen at 15.15s.
-# The crossfade is 0.2s, so the hub clip must end before that black frame.
-# The re-enter paints the paper doll until about 26s. The title starts once
-# the level-up text has cleared and the party is readable.
+# 1.15 preview (2026-11-29). duration, gameplay, fallback still, caption,
+# trim start. The first 20 s are the new-save Sandy crawl: first fight, the
+# floor 2 boss (Earth Kraken) and its kill, recorded by
+# `capture_preview_beats.py crawl` (no LEAVE in the lead). Then the AL3 cave
+# for the new abilities and side-gutter combat text (`... fight`), then
+# Welcome Back (`... return`). The crawl walks back to town at ~25 s, so the
+# end card trims before that. Endgame hunts stay out of the first 20 seconds.
 BEATS: list[tuple[float, str | None, str, str, float]] = [
     (
         8.0,
@@ -45,32 +51,46 @@ BEATS: list[tuple[float, str | None, str, str, float]] = [
         0.2,
     ),
     (
-        3.6,
+        5.0,
         "preview/gameplay_crawl_raw.mp4",
         "marketing/03_party_fights_1080x1920.png",
-        "",
+        "Bosses fall. Loot drops.",
         8.2,
     ),
     (
-        1.8,
-        "preview/gameplay_crawl_raw.mp4",
-        "marketing/03_party_fights_1080x1920.png",
-        "Leave. They keep going.",
-        12.4,
-    ),
-    (
-        6.8,
+        3.4,
         "preview/gameplay_crawl_raw.mp4",
         "marketing/03_party_fights_1080x1920.png",
         "",
-        21.8,
+        13.4,
     ),
     (
-        3.2,
+        5.0,
+        "preview/gameplay_fight_raw.mp4",
+        "marketing/03_party_fights_1080x1920.png",
+        "61 new abilities",
+        1.5,
+    ),
+    (
+        4.0,
+        "preview/gameplay_fight_raw.mp4",
+        "marketing/03_party_fights_1080x1920.png",
+        "",
+        7.0,
+    ),
+    (
+        4.0,
+        "preview/gameplay_return_raw.mp4",
+        "marketing/03_party_fights_1080x1920.png",
+        "Come back to loot",
+        0.6,
+    ),
+    (
+        3.0,
         "preview/gameplay_crawl_raw.mp4",
         "marketing/03_party_fights_1080x1920.png",
         "Idle Party",
-        28.6,
+        19.8,
     ),
 ]
 
@@ -353,22 +373,34 @@ def concat_xfade(
 def mux_audio(
     ffmpeg: str, video: Path, music: Path, dest: Path, total: float
 ) -> None:
-    fade_out_start = max(0.0, total - 1.5)
-    # loudnorm replaces the old 0.28 duck so YouTube does not leave the
-    # clip quieter than other store pages. Fades stay 1.2s in / 1.5s out.
+    fade_out_start = max(0.0, total - 2.0)
+    fades = (
+        f"atrim=0:{total:.3f},asetpts=PTS-STARTPTS,"
+        f"afade=t=in:st=0:d=0.8,afade=t=out:st={fade_out_start:.2f}:d=2.0"
+    )
+    src = ["-ss", f"{MUSIC_START:.3f}", "-stream_loop", "-1", "-i", str(music)]
+    # Two-pass loudnorm to MUSIC_LUFS (YouTube and store pages play at about
+    # -14 LUFS), true peak -1 dBTP.
+    probe = subprocess.run(
+        [ffmpeg, "-hide_banner", *src, "-t", f"{total:.3f}", "-af",
+         f"{fades},loudnorm=I={MUSIC_LUFS}:TP=-1:LRA=11:print_format=json",
+         "-f", "null", "-"],
+        check=True, capture_output=True, text=True,
+    ).stderr
+    stats = json.loads(probe[probe.rindex("{"):probe.rindex("}") + 1])
     af = (
-        f"afade=t=in:st=0:d=1.2,afade=t=out:st={fade_out_start:.2f}:d=1.5,"
-        f"loudnorm=I=-16:TP=-1.5:LRA=11"
+        f"{fades},loudnorm=I={MUSIC_LUFS}:TP=-1:LRA=11"
+        f":measured_I={stats['input_i']}:measured_TP={stats['input_tp']}"
+        f":measured_LRA={stats['input_lra']}"
+        f":measured_thresh={stats['input_thresh']}"
+        f":offset={stats['target_offset']}:linear=true,aresample=48000"
     )
     cmd = [
         ffmpeg,
         "-y",
         "-i",
         str(video),
-        "-stream_loop",
-        "-1",
-        "-i",
-        str(music),
+        *src,
         "-filter_complex",
         f"[1:a]{af}[a]",
         "-map",
@@ -380,7 +412,7 @@ def mux_audio(
         "-c:a",
         "aac",
         "-b:a",
-        "160k",
+        "192k",
         "-shortest",
         "-movflags",
         "+faststart",
