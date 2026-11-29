@@ -1130,15 +1130,7 @@ class _TownBuildingArtState extends State<_TownBuildingArt> {
       filterQuality: FilterQuality.none,
     );
     final badgeKey = widget.badgeKey;
-    final painted = widget.dimmed
-        ? ColorFiltered(
-            colorFilter: const ColorFilter.mode(
-              GameTheme.buyGreyText,
-              BlendMode.saturation,
-            ),
-            child: Opacity(opacity: 0.62, child: image),
-          )
-        : image;
+    final painted = widget.dimmed ? townLockedDim(image) : image;
     if (badgeKey == null) return painted;
     return LayoutBuilder(
       builder: (context, box) {
@@ -1468,3 +1460,24 @@ class TownPreview extends StatelessWidget {
     );
   }
 }
+
+/// Locked building art on the square: grey, a little darker, at 62% opacity.
+///
+/// A colour matrix works per pixel and keeps alpha, so the clear padding
+/// around the art stays clear. The old `ColorFilter.mode(buyGreyText,
+/// BlendMode.saturation)` used the filter colour as the source: on clear
+/// pixels it painted flat `#B3A69C`, which flooded the whole town and HUD.
+@visibleForTesting
+const ColorFilter townLockedDimFilter = ColorFilter.matrix(<double>[
+  0.1913, 0.6437, 0.0650, 0, 0, //
+  0.1913, 0.6437, 0.0650, 0, 0, //
+  0.1913, 0.6437, 0.0650, 0, 0, //
+  0, 0, 0, 1, 0, //
+]);
+
+/// Wraps building art in the locked look. Clear pixels stay clear.
+@visibleForTesting
+Widget townLockedDim(Widget art) => ColorFiltered(
+      colorFilter: townLockedDimFilter,
+      child: Opacity(opacity: 0.62, child: art),
+    );

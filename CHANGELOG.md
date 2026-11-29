@@ -10,6 +10,8 @@ checks that this file changed.
 
 - Store listing: 1.15.0 shoot tooling (capture scripts target the sideload test package via `IDLE_PARTY_PKG`, 1.15 nav and crops, Welcome Back stays in town, crawl without LEAVE, new fight/return clips and preview beats; preview music is now the in-game CC0 boss track `boss_fairy.ogg`, cut so the drop hits the boss kill, at −14 LUFS) and the listing-assets freshness dates in `docs/PLAY_STORE.md`. Tooling and docs only; no app change.
 
+- Town: locked buildings (the INN on every fresh save) no longer flood the town and HUD with flat beige `#B3A69C`. The dim now uses a greyscale colour matrix that keeps alpha, so only the art itself greys out. Regression test `test/town_locked_dim_test.dart`; the ten town goldens are regenerated because the old ones had the beige baked in.
+
 ## [1.15.0] — prepared 2026-11-29 (not on Play yet)
 
 - Release prep for 1.15.0 (253): version bump, in-game patch notes, Play What's New (en-US, sv-SE), `docs/RELEASE_1.15.0_CHECKLIST.md`, and a docs sync (Play status and IAP prices, privacy policy ad placements and consent wording, README, store listing proposal, analytics catalog, Play skill).
