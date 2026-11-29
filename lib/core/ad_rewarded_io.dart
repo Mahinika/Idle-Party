@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'ad_config.dart';
+import 'ad_load_timeout.dart';
 import 'crash_report.dart';
 import 'ad_rewarded.dart';
 import 'app_analytics.dart';
@@ -223,18 +224,24 @@ Future<void> _requestConsent({required bool askConsent}) async {
 }
 
 void _wireRewardedPaidEvent(RewardedAd ad, {String? placement}) {
-  ad.onPaidEvent = (Ad view, double valueMicros, PrecisionType precision, String currencyCode) {
-    final value = valueMicros / 1000000.0;
-    unawaited(
-      AppAnalytics.adImpression(
-        adFormat: 'rewarded',
-        adUnitName: AdConfig.rewardedUnitId,
-        value: value,
-        currency: currencyCode,
-        placement: placement,
-      ),
-    );
-  };
+  ad.onPaidEvent =
+      (
+        Ad view,
+        double valueMicros,
+        PrecisionType precision,
+        String currencyCode,
+      ) {
+        final value = valueMicros / 1000000.0;
+        unawaited(
+          AppAnalytics.adImpression(
+            adFormat: 'rewarded',
+            adUnitName: AdConfig.rewardedUnitId,
+            value: value,
+            currency: currencyCode,
+            placement: placement,
+          ),
+        );
+      };
 }
 
 Future<void> _preload({String? placement}) async {
@@ -252,6 +259,7 @@ Future<RewardedAd?> _loadAd({
 }) async {
   final loaded = Completer<RewardedAd?>();
   var reported = false;
+  var timedOut = false;
   void report(String reason) {
     if (reported || placement == null) return;
     reported = true;
@@ -264,20 +272,21 @@ Future<RewardedAd?> _loadAd({
     rewardedAdLoadCallback: RewardedAdLoadCallback(
       onAdLoaded: (ad) {
         unawaited(
-          AppAnalytics.adFill(
-            placement: placement ?? 'preload',
-            filled: true,
-          ),
+          AppAnalytics.adFill(placement: placement ?? 'preload', filled: true),
         );
-        if (!loaded.isCompleted) loaded.complete(ad);
+        settleTimedLoad<RewardedAd>(
+          timedOut: timedOut,
+          value: ad,
+          deliver: (ready) {
+            if (!loaded.isCompleted) loaded.complete(ready);
+          },
+          discard: (late) => late.dispose(),
+        );
       },
       onAdFailedToLoad: (error) {
         debugPrint('rewarded ad load failed: $error');
         unawaited(
-          AppAnalytics.adFill(
-            placement: placement ?? 'preload',
-            filled: false,
-          ),
+          AppAnalytics.adFill(placement: placement ?? 'preload', filled: false),
         );
         report(failReason);
         if (!loaded.isCompleted) loaded.complete(null);
@@ -287,6 +296,7 @@ Future<RewardedAd?> _loadAd({
   return loaded.future.timeout(
     const Duration(seconds: 20),
     onTimeout: () {
+      timedOut = true;
       debugPrint('rewarded ad load timed out');
       report('timeout');
       return null;
