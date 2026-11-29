@@ -48,8 +48,12 @@ fallback, not the default.
   player is already standing in. No hub, no ENTER DUNGEON, no Gauntlet,
   Greater Rift, Hell's Gate, or KEY in that lead.
 - Captions stay in the top band, under 20% of the frame.
-- Video music is owned `assets/custom/audio/music/bed_warm.ogg`. Never
-  `hub.ogg` (that file is CC0 and can draw a Content ID claim).
+- Video music is the in-game boss track
+  `assets/custom/audio/music/boss_fairy.ogg` (CC0, MintoDog). The builder
+  sets `MUSIC_START` so the drop lands on the boss kill and normalizes to
+  −14 LUFS. Re-measure `MUSIC_START` if the crawl beats move. Never
+  `hub.ogg`. If YouTube flags a Content ID claim, dispute it with the
+  OpenGameArt link or fall back to owned `bed_warm.ogg`.
 - The builder exits if the crawl recording or the music file is missing.
   Do not ship a silent film or a still-card stand-in.
 - Portrait 1080×1920 fills the frame. Keep the 16:9 file as the reserve if

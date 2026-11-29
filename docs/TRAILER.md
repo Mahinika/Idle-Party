@@ -70,9 +70,17 @@ One cave. Gauntlet, Greater Rift, and Hell's Gate stay in the long
 description, not in the first 20 seconds. A new player does not see them
 until the whole party is level 100.
 
-Music: owned Sandy bed `assets/custom/audio/music/bed_warm.ogg` (synth from
-`tool/audio_synth`). Do **not** use `hub.ogg` here — that file is the CC0
-track “Heavenly Loop”, not owned, and a Content ID claim can force ads on.
+Music (since 1.15.0): the in-game boss track
+`assets/custom/audio/music/boss_fairy.ogg`, “Fairy Boss Battles” by MintoDog,
+CC0 (https://opengameart.org/content/fairy-boss-battles, 185 BPM). The owner
+asked for epic music; the owned beds (`bed_warm.ogg`, `boss.ogg`) are calm
+drones. The builder starts the track at `MUSIC_START` so its drop (15.57 s
+into the track) lands on the Earth Kraken kill (~14.35 s into the film), fades
+0.8 s in / 2.0 s out, and runs a two-pass loudnorm to −14 LUFS, −1 dBTP.
+CC0 means no attribution and no fee, but nobody can promise a CC0 track never
+draws a Content ID claim. If YouTube shows one, dispute it with the OGA link
+or fall back to `bed_warm.ogg`. Still do **not** use `hub.ogg` (“Heavenly
+Loop”).
 No voice-over. The clip must still make sense muted. End on the title over
 the cave — no “Download now”.
 
@@ -85,7 +93,7 @@ py -3 tool/store_listing/build_preview_video.py
 # → tool/store_listing/preview/idle_party_preview_9x16.mp4  (24s, store page)
 ```
 
-Music: owned `assets/custom/audio/music/bed_warm.ogg`. The portrait film is
+Music: `assets/custom/audio/music/boss_fairy.ogg` (CC0, see above). The portrait film is
 one Sandy crawl, `preview/gameplay_crawl_raw.mp4`. The builder stops if that
 clip or the music file is missing. Raw clips and preview MP4s are gitignored
 — regenerate locally before Console upload.
@@ -148,7 +156,7 @@ Do not put a store CTA on the Play listing trailer.
 | First frame | Live combat (party centered) | Hook: *Your party fights even while you're away* |
 | Picture | 16:9 listing + 9:16 phone-in-frame | intro + three zones + outro, 1080×1920 |
 | On-screen | Chase / AFK / lockup beats | away hook → build / push / return → *Download free* |
-| Music | owned `bed_warm.ogg` | owned `dungeon.mp3` |
+| Music | CC0 `boss_fairy.ogg` (in-game boss track) | owned `dungeon.mp3` |
 
 ```powershell
 # A56: three showcase combat saves (hell / crystal / mothveil), Dungeon view · Close
