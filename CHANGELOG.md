@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Store listing: 1.15.0 shoot tooling (capture scripts target the sideload test package via `IDLE_PARTY_PKG`, 1.15 nav and crops, Welcome Back stays in town, crawl without LEAVE, new fight/return clips and preview beats) and the listing-assets freshness dates in `docs/PLAY_STORE.md`. Tooling and docs only; no app change.
+
 ## [1.15.0] — prepared 2026-11-29 (not on Play yet)
 
 - Release prep for 1.15.0 (253): version bump, in-game patch notes, Play What's New (en-US, sv-SE), `docs/RELEASE_1.15.0_CHECKLIST.md`, and a docs sync (Play status and IAP prices, privacy policy ad placements and consent wording, README, store listing proposal, analytics catalog, Play skill).
