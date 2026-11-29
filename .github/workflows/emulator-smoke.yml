@@ -36,13 +36,19 @@ jobs:
             tag="${{ inputs.tag }}"
           else
             sha="${{ github.event.workflow_run.head_sha }}"
-            tag=$(gh release list --limit 40 \
-              --json tagName,targetCommitish,isPrerelease \
-              | jq -r --arg sha "$sha" '
-                  [.[] | select(.isPrerelease == true and .targetCommitish == $sha) | .tagName]
-                  | map(select(startswith("test-"))) | .[0] // empty')
+            branch="${{ github.event.workflow_run.head_branch }}"
+            # Prefer the triggering test-* tag. `gh release list` has no
+            # --prerelease flag and no targetCommitish JSON field, so SHA
+            # lookup uses the Releases API (target_commitish) instead.
+            if [[ "$branch" == test-* ]]; then
+              tag="$branch"
+            else
+              tag=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" \
+                --jq '.[] | select(.prerelease == true and .draft == false and (.tag_name | startswith("test-"))) | [.tag_name, .target_commitish] | @tsv' \
+                | awk -F'\t' -v sha="$sha" '$2 == sha { print $1; exit }')
+            fi
             if [ -z "$tag" ]; then
-              echo "No test-* prerelease for workflow SHA $sha." >&2
+              echo "No test-* prerelease for workflow SHA $sha (branch $branch)." >&2
               exit 1
             fi
           fi
