@@ -239,10 +239,12 @@ abstract final class AdBoost {
   /// Hub also gates with [MenuTabs.showScrolls] (first boss / Ascend) so
   /// day-one chrome stays quiet. The row sits under the cave button — see
   /// [HubScreen].
+  /// SCROLLS entry on the hub. F2P always sees it so they can watch or
+  /// buy tickets. Ad-free / VIP is quiet only when the daily claim is
+  /// already taken and there is no active buff or leftover ticket.
   static bool showHubFab(MetaDepthState md, {DateTime? now}) {
     if (anyBuffActive(md) || md.adTickets > 0) return true;
     if (md.hasVipPerks) return canClaimAdFreeDaily(md, now: now);
-    if (ScrollWell.canClaimFree(md, now: now)) return true;
     return true;
   }
 

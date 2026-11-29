@@ -187,6 +187,26 @@ void main() {
         AdBoost.showHubFab(adFreeQuiet, now: DateTime.utc(2026, 8, 21)),
         isFalse,
       );
+
+      // F2P still sees SCROLLS after the free well claim is used up.
+      final f2pWellDone = state.metaDepth.copyWith(
+        scrollWellUtcDay: AdBoost.utcDayKey(DateTime.utc(2026, 8, 21)),
+        scrollWellBonusClaims: 3,
+        adTickets: 0,
+      );
+      expect(
+        AdBoost.showHubFab(f2pWellDone, now: DateTime.utc(2026, 8, 21)),
+        isTrue,
+      );
+
+      final adFreeCanClaim = state.metaDepth.copyWith(
+        adFree: true,
+        adFreeDailyClaimUtc: '',
+      );
+      expect(
+        AdBoost.showHubFab(adFreeCanClaim, now: DateTime.utc(2026, 8, 21)),
+        isTrue,
+      );
     },
   );
 
