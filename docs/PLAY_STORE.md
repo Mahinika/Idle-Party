@@ -9,16 +9,17 @@ Package id: **`com.idleparty.app`**
 | Primary installs | ✅ Google Play | Store listing live; closed test for early builds |
 | Play Console app | ✅ Exists | `com.idleparty.app` — listing + closed Alpha + production |
 | Closed testing | ⏳ | Last Alpha upload **1.12.133 (163)** (2026-09-10). Production **187** was not mirrored to Alpha this round. |
-| Production | ✅ live | **2026-11-11:** **1.13.17 (243)** is `completed` at **100%** for everyone (released 11 Nov 2026). It replaced **1.13.16 (242)** (was at 5%) and **1.13.15 (241)**. |
+| Production | ✅ live | **2026-11-21:** **1.14.0 (252)** is `completed` at **100%** for everyone (tag `v1.14.0`, main `1d17ea25`, sent through the Play Developer API). It replaced **1.13.17 (243)**. **1.13.18** was never uploaded; its fixes shipped in 1.14.0. |
+| Next release | ⏳ prepared, not uploaded | **1.15.0 (253)** from `main`. Checklist: [RELEASE_1.15.0_CHECKLIST.md](RELEASE_1.15.0_CHECKLIST.md). No `v1.15.0` tag and no Play upload until the owner asks in that turn. |
 | CI signing secrets | ✅ set 2026-11-01 | `KEYSTORE_BASE64` + `KEY_PROPERTIES` (`storeFile=../upload-keystore.jks`). Tag `v1.13.6` decoded them and signed `app-release.aab` with the upload cert (CN=Idle Party). `v1.13.2` and earlier GitHub AABs stayed debug-signed. |
 | Privacy URL opens in browser | ✅ | Console: `https://github.com/Mahinika/Idle-Party/blob/main/docs/PRIVACY.md` (fixed 2026-09-08; was wrongly on old `cursor/keystone-habit-b46b` branch). |
 | Data safety form | ⏳ review | Device or other IDs: collected and shared, optional, stored. Purposes **App functionality** (friend invite), **Analytics**, and **Advertising**. In the same review as Production **221** (Publishing overview **2026-09-29**). Matches [PRIVACY.md](PRIVACY.md). |
 | IARC / content rating | ⏳ review | New questionnaire submitted 2026-09-08: fantasy creature violence (often close-up, pixel, no blood), digital goods (SHOP) yes / no loot-boxes / no player trading, no fear/sex/gambling/language/drugs. Ads are **not** in this IARC form — covered by Ads declaration **Yes**. Ratings preview: ESRB 10+ fantasy violence, USK 12, PEGI 3 + IAP. |
 | Play Games Services | ✅ | Published. Saved Games on; App ID `986358854278`; 2026-08 KEY/Gauntlet wired; 2026-09 Greater Rift `CgkIhuXGvNocEAIQAw` and all-time Party Power `CgkIhuXGvNocEAIQBA` published 2026-09-29. OAuth + Android credential + test user. Category Role Playing; icon + feature graphic from `app_icon`. |
-| Store listing copy (EN + 9 locales) | ✅ live | Default locale **en-US** + 9 translations committed **2026-09-25** (`sv-SE`, `es-ES`, `pt-BR`, `de-DE`, `fr-FR`, `ru-RU`, `id`, `ko-KR`, `ja-JP`). In-game UI stays English. |
+| Store listing copy (EN + 10 locales) | ⚠️ live, partly stale | Default **en-US** + `sv-SE`, `es-ES`, `pt-BR`, `de-DE`, `fr-FR`, `ru-RU`, `id`, `ko-KR`, `ja-JP`, `pl-PL`. Short and full descriptions were last rewritten **2026-11-21** (owner OK, same day as 1.14.0). The live text still says SHOP sells *permanent SCROLLS* (not on the shelf), puts ads in the town under SCROLLS, and opens endgame at *party level 100* (it opens when every active hero is Lv100). A corrected en-US and sv-SE text waits for the owner in [STORE_LISTING.md](STORE_LISTING.md). In-game UI stays English. |
 | Store contact email | ✅ | **cognifoxstudio@gmail.com** (Play Butiksinställningar; also in `docs/PRIVACY.md`). Login account may still be Robertjonsson90@gmail.com — that is Console login only, not public. |
-| Screenshots + feature graphic | ✅ submitted | **8** phone shots, the 512 icon, and the feature graphic replaced **2026-10-28** in the same edit as **1.13.5 (231)** (1.13.3 party-line pack). Tablet shot slots cleared on all listing locales in that edit. The public page can lag until Google publishes. |
-| Listing assets freshness | shots 2026-11-03 @ 1.14.0 · video 2026-11-03 @ 1.14.0 · icon 2026-11-03 @ 1.14.0 · feature 2026-11-03 @ 1.14.0 | **Plan @ 1.14.0.** The fight is still the home screen, so the **2026-11-01** Sandy shoot is reused for this release. **Play Console** may still show the **2026-10-28 @ 1.13.5** phone PNGs until the next Console edit. Next shoot stays in Sandy (HEROES · FIGHT). Do not wait for ENTER DUNGEON. Skill `store-listing-shoot`. |
+| Screenshots + feature graphic | ✅ live | **7** en-US phone shots from `play-shots-1140` were uploaded with **1.14.0 (252)** on **2026-11-21**. The 512 icon and feature graphic are still the **2026-10-28** set. Tablet slots stay empty. |
+| Listing assets freshness | shots pending @ 1.15.0 · video pending @ 1.15.0 · icon pending @ 1.15.0 · feature pending @ 1.15.0 | **Plan @ 1.15.0, not done.** Live on Play: 7 phone shots from **2026-11-21 @ 1.14.0**, preview video `cyBlN3HCR48` from **2026-10-04**, icon and feature graphic from **2026-10-28**. The owner handles the 1.15.0 shoot and video outside the release prep, or decides to reuse the 1.14.0 set. Replace each *pending* with the capture date once that is decided. Skill `store-listing-shoot`. |
 | Preview video (YouTube) | ✅ sent | Every listing locale (11, including `pl-PL`) points at public Cognifox `cyBlN3HCR48` (`https://www.youtube.com/watch?v=cyBlN3HCR48`), committed **2026-10-04**. oEmbed works. Ads off, embed on, not for kids. YouTube filed the 9:16 film as a Short. Previous unlisted `UHLG28lHmPs`. `XfKog5CAiUs` stays unused (Play rejected that embed). |
 | Ads declaration | ✅ fixed | Was **No ads** (wrong). Set to **Yes, contains ads** 2026-09-08 (hub POWERUPS / AdMob). In review with Alpha **135**. |
 | Advertising ID | ✅ | Yes + advertising purpose; AD_ID in manifest. Cleared mistaken “disable AD_ID version errors” checkbox 2026-09-08. |
@@ -124,22 +125,33 @@ Notes sent with **1.13.1 (227)** on **2026-10-17**. These lines also cover the u
 • Spire Trophies on the Gauntlet card grant titles and 1 STAR.
 ```
 
-Update release notes when shipping a build that includes Play Billing SHOP buys
-(see `docs/SHOP_MONETIZATION.md`). **IAP SKUs (2026-09-10):** five product
-ids exist in Console and were **activated 2026-09-10** (1 purchase option each).
-**`long_away` activated 2026-10-05** ($4.99, option `long-away`). This tree
-lists Ad-free, Long Away, and Supporter on the SHOP shelf. Hour packs stay
-restore-only. SHOP always lists `cinder_pouch` and `season_pass_premium`
-(Unavailable until Console **Activate** — see `docs/SHOP_MONETIZATION.md`).
-`perm_scroll_*` still appear only when Play returns that id. Smoke on a Play-installed
-build; restart the app so Billing refreshes. A sideload does not grant a buy.
+**IAP products (Play API read 2026-11-29):** eight one-time products are
+**ACTIVE** in **174** regions: `ad_free`, `long_away`, `supporter_qol`,
+`cinder_pouch`, `season_pass_premium`, and the restore-only hour packs
+`starter_boost_6h`, `boost_12h`, `day_boost_24h`. `cinder_pouch` (25 SEK /
+US $1.99, consumable) and `season_pass_premium` (59 SEK / US $4.99,
+non-consumable; new regions default to USD $4.99) were created and activated
+through the API on **2026-11-29** with the owner's OK. Prices per product are
+in [SHOP_MONETIZATION.md](SHOP_MONETIZATION.md). No `perm_scroll_*` product
+exists in Play, so forever scrolls stay off the shelf. On 1.15.0 the SHOP
+always shows Ad-free, Long Away, and Supporter; Cinder pouch and Season pass
+premium show once Play returns them. Smoke on a Play-installed build; restart
+the app so Billing refreshes. A sideload does not grant a buy.
+
+Notes sent with **1.14.0 (252)** on **2026-11-21**: the text that was in
+`.github/play/` at tag `v1.14.0` (role slots, icon HP strip, folded 1.13.18
+fixes).
+
+Notes for **1.15.0 (253)** (prepared, not sent) live in
+`.github/play/whatsnew-en-US` and `.github/play/whatsnew-sv-SE`. Each stays
+under 500 characters.
 
 ### Production AAB upload checklist (agent + owner)
 
 1. Confirm production track unlocked (IARC + ads declarations already submitted).
 2. `flutter build appbundle --release` with the **upload key** (or tag `v*` after CI signing verified). Play App Signing re-signs that AAB. The sideload test app (`com.idleparty.app.test`, `.github/workflows/test-apk-prerelease.yml`) uses a **separate test key** (`TEST_KEYSTORE_BASE64` → `android/test-upload-keystore.jks`). The release job uses `KEYSTORE_BASE64` → `android/upload-keystore.jks`. Cert SHA-256 fingerprints are not stored in the repo; they are not printed here. That release packages native debug symbols (`ndk.debugSymbolLevel FULL`). Do not pass `--obfuscate`. Symbols for 225 cannot be uploaded later.
-3. Upload with the Play Android Publisher API (one edit: images, text, AAB, production track). See `.cursor/skills/play-store-prep/reference.md`. `.github/workflows/play-upload.yml` sends only the tagged release AAB and the en-US / sv-SE notes, production at 5%. Dispatch it only when the owner asks that turn.
-4. Release notes from `docs/STORE_LISTING.md` (COMING LATER / POWER wipe honesty).
+3. Upload with the Play Android Publisher API (one edit: images, text, AAB, production track). See `.cursor/skills/play-store-prep/reference.md`. `.github/workflows/play-upload.yml` sends only the tagged release AAB and the en-US / sv-SE notes, production at 5%. The owner has preferred a 100% rollout (1.14.0 went out at 100% through the API), so pick the rollout with the owner. `workflow_dispatch` with the agent PAT returns 403. Dispatch or upload only when the owner asks that turn.
+4. Release notes from `.github/play/whatsnew-en-US` and `whatsnew-sv-SE` (at most 500 characters each). Fold any version that never reached Play into them.
 5. Update this Operator status table (submitted vs live).
 6. **Do not** upload until the owner played the build and said yes.
 
@@ -197,8 +209,10 @@ Phone product only (`com.idleparty.app`). Config file is in-repo:
 Event names, the consent gate, and Crashlytics are in
 [ANALYTICS.md](ANALYTICS.md). Full event/param catalog:
 [analytics_events.md](analytics_events.md). UMP consent gates Analytics and Crashlytics
-(SETTINGS → AD PRIVACY). Nothing is sent until that check. A decline keeps
-crash reports off; Analytics may still send limited consent-mode pings.
+(SETTINGS → AD PRIVACY). Analytics starts with Consent Mode denied and
+updates after that form. Crashlytics is on from boot, also after a decline,
+and carries no advertising ID. A decline still allows limited consent-mode
+Analytics pings.
 Spark only: do not
 link BigQuery and do not upgrade the project to Blaze for this. Rebuild
 Android after pull.
@@ -210,13 +224,15 @@ DebugView (optional): `adb shell setprop debug.firebase.analytics.app com.idlepa
 
 ### Remote Config (owner)
 
-Same Firebase project. The Android app fetches after the ads consent check. A missing template, a failed fetch, or a number outside the allowed range keeps the shipped game. Gold piles are not keys.
+Same Firebase project. The Android app fetches at boot and again after the consent form closes; the fetch does not wait on ad consent. A missing template, a failed fetch, or a number outside the allowed range keeps the shipped game. Gold piles are not keys.
+
+**Published template (v1, 2026-11-24):** `wisp_daily_cap` **6** and `wisp_interval_sec` **600**. The 1.15.0 code forces the approved **8** and **480** and ignores those two keys, so 1.15.0 players get 8 / 480 either way. The live **1.14.0** build still reads both keys (its shipped default is 6 / 600), so publishing 8 / 480 changes the WISP cadence for 1.14.0 players at once, with the 1.14.0 WISP reward. A template update to 8 / 480 is prepared and **not published**; it waits for the owner's yes at release (checklist step in [RELEASE_1.15.0_CHECKLIST.md](RELEASE_1.15.0_CHECKLIST.md)). The template also has `first_climb_auto_continue`, `first_climb_play_now`, `welcome_back_first_return_short`, and `town_enabled` (all `true`). `vip_pass_listed` and the `live_event_*` keys are not in the template, so the shipped defaults (off) apply.
 
 | Key | Type | Shipped | Allowed |
 |-----|------|---------|---------|
-| `wisp_daily_cap` | Number | 8 | 1–12 |
+| `wisp_daily_cap` | Number | 8 (forced in code) | 1–12 |
 | `wisp_first_delay_sec` | Number | 90 | 15–3600 |
-| `wisp_interval_sec` | Number | 480 | 60–3600 |
+| `wisp_interval_sec` | Number | 480 (forced in code) | 60–3600 |
 | `wisp_visible_sec` | Number | 10 | 5–30 |
 | `shop_featured_id` | String | empty | a SHOP product id, such as `ad_free` |
 

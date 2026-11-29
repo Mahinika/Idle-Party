@@ -6,7 +6,7 @@ Idle Party is a portrait Android idle RPG. Install from Google Play — not from
 
 **[Get it on Google Play](https://play.google.com/store/apps/details?id=com.idleparty.app)** · `com.idleparty.app`
 
-**Live on Play: 1.13.17 (243)** (released 2026-11-11). **Main carries 1.14.0+252** (merged 2026-11-21, PR #112). That ship number lives in `pubspec.yaml` and matches `ChangelogCatalog.currentVersion` in `lib/core/changelog.dart`. 1.14.0 is not on Play yet — no `v*` tag and no Play upload until the owner asks. What’s New in the game is that catalog (`MENU → INFO → PATCH NOTES`).
+**Live on Play: 1.14.0 (252)** (released 2026-11-21 at 100%). **Main carries 1.15.0+253**, prepared for the next Play update (checklist: [docs/RELEASE_1.15.0_CHECKLIST.md](docs/RELEASE_1.15.0_CHECKLIST.md)). That ship number lives in `pubspec.yaml` and matches `ChangelogCatalog.currentVersion` in `lib/core/changelog.dart`. 1.15.0 is not on Play yet — no `v*` tag and no Play upload until the owner asks. What’s New in the game is that catalog (`MENU → INFO → PATCH NOTES`); Play's notes are in `.github/play/`.
 
 <p align="center">
   <img src="tool/art_backups/app_icon.png" alt="Idle Party app icon" width="160" />
@@ -38,11 +38,11 @@ Orientation for contributors: [docs/game-intelligence/PROJECT_ARCHITECTURE.md](d
 - **Fight on the floor.** The party walks the hall, opens gates, and clears chambers. The fight is the live sim, including while the app is closed in a cave.
 - **One party.** A new game starts with 3 heroes. The fourth joins at the first Ascend. A fifth slot unlocks at AL2. Ten classes, 31 specs. Race locks after New Game START.
 - **Fifteen caves.** Sandy Caverns through Mothveil Hollow. The hub map is PATH.
-- **Come back.** The cave keeps fighting while the app is closed. The hub pays gold. Welcome Back shows what the absence earned. An optional watch **doubles** that trip’s gold and essence (2×), not triple — Scroll of Rest is a separate ×3 gold ticket.
+- **Come back.** The cave keeps fighting while the app is closed. The hub pays gold. Welcome Back shows what the absence earned. An optional watch **triples** that trip’s loot (×3, with a floor and a cap). Ad-free pays the same without the video. Scroll of Rest is a separate ×3 gold ticket.
 - **Gear and gold.** HEROES wears budget upgrades (AUTO EQUIP, on by default). TRAIN, CAMP, and MARKET sit under the fight. Town MARKET opens the listings.
 - **Endgame when every active hero is Lv100.** KEY, Gauntlet, Farm Rift, Ranked Greater Rift, and Ashen Crown. Craft Trial is under MENU → CRAFT, not a hub hunt.
 - **Ascend.** Hero levels, open caves, essence, relics, pets, and shop buys stay. Wallet gold, worn drops, and floor progress reset. Cap is AL20.
-- **Optional ads and shop.** Rewarded ads are opt-in. SHOP sells ad-free, Long Away, and Supporter.
+- **Optional ads and shop.** Rewarded ads are opt-in buttons (SCROLLS tickets, WISP gold, Welcome Back, CAMP, quest reroll, wipe revive). SHOP sells Ad-free, Long Away, and Supporter, plus Cinder pouch and Season pass premium once Play lists them.
 
 Tabs on the phone: HEROES, ESSENCE, FIGHT, MAP, and SHOP. MENU is the top button. Early on, only HEROES and FIGHT show; ESSENCE, MAP, and SHOP appear after the first boss. God Hand is a long-press on the fight, or the fist.
 

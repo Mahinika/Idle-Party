@@ -2,13 +2,13 @@
 
 Idle Party is a single-player idle RPG. This document describes how the app handles data and is suitable for Google Play Data safety disclosures.
 
-**Last updated:** 2026-11-01.
+**Last updated:** 2026-11-29.
 
 ## Summary
 
 - **No Idle Party account.** You do not create a username or password with us.
 - **Optional Google Play Games.** You may sign in with Play Games for seasonal leaderboards and cloud save. This is opt-in and not required to play.
-- **Optional rewarded ads.** On the Android app you may choose to watch a short ad (hub **SCROLLS**) for an **Ad Ticket**. You spend tickets on timed scrolls (Scroll of Damage, Scroll of Gold, Scroll of XP, Scroll of Speed, Scroll of Loot, Scroll of Haste, Scroll of Battle, Scroll of Rest). Ads do not play unless you start them. Ad serving uses Google AdMob.
+- **Optional rewarded ads.** On the Android app some buttons offer a short video for a reward: an **Ad Ticket** in **SCROLLS** (spent on timed scrolls such as Scroll of Damage, Gold, XP, Speed, Loot, Haste, Battle, and Rest), lantern (WISP) gold, a Welcome Back ×3, a CAMP level, a quest reroll, a revive or retry after a wipe, and a starter gold pouch on a fresh install. Each one is a button you tap. Ads do not play unless you start them and never interrupt a fight. Ad serving uses Google AdMob.
 - **Tip a friend (optional).** From hub **SCROLLS** you may share a Play Store link that contains a short code stored in your save. If a friend installs from that link and opens the app, or types your code, the Android app may send Google **Firebase** a hashed install id, that code, and the time. You get 10 Ad Tickets on your save. No name, no email, and no record of who you texted or emailed. The message itself is sent by the app you pick (Messages, mail, Discord, and so on).
 - **Analytics and crash reports (Firebase).** On Android builds that include Firebase configuration, the app may send anonymous usage events to **Google Firebase Analytics** (for example: app open, tutorial steps, first dungeon enter, first combat reward, first boss, Welcome Back, SHOP views and purchases, Ascend, session length, party wipe). It may also send crash stack traces to **Firebase Crashlytics**. This helps Cognifox Studio understand what works and what crashes. In the **EU/EEA**, ads follow the Google UMP consent prompt (**SETTINGS → AD PRIVACY**), shown after the first fight and before the first ad request. Analytics starts at boot with Consent Mode denied, then updates after that form. Crash reports are collected even if you decline ads. They do not include an advertising ID. Analytics may still send limited consent-mode pings without an advertising ID so Google can model aggregated measurement. If you accept, or outside regions where that form is required, Analytics events and crash reports are collected. Web playtest and builds without Firebase config do not send analytics or crash reports.
 - **Remote settings (Firebase).** On those same Android builds, the app may fetch a few game settings from **Google Firebase Remote Config** (which SHOP row is highlighted, and feature flags). The fetch uses an installation ID. It does not wait on ad consent and does not include your save or an advertising ID. If Firebase is missing, the game uses the settings shipped in the app. WISP cadence stays on the numbers in the app.
@@ -40,25 +40,25 @@ The app may let you **copy a save to the clipboard** or **paste a save from the 
 
 Aside from normal OS / store behavior (install, updates), optional Play Billing
 when you buy from SHOP, optional Play Games calls when you opt in, optional
-Firebase Analytics and Crashlytics on Android (see below), optional Firebase Remote Config
-on Android after the same consent check (see below), optional friend-invite
-checks on Android (see below), and optional AdMob when you use SCROLLS, Idle
+Firebase Analytics and Crashlytics on Android (see below), Firebase Remote Config
+on Android, which does not wait on ad consent (see below), optional friend-invite
+checks on Android (see below), and optional AdMob when you choose a rewarded ad, Idle
 Party does not require an Idle Party account. Google hosts Firebase. Idle
 Party does not run its own server.
 
 On **Google Play installs** (Android), the app may ask Google Play whether a newer Idle Party is available and show an in-app notice. That check goes to Google, not to an Idle Party server. Sideloaded APKs skip it.
 
-On **Android**, if you tap hub **SCROLLS** and watch an ad, Google AdMob may load an ad over the network. That can include an advertising ID and a consent prompt (EU/EEA). Skipping SCROLLS means those ad calls are not started by you. Web playtest builds do not show real ads.
+On **Android**, when a rewarded-ad button is about to be offered or you tap it, Google AdMob may load an ad over the network. That can include an advertising ID and a consent prompt (EU/EEA). Web playtest builds do not show real ads.
 
 ## Analytics (Firebase Analytics)
 
 On **Android** builds that include Firebase configuration (`google-services.json`):
 
 - Google **Firebase Analytics** may receive **anonymous** app events (device/app identifiers under Google’s policies; not an Idle Party login).
-- The SDK may initialize when the app starts (not only when you open SCROLLS). Nothing is sent until the consent check finishes. If you accept, typical events include: session start, session length, first time the game is playable, the boot and new-game steps, first dungeon enter (including seconds until combat), first combat gold, first boss, Welcome Back (and whether a watch was offered or finished), SHOP opened and a purchase granted, first return on a later UTC day, enter/leave dungeon, Ascend, party wipe, and (if you answer the reminder card) whether away reminders were turned on or off. A new purchase also includes the Play price and currency when Play has listed that pack. Events do **not** include your save file or clipboard backups.
+- The SDK may initialize when the app starts (not only when you open SCROLLS). Nothing is sent until the consent check finishes. If you accept, typical events include: session start, session length, first time the game is playable, the boot and new-game steps, first dungeon enter (including seconds until combat), first combat gold, first boss, Welcome Back (and whether a watch was offered or finished), SHOP opened and a purchase granted, first return on a later UTC day, enter/leave dungeon, Ascend, party wipe, and (if you answer the reminder card) whether away reminders were turned on or off. A new purchase also includes the Play price and currency when Play has listed that pack, and a cancelled or failed purchase is logged with the product id and a short reason. A sample of gold earned and spent (about 1 in 10) is logged by source. User properties record the install day, days since install, and whether Ad-free or Season pass premium is owned. Events do **not** include your save file or clipboard backups.
 - If you decline in the **EU/EEA**, Analytics may still send limited consent-mode pings without an advertising ID so Google can model aggregated measurement. Those pings are not your save.
 - **Firebase Crashlytics** records a crash stack trace and the app version even if you decline ads. It does not send your save, a name, or an advertising ID.
-- In the **EU/EEA**, the Google consent form (UMP) gates analytics and crash reports. You can change or withdraw that consent later in **SETTINGS → AD PRIVACY**.
+- In the **EU/EEA**, the Google consent form (UMP) gates full analytics and ad identifiers. Crash reports are not gated by that form. You can change or withdraw that consent later in **SETTINGS → AD PRIVACY**.
 - Analytics and crash reports are not sent from web playtest builds, Flutter tests, or Android builds that lack Firebase config.
 
 Idle Party does not run its own analytics server; Google hosts Firebase.
@@ -85,8 +85,10 @@ Hub **SCROLLS → TIP A FRIEND** is optional:
 
 ## Optional real-money SHOP (Android / Google Play)
 
-Bottom-tab **SHOP** offers ad-free, Long Away, and a Supporter pack. Forever
-scrolls and a Cinder pouch are not listed until Google Play sells that product.
+Bottom-tab **SHOP** offers Ad-free, Long Away, and a Supporter pack, plus a
+Cinder pouch and Season pass premium (a one-time unlock, not a subscription)
+when Google Play lists them. Forever scrolls are not listed unless Google Play
+sells that product.
 Purchases go through **Google Play Billing**. Google processes the
 payment; Idle Party does not run its own payment server. Purchase ownership for
 one-time packs is stored in your local save (and optional Play Games cloud save
@@ -97,7 +99,7 @@ if you opt in). Sideloaded APKs cannot complete Play Billing buys.
 Hub **SCROLLS** is opt-in:
 
 - You choose when to watch. Combat is never interrupted by an ad.
-- One finished ad grants **1 Ad Ticket**. Spend tickets on Scroll of Damage (+40% ATK 2h), Scroll of Gold (×2 gold 2h), Scroll of XP (+50% party XP 2h), Scroll of Speed (+30% walk 2h), Scroll of Loot (+40% item find 2h), Scroll of Haste (+25% dungeon speed 2h), Scroll of Battle (ATK+gold for 4h / 2 tickets), or Scroll of Rest (next offline gold ×3). Timers stack per buff up to 24h.
+- In **SCROLLS**, one finished ad grants **1 Ad Ticket**. Other buttons pay lantern gold, a Welcome Back ×3, a CAMP level, a quest reroll, a revive or retry after a wipe, or a starter gold pouch on a fresh install. Ad-free skips the video and pays the same reward. Spend tickets on Scroll of Damage (+40% ATK 2h), Scroll of Gold (×2 gold 2h), Scroll of XP (+50% party XP 2h), Scroll of Speed (+30% walk 2h), Scroll of Loot (+40% item find 2h), Scroll of Haste (+25% dungeon speed 2h), Scroll of Battle (ATK+gold for 4h / 2 tickets), or Scroll of Rest (next offline gold ×3). Timers stack per buff up to 24h.
 - Google AdMob serves the ad. Idle Party does not run its own ad server.
 - In the **EU/EEA**, a Google consent form (UMP) appears after the first fight and before the first ad request. The form sets ad consent. Crash reports stay on without an advertising ID. Analytics may still send limited consent-mode pings without an advertising ID.
 - You can change or withdraw that consent later in **SETTINGS → AD PRIVACY** (Android).

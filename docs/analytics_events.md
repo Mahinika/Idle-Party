@@ -119,6 +119,7 @@ Placements: `welcome_back`, `reinstall_pouch`, `wisp_gift`, `powerups`, `camp_ad
 | `notify_opt_in` / `notify_opt_out` | `source`, optional `reason` | Away reminders. |
 | `review_prompt` | `source` | Rating ask. |
 | `remote_tune` | (lantern keys) | Remote Config applied. |
+| `earn_virtual_currency` / `spend_virtual_currency` | `virtual_currency_name` (`gold`), `value`, `source` | Gold wallet grant or spend (`EconomyService.logGoldDelta`). Sampled 1 in 10 to stay under event limits. |
 
 ## Welcome Back buckets
 

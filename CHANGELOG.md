@@ -8,6 +8,10 @@ checks that this file changed.
 
 ## [Unreleased]
 
+## [1.15.0] — prepared 2026-11-29 (not on Play yet)
+
+- Release prep for 1.15.0 (253): version bump, in-game patch notes, Play What's New (en-US, sv-SE), `docs/RELEASE_1.15.0_CHECKLIST.md`, and a docs sync (Play status and IAP prices, privacy policy ad placements and consent wording, README, store listing proposal, analytics catalog, Play skill).
+
 - CI emulator smoke: find the test-* prerelease with the Releases API (and the triggering tag name) instead of `gh release list --prerelease` / `targetCommitish`, which that command does not support.
 
 - Combat text sits in side gutters by who it happens to: party events (damage taken, heals, DODGE/BLOCK/PARRY, buffs) on the left, enemy events (damage taken including CRIT, enemy mitigation, debuffs) on the right. Party damage taken uses a distinct red and a minus sign so it stays readable next to teal heals. Labels rise slowly (0.45 tiles over at least 0.8s), stay above the FARM/PUSH/LEAVE/LIST row, and keep inside the screen edges. Hit merge stays within 0.4s; mid-fight toasts stay under the target strip.
