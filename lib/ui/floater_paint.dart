@@ -119,10 +119,7 @@ Offset floaterLabelAnchor({
   bool pill = false,
 }) {
   if (pill) {
-    return Offset(
-      center.dx - width / 2,
-      center.dy - height / 2 + tile * 0.16,
-    );
+    return Offset(center.dx - width / 2, center.dy - height / 2 + tile * 0.16);
   }
   return speech
       ? Offset(center.dx - width / 2, center.dy - height / 2)
@@ -171,6 +168,18 @@ double gutterLaneYOffset({
   return -(stackIndex + 1) * lineHeight - rise;
 }
 
+/// Pixels a gutter label rises at [age] (0 at spawn, 1 at end of hold).
+@visibleForTesting
+double gutterLaneRise({
+  required double age,
+  required int span,
+  required double tile,
+}) {
+  if (span <= 0) return 0.0;
+  final t = age.clamp(0.0, 1.0);
+  return t * tile * CombatFloaterLayout.gutterLaneRiseTiles;
+}
+
 /// Paints floater labels for one frame. Used by the dungeon painter and by
 /// widget tests that drive a [PictureRecorder] or [CustomPaint] canvas.
 void paintFloaterLabels({
@@ -189,6 +198,7 @@ void paintFloaterLabels({
   VfxQuality vfxQuality = VfxQuality.full,
   double viewWidthTiles = 12,
   double? viewHeightPx,
+  double cameraBottomInset = 0,
 }) {
   final rareLoot = floaters.any((f) => f.priority >= 3);
   final laneFloaters = floaters.any(
@@ -198,7 +208,8 @@ void paintFloaterLabels({
   );
   final showMitigationOnly =
       vfxQuality == VfxQuality.minimal && !showBursts && !showPriorityFloaters;
-  final show = showBursts ||
+  final show =
+      showBursts ||
       showPriorityFloaters ||
       rareLoot ||
       showMitigationOnly ||
@@ -250,8 +261,12 @@ void paintFloaterLabels({
     rightLane.sort((a, b) => a.spawnOrder.compareTo(b.spawnOrder));
 
     final viewWidthPx = viewWidthTiles * tile;
+    final bottomInset = CombatFloaterLayout.gutterLaneBottomInsetPx(
+      tile: tile,
+      cameraBottomInset: cameraBottomInset,
+    );
     final laneBottomPx = viewHeightPx != null
-        ? viewHeightPx - tile * 2.0
+        ? viewHeightPx - bottomInset
         : maxLabelBottom != null
         ? originY + maxLabelBottom * tile - tile * 0.15
         : originY + tile * 10;
@@ -260,12 +275,13 @@ void paintFloaterLabels({
         : minLabelTop != null
         ? originY + minLabelTop * tile + tile * 0.9
         : tile * 1.0;
-    final lineH = tile * 0.34;
+    final lineH = tile * CombatFloaterLayout.gutterLaneLineTiles;
     // Gutter lanes stay in viewport space — they must not scroll with [originX].
     final leftX = tile * 0.12;
     final rightEdge = viewWidthPx - tile * 0.12;
 
-    final pairs = <({TextPainter fill, TextPainter outline, HeldFloater floater})>[];
+    final pairs =
+        <({TextPainter fill, TextPainter outline, HeldFloater floater})>[];
 
     for (final floater in visible) {
       final speech = floater.speech;
@@ -273,12 +289,13 @@ void paintFloaterLabels({
       final alpha = (1 - age).clamp(0.0, 1.0);
       final critScale = floater.isCrit ? 1.12 : 1.0;
       final isPill = floater.placement == CombatFloaterPlacement.unitPill;
-      final pillMaxW = tile *
+      final pillMaxW =
+          tile *
           (CombatFloaterLayout.isMitigationWord(floater.text)
               ? 2.65
               : (CombatFloaterLayout.isAbilityOrStatusName(floater.text)
-                  ? 2.05
-                  : 1.35));
+                    ? 2.05
+                    : 1.35));
       final size =
           tile *
           (speech ? 0.28 : (isPill ? 0.22 : 0.30)) *
@@ -343,9 +360,7 @@ void paintFloaterLabels({
       final speech = floater.speech;
       final age = (visualFrame - floater.born) / floater.span;
       final alpha = (1 - age).clamp(0.0, 1.0);
-      final rise = (1 - floater.span > 0
-              ? age * tile * 0.45
-              : 0.0);
+      final rise = gutterLaneRise(age: age, span: floater.span, tile: tile);
       late Offset anchor;
       if (floater.placement == CombatFloaterPlacement.gutterBeneficial) {
         final idx = leftLane.indexOf(floater);
@@ -354,8 +369,10 @@ void paintFloaterLabels({
           lineHeight: lineH,
           rise: rise,
         );
+        final maxTop = laneBottomPx - tp.height;
+        final cap = maxTop < laneTopPx ? laneTopPx : maxTop;
         anchor = Offset(leftX, laneBottomPx + yOff);
-        anchor = Offset(anchor.dx, anchor.dy.clamp(laneTopPx, laneBottomPx));
+        anchor = Offset(anchor.dx, anchor.dy.clamp(laneTopPx, cap));
       } else if (floater.placement == CombatFloaterPlacement.gutterHostile) {
         final idx = rightLane.indexOf(floater);
         final yOff = gutterLaneYOffset(
@@ -363,10 +380,13 @@ void paintFloaterLabels({
           lineHeight: lineH,
           rise: rise,
         );
+        final maxTop = laneBottomPx - tp.height;
+        final cap = maxTop < laneTopPx ? laneTopPx : maxTop;
         anchor = Offset(rightEdge - tp.width, laneBottomPx + yOff);
-        anchor = Offset(anchor.dx, anchor.dy.clamp(laneTopPx, laneBottomPx));
+        anchor = Offset(anchor.dx, anchor.dy.clamp(laneTopPx, cap));
       } else {
-        final displayY = floaterDisplayY(
+        final displayY =
+            floaterDisplayY(
               y: floater.y,
               speech: speech,
               priority: floater.priority,

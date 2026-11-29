@@ -964,10 +964,12 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
                                 camera: camera,
                                 vfxQuality: widget.director.state.vfxQuality,
                                 visualFrame: widget.director.visualFrame,
-                                combatPaintEpoch: widget.director.combatFrame.value,
+                                combatPaintEpoch:
+                                    widget.director.combatFrame.value,
                                 floorEpoch: epoch,
                                 layer: layer,
                                 presentationCalm: presentationCalm,
+                                cameraBottomInset: widget.cameraBottomInset,
                               );
                               final mapSize = Size(
                                 constraints.maxWidth,

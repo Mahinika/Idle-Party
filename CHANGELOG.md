@@ -8,6 +8,7 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Combat gutter numbers rise slowly (0.45 tiles over at least 0.8s) and sit above the FARM/PUSH/LEAVE/LIST row instead of under those buttons.
 - Combat floaters use left/right gutter lanes for heals and hits, mitigation pills under units, hit merge within 0.4s, mid-fight toasts under the target strip (not on the scrum).
 
 - ROI round 2: Play leaderboard month fallback, seasonal week rotation past 2026-W53, WISP claim timing, shop unknown SKU safety, Firebase single boot, CI push dedupe + release appbundle on PR, sampled virtual-currency analytics, auto-sell single pass, guides dedupe, FTUE integration_test, status in `docs/roi2_status.md`.

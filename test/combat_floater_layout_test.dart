@@ -51,7 +51,11 @@ void main() {
   });
 
   test('mergeLaneText rolls hostile damage', () {
-    final merged = CombatFloaterLayout.mergeLaneText('B 10', 'B 12', hostile: true);
+    final merged = CombatFloaterLayout.mergeLaneText(
+      'B 10',
+      'B 12',
+      hostile: true,
+    );
     expect(merged, 'B 22');
     final crit = CombatFloaterLayout.mergeLaneText(
       'B CRIT 30',
@@ -127,5 +131,37 @@ void main() {
     final a = gutterLaneYOffset(stackIndex: 0, lineHeight: 10, rise: 2);
     final b = gutterLaneYOffset(stackIndex: 1, lineHeight: 10, rise: 2);
     expect(a, greaterThan(b));
+  });
+
+  test('gutter rise is positive mid-life and capped at 0.45 tiles', () {
+    const tile = 30.0;
+    const span = 48;
+    expect(gutterLaneRise(age: 0, span: span, tile: tile), 0);
+    final mid = gutterLaneRise(age: 0.5, span: span, tile: tile);
+    expect(mid, greaterThan(0));
+    expect(
+      mid,
+      closeTo(0.5 * tile * CombatFloaterLayout.gutterLaneRiseTiles, 0.001),
+    );
+    final end = gutterLaneRise(age: 1, span: span, tile: tile);
+    expect(end, closeTo(tile * CombatFloaterLayout.gutterLaneRiseTiles, 0.001));
+    expect(
+      end,
+      lessThanOrEqualTo(tile * CombatFloaterLayout.gutterLaneRiseTiles),
+    );
+    expect(gutterLaneRise(age: 1.4, span: span, tile: tile), end);
+    expect(gutterLaneRise(age: 0.5, span: 0, tile: tile), 0);
+  });
+
+  test('gutter bottom inset sits above the fight action row reserve', () {
+    const tile = 30.0;
+    expect(CombatFloaterLayout.gutterLaneBottomInsetPx(tile: tile), tile * 2.0);
+    const reserve = 56.0; // FightFieldControls.cameraReserve
+    final inset = CombatFloaterLayout.gutterLaneBottomInsetPx(
+      tile: tile,
+      cameraBottomInset: reserve,
+    );
+    expect(inset, reserve + CombatFloaterLayout.gutterHudGapPx);
+    expect(inset, greaterThan(reserve));
   });
 }

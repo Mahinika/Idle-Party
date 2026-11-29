@@ -31,10 +31,36 @@ abstract final class CombatFloaterLayout {
   /// Sentinel [SpatialFloater.x] — right gutter (paint only).
   static const double laneRightX = -901;
 
+  /// Minimum on-screen life for heal/hit gutter numbers (readability).
+  static const double gutterLaneLifeSec = 0.8;
+
+  /// How far a gutter label rises over its life, in tiles.
+  static const double gutterLaneRiseTiles = 0.45;
+
+  /// Vertical step between stacked gutter labels, in tiles.
+  /// Must clear priority-2 / crit glyph height (0.30 × 1.75 × 1.12).
+  static const double gutterLaneLineTiles = 0.70;
+
+  /// Extra pixels above [cameraBottomInset]: FARM/PUSH hint capsule plus
+  /// glyph height so the lowest label sits clear of the action row.
+  static const double gutterHudGapPx = 48;
+
+  /// Pixels reserved at the bottom of the fight view for gutter lanes.
+  static double gutterLaneBottomInsetPx({
+    required double tile,
+    double cameraBottomInset = 0,
+  }) {
+    final reserved = cameraBottomInset > 0
+        ? cameraBottomInset + gutterHudGapPx
+        : tile * 2.0;
+    final floor = tile * 2.0;
+    return reserved < floor ? floor : reserved;
+  }
+
   static String heroInitial(String name) {
     final t = name.trim();
     if (t.isEmpty) return '';
-  return t[0].toUpperCase();
+    return t[0].toUpperCase();
   }
 
   static bool isMitigationWord(String text) {
@@ -169,15 +195,26 @@ abstract final class CombatFloaterLayout {
   }
 
   /// Returns merged hostile/beneficial lane text, or null if not mergeable.
-  static String? mergeLaneText(String existing, String incoming, {required bool hostile}) {
+  static String? mergeLaneText(
+    String existing,
+    String incoming, {
+    required bool hostile,
+  }) {
     if (hostile) {
-      final wasCrit = RegExp(r'^(\w+ )?CRIT ', caseSensitive: false).hasMatch(existing);
-      final incCrit = RegExp(r'^(\w+ )?CRIT ', caseSensitive: false).hasMatch(incoming);
+      final wasCrit = RegExp(
+        r'^(\w+ )?CRIT ',
+        caseSensitive: false,
+      ).hasMatch(existing);
+      final incCrit = RegExp(
+        r'^(\w+ )?CRIT ',
+        caseSensitive: false,
+      ).hasMatch(incoming);
       final existingSum = _sumHostile(existing);
       final incomingSum = _sumHostile(incoming);
       if (existingSum == null || incomingSum == null) return null;
       final sum = existingSum + incomingSum;
-      final initial = _leadingInitial(existing) ?? _leadingInitial(incoming) ?? '';
+      final initial =
+          _leadingInitial(existing) ?? _leadingInitial(incoming) ?? '';
       if (wasCrit || incCrit) {
         return initial.isEmpty ? 'CRIT $sum' : '$initial CRIT $sum';
       }
@@ -186,7 +223,8 @@ abstract final class CombatFloaterLayout {
     final e = _sumHeal(existing);
     final i = _sumHeal(incoming);
     if (e == null || i == null) return null;
-    final initial = _leadingInitial(existing) ?? _leadingInitial(incoming) ?? '';
+    final initial =
+        _leadingInitial(existing) ?? _leadingInitial(incoming) ?? '';
     final body = '+${e + i}';
     return initial.isEmpty ? body : '$initial $body';
   }
@@ -198,7 +236,10 @@ abstract final class CombatFloaterLayout {
 
   static int? _sumHostile(String text) {
     final t = text.trim();
-    final crit = RegExp(r'^(?:\w+ )?CRIT (\d+)$', caseSensitive: false).firstMatch(t);
+    final crit = RegExp(
+      r'^(?:\w+ )?CRIT (\d+)$',
+      caseSensitive: false,
+    ).firstMatch(t);
     if (crit != null) return int.tryParse(crit.group(1)!);
     final bare = RegExp(r'^(?:\w+ )?(\d+)$').firstMatch(t);
     if (bare != null) return int.tryParse(bare.group(1)!);

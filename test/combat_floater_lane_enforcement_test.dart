@@ -48,6 +48,13 @@ void main() {
       isTrue,
       reason: 'numeric heal/hit must not keep world anchor X',
     );
+    expect(
+      world.floaters.every(
+        (f) => f.life >= CombatFloaterLayout.gutterLaneLifeSec,
+      ),
+      isTrue,
+      reason: 'gutter numbers must linger at least 0.8s',
+    );
   });
 
   test('stageFightHitProof places hit in right gutter not on scrum', () async {
@@ -59,18 +66,12 @@ void main() {
       (f) => f.placement == CombatFloaterPlacement.gutterBeneficial,
     );
     expect(heals.length, greaterThanOrEqualTo(2));
-    expect(
-      heals.every((f) => f.x == CombatFloaterLayout.laneLeftX),
-      isTrue,
-    );
+    expect(heals.every((f) => f.x == CombatFloaterLayout.laneLeftX), isTrue);
     final hits = world.floaters.where(
       (f) => f.placement == CombatFloaterPlacement.gutterHostile,
     );
     expect(hits.length, greaterThanOrEqualTo(3));
-    expect(
-      hits.every((f) => f.x == CombatFloaterLayout.laneRightX),
-      isTrue,
-    );
+    expect(hits.every((f) => f.x == CombatFloaterLayout.laneRightX), isTrue);
     final hit18 = world.floaters.where(
       (f) => f.text.contains('18') && !f.text.contains('CRIT'),
     );
@@ -100,10 +101,18 @@ void main() {
       isTreasure: false,
     );
     world.floaters.add(
-      SpatialFloater(x: 8.2, y: 7.5, text: '42', argb: SpatialCombat.floaterDamage),
+      SpatialFloater(
+        x: 8.2,
+        y: 7.5,
+        text: '42',
+        argb: SpatialCombat.floaterDamage,
+      ),
     );
     SpatialCombat.reconcileWorldFloaters(world);
     expect(world.floaters.single.x, CombatFloaterLayout.laneRightX);
-    expect(world.floaters.single.placement, CombatFloaterPlacement.gutterHostile);
+    expect(
+      world.floaters.single.placement,
+      CombatFloaterPlacement.gutterHostile,
+    );
   });
 }

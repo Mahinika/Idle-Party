@@ -1276,7 +1276,8 @@ abstract final class SpatialCombat {
           anchorX,
           anchorY,
         );
-        if (credit != null && placement == CombatFloaterPlacement.gutterBeneficial) {
+        if (credit != null &&
+            placement == CombatFloaterPlacement.gutterBeneficial) {
           f.sourceInitial = CombatFloaterLayout.heroInitial(credit.name);
         }
       }
@@ -1369,6 +1370,10 @@ abstract final class SpatialCombat {
       healArgb: floaterHeal,
       speech: speech,
     );
+    if (placement == CombatFloaterPlacement.gutterBeneficial ||
+        placement == CombatFloaterPlacement.gutterHostile) {
+      life = math.max(life, CombatFloaterLayout.gutterLaneLifeSec);
+    }
     final isCrit =
         placement == CombatFloaterPlacement.gutterHostile &&
         (priority >= 2 || CombatFloaterLayout.isCritText(text));
@@ -1376,8 +1381,8 @@ abstract final class SpatialCombat {
         placement == CombatFloaterPlacement.unitPill &&
         (CombatFloaterLayout.isMitigationWord(text) ||
             CombatFloaterLayout.isAbsorbWord(text));
-    final quality = vfxQuality ??
-        (world.reducedVfx ? VfxQuality.lite : VfxQuality.full);
+    final quality =
+        vfxQuality ?? (world.reducedVfx ? VfxQuality.lite : VfxQuality.full);
     if (!CombatFloaterLayout.visibleAtQuality(
       quality: quality,
       placement: placement,
@@ -1510,15 +1515,19 @@ abstract final class SpatialCombat {
         mergeKey: mergeKey,
         followActorId: followActorId,
         spawnAt: world.combatElapsed,
-        initialLife: placement == CombatFloaterPlacement.unitPill ? pillLife : life,
+        initialLife: placement == CombatFloaterPlacement.unitPill
+            ? pillLife
+            : life,
         isCrit: isCrit,
       ),
     );
     assert(() {
       if (placement == CombatFloaterPlacement.gutterBeneficial ||
           placement == CombatFloaterPlacement.gutterHostile) {
-        assert(wx == CombatFloaterLayout.laneLeftX ||
-            wx == CombatFloaterLayout.laneRightX);
+        assert(
+          wx == CombatFloaterLayout.laneLeftX ||
+              wx == CombatFloaterLayout.laneRightX,
+        );
       }
       return true;
     }());
@@ -1660,11 +1669,7 @@ abstract final class SpatialCombat {
   }
 
   /// Sparks that arc up and fall. Not loot. Drops stay on [GroundLoot].
-  static void spawnBossLootFountain(
-    SpatialWorld world,
-    double x,
-    double y,
-  ) {
+  static void spawnBossLootFountain(SpatialWorld world, double x, double y) {
     const count = 8;
     for (var i = 0; i < count; i++) {
       final ang = -math.pi * 0.5 + (i - (count - 1) / 2) * 0.22;
@@ -3626,7 +3631,9 @@ abstract final class SpatialCombat {
     world.pulseTimer = math.max(0, world.pulseTimer - dt);
     world.guideTimer = math.max(0, world.guideTimer - dt);
     world.reducedVfx = state.reducedVfx;
-    world.combatPace = state.combatPace <= 0 ? 1.0 : state.combatPace.toDouble();
+    world.combatPace = state.combatPace <= 0
+        ? 1.0
+        : state.combatPace.toDouble();
     world.spawnPersistentVfx = state.spawnPersistentVfx;
     _updateChambers(world, reducedVfx: state.reducedVfx, softLock: false);
     _pollBeatCallouts(world);
@@ -4296,26 +4303,26 @@ abstract final class SpatialCombat {
         if (toTarget <= hero.attackRange * 0.97) {
           // On the arc in range — do not queue behind the tank.
         } else {
-        final dx = hero.x - packAnchor.x;
-        final dy = hero.y - packAnchor.y;
-        final fwd = CombatPresence.fightForward(
-          fromX: packAnchor.x,
-          fromY: packAnchor.y,
-          toX: target.x,
-          toY: target.y,
-        );
-        final ahead = dx * fwd.$1 + dy * fwd.$2;
-        if (ahead > CombatPresence.packLeash(hero)) {
-          final march = CombatPresence.idleSlot(
-            hero: hero,
-            anchor: packAnchor,
-            world: world,
-            index: i,
+          final dx = hero.x - packAnchor.x;
+          final dy = hero.y - packAnchor.y;
+          final fwd = CombatPresence.fightForward(
+            fromX: packAnchor.x,
+            fromY: packAnchor.y,
+            toX: target.x,
+            toY: target.y,
           );
-          tx = march.x;
-          ty = march.y;
-          hold = 0.45;
-        }
+          final ahead = dx * fwd.$1 + dy * fwd.$2;
+          if (ahead > CombatPresence.packLeash(hero)) {
+            final march = CombatPresence.idleSlot(
+              hero: hero,
+              anchor: packAnchor,
+              world: world,
+              index: i,
+            );
+            tx = march.x;
+            ty = march.y;
+            hold = 0.45;
+          }
         }
       }
 

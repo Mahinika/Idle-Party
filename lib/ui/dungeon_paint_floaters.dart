@@ -32,6 +32,7 @@ extension _DungeonPaintFloaters on _TileRoomPainter {
       vfxQuality: vfxQuality,
       viewWidthTiles: camera.visibleCols,
       viewHeightPx: size.height,
+      cameraBottomInset: cameraBottomInset,
       inView: _inView,
       minLabelTop: camera.camY,
       maxLabelBottom: camera.camY + camera.visibleRows,

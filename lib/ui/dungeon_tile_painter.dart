@@ -35,6 +35,7 @@ class _TileRoomPainter extends CustomPainter {
     required this.floorEpoch,
     required this.layer,
     this.presentationCalm = false,
+    this.cameraBottomInset = 0,
   });
 
   final SpatialWorld world;
@@ -68,12 +69,12 @@ class _TileRoomPainter extends CustomPainter {
   final int floorEpoch;
   final _DungeonPaintLayer layer;
   final bool presentationCalm;
+  final double cameraBottomInset;
 
   bool get reducedVfx => vfxQuality.reduced;
   bool get showAuras => vfxQuality.showActorAuras;
   bool get showGuide => vfxQuality.showGuideAndPulse;
-  bool get showBursts =>
-      !presentationCalm && vfxQuality.showBurstsAndFloaters;
+  bool get showBursts => !presentationCalm && vfxQuality.showBurstsAndFloaters;
   bool get showPriorityFloaters => vfxQuality.showPriorityFloaters;
   bool get showGround => vfxQuality.showGroundFx;
   bool get showTrails => vfxQuality.showProjectileTrails;
@@ -716,7 +717,6 @@ class _TileRoomPainter extends CustomPainter {
     }
   }
 
-
   bool _isGateDoorCenter(int x, int y) {
     final map = world.map;
     final left = map.at(x - 1, y) == TileKind.gate;
@@ -854,7 +854,8 @@ class _TileRoomPainter extends CustomPainter {
     }
     return visualFrame != oldDelegate.visualFrame ||
         combatPaintEpoch != oldDelegate.combatPaintEpoch ||
-        world.floaters.length != oldDelegate.world.floaters.length;
+        world.floaters.length != oldDelegate.world.floaters.length ||
+        cameraBottomInset != oldDelegate.cameraBottomInset;
   }
 
   bool _sameOpenGates(_TileRoomPainter other) {
