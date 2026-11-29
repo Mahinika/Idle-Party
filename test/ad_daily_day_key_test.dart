@@ -4,7 +4,6 @@ import 'package:idle_party/core/day_clock.dart';
 import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/scroll_well.dart';
 import 'package:idle_party/core/wisp_gift.dart';
-import 'package:idle_party/models/roi2_persist.dart';
 
 void main() {
   tearDown(() {
