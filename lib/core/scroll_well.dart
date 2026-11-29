@@ -1,16 +1,17 @@
 import '../models/meta_depth.dart';
 import 'ad_boost.dart';
 
-/// Daily bonus ladder in hub SCROLLS: 1 free ticket + 2 rewarded steps (UTC).
+/// Daily bonus ladder in hub SCROLLS: 1 free ticket + 2 rewarded steps
+/// (local day via [AdBoost.utcDayKey]).
 abstract final class ScrollWell {
   /// Free claim plus two ad steps.
   static const int bonusSteps = 3;
 
-  /// Extra WATCH ads after the well, per UTC day. Wipe tickets do not count.
+  /// Extra WATCH ads after the well, per local day. Wipe tickets do not count.
   static const int extraAdCap = 8;
 
   static MetaDepthState rollDay(MetaDepthState md, {DateTime? now}) {
-    final day = AdBoost.utcDayKey(now);
+    final day = AdBoost.utcDayKey(now, md.roi2);
     if (md.scrollWellUtcDay == day) return md;
     return md.copyWith(scrollWellUtcDay: day, scrollWellBonusClaims: 0);
   }
@@ -35,7 +36,7 @@ abstract final class ScrollWell {
 
   /// Extra ticket ads already used today. A missing or stale day is 0.
   static int extraAdsToday(MetaDepthState md, {DateTime? now}) {
-    final day = AdBoost.utcDayKey(now);
+    final day = AdBoost.utcDayKey(now, md.roi2);
     if (md.extraTicketAdsUtc != day) return 0;
     return md.extraTicketAdsToday;
   }

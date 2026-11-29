@@ -692,7 +692,7 @@ class GameLogic {
     );
   }
 
-  /// Free CAMP levels from a rewarded ad, per UTC day.
+  /// Free CAMP levels from a rewarded ad, per local day.
   static const int campAdDailyCap = 5;
 
   static int campAdClaimsToday(GameState state, {DateTime? now}) {
@@ -966,7 +966,7 @@ class GameLogic {
     final clock = now ?? DateTime.now().toUtc();
     final md = ScrollWell.rollDay(state.metaDepth, now: clock);
     if (!ScrollWell.canClaimFree(md, now: clock)) return state;
-    final day = AdBoost.utcDayKey(clock);
+    final day = AdBoost.utcDayKey(clock, state.metaDepth.roi2);
     final withTicket = grantAdTicket(state);
     final rolled = ScrollWell.rollDay(withTicket.metaDepth, now: clock);
     return withTicket.copyWith(
@@ -983,7 +983,7 @@ class GameLogic {
     final clock = now ?? DateTime.now().toUtc();
     final md = ScrollWell.rollDay(state.metaDepth, now: clock);
     if (!ScrollWell.canAdvanceWithAd(md, now: clock)) return state;
-    final day = AdBoost.utcDayKey(clock);
+    final day = AdBoost.utcDayKey(clock, state.metaDepth.roi2);
     final nextClaims = (md.scrollWellBonusClaims + 1).clamp(
       0,
       ScrollWell.bonusSteps,
@@ -1010,7 +1010,7 @@ class GameLogic {
     }
     return withTicket.copyWith(
       metaDepth: withTicket.metaDepth.copyWith(
-        extraTicketAdsUtc: AdBoost.utcDayKey(clock),
+        extraTicketAdsUtc: AdBoost.utcDayKey(clock, state.metaDepth.roi2),
         extraTicketAdsToday: used + 1,
       ),
       lastUpdated: DateTime.now(),

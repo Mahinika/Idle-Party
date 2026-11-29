@@ -17,7 +17,7 @@ abstract final class AdBoost {
   /// Tickets granted per finished rewarded ad.
   static const int ticketsPerAd = 1;
 
-  /// Ad-free claims this many tickets once per UTC day.
+  /// Ad-free claims this many tickets once per local day.
   static const int adFreeDailyTickets = 5;
 
   /// Extra attack while Sharp Edge / Full Boost ATK timer is running.
@@ -219,6 +219,12 @@ abstract final class AdBoost {
     ];
   }
 
+  /// Day key for daily ad counters.
+  ///
+  /// Uses [DayClock.effective]: local midnight, plus the ROI2 zone and
+  /// migration hold when [roi] is the save's `roi2`. The method name is
+  /// historical; this is not a UTC calendar day. Persisted field names
+  /// such as `extraTicketAdsUtc` stay unchanged.
   static String utcDayKey([DateTime? now, Roi2Persist? roi]) {
     return DayClock.effective(roi ?? const Roi2Persist(), now ?? DateTime.now());
   }

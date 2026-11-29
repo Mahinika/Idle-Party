@@ -65,8 +65,8 @@ flowchart LR
   (ATK), gold coin, tome (XP), boots (walk), chest (loot), wand (haste),
   campfire (rest). Gray when off, full color + remaining time when on.
 - Tap FAB → bottom sheet with blocks:
-  1. **THE WELL** — 1 free ticket + 2 ad steps per UTC day, then 8 extra WATCH
-     ads per UTC day.
+  1. **THE WELL** — 1 free ticket + 2 ad steps per local day, then 8 extra WATCH
+     ads per local day.
   2. **WISP** — daily lantern cap in the cave (see [wisp_gift.dart](../lib/core/wisp_gift.dart)).
   3. **Spend** — catalog rows (below).
 - After the third finished rewarded watch (SCROLLS, WISP, CAMP, Welcome
@@ -91,8 +91,8 @@ Visibility gates:
 | Knob | Value |
 |------|-------|
 | Tickets per finished ad | **1** |
-| Daily Well (F2P) | **1** free ticket + **2** ad steps per UTC day (`scrollWellBonusClaims` 0→3) |
-| Extra WATCH after Well | **8** per UTC day (same +1 ticket ad). Wipe tickets do not count |
+| Daily Well (F2P) | **1** free ticket + **2** ad steps per local day (`scrollWellBonusClaims` 0→3) |
+| Extra WATCH after Well | **8** per local day (same +1 ticket ad). Wipe tickets do not count |
 | Soft earn cap | Extra WATCH stops at 8/day |
 | Ticket persist | Survives Ascend / REBORN (with other meta) |
 | Max stack per buff | **24h** remaining (same as `AdBoost.maxStackMs`) |
@@ -164,7 +164,7 @@ Keep cheap ladder; retarget grants to **tickets** and/or **same buffs**:
 | `starter_boost_6h` | +**2** tickets **or** +6h Full Boost (prefer **+6h bundle** once for clarity) |
 | `boost_12h` | +12h Full Boost (both timers) |
 | `day_boost_24h` | +24h Full Boost |
-| `ad_free` | Permanent hide WATCH + **+2 tickets** once (welcome) + Brick Inc rule: optional **CLAIM TICKET** without video once every **UTC day** while ad-free (same +1 as WATCH) |
+| `ad_free` | Permanent hide WATCH + **+2 tickets** once (welcome) + Brick Inc rule: optional **CLAIM TICKET** without video once every **local day** while ad-free (same +1 as WATCH) |
 | `supporter_qol` | +4 bag slots + 12h Full Boost (unchanged spirit) |
 
 **Locked rule:** no SHOP SKU grants a stronger combat mult than ticket shop rows.

@@ -683,10 +683,12 @@ class MetaDepthState {
   /// Away Bonus expiry if unclaimed (0 = no expiry while pending).
   final int adOfflineMulExpiresMs;
 
-  /// UTC day key (yyyy-mm-dd) of last ad-free daily ticket claim.
+  /// Local day key (yyyy-mm-dd) of last ad-free daily ticket claim.
+  /// Field name is historical and must not change.
   final String adFreeDailyClaimUtc;
 
-  /// UTC day for [scrollWellBonusClaims] (yyyy-mm-dd).
+  /// Local day key for [scrollWellBonusClaims] (yyyy-mm-dd).
+  /// Field name is historical and must not change.
   final String scrollWellUtcDay;
 
   /// Daily SCROLLS bonus ladder: 0 = none yet, 3 = free + 2 ads done.
@@ -752,22 +754,25 @@ class MetaDepthState {
   /// SCROLLS Ad-free line already shown once. Survives Ascend.
   final bool adFreeNudgeShown;
 
-  /// UTC day key for free CAMP levels from a rewarded ad.
+  /// Local day key for free CAMP levels from a rewarded ad.
+  /// Field name is historical and must not change.
   final String campAdUtc;
 
   /// How many free CAMP levels that day already granted.
   final int campAdClaims;
 
-  /// UTC day for extra SCROLLS ticket ads after the daily well.
+  /// Local day key for extra SCROLLS ticket ads after the daily well.
+  /// Field name is historical and must not change.
   final String extraTicketAdsUtc;
 
-  /// Extra ticket ads watched that UTC day (after the well). Not wipe tickets.
+  /// Extra ticket ads watched that local day (after the well). Not wipe tickets.
   final int extraTicketAdsToday;
 
   /// WISP gift unlocked after first dungeon enter. Survives Ascend.
   final bool wispUnlocked;
 
-  /// UTC day for [wispGiftClaimsToday] (yyyy-mm-dd).
+  /// Local day key for [wispGiftClaimsToday] (yyyy-mm-dd).
+  /// Field name is historical and must not change.
   final String wispGiftUtcDay;
 
   /// WISP taps claimed today (max 6).

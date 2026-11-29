@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../models/dungeon_def.dart';
 import '../models/dungeon_room.dart';
 import '../models/meta_depth.dart';
+import '../models/roi2_persist.dart';
 import 'ad_boost.dart';
 import 'economy_service.dart';
 import 'encounter_factory.dart';
@@ -64,10 +65,11 @@ abstract final class WispGift {
 
   static bool get unlimitedToday => kDebugMode;
 
-  static String utcDayKey([DateTime? now]) => AdBoost.utcDayKey(now);
+  static String utcDayKey([DateTime? now, Roi2Persist? roi]) =>
+      AdBoost.utcDayKey(now, roi);
 
   static MetaDepthState rollDaily(MetaDepthState md, {DateTime? now}) {
-    final day = utcDayKey(now);
+    final day = utcDayKey(now, md.roi2);
     if (md.wispGiftUtcDay == day) return md;
     return md.copyWith(wispGiftUtcDay: day, wispGiftClaimsToday: 0);
   }
@@ -232,7 +234,10 @@ abstract final class WispGift {
     final keep = keepGold(state);
     final watch = watchGold(state);
     md = md.copyWith(
-      wispGiftUtcDay: utcDayKey(DateTime.fromMillisecondsSinceEpoch(now).toUtc()),
+      wispGiftUtcDay: utcDayKey(
+        DateTime.fromMillisecondsSinceEpoch(now).toUtc(),
+        md.roi2,
+      ),
       wispPendingWatchGold: watch,
       wispPendingKeepGold: keep,
       wispBossHold: false,
