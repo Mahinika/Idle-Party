@@ -42,10 +42,13 @@ their own PRs.
       text, or publish the proposed en-US / sv-SE blocks in
       `docs/STORE_LISTING.md` (fixes "permanent SCROLLS", "ads in the town",
       "party level 100"). The other nine locales have the same stale claims.
-- [ ] 4. **Screenshots and preview video** (owner, outside this prep): new
-      1.15.0 shoot, or an explicit "reuse the 1.14.0 set". Then replace the
-      four *pending* entries in the **Listing assets freshness** row of
-      `docs/PLAY_STORE.md` with the capture dates.
+- [ ] 4. **Screenshots and preview video**: the 1.15.0 shoot is done
+      (2026-11-29, 8 phone shots + 9:16 film, 16:9 reserve; icon and feature
+      graphic unchanged). The freshness row in `docs/PLAY_STORE.md` carries
+      the dates. Still open: owner review of the set, the owner's YouTube
+      upload of the 9:16 film (public, ads off, embedding on, no Content ID
+      claim), then the new URL in the Play preview field and the eight shots
+      in the same Play edit as the bundle.
 - [ ] 5. **Data safety check** (owner, Play Console): the form must match
       `docs/PRIVACY.md`. Since the last form update the app also sends
       purchase cancel/fail events, sampled gold earn/spend events, and user

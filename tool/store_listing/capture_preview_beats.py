@@ -13,7 +13,15 @@ import sys
 import time
 from pathlib import Path
 
-from capture_shorts_shots import SERIAL, adb, god_hand_taps, inject
+from capture_shorts_shots import (
+    PKG,
+    SERIAL,
+    adb,
+    god_hand_taps,
+    inject,
+    put_prefs,
+    read_prefs,
+)
 import threading
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,26 +37,13 @@ SHOTS = [
 
 def backup_prefs() -> None:
     # Bytes, not text. A text redirect on Windows rewrites the save as UTF-16.
-    proc = subprocess.run(
-        [
-            "adb",
-            "-s",
-            SERIAL,
-            "exec-out",
-            "run-as",
-            "com.idleparty.app",
-            "cat",
-            "shared_prefs/FlutterSharedPreferences.xml",
-        ],
-        capture_output=True,
-        check=False,
-    )
-    if proc.returncode == 0 and proc.stdout.startswith(b"<?xml"):
-        BACKUP.write_bytes(proc.stdout)
-        print("backed up prefs", len(proc.stdout))
+    raw = read_prefs()
+    if raw:
+        BACKUP.parent.mkdir(parents=True, exist_ok=True)
+        BACKUP.write_bytes(raw)
+        print("backed up prefs", PKG, len(raw))
     else:
-        err = proc.stderr.decode("utf-8", errors="replace")[:200]
-        print("no prefs backup", proc.returncode, err)
+        print("no prefs backup", PKG)
 
 
 def restore_prefs() -> None:
@@ -56,17 +51,10 @@ def restore_prefs() -> None:
         return
     # Stop the app first. A running session autosaves the injected crawl
     # over the file we just put back.
-    adb("shell", "am", "force-stop", "com.idleparty.app", check=False)
+    adb("shell", "am", "force-stop", PKG, check=False)
     adb("push", str(BACKUP), "/data/local/tmp/showcase_prefs.xml")
-    adb(
-        "shell",
-        "run-as",
-        "com.idleparty.app",
-        "cp",
-        "/data/local/tmp/showcase_prefs.xml",
-        "shared_prefs/FlutterSharedPreferences.xml",
-    )
-    print("restored prefs")
+    put_prefs("/data/local/tmp/showcase_prefs.xml")
+    print("restored prefs", PKG)
 
 
 def screen_text() -> str:
@@ -220,7 +208,8 @@ def wait_hub() -> str:
             continue
         last = text
         on_hub = (
-            ("GEAR" in text or "Next job" in text)
+            ("GEAR" in text or "Next job" in text or "ENTER DUNGEON" in text)
+            and "Back up your save?" not in text
             and "CHOOSE SAVE" not in text
             and "CONTINUE" not in text
             and "Return to hub" not in text
@@ -244,44 +233,21 @@ def wait_hub() -> str:
 def settle_rig() -> None:
     """Let the cutout skeleton replace the paper doll, off the recording.
 
-    The fight paints the still doll until the atlas is cut. That takes a
-    few seconds, and a fresh enter pays it again. Sit through both before
-    screenrecord starts, so the clip opens on the real heroes.
+    1.15 has no first-hour LEAVE slot at the old coordinates, and the lead
+    stays in the cave, so this only waits. The doll is gone in ~3 s on the
+    rooted A56 AVD, and the floor 2 boss arrives soon after.
     """
-    time.sleep(9)
-    adb("shell", "input", "tap", "945", "2257", check=False)
-    print("prewarm LEAVE")
-    time.sleep(0.9)
-    adb("shell", "input", "tap", "540", "1460", check=False)
-    print("prewarm RETURN")
-    time.sleep(1.6)
-    adb("shell", "input", "tap", "540", "2060", check=False)
-    print("prewarm ENTER")
-    time.sleep(9)
+    time.sleep(3)
 
 
 def crawl_story() -> None:
-    """One Sandy take: fight, leave, a beat of TODAY, back in the same cave.
+    """One Sandy take: the first fight, the floor 2 boss and its kill.
 
-    Taps are coordinates. The hub dump stays blank while the torch animates,
-    so a label search misses LEAVE and ENTER and the clip never returns.
-    Timings match BEATS in build_preview_video.py.
+    1.15: no LEAVE / TODAY / re-enter in the lead (docs/STORE_LISTING.md).
+    The party fights on its own; nothing is tapped. Timings match BEATS in
+    build_preview_video.py.
     """
-    time.sleep(13.2)
-    # First-hour bar is GEAR / GOLD / MORE / LEAVE. LEAVE is the right slot.
-    adb("shell", "input", "tap", "945", "2257", check=False)
-    print("tap LEAVE")
-    time.sleep(0.9)
-    # RETURN is the gold button on the leave card.
-    adb("shell", "input", "tap", "540", "1460", check=False)
-    print("tap RETURN")
-    time.sleep(1.6)
-    # ENTER DUNGEON on the first-minute hub.
-    adb("shell", "input", "tap", "540", "2060", check=False)
-    print("tap ENTER")
-    # The re-enter paints the doll again for several seconds. Stay long
-    # enough that the skeleton is back before the recording ends.
-    time.sleep(14)
+    time.sleep(1)
 
 
 def capture_one(save_json: Path, dest_mp4: Path) -> None:
@@ -299,7 +265,8 @@ def capture_one(save_json: Path, dest_mp4: Path) -> None:
         daemon=True,
     )
     story.start()
-    limit = "36" if crawl else "8"
+    # 1.15: the new save walks back to town after ~35 s. Stop before that.
+    limit = "30" if crawl else "8"
     print("record", dest_mp4.name, limit + "s")
     subprocess.run(
         [
@@ -324,10 +291,72 @@ def capture_one(save_json: Path, dest_mp4: Path) -> None:
     print("wrote", dest_mp4.name, dest_mp4.stat().st_size)
 
 
+def _record(dest_mp4: Path, seconds: int) -> None:
+    remote = "/sdcard/preview_beat.mp4"
+    adb("shell", "rm", "-f", remote, check=False)
+    print("record", dest_mp4.name, f"{seconds}s")
+    subprocess.run(
+        [
+            "adb", "-s", SERIAL, "shell", "screenrecord",
+            "--size", "1080x2340", "--bit-rate", "20000000",
+            "--time-limit", str(seconds), remote,
+        ],
+        check=True,
+    )
+    dest_mp4.parent.mkdir(parents=True, exist_ok=True)
+    adb("pull", remote, str(dest_mp4))
+    print("wrote", dest_mp4.name, dest_mp4.stat().st_size)
+
+
+def capture_town() -> None:
+    """AL3 showcase hub: the town square with folk walking (1.15 highlight)."""
+    from capture_a56_shots import open_played_slot, showcase_for_shoot
+
+    inject(showcase_for_shoot(0), ahead_minutes=30)
+    open_played_slot()
+    time.sleep(2.0)
+    _record(PREVIEW / "gameplay_town_raw.mp4", 8)
+
+
+def capture_return() -> None:
+    """Welcome Back after three hours away (gold, essence, 3x ad offer)."""
+    from capture_a56_shots import showcase_for_shoot, wait_any
+
+    inject(showcase_for_shoot(4, stay_in_town=True), ahead_minutes=-180)
+    if not wait_any(("WELCOME BACK", "Welcome back"), timeout=120):
+        raise SystemExit("Welcome Back never opened")
+    time.sleep(0.8)
+    _record(PREVIEW / "gameplay_return_raw.mp4", 6)
+
+
+def capture_fight() -> None:
+    """AL3 party in its cave: abilities and side-gutter combat text."""
+    from capture_a56_shots import open_played_slot, showcase_for_shoot, tap_exact
+
+    inject(showcase_for_shoot(0), ahead_minutes=30)
+    open_played_slot()
+    time.sleep(1.0)
+    if not tap_exact(screen_text(), "ENTER DUNGEON"):
+        raise SystemExit("ENTER DUNGEON not on the hub")
+    if not wait_fight():
+        raise SystemExit("showcase cave never reached a fight")
+    time.sleep(4.0)
+    _record(PREVIEW / "gameplay_fight_raw.mp4", 14)
+
+
+EXTRAS = {"town": capture_town, "return": capture_return, "fight": capture_fight}
+
+
 def main() -> int:
     backup_prefs()
     try:
         wanted = {arg.lower() for arg in sys.argv[1:]}
+        for name, fn in EXTRAS.items():
+            if name in wanted:
+                fn()
+                wanted.discard(name)
+        if sys.argv[1:] and not wanted:
+            return 0
         shots = SHOTS
         if wanted:
             shots = [

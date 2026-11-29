@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -14,8 +15,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PREVIEW = Path(__file__).resolve().parent / "preview"
-SERIAL = "emulator-5554"
-PKG = "com.idleparty.app"
+SERIAL = os.environ.get("IDLE_PARTY_SERIAL", "emulator-5554")
+# IDLE_PARTY_PKG=com.idleparty.app.test shoots the sideload test build and
+# leaves the Play package and its save alone. The test build is not
+# debuggable, so its prefs need a rooted google_apis AVD (`adb root`).
+PKG = os.environ.get("IDLE_PARTY_PKG", "com.idleparty.app")
+ACTIVITY = "com.idleparty.app.MainActivity"
+PREFS = "shared_prefs/FlutterSharedPreferences.xml"
 
 
 def adb(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
@@ -50,7 +56,7 @@ def write_prefs(
         "<map>\n"
         f'<string name="flutter.idle_party_save_v2">{escaped}</string>\n'
         f'<string name="flutter.idle_party_save_slot_0">{escaped}</string>\n'
-        '<long name="flutter.idle_party_active_slot" value="1" />\n'
+        '<long name="flutter.idle_party_active_slot" value="0" />\n'
         '<boolean name="flutter.idle_party_slots_ready" value="true" />\n'
         "</map>\n"
     )
@@ -62,16 +68,42 @@ def inject(save_json: Path, ahead_minutes: int = 15) -> None:
     write_prefs(save_json, xml_path, ahead_minutes=ahead_minutes)
     adb("shell", "am", "force-stop", PKG)
     adb("push", str(xml_path), "/data/local/tmp/showcase_prefs.xml")
-    adb(
-        "shell",
-        "run-as",
-        PKG,
-        "cp",
-        "/data/local/tmp/showcase_prefs.xml",
-        "shared_prefs/FlutterSharedPreferences.xml",
-    )
+    put_prefs("/data/local/tmp/showcase_prefs.xml")
     adb("logcat", "-c", check=False)
-    adb("shell", "am", "start", "-n", f"{PKG}/.MainActivity")
+    adb("shell", "am", "start", "-n", f"{PKG}/{ACTIVITY}")
+
+
+def put_prefs(remote: str) -> None:
+    """Copy a pushed prefs file into the app. run-as first, root second."""
+    done = adb("shell", "run-as", PKG, "cp", remote, PREFS, check=False)
+    if done.returncode == 0 and not done.stdout.strip():
+        return
+    data = f"/data/data/{PKG}"
+    script = (
+        f"cp {remote} {data}/{PREFS} && "
+        f"chown $(stat -c %u:%g {data}) {data}/{PREFS} && "
+        f"chmod 660 {data}/{PREFS} && restorecon {data}/{PREFS}"
+    )
+    rooted = adb("shell", script, check=False)
+    if rooted.returncode != 0:
+        raise SystemExit(
+            f"could not write {PKG} prefs (run-as and root both failed): "
+            f"{rooted.stderr.strip()[:200]}"
+        )
+
+
+def read_prefs() -> bytes:
+    """The app's prefs file as bytes. run-as first, root second."""
+    for cmd in (
+        ["exec-out", "run-as", PKG, "cat", PREFS],
+        ["exec-out", "cat", f"/data/data/{PKG}/{PREFS}"],
+    ):
+        proc = subprocess.run(
+            ["adb", "-s", SERIAL, *cmd], capture_output=True, check=False
+        )
+        if proc.returncode == 0 and proc.stdout.startswith(b"<?xml"):
+            return proc.stdout
+    return b""
 
 
 def god_hand_taps() -> None:

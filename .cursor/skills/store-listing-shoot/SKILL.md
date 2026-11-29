@@ -17,15 +17,17 @@ fallback, not the default.
 ## Shoot
 
 1. `flutter test tool/store_listing/export_showcase_save_test.dart`
-2. AVD `Samsung_A56` booted, `com.idleparty.app` on the version in
-   `ChangelogCatalog.currentVersion`.
+2. AVD `Samsung_A56` booted with `-gpu angle_indirect`, `adb root`, and the
+   test APK (`com.idleparty.app.test`) on the version in
+   `ChangelogCatalog.currentVersion`. Set
+   `IDLE_PARTY_PKG=com.idleparty.app.test` so the Play package is never
+   touched.
 3. `py -3 tool/store_listing/capture_a56_shots.py`
    - Shots 1–3: `first_minute_save.json`. A new save is already in Sandy.
      Stay on that fight. The bottom bar reads HEROES and FIGHT. Do not
      tap LEAVE, and do not wait for ENTER DUNGEON or a hub. Shot 3 is
      the chase line on that same fight. The file stays
-     `03_hub_today.png`. `shoot_first_minute` still leaves the cave and
-     looks for ENTER DUNGEON; take that leave out before this shoot.
+     `03_hub_today.png`. `shoot_first_minute` stays in the cave.
    - Shots 4–8: `showcase_save.json` (AL3 hub).
    - Restores the emulator save when it finishes.
 4. `py -3 tool/store_listing/compose_shots.py`
@@ -37,7 +39,7 @@ fallback, not the default.
    The feature graphic must show the whole starter party and the pack,
    above the bottom edge and under the title plate. Reshoot or recrop
    before calling the set done.
-8. `py -3 tool/store_listing/capture_preview_beats.py crawl`
+8. `py -3 tool/store_listing/capture_preview_beats.py crawl fight return`
 9. `py -3 tool/store_listing/build_preview_video.py`
 
 ## What the page is

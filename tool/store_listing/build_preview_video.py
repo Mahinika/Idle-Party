@@ -27,15 +27,13 @@ OUT = LISTING / "preview"
 # "Heavenly Loop" and can pick up a Content ID claim.
 MUSIC = ROOT / "assets" / "custom" / "audio" / "music" / "bed_warm.ogg"
 
-# One Sandy crawl. duration, gameplay, fallback still, caption, trim start.
-# Trim starts match crawl_story() in capture_preview_beats.py.
-# Play: real fight in the first 10s, muted autoplay, ~80% the first hour.
-# Endgame hunts stay out of the first 20 seconds.
-# In-points are from the 12-tile retake. The return-to-hub card is at 13.0s,
-# the map is clear by 13.6s, and "Loading floor" is on screen at 15.15s.
-# The crossfade is 0.2s, so the hub clip must end before that black frame.
-# The re-enter paints the paper doll until about 26s. The title starts once
-# the level-up text has cleared and the party is readable.
+# 1.15 preview (2026-11-29). duration, gameplay, fallback still, caption,
+# trim start. The first 20 s are the new-save Sandy crawl: first fight, the
+# floor 2 boss (Earth Kraken) and its kill, recorded by
+# `capture_preview_beats.py crawl` (no LEAVE in the lead). Then the AL3 cave
+# for the new abilities and side-gutter combat text (`... fight`), then
+# Welcome Back (`... return`). The crawl walks back to town at ~25 s, so the
+# end card trims before that. Endgame hunts stay out of the first 20 seconds.
 BEATS: list[tuple[float, str | None, str, str, float]] = [
     (
         8.0,
@@ -45,32 +43,46 @@ BEATS: list[tuple[float, str | None, str, str, float]] = [
         0.2,
     ),
     (
-        3.6,
+        5.0,
         "preview/gameplay_crawl_raw.mp4",
         "marketing/03_party_fights_1080x1920.png",
-        "",
+        "Bosses fall. Loot drops.",
         8.2,
     ),
     (
-        1.8,
-        "preview/gameplay_crawl_raw.mp4",
-        "marketing/03_party_fights_1080x1920.png",
-        "Leave. They keep going.",
-        12.4,
-    ),
-    (
-        6.8,
+        3.4,
         "preview/gameplay_crawl_raw.mp4",
         "marketing/03_party_fights_1080x1920.png",
         "",
-        21.8,
+        13.4,
     ),
     (
-        3.2,
+        5.0,
+        "preview/gameplay_fight_raw.mp4",
+        "marketing/03_party_fights_1080x1920.png",
+        "61 new abilities",
+        1.5,
+    ),
+    (
+        4.0,
+        "preview/gameplay_fight_raw.mp4",
+        "marketing/03_party_fights_1080x1920.png",
+        "",
+        7.0,
+    ),
+    (
+        4.0,
+        "preview/gameplay_return_raw.mp4",
+        "marketing/03_party_fights_1080x1920.png",
+        "Come back to loot",
+        0.6,
+    ),
+    (
+        3.0,
         "preview/gameplay_crawl_raw.mp4",
         "marketing/03_party_fights_1080x1920.png",
         "Idle Party",
-        28.6,
+        19.8,
     ),
 ]
 
