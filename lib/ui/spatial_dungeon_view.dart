@@ -403,7 +403,9 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
           targetHeight: targetHeight,
         );
       } catch (e, st) {
-        debugPrint('DecodedImageCache soft load failed ($asset): $e\n$st');
+        if (kDebugMode) {
+          debugPrint('DecodedImageCache soft load failed ($asset): $e\n$st');
+        }
         return null;
       }
     }
@@ -875,8 +877,9 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
                                   1.0,
                                 );
                               }
-                              final presentationCalm =
-                                  fightPresentationCalm(context);
+                              final presentationCalm = fightPresentationCalm(
+                                context,
+                              );
                               final frame = widget.director.visualFrame;
                               final advanced = _easeVisualFrame == null
                                   ? 0
@@ -961,9 +964,12 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
                                 camera: camera,
                                 vfxQuality: widget.director.state.vfxQuality,
                                 visualFrame: widget.director.visualFrame,
+                                combatPaintEpoch:
+                                    widget.director.combatFrame.value,
                                 floorEpoch: epoch,
                                 layer: layer,
                                 presentationCalm: presentationCalm,
+                                cameraBottomInset: widget.cameraBottomInset,
                               );
                               final mapSize = Size(
                                 constraints.maxWidth,
@@ -1296,6 +1302,7 @@ class GodHandRing extends StatelessWidget {
                                     formatCombatSeconds(cooldown),
                                     maxLines: 1,
                                     softWrap: false,
+                                    overflow: TextOverflow.ellipsis,
                                     style: GameTheme.hint(color: color),
                                   ),
                           ),

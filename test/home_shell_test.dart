@@ -32,10 +32,10 @@ void main() {
     expect(home.contains('MORE →'), isFalse);
     expect(home.contains('ESSENCE → CAMP'), isFalse);
     expect(home.contains('the hub'), isFalse);
-    expect(home.contains('FORGE under the fight'), isTrue);
+    expect(home.contains('TRAIN under the fight'), isTrue);
     expect(home.contains('HEROES → BAG'), isTrue);
     expect(home.contains('MENU →'), isTrue);
-    expect(home.contains('camp'), isTrue);
+    expect(home.contains('town'), isTrue);
     expect(
       NavCopy.playerText('Hub gold fills for 24 hours.', HomeLayout.home),
       'Camp gold fills for 24 hours.',
@@ -71,6 +71,11 @@ void main() {
       expect(text.contains('ESSENCE → CAMP'), isFalse, reason: topic.id);
       expect(text.contains('the hub'), isFalse, reason: topic.id);
     }
+  });
+
+  test('gold tracks job hint names train and market', () {
+    final router = MenuRouter()..open(MenuRoute.gold);
+    expect(router.jobHint, 'Train this run · Market');
   });
 
   test('home catalog ids are unique', () {
@@ -186,10 +191,18 @@ void main() {
   });
 
   testWidgets('claim chip semantics names daily vault', (tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     var state = GameLogic.enterDungeon(
       GameLogic.createInitialState(now: DateTime(2026, 11, 3)),
-    ).copyWith(homeLayout: HomeLayout.home);
+    ).copyWith(
+      homeLayout: HomeLayout.home,
+      homePanelFull: false,
+    );
     state = state.copyWith(
+      highestFloorCleared: 1,
       metaDepth: state.metaDepth.copyWith(
         dailyVaultClears: GameLogic.dailyVaultClearTarget,
         dailyVaultClaimed: false,
@@ -209,8 +222,10 @@ void main() {
       ),
     );
     await tester.pump();
-    final node = tester.getSemantics(find.bySemanticsLabel(RegExp('Claim the daily')));
-    expect(node.label, contains('daily'));
+    final node = tester.getSemantics(
+      find.bySemanticsLabel(RegExp('Daily vault', caseSensitive: false)),
+    );
+    expect(node.label.toLowerCase(), contains('daily vault'));
     expect(node.label.toLowerCase(), isNot(contains('day ends')));
   });
 

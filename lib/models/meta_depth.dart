@@ -1,3 +1,5 @@
+import 'roi2_persist.dart';
+
 /// KEY / Ranked GR / Farm Rift save bound. Keep in sync with Keystone.maxLevel / GreaterRift.maxTier / Rift.maxTier.
 const int kEndlessLadderBound = 999;
 
@@ -349,10 +351,13 @@ class MetaDepthState {
     this.cinderPouchDoubled = false,
     this.paidSeasonPass = false,
     this.adFree = false,
+    this.roi2 = const Roi2Persist(),
     this.rewardedWatchCount = 0,
     this.adFreeNudgeShown = false,
     this.campAdUtc = '',
     this.campAdClaims = 0,
+    this.extraTicketAdsUtc = '',
+    this.extraTicketAdsToday = 0,
     this.wispUnlocked = false,
     this.wispGiftUtcDay = '',
     this.wispGiftClaimsToday = 0,
@@ -678,10 +683,12 @@ class MetaDepthState {
   /// Away Bonus expiry if unclaimed (0 = no expiry while pending).
   final int adOfflineMulExpiresMs;
 
-  /// UTC day key (yyyy-mm-dd) of last ad-free daily ticket claim.
+  /// Local day key (yyyy-mm-dd) of last ad-free daily ticket claim.
+  /// Field name is historical and must not change.
   final String adFreeDailyClaimUtc;
 
-  /// UTC day for [scrollWellBonusClaims] (yyyy-mm-dd).
+  /// Local day key for [scrollWellBonusClaims] (yyyy-mm-dd).
+  /// Field name is historical and must not change.
   final String scrollWellUtcDay;
 
   /// Daily SCROLLS bonus ladder: 0 = none yet, 3 = free + 2 ads done.
@@ -726,22 +733,46 @@ class MetaDepthState {
   /// Permanent SHOP ad-free purchase. Survives Ascend. Billing grants later.
   final bool adFree;
 
+  /// VIP split, local day clock, and lantern park. Survives Ascend.
+  final Roi2Persist roi2;
+
+  /// Old Ad-free bundle (tickets, auto lantern, Welcome ×3, CAMP, rerolls).
+  ///
+  /// A save that bought Ad-free before the split has [Roi2Persist.vipPass].
+  /// An in-memory Ad-free flag that has not been through the split still
+  /// counts, so existing tests and unsaved grants keep the old perks. A new
+  /// purchase sets [Roi2Persist.vipPerkSplit] and leaves [Roi2Persist.vipPass]
+  /// false.
+  bool get hasVipPerks => roi2.vipPass || (adFree && !roi2.vipPerkSplit);
+
+  /// Skips the ad and pays the same reward a finished watch would.
+  bool get skipsAds => adFree;
+
   /// Finished rewarded watches (SCROLLS, WISP, Welcome Back, wipe). Survives Ascend.
   final int rewardedWatchCount;
 
   /// SCROLLS Ad-free line already shown once. Survives Ascend.
   final bool adFreeNudgeShown;
 
-  /// UTC day key for free CAMP levels from a rewarded ad.
+  /// Local day key for free CAMP levels from a rewarded ad.
+  /// Field name is historical and must not change.
   final String campAdUtc;
 
   /// How many free CAMP levels that day already granted.
   final int campAdClaims;
 
+  /// Local day key for extra SCROLLS ticket ads after the daily well.
+  /// Field name is historical and must not change.
+  final String extraTicketAdsUtc;
+
+  /// Extra ticket ads watched that local day (after the well). Not wipe tickets.
+  final int extraTicketAdsToday;
+
   /// WISP gift unlocked after first dungeon enter. Survives Ascend.
   final bool wispUnlocked;
 
-  /// UTC day for [wispGiftClaimsToday] (yyyy-mm-dd).
+  /// Local day key for [wispGiftClaimsToday] (yyyy-mm-dd).
+  /// Field name is historical and must not change.
   final String wispGiftUtcDay;
 
   /// WISP taps claimed today (max 6).
@@ -1022,10 +1053,13 @@ class MetaDepthState {
     bool? cinderPouchDoubled,
     bool? paidSeasonPass,
     bool? adFree,
+    Roi2Persist? roi2,
     int? rewardedWatchCount,
     bool? adFreeNudgeShown,
     String? campAdUtc,
     int? campAdClaims,
+    String? extraTicketAdsUtc,
+    int? extraTicketAdsToday,
     bool? wispUnlocked,
     String? wispGiftUtcDay,
     int? wispGiftClaimsToday,
@@ -1230,10 +1264,13 @@ class MetaDepthState {
       cinderPouchDoubled: cinderPouchDoubled ?? this.cinderPouchDoubled,
       paidSeasonPass: paidSeasonPass ?? this.paidSeasonPass,
       adFree: adFree ?? this.adFree,
+      roi2: roi2 ?? this.roi2,
       rewardedWatchCount: rewardedWatchCount ?? this.rewardedWatchCount,
       adFreeNudgeShown: adFreeNudgeShown ?? this.adFreeNudgeShown,
       campAdUtc: campAdUtc ?? this.campAdUtc,
       campAdClaims: campAdClaims ?? this.campAdClaims,
+      extraTicketAdsUtc: extraTicketAdsUtc ?? this.extraTicketAdsUtc,
+      extraTicketAdsToday: extraTicketAdsToday ?? this.extraTicketAdsToday,
       wispUnlocked: wispUnlocked ?? this.wispUnlocked,
       wispGiftUtcDay: wispGiftUtcDay ?? this.wispGiftUtcDay,
       wispGiftClaimsToday: wispGiftClaimsToday ?? this.wispGiftClaimsToday,
@@ -1431,10 +1468,13 @@ class MetaDepthState {
     'cinderPouchDoubled': cinderPouchDoubled,
     'paidSeasonPass': paidSeasonPass,
     'adFree': adFree,
+    'roi2': roi2.toJson(),
     'rewardedWatchCount': rewardedWatchCount,
     'adFreeNudgeShown': adFreeNudgeShown,
     'campAdUtc': campAdUtc,
     'campAdClaims': campAdClaims,
+    'extraTicketAdsUtc': extraTicketAdsUtc,
+    'extraTicketAdsToday': extraTicketAdsToday,
     'wispUnlocked': wispUnlocked,
     'wispGiftUtcDay': wispGiftUtcDay,
     'wispGiftClaimsToday': wispGiftClaimsToday,
@@ -1719,11 +1759,18 @@ class MetaDepthState {
       cinderPouchDoubled: (json['cinderPouchDoubled'] as bool?) ?? false,
       paidSeasonPass: (json['paidSeasonPass'] as bool?) ?? false,
       adFree: (json['adFree'] as bool?) ?? false,
+      roi2: Roi2Persist.fromJson(
+        json['roi2'],
+        adFree: (json['adFree'] as bool?) ?? false,
+      ),
       rewardedWatchCount: ((json['rewardedWatchCount'] as num?)?.toInt() ?? 0)
           .clamp(0, 9999),
       adFreeNudgeShown: (json['adFreeNudgeShown'] as bool?) ?? false,
       campAdUtc: json['campAdUtc'] as String? ?? '',
       campAdClaims: ((json['campAdClaims'] as num?)?.toInt() ?? 0).clamp(0, 9),
+      extraTicketAdsUtc: (json['extraTicketAdsUtc'] as String?) ?? '',
+      extraTicketAdsToday:
+          ((json['extraTicketAdsToday'] as num?)?.toInt() ?? 0).clamp(0, 99),
       wispUnlocked: (json['wispUnlocked'] as bool?) ?? false,
       wispGiftUtcDay: (json['wispGiftUtcDay'] as String?) ?? '',
       wispGiftClaimsToday: ((json['wispGiftClaimsToday'] as num?)?.toInt() ?? 0)

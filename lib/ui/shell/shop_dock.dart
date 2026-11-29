@@ -31,7 +31,7 @@ class ShopDock extends StatefulWidget {
 
   /// Store line while Play billing is not connected (polish7 P058).
   static const String needsPlayLine =
-      'The store needs Google Play. Prices show once it connects.';
+      'Waiting for Google Play — packs show prices once it connects.';
 
   /// True for a store line that waits on Play: it gets the one-row banner
   /// with RETRY (audit F026, polish7 P058).
@@ -57,26 +57,42 @@ class ShopDock extends StatefulWidget {
   /// Home sheet: one pick + expand (matches SPLIT forge).
   final bool homeCompact;
 
+  /// One-line SHOP header; names only packs on the live shelf.
+  static String _paidShelfSummary({Set<String>? playListed}) {
+    final names = ShopCatalog.shelf(playListed: playListed)
+        .map((e) => e.name)
+        .toList();
+    if (names.isEmpty) return 'Paid packs below once Play connects.';
+    if (names.length <= 3) return '${names.join(', ')} below once Play connects.';
+    return '${names.take(3).join(', ')}, and more below once Play connects.';
+  }
+
   static String conveniencePolicyLead({
     required bool showEssence,
     HomeLayout layout = HomeLayout.classic,
-  }) => NavCopy.playerText(
-    'SCROLLS tickets live on the hub. This shelf lists Ad-free welcome, '
-        'Long Away, and Delver\'s Kit (Supporter). Cinder pouch and '
-        'Season pass premium appear when Play lists them. Bag and pets are '
-        'not sold here.',
-    layout,
-  );
+    Set<String>? playListed,
+  }) {
+    final scrolls = layout == HomeLayout.home
+        ? 'SCROLLS tickets: fight rail.'
+        : 'SCROLLS tickets live on the hub.';
+    final lead = '$scrolls ${_paidShelfSummary(playListed: playListed)}';
+    return layout == HomeLayout.home ? lead : NavCopy.playerText(lead, layout);
+  }
 
   static String conveniencePolicyBody({
     required bool showEssence,
     HomeLayout layout = HomeLayout.classic,
+    Set<String>? playListed,
   }) {
     final essenceBit = showEssence ? ' Essence is under ESSENCE.' : '';
+    final paid = _paidShelfSummary(playListed: playListed);
+    final scrolls = layout == HomeLayout.home
+        ? 'SCROLLS tickets: fight rail.'
+        : 'Free tickets are SCROLLS on the hub.';
     final raw =
-        'Free tickets are SCROLLS on the hub. '
-        'Ad-free welcome, Long Away, and Delver\'s Kit are here. '
-        'Cinder pouch and Season pass premium join when Play lists them. '
+        '$scrolls $paid '
+        'Bag space and pet errands use gold or Cinders in GEAR'
+        '${showEssence ? ' and ESSENCE' : ''} — not real money. '
         'Gold is under GOLD.$essenceBit';
     return NavCopy.playerText(raw, layout);
   }
@@ -87,10 +103,15 @@ class ShopDock extends StatefulWidget {
     HomeLayout layout = HomeLayout.classic,
   }) {
     final essenceBit = showEssence ? ' Essence is under ESSENCE.' : '';
+    if (layout == HomeLayout.home) {
+      return 'SCROLLS tickets: fight rail. Paid packs list here once Play connects. '
+          'Bag space and pet errands use gold or Cinders in HEROES'
+          '${showEssence ? ' and ESSENCE' : ''} — not real money. '
+          'Gold buys TRAIN, CAMP and MARKET under the fight.$essenceBit';
+    }
     final raw =
         'Free tickets are SCROLLS on the hub. '
-        'Ad-free welcome, Long Away, and Delver\'s Kit are here. '
-        'Cinder pouch and Season pass premium join when Play lists them. '
+        'Paid packs are here once Play is connected. '
         'Bag space and pet errands use gold or Cinders in GEAR'
         '${showEssence ? ' and ESSENCE' : ''} — not real money. '
         'Gold is under GOLD.$essenceBit';
@@ -185,6 +206,7 @@ class _ShopDockState extends State<ShopDock> {
         final hint = ShopDock.conveniencePolicyLead(
           showEssence: MenuTabs.showCamp(state),
           layout: state.homeLayout,
+          playListed: playListed,
         );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -253,6 +275,12 @@ class _ShopDockState extends State<ShopDock> {
               ShopDock.conveniencePolicyBody(
                 showEssence: MenuTabs.showCamp(state),
                 layout: state.homeLayout,
+                playListed: ShopStore.productsReady
+                    ? {
+                        for (final item in ShopCatalog.offered)
+                          if (ShopStore.storeLists(item.id)) item.id,
+                      }
+                    : null,
               ),
               maxLines: 8,
             ),
@@ -405,6 +433,7 @@ class _ShopRow extends StatelessWidget {
   static String? assetFor(ShopCatalogItem item) {
     if (item.permMask == AdBoost.permAll) return UiIcon.star;
     if (item.kind == ShopOfferKind.adFree) return UiIcon.heart;
+    if (item.kind == ShopOfferKind.vipPass) return UiIcon.star;
     if (item.kind == ShopOfferKind.longAway) return UiIcon.campfire;
     if (item.kind == ShopOfferKind.supporterQol) return UiIcon.trophy;
     if (item.kind == ShopOfferKind.boostHours) return UiIcon.flask;
@@ -435,6 +464,7 @@ class _ShopRow extends StatelessWidget {
       ShopOfferKind.boostHours =>
         '+${item.boostHours}h${item.oneTime ? ' · once' : ''}',
       ShopOfferKind.adFree => 'permanent',
+      ShopOfferKind.vipPass => 'not for sale yet',
       ShopOfferKind.longAway => '16h cave · 24h chest · once',
       ShopOfferKind.supporterQol =>
         '+${item.bagSlots} bag · +${item.boostHours}h · once',
@@ -447,6 +477,32 @@ class _ShopRow extends StatelessWidget {
             ? 'permanent · all seven · cheaper than each'
             : '${_permEffect(item.permMask)} · permanent',
     };
+  }
+
+  static void _showPackDetails(
+    BuildContext context,
+    String title,
+    String body,
+  ) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: GameTheme.sheet,
+        title: Text(title, style: GameTheme.section(color: GameTheme.torchHot)),
+        content: SingleChildScrollView(
+          child: Text(body, style: GameTheme.hint(color: GameTheme.parchmentDim)),
+        ),
+        actions: [
+          GameButton(
+            label: 'CLOSE',
+            style: GameButtonStyle.grey,
+            expanded: false,
+            dense: true,
+            onPressed: () => Navigator.of(ctx).pop(),
+          ),
+        ],
+      ),
+    );
   }
 
   static String _permEffect(int mask) => switch (mask) {
@@ -471,9 +527,12 @@ class _ShopRow extends StatelessWidget {
         ? (featuredPrimary ? 'BUY NOW' : 'BUY')
         : 'UNAVAILABLE';
     final cardTitle = titleOverride ?? shortTitle(item);
+    final detailBody = NavCopy.playerText(item.description, layout);
     final semanticsLabel = owned
         ? '$cardTitle · owned'
-        : '$cardTitle · $priceLabel · ${NavCopy.playerText(item.description, layout)}';
+        : '$cardTitle · $priceLabel · $detailBody';
+    final useShelfBullets =
+        !compact && item.shelfBullets.isNotEmpty && !owned;
     return Semantics(
       button: canBuy || owned,
       label: semanticsLabel,
@@ -515,23 +574,44 @@ class _ShopRow extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (useShelfBullets)
+                  GameButton(
+                    label: 'INFO',
+                    style: GameButtonStyle.ghost,
+                    expanded: false,
+                    dense: true,
+                    onPressed: () => _showPackDetails(context, cardTitle, detailBody),
+                  ),
               ],
             ),
             const SizedBox(height: 2),
-            Text(
-              tag(item, cinderPouchDoubled: cinderPouchDoubled),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: GameTheme.hint(color: GameTheme.mossLit),
-            ),
-            if (!compact) ...[
-              const SizedBox(height: 4),
-              // Same hint size as the SHOP intro and tags; the full terms
-              // stay (no line cap) because this is what the player buys.
+            if (useShelfBullets)
+              ...[
+                for (final line in item.shelfBullets)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: Text(
+                      '• $line',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: GameTheme.hint(color: GameTheme.parchmentDim),
+                    ),
+                  ),
+              ]
+            else ...[
               Text(
-                NavCopy.playerText(item.description, layout),
-                style: GameTheme.hint(color: GameTheme.parchmentDim),
+                tag(item, cinderPouchDoubled: cinderPouchDoubled),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: GameTheme.hint(color: GameTheme.mossLit),
               ),
+              if (!compact) ...[
+                const SizedBox(height: 4),
+                Text(
+                  detailBody,
+                  style: GameTheme.hint(color: GameTheme.parchmentDim),
+                ),
+              ],
             ],
             const SizedBox(height: 8),
             if (featuredPrimary && canBuy)

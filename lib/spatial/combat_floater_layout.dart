@@ -1,0 +1,367 @@
+import '../models/vfx_quality.dart';
+
+/// Who a combat event happens to — lanes are split by target, not polarity.
+enum CombatFloaterTarget { party, enemy, unknown }
+
+/// Where a combat floater is painted relative to the fight view.
+enum CombatFloaterPlacement {
+  /// Everything that happens to heroes / the party — left gutter.
+  gutterParty,
+
+  /// Everything that happens to enemies — right gutter.
+  gutterEnemy,
+
+  /// Legacy under-unit pill. New combat text is not placed here.
+  unitPill,
+
+  /// Mid-fight payoff leftover (legacy worlds / banner-stack tests).
+  payoff,
+
+  /// Speech bark leftover (legacy worlds). New barks use a gutter.
+  speech,
+
+  /// Rare room shouts leftover (legacy worlds / banner-stack tests).
+  payoffBanner;
+
+  bool get isGutter =>
+      this == CombatFloaterPlacement.gutterParty ||
+      this == CombatFloaterPlacement.gutterEnemy;
+
+  bool get isLeftGutter => this == CombatFloaterPlacement.gutterParty;
+
+  bool get isRightGutter => this == CombatFloaterPlacement.gutterEnemy;
+}
+
+/// Central classification for [SpatialCombat.spawnFloater].
+abstract final class CombatFloaterLayout {
+  static const double mergeWindowSec = 0.4;
+
+  /// Sentinel [SpatialFloater.x] — left gutter (paint only).
+  static const double laneLeftX = -900;
+
+  /// Sentinel [SpatialFloater.x] — right gutter (paint only).
+  static const double laneRightX = -901;
+
+  /// Minimum on-screen life for heal/hit gutter numbers (readability).
+  static const double gutterLaneLifeSec = 0.8;
+
+  /// How far a gutter label rises over its life, in tiles.
+  static const double gutterLaneRiseTiles = 0.45;
+
+  /// Vertical step between stacked gutter labels, in tiles.
+  /// Must clear priority-2 / crit glyph height (0.30 × 1.75 × 1.12).
+  static const double gutterLaneLineTiles = 0.70;
+
+  /// Extra pixels above [cameraBottomInset]: FARM/PUSH hint capsule plus
+  /// glyph height so the lowest label sits clear of the action row.
+  static const double gutterHudGapPx = 48;
+
+  /// Minimum horizontal inset so gutter glyphs are not clipped at the edge.
+  static const double gutterLaneEdgeInsetPx = 12;
+
+  /// A gutter may use at most this fraction of the view width, so labels
+  /// stay in the margins and out of the scrum.
+  static const double gutterLaneMaxWidthFraction = 0.32;
+
+  /// Tile cap for gutter label width. Tall enough for "B CRIT 42".
+  static const double gutterLaneMaxWidthTiles = 6.0;
+
+  /// Extra pixels between stacked gutter rows, on top of glyph height.
+  static const double gutterLaneRowGapPx = 3;
+
+  /// Pixels reserved at the bottom of the fight view for gutter lanes.
+  static double gutterLaneBottomInsetPx({
+    required double tile,
+    double cameraBottomInset = 0,
+  }) {
+    final reserved = cameraBottomInset > 0
+        ? cameraBottomInset + gutterHudGapPx
+        : tile * 2.0;
+    final floor = tile * 2.0;
+    return reserved < floor ? floor : reserved;
+  }
+
+  static String heroInitial(String name) {
+    final t = name.trim();
+    if (t.isEmpty) return '';
+    return t[0].toUpperCase();
+  }
+
+  static bool isMitigationWord(String text) {
+    switch (text.trim().toUpperCase()) {
+      case 'DODGE':
+      case 'BLOCK':
+      case 'PARRY':
+      case 'MISS':
+      case 'ICE BLOCK':
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  static bool isAbsorbWord(String text) =>
+      text.trim().toUpperCase().startsWith('ABSORB');
+
+  static bool isHostileNumber(String text) {
+    final t = text.trim();
+    if (RegExp(r'^CRIT\b', caseSensitive: false).hasMatch(t)) return true;
+    if (RegExp(r'^\-?\d+$').hasMatch(t)) return true;
+    return false;
+  }
+
+  static bool isBeneficialNumber(String text, int argb, int healArgb) {
+    if (argb != healArgb) return false;
+    final t = text.trim();
+    if (!t.startsWith('+')) return false;
+    final body = t.substring(1);
+    return int.tryParse(body) != null;
+  }
+
+  static bool isPayoffBannerWord(String text) {
+    final t = text.trim().toUpperCase();
+    return t.contains('ELITE DOWN') ||
+        t.contains('LEVEL UP') ||
+        t.contains('BOSS DOWN') ||
+        t.contains('CHEST');
+  }
+
+  static bool isLootPayout(String text, int priority) {
+    if (priority >= 3) return true;
+    if (isPayoffBannerWord(text)) return true;
+    final t = text.trim().toUpperCase();
+    if (t.contains('CHEST') ||
+        t.contains('BOSS DOWN') ||
+        t.contains('LEVEL UP')) {
+      return true;
+    }
+    if (text.contains('+') &&
+        (text.contains('g') || text.contains('XP') || text.contains('xp'))) {
+      return true;
+    }
+    if (RegExp(r'^\+?\d+g$', caseSensitive: false).hasMatch(t.trim())) {
+      return true;
+    }
+    return false;
+  }
+
+  /// Party-side rewards and table events. These go left even when the
+  /// spawn anchor is a corpse or chest tile.
+  static bool isPartyRewardOrEvent(String text, int priority) {
+    if (isLootPayout(text, priority) || isPayoffBannerWord(text)) {
+      return true;
+    }
+    final t = text.trim().toUpperCase();
+    if (t == 'FLASK' ||
+        t == 'TRAP' ||
+        t == 'ALTAR' ||
+        t == 'OPEN' ||
+        t == 'PATH OPENED' ||
+        t.startsWith('BLESSED')) {
+      return true;
+    }
+    return false;
+  }
+
+  /// Lane side: party events and hero-targeted combat go left; enemy-
+  /// targeted combat goes right. Unknown heals default left, unknown
+  /// damage defaults right.
+  static bool onPartyLane({
+    required CombatFloaterTarget target,
+    required String text,
+    required int priority,
+    required int argb,
+    required int healArgb,
+  }) {
+    if (isPartyRewardOrEvent(text, priority)) return true;
+    switch (target) {
+      case CombatFloaterTarget.party:
+        return true;
+      case CombatFloaterTarget.enemy:
+        return false;
+      case CombatFloaterTarget.unknown:
+        return isBeneficialNumber(text, argb, healArgb);
+    }
+  }
+
+  /// Cast / status names (not bare numbers).
+  static bool isAbilityOrStatusName(String text) {
+    final t = text.trim();
+    if (t.length < 3) return false;
+    if (isMitigationWord(t) || isAbsorbWord(t)) return false;
+    if (RegExp(r'^[+\-]?\d').hasMatch(t)) return false;
+    if (RegExp(r'^CRIT\b', caseSensitive: false).hasMatch(t)) return false;
+    if (t.contains('+') &&
+        (t.contains('g') || t.contains('XP') || t.contains('xp'))) {
+      return false;
+    }
+    return RegExp(r'[A-Za-z]{3,}').hasMatch(t);
+  }
+
+  static CombatFloaterPlacement classify({
+    required String text,
+    required int argb,
+    required int priority,
+    required int healArgb,
+    required bool speech,
+    CombatFloaterTarget target = CombatFloaterTarget.unknown,
+  }) {
+    // Combat, barks, loot, and ability names all leave the scrum. The
+    // lane is "who it happens to": party left, enemies right.
+    final party = onPartyLane(
+      target: target,
+      text: text,
+      priority: priority,
+      argb: argb,
+      healArgb: healArgb,
+    );
+    return party
+        ? CombatFloaterPlacement.gutterParty
+        : CombatFloaterPlacement.gutterEnemy;
+  }
+
+  static String formatLaneLabel({
+    required CombatFloaterPlacement placement,
+    required String text,
+    required String sourceInitial,
+    required bool isCrit,
+    bool partyIncoming = false,
+  }) {
+    final raw = text.trim();
+    // Ability names, mitigation words, and loot keep their authored text.
+    if (isPartyRewardOrEvent(raw, 1) ||
+        isMitigationWord(raw) ||
+        isAbsorbWord(raw) ||
+        isAbilityOrStatusName(raw)) {
+      return raw;
+    }
+    final initial = sourceInitial.isEmpty ? '' : '${sourceInitial.trim()} ';
+    if (partyIncoming && isHostileNumber(raw)) {
+      final crit = isCrit || isCritText(raw);
+      var body = raw.replaceFirst(
+        RegExp(r'^CRIT\s*', caseSensitive: false),
+        '',
+      );
+      body = body.trim();
+      if (body.isNotEmpty && !body.startsWith('-') && !body.startsWith('+')) {
+        body = '-$body';
+      }
+      if (crit) {
+        return initial.isEmpty
+            ? 'CRIT $body'
+            : '$initial'
+                  'CRIT $body';
+      }
+      return '$initial$body'.trim();
+    }
+    if (placement.isRightGutter && isCrit) {
+      if (isCritText(raw)) {
+        return '$initial$raw'.trim();
+      }
+      return '$initial'
+          'CRIT $raw';
+    }
+    if (placement.isLeftGutter && raw.startsWith('+')) {
+      return '$initial$raw';
+    }
+    if (placement.isGutter) {
+      return '$initial$raw'.trim();
+    }
+    return '$initial$raw'.trim();
+  }
+
+  /// Returns merged hostile/beneficial lane text, or null if not mergeable.
+  static String? mergeLaneText(
+    String existing,
+    String incoming, {
+    required bool hostile,
+    bool signed = false,
+  }) {
+    if (hostile) {
+      final wasCrit = RegExp(
+        r'^(\w+ )?CRIT ',
+        caseSensitive: false,
+      ).hasMatch(existing);
+      final incCrit = RegExp(
+        r'^(\w+ )?CRIT ',
+        caseSensitive: false,
+      ).hasMatch(incoming);
+      final existingSum = _sumHostile(existing);
+      final incomingSum = _sumHostile(incoming);
+      if (existingSum == null || incomingSum == null) return null;
+      final sum = existingSum + incomingSum;
+      final initial =
+          _leadingInitial(existing) ?? _leadingInitial(incoming) ?? '';
+      final useSigned =
+          signed || existing.contains('-') || incoming.contains('-');
+      final body = useSigned ? '-$sum' : '$sum';
+      if (wasCrit || incCrit) {
+        return initial.isEmpty ? 'CRIT $body' : '$initial CRIT $body';
+      }
+      return initial.isEmpty ? body : '$initial $body';
+    }
+    final e = _sumHeal(existing);
+    final i = _sumHeal(incoming);
+    if (e == null || i == null) return null;
+    final initial =
+        _leadingInitial(existing) ?? _leadingInitial(incoming) ?? '';
+    final body = '+${e + i}';
+    return initial.isEmpty ? body : '$initial $body';
+  }
+
+  static String? _leadingInitial(String text) {
+    final m = RegExp(r'^([A-Za-z]) ').firstMatch(text.trim());
+    return m?.group(1);
+  }
+
+  static int? _sumHostile(String text) {
+    final t = text.trim();
+    final crit = RegExp(
+      r'^(?:\w+ )?CRIT -?(\d+)$',
+      caseSensitive: false,
+    ).firstMatch(t);
+    if (crit != null) return int.tryParse(crit.group(1)!);
+    final bare = RegExp(r'^(?:\w+ )?-?(\d+)$').firstMatch(t);
+    if (bare != null) return int.tryParse(bare.group(1)!);
+    return int.tryParse(t.replaceFirst('-', ''));
+  }
+
+  static int? _sumHeal(String text) {
+    final t = text.trim();
+    final m = RegExp(r'^(?:\w+ )?\+(\d+)$').firstMatch(t);
+    if (m != null) return int.tryParse(m.group(1)!);
+    if (t.startsWith('+')) return int.tryParse(t.substring(1));
+    return null;
+  }
+
+  static double mergeWindowForPace(double combatPace) =>
+      mergeWindowSec / (combatPace >= 2 ? 2.0 : 1.0);
+
+  /// Whether paint/sim should show this floater at [quality].
+  static bool visibleAtQuality({
+    required VfxQuality quality,
+    required CombatFloaterPlacement placement,
+    required int priority,
+    required bool mitigationPill,
+  }) {
+    if (mitigationPill) return true;
+    if (quality == VfxQuality.full) return true;
+    if (quality == VfxQuality.minimal) {
+      return priority >= 3 ||
+          (placement == CombatFloaterPlacement.unitPill && priority >= 2);
+    }
+    // Lite: no routine gutter ticks; keep crits, party heals/incoming,
+    // mitigation, and banners.
+    return switch (placement) {
+      CombatFloaterPlacement.gutterEnemy => priority >= 2,
+      CombatFloaterPlacement.gutterParty => priority >= 1,
+      CombatFloaterPlacement.unitPill => true,
+      CombatFloaterPlacement.payoffBanner => true,
+      CombatFloaterPlacement.payoff => priority >= 2,
+      CombatFloaterPlacement.speech => true,
+    };
+  }
+
+  static bool isCritText(String text) =>
+      RegExp(r'^CRIT\b', caseSensitive: false).hasMatch(text.trim());
+}

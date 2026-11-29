@@ -1,10 +1,51 @@
+import 'dart:math';
+
 import 'ad_boost.dart';
 import 'game_state.dart';
+import 'gold_income.dart';
 
 /// Opt-in rewarded offers. One button on screen at a time. No auto-play.
 abstract final class AdOffer {
-  /// Welcome Back. Doubles the gold and essence from that absence.
-  static const String welcomeLabel = 'Watch ad: 2× offline loot';
+  /// Welcome Back multiplies that trip's gold and essence by this.
+  static const int welcomeMul = 3;
+
+  /// The watch floor never counts more than this many minutes of hub gold.
+  static const int welcomeFloorMinutes = 30;
+
+  /// Welcome Back card stays hidden under this absence (R2-059).
+  static const int welcomeCardMinMinutes = 5;
+
+  /// Floor minutes: the absence, capped at [welcomeFloorMinutes].
+  static int floorMinutesFor(int minutesAway) {
+    if (minutesAway < 0) return 0;
+    if (minutesAway > welcomeFloorMinutes) return welcomeFloorMinutes;
+    return minutesAway;
+  }
+
+  /// Extra gold the watch adds on top of [baseGold] already credited.
+  ///
+  /// ×[welcomeMul] of the trip, and never under min(30, minutes away) of hub
+  /// gold. Omit [minutesAway] only when the caller does not know the absence;
+  /// that path keeps the 30-minute cap. Scroll of Rest stays its own ×3.
+  static int welcomeExtraGold(
+    GameState state,
+    int baseGold, {
+    int? minutesAway,
+  }) {
+    final scaled = baseGold > 0 ? baseGold * (welcomeMul - 1) : 0;
+    final minutes = minutesAway == null
+        ? welcomeFloorMinutes
+        : floorMinutesFor(minutesAway);
+    final floor = GoldIncome.hubGoldPerMinute(state) * minutes;
+    return max(scaled, floor);
+  }
+
+  /// Extra essence so the trip lands on ×[welcomeMul]. No hub floor.
+  static int welcomeExtraEssence(int baseEssence) =>
+      baseEssence > 0 ? baseEssence * (welcomeMul - 1) : 0;
+
+  /// Welcome Back. Triples the gold and essence from that absence.
+  static const String welcomeLabel = 'Watch ad: 3× offline loot';
 
   /// Dungeon and hub HUD. One Ad Ticket. Hidden while another offer is up.
   static const String hudLabel = 'WATCH';

@@ -55,10 +55,10 @@ void main() {
     );
   });
 
-  test('Ad-free welcome removes WATCH earn and mentions WISP; no Play IDs', () {
+  test('Ad-free names the same reward as a watch and no Play IDs', () {
     final item = ShopCatalog.offered.firstWhere((e) => e.id == 'ad_free');
-    expect(item.description, contains('WATCH AD'));
-    expect(item.description, contains('WISP'));
+    expect(item.name, 'Ad-free');
+    expect(item.description, contains('same reward'));
     expect(item.description.toLowerCase(), contains('quest reroll'));
     expect(item.description, isNot(contains('Cgk')));
   });
@@ -78,11 +78,19 @@ void main() {
   });
 
   test('reuse notice for Sep/Oct boards stays soft', () {
-    expect(PlayLeaderboardIds.reusedBoardNotice('2026-09'), contains('August'));
-    expect(PlayLeaderboardIds.reusedBoardNotice('2026-09'), contains('September'));
-    expect(PlayLeaderboardIds.reusedBoardNotice('2026-10'), contains('August'));
-    expect(PlayLeaderboardIds.reusedBoardNotice('2026-10'), contains('September'));
+    expect(
+      PlayLeaderboardIds.reusedBoardNotice('2026-09'),
+      contains('earlier month'),
+    );
+    expect(
+      PlayLeaderboardIds.reusedBoardNotice('2026-10'),
+      contains('earlier month'),
+    );
     expect(PlayLeaderboardIds.reusedBoardNotice('2026-08'), isNull);
+    expect(
+      PlayLeaderboardIds.reusedBoardNotice('2026-09')!,
+      isNot(contains('Console')),
+    );
   });
 
   test('forge MOVE/HASTE/CRIT gains are 2 points each', () {

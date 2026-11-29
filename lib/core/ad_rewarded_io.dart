@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'ad_config.dart';
+import 'ad_load_timeout.dart';
+import 'crash_report.dart';
 import 'ad_rewarded.dart';
 import 'app_analytics.dart';
 import 'remote_tune_boot.dart';
@@ -44,6 +46,11 @@ Future<void> prepareOffer({String? placement}) {
 }
 
 Future<void> warmup() => prepareOffer();
+
+Future<void> presentConsentIfNeeded() async {
+  if (!realAdsAvailable) return;
+  await _serialized(() => _ensureSdk(askConsent: true));
+}
 
 Future<void> showPrivacyOptions() async {
   if (!realAdsAvailable) return;
@@ -94,6 +101,8 @@ Future<AdWatchResult> showRewarded({required String placement}) async {
     return AdWatchResult.failed;
   }
 
+  _wireRewardedPaidEvent(ad, placement: placement);
+
   final finished = Completer<AdWatchResult>();
   var earned = false;
 
@@ -124,7 +133,8 @@ Future<AdWatchResult> showRewarded({required String placement}) async {
       },
     );
   } catch (e, st) {
-    debugPrint('rewarded ad show failed: $e\n$st');
+    CrashReport.recordNonFatal(e, st, reason: 'ad_rewarded_io:show');
+    if (kDebugMode) debugPrint('rewarded ad show failed: $e\n$st');
     ad.dispose();
     unawaited(AppAnalytics.rewardedLoadFail(placement, reason: 'show'));
     unawaited(_preload(placement: placement));
@@ -177,7 +187,8 @@ Future<void> _ensureSdk({required bool askConsent}) async {
       'AdMob ready (${AdConfig.isLiveUnit ? 'live unit' : 'sample test unit'})',
     );
   } catch (e, st) {
-    debugPrint('AdMob init failed: $e\n$st');
+    CrashReport.recordNonFatal(e, st, reason: 'ad_rewarded_io:init');
+    if (kDebugMode) debugPrint('AdMob init failed: $e\n$st');
   }
 }
 
@@ -212,10 +223,32 @@ Future<void> _requestConsent({required bool askConsent}) async {
   unawaited(lockImmersiveUi());
 }
 
+void _wireRewardedPaidEvent(RewardedAd ad, {String? placement}) {
+  ad.onPaidEvent =
+      (
+        Ad view,
+        double valueMicros,
+        PrecisionType precision,
+        String currencyCode,
+      ) {
+        final value = valueMicros / 1000000.0;
+        unawaited(
+          AppAnalytics.adImpression(
+            adFormat: 'rewarded',
+            adUnitName: AdConfig.rewardedUnitId,
+            value: value,
+            currency: currencyCode,
+            placement: placement,
+          ),
+        );
+      };
+}
+
 Future<void> _preload({String? placement}) async {
   if (_ready != null || !_sdkReady) return;
   final ad = await _loadAd(placement: placement, failReason: 'preload');
   if (ad == null) return;
+  _wireRewardedPaidEvent(ad, placement: placement);
   _ready = ad;
   _readyAt = DateTime.now();
 }
@@ -226,6 +259,7 @@ Future<RewardedAd?> _loadAd({
 }) async {
   final loaded = Completer<RewardedAd?>();
   var reported = false;
+  var timedOut = false;
   void report(String reason) {
     if (reported || placement == null) return;
     reported = true;
@@ -237,10 +271,23 @@ Future<RewardedAd?> _loadAd({
     request: const AdRequest(),
     rewardedAdLoadCallback: RewardedAdLoadCallback(
       onAdLoaded: (ad) {
-        if (!loaded.isCompleted) loaded.complete(ad);
+        unawaited(
+          AppAnalytics.adFill(placement: placement ?? 'preload', filled: true),
+        );
+        settleTimedLoad<RewardedAd>(
+          timedOut: timedOut,
+          value: ad,
+          deliver: (ready) {
+            if (!loaded.isCompleted) loaded.complete(ready);
+          },
+          discard: (late) => late.dispose(),
+        );
       },
       onAdFailedToLoad: (error) {
         debugPrint('rewarded ad load failed: $error');
+        unawaited(
+          AppAnalytics.adFill(placement: placement ?? 'preload', filled: false),
+        );
         report(failReason);
         if (!loaded.isCompleted) loaded.complete(null);
       },
@@ -249,6 +296,7 @@ Future<RewardedAd?> _loadAd({
   return loaded.future.timeout(
     const Duration(seconds: 20),
     onTimeout: () {
+      timedOut = true;
       debugPrint('rewarded ad load timed out');
       report('timeout');
       return null;

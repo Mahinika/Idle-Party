@@ -3,6 +3,7 @@ import 'dart:math';
 import '../models/loot.dart';
 import '../spatial/spatial_combat.dart';
 import 'ad_boost.dart';
+import 'ad_offer.dart';
 import 'comeback_chest.dart';
 import 'game_logic.dart';
 import 'game_state.dart';
@@ -123,10 +124,10 @@ abstract final class OfflineProgress {
       seconds: seconds,
       autoEntered: autoEntered,
     );
-    final boosted = applyAwayBonus(state, raw);
+    final settled = _settleAwayGold(state, raw, secondsAway: away);
     return _offlineResultFrom(
       before: state,
-      progressed: boosted,
+      progressed: settled.state,
       seconds: seconds,
       secondsAway: away,
       roomsCleared: sim.roomsCleared,
@@ -135,7 +136,7 @@ abstract final class OfflineProgress {
       farmedSafeFloor: sim.farmedSafeFloor,
       wasInDungeon: true,
       autoEnteredCave: autoEntered,
-      awayGoldMultiplied: _restMultipliedGold(state, raw, boosted),
+      awayGoldMultiplied: settled.restMultiplied,
     );
   }
 
@@ -207,10 +208,10 @@ abstract final class OfflineProgress {
       // Hub AFK: sanctuary idle gold only — no ghost combat / boss farms.
       progressed = applyHubIdleProgress(state, seconds);
     }
-    final boosted = applyAwayBonus(state, progressed);
+    final settled = _settleAwayGold(state, progressed, secondsAway: away);
     return _offlineResultFrom(
       before: state,
-      progressed: boosted,
+      progressed: settled.state,
       seconds: seconds,
       secondsAway: away,
       hubChestCapSec: hubCap,
@@ -220,7 +221,43 @@ abstract final class OfflineProgress {
       farmedSafeFloor: farmedSafeFloor,
       wasInDungeon: prepared.inDungeon,
       autoEnteredCave: autoEntered,
-      awayGoldMultiplied: _restMultipliedGold(state, progressed, boosted),
+      awayGoldMultiplied: settled.restMultiplied,
+    );
+  }
+
+  /// Rest ×3 first. VIP then takes the Welcome Back ×3 and its floor
+  /// when Rest did not already multiply the gold, so the two never stack.
+  /// The same 5-minute gate as the Welcome Back card applies.
+  static ({GameState state, bool restMultiplied}) _settleAwayGold(
+    GameState before,
+    GameState progressed, {
+    required int secondsAway,
+  }) {
+    final boosted = applyAwayBonus(before, progressed);
+    final rest = _restMultipliedGold(before, progressed, boosted);
+    if (rest || !before.metaDepth.hasVipPerks) {
+      return (state: boosted, restMultiplied: rest);
+    }
+    if (secondsAway < AdOffer.welcomeCardMinMinutes * 60) {
+      return (state: boosted, restMultiplied: false);
+    }
+    if (!GameLogic.showDailyChase(before)) {
+      return (state: boosted, restMultiplied: false);
+    }
+    final baseGold = boosted.gold - before.gold;
+    final baseEssence = boosted.essence - before.essence;
+    if (baseGold <= 0 && baseEssence <= 0) {
+      return (state: boosted, restMultiplied: false);
+    }
+    return (
+      state: GameLogic.grantWelcomeBackWatchGold(
+        boosted,
+        baseGold,
+        baseEssence: baseEssence,
+        allowAdFree: true,
+        minutesAway: secondsAway ~/ 60,
+      ),
+      restMultiplied: false,
     );
   }
 

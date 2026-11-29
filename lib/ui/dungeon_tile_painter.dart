@@ -31,9 +31,11 @@ class _TileRoomPainter extends CustomPainter {
     required this.camera,
     this.vfxQuality = VfxQuality.full,
     required this.visualFrame,
+    required this.combatPaintEpoch,
     required this.floorEpoch,
     required this.layer,
     this.presentationCalm = false,
+    this.cameraBottomInset = 0,
   });
 
   final SpatialWorld world;
@@ -63,15 +65,16 @@ class _TileRoomPainter extends CustomPainter {
   final _TileCamera camera;
   final VfxQuality vfxQuality;
   final int visualFrame;
+  final int combatPaintEpoch;
   final int floorEpoch;
   final _DungeonPaintLayer layer;
   final bool presentationCalm;
+  final double cameraBottomInset;
 
   bool get reducedVfx => vfxQuality.reduced;
   bool get showAuras => vfxQuality.showActorAuras;
   bool get showGuide => vfxQuality.showGuideAndPulse;
-  bool get showBursts =>
-      !presentationCalm && vfxQuality.showBurstsAndFloaters;
+  bool get showBursts => !presentationCalm && vfxQuality.showBurstsAndFloaters;
   bool get showPriorityFloaters => vfxQuality.showPriorityFloaters;
   bool get showGround => vfxQuality.showGroundFx;
   bool get showTrails => vfxQuality.showProjectileTrails;
@@ -527,7 +530,7 @@ class _TileRoomPainter extends CustomPainter {
     paintDungeonActors(canvas, tile, originX, originY);
     paintAmbientParticles(canvas, size);
     paintSpellSparks(canvas, tile, originX, originY);
-    paintDungeonFloaters(canvas, tile, originX, originY);
+    paintDungeonFloaters(canvas, size, tile, originX, originY);
   }
 
   void _paintGroundKind(
@@ -714,7 +717,6 @@ class _TileRoomPainter extends CustomPainter {
     }
   }
 
-
   bool _isGateDoorCenter(int x, int y) {
     final map = world.map;
     final left = map.at(x - 1, y) == TileKind.gate;
@@ -850,7 +852,10 @@ class _TileRoomPainter extends CustomPainter {
           !identical(doorClosed, oldDelegate.doorClosed) ||
           !identical(doorOpen, oldDelegate.doorOpen);
     }
-    return visualFrame != oldDelegate.visualFrame;
+    return visualFrame != oldDelegate.visualFrame ||
+        combatPaintEpoch != oldDelegate.combatPaintEpoch ||
+        world.floaters.length != oldDelegate.world.floaters.length ||
+        cameraBottomInset != oldDelegate.cameraBottomInset;
   }
 
   bool _sameOpenGates(_TileRoomPainter other) {

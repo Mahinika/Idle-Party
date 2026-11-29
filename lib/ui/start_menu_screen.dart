@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../core/ad_rewarded.dart';
@@ -70,6 +71,7 @@ class _StartMenuScreenState extends State<StartMenuScreen>
   late final AnimationController _exit;
   bool _finishing = false;
   bool _inputUnlocked = false;
+  bool _showRestore = false;
 
   @override
   void initState() {
@@ -295,13 +297,26 @@ class _StartMenuScreenState extends State<StartMenuScreen>
                                           }
                                         : null,
                                   ),
-                                  const SizedBox(height: 8),
-                                  GameButton(
-                                    label: 'CUSTOMIZE',
-                                    style: GameButtonStyle.grey,
-                                    tip: 'Pick class, race, and a party name',
+                                  if (_showRestore) ...[
+                                    const SizedBox(height: 8),
+                                    GameButton(
+                                      label: 'CHOOSE PARTY',
+                                      style: GameButtonStyle.grey,
+                                      tip: 'Pick class, race, and a party name',
+                                      onPressed: _inputUnlocked
+                                          ? _pressNewGame
+                                          : null,
+                                    ),
+                                  ],
+                                  const SizedBox(height: 6),
+                                  MenuChrome.textLink(
+                                    label: _showRestore
+                                        ? 'Hide save options'
+                                        : 'Have a save?',
                                     onPressed: _inputUnlocked
-                                        ? _pressNewGame
+                                        ? () => setState(
+                                              () => _showRestore = !_showRestore,
+                                            )
                                         : null,
                                   ),
                                 ] else
@@ -313,59 +328,64 @@ class _StartMenuScreenState extends State<StartMenuScreen>
                                         ? _pressNewGame
                                         : null,
                                   ),
-                                const SizedBox(height: 8),
-                                GameButton(
-                                  label: 'RESTORE SAVE',
-                                  style: GameButtonStyle.grey,
-                                  tip: 'Paste a save from the clipboard',
-                                  onPressed: _inputUnlocked
-                                      ? widget.onRestore
-                                      : null,
-                                ),
-                                if (widget.onRestoreCloud != null) ...[
+                                if (widget.onPlay == null || _showRestore) ...[
                                   const SizedBox(height: 8),
                                   GameButton(
-                                    label: 'RESTORE CLOUD',
+                                    label: 'RESTORE SAVE',
                                     style: GameButtonStyle.grey,
-                                    tip:
-                                        'Play Games backup on this Google account',
+                                    tip: 'Paste a save from the clipboard',
                                     onPressed: _inputUnlocked
-                                        ? widget.onRestoreCloud
+                                        ? widget.onRestore
                                         : null,
                                   ),
-                                ],
-                                const SizedBox(height: 4),
-                                Wrap(
-                                  alignment: WrapAlignment.center,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  spacing: 4,
-                                  children: [
-                                    if (widget.onSettings != null)
-                                      MenuChrome.textLink(
-                                        label: 'SETTINGS',
-                                        onPressed: _inputUnlocked
-                                            ? widget.onSettings
-                                            : null,
-                                      ),
-                                    MenuChrome.textLink(
-                                      label: 'PRIVACY',
+                                  if (widget.onRestoreCloud != null) ...[
+                                    const SizedBox(height: 8),
+                                    GameButton(
+                                      label: 'RESTORE CLOUD',
+                                      style: GameButtonStyle.grey,
+                                      tip:
+                                          'Play Games backup on this Google account',
                                       onPressed: _inputUnlocked
-                                          ? AdRewarded.showPrivacyOptions
-                                          : null,
-                                    ),
-                                    MenuChrome.textLink(
-                                      label: 'DISCORD',
-                                      onPressed: _inputUnlocked
-                                          ? () => CommunityLinks.openDiscord()
+                                          ? widget.onRestoreCloud
                                           : null,
                                     ),
                                   ],
-                                ),
+                                  const SizedBox(height: 4),
+                                  Wrap(
+                                    alignment: WrapAlignment.center,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    spacing: 4,
+                                    children: [
+                                      if (widget.onSettings != null)
+                                        MenuChrome.textLink(
+                                          label: 'SETTINGS',
+                                          onPressed: _inputUnlocked
+                                              ? widget.onSettings
+                                              : null,
+                                        ),
+                                      MenuChrome.textLink(
+                                        label: 'PRIVACY',
+                                        onPressed: _inputUnlocked
+                                            ? AdRewarded.showPrivacyOptions
+                                            : null,
+                                      ),
+                                      MenuChrome.textLink(
+                                        label: 'DISCORD',
+                                        onPressed: _inputUnlocked
+                                            ? () => CommunityLinks.openDiscord()
+                                            : null,
+                                      ),
+                                    ],
+                                  ),
+                                ],
                                 const SizedBox(height: 6),
                                 Text(
-                                  BuildStamp.versionLabel(
-                                    MetaSystems.currentVersion,
-                                  ),
+                                  kReleaseMode
+                                      ? MetaSystems.currentVersion
+                                      : BuildStamp.versionLabel(
+                                          MetaSystems.currentVersion,
+                                        ),
                                   textAlign: TextAlign.center,
                                   style: GameTheme.hint(color: GameTheme.parchmentDim.withValues(
                                       alpha: 0.7,
@@ -397,6 +417,7 @@ class SaveSlotPicker extends StatelessWidget {
     required this.onOpenSlot,
     required this.onEraseSlot,
     required this.onBack,
+    this.onRestorePrevious,
   });
 
   final List<SaveSlotSummary> slots;
@@ -404,6 +425,7 @@ class SaveSlotPicker extends StatelessWidget {
   final ValueChanged<int> onOpenSlot;
   final ValueChanged<int> onEraseSlot;
   final VoidCallback onBack;
+  final VoidCallback? onRestorePrevious;
 
   @override
   Widget build(BuildContext context) {
@@ -454,6 +476,15 @@ class SaveSlotPicker extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
+              if (onRestorePrevious != null) ...[
+                GameButton(
+                  label: 'RESTORE PREVIOUS',
+                  style: GameButtonStyle.grey,
+                  dense: true,
+                  onPressed: onRestorePrevious,
+                ),
+                const SizedBox(height: 8),
+              ],
               GameButton(
                 label: 'BACK',
                 style: GameButtonStyle.grey,

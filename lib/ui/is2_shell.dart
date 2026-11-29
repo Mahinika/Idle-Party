@@ -13,7 +13,7 @@ import 'confirm_dialogs.dart';
 import 'meta/notify_opt_in.dart';
 import 'cave_atmosphere.dart';
 import '../assets/custom_assets.dart';
-import 'feedback_toast.dart';
+import 'shell/combat_fight_ticker.dart';
 import 'game_theme.dart';
 import 'menu_chrome.dart';
 import 'spatial_dungeon_view.dart';
@@ -24,7 +24,6 @@ import 'shell/dungeon_top_hud.dart';
 import 'shell/boost_ad_button.dart';
 import 'shell/home/director_select.dart';
 import 'shell/scroll_buff_stack.dart';
-import 'shell/wisp_gift_overlay.dart';
 
 /// Idle Party dungeon scene: full-bleed stage + corner HUD.
 /// Shared menu sheets + bottom bar are owned by [PlayShell], not this scene.
@@ -153,7 +152,8 @@ class _Is2ShellState extends State<Is2Shell> {
   double _partyStripHeight(BuildContext context, GameDirector d) {
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final partyRows = d.state.combatHeroes.length.clamp(1, 5);
-    return partyRows * 32.0 * textScale +
+    final rowHeight = (32.0 * textScale).clamp(28.0, 46.0);
+    return partyRows * rowHeight +
         (GameLogic.canUseConsumable(d.state)
             ? DungeonFlaskButton.stripReserve
             : 0);
@@ -230,6 +230,11 @@ class _Is2ShellState extends State<Is2Shell> {
                   listenable: d.combatFrame,
                   builder: (context, _) => TargetCornerHud(director: d),
                 ),
+              if (!widget.homeChrome)
+                CombatFightTicker(
+                  director: d,
+                  routerOpen: router.isOpen,
+                ),
               Expanded(
                 child: _Is2CombatCornerChrome(
                   director: d,
@@ -275,6 +280,7 @@ class _Is2FightTopBar extends StatefulWidget {
 
 class _Is2FightTopBarState extends State<_Is2FightTopBar> {
   late Object _token;
+  var _measureScheduled = false;
 
   @override
   void initState() {
@@ -282,6 +288,23 @@ class _Is2FightTopBarState extends State<_Is2FightTopBar> {
     _token = _readToken();
     widget.director.addListener(_onDirector);
     widget.router.addListener(_onDirector);
+    _scheduleOnMeasured();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _scheduleOnMeasured();
+  }
+
+  void _scheduleOnMeasured() {
+    if (_measureScheduled) return;
+    _measureScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _measureScheduled = false;
+      if (!mounted) return;
+      widget.onMeasured();
+    });
   }
 
   @override
@@ -295,6 +318,7 @@ class _Is2FightTopBarState extends State<_Is2FightTopBar> {
     final next = _readToken();
     if (next == _token) return;
     setState(() => _token = next);
+    _scheduleOnMeasured();
   }
 
   Object _readToken() {
@@ -320,7 +344,6 @@ class _Is2FightTopBarState extends State<_Is2FightTopBar> {
 
   @override
   Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) => widget.onMeasured());
     final d = widget.director;
     final state = d.state;
     return Column(
@@ -341,29 +364,6 @@ class _Is2FightTopBarState extends State<_Is2FightTopBar> {
             onOpenContracts: () => widget.router.apply(NavIntent.quests),
             onOpenForge: () => widget.router.open(MenuRoute.gold),
             onOpenParty: () => widget.router.toggleGear(GearPanel.gear),
-          ),
-        if (d.dungeonTilesReady &&
-            d.toast != null &&
-            !widget.router.isOpen &&
-            !d.awaitingWipeChoice)
-          Padding(
-            padding: EdgeInsets.only(
-              top: d.isWispVisible
-                  ? WispGiftOverlay.toastTopClearance(
-                      context,
-                      hint: state.metaDepth.wispBossHold,
-                    )
-                  : 0,
-            ),
-            child: SizedBox(
-              width: double.infinity,
-              child: FeedbackToast(
-                message: d.toast!,
-                kind: d.noticeKind,
-                maxLines: 2,
-                docked: true,
-              ),
-            ),
           ),
       ],
     );

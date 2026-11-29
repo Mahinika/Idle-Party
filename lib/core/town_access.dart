@@ -2,6 +2,7 @@ import '../models/town_building.dart';
 import 'game_logic.dart';
 import 'game_state.dart';
 import 'menu_alerts.dart';
+import 'return_week.dart';
 
 /// Who may enter each town building, using existing unlocks only.
 ///
@@ -35,22 +36,47 @@ abstract final class TownAccess {
         TownBuildingId.vault => vaultClaimable(s),
       };
 
+  /// Dim the sign and art on the square before the player taps.
+  static bool showLockedOnSign(TownBuildingId id, GameState s) => switch (id) {
+        TownBuildingId.vault =>
+          vaultInSeason(s) && !vaultClaimable(s) && !vaultClaimedToday(s),
+        _ => !isOpen(id, s),
+      };
+
   static String lockedCopy(TownBuildingId id, GameState s) => switch (id) {
-        TownBuildingId.forge => 'CRAFT opens after the first boss.',
+        TownBuildingId.forge => 'CRAFT opens after your first boss.',
+        TownBuildingId.inn => innLockedCopy(s),
         TownBuildingId.market => 'MARKET opens after the first boss.',
-        TownBuildingId.inn =>
-          'Party swaps unlock at first Ascend. Until then the starter three rest here.',
         TownBuildingId.guild => 'QUESTS open after the first floor.',
         TownBuildingId.vault => vaultCopy(s),
       };
 
+  static String innLockedCopy(GameState s) {
+    final n = s.heroes.length;
+    final heroes = n == 1 ? '1 hero' : '$n heroes';
+    return 'First Ascend unlocks party swaps and a fourth hero. '
+        'Your $heroes keep the lineup until then.';
+  }
+
   static String vaultCopy(GameState s) {
-    if (vaultClaimedToday(s)) return 'Vault claimed today.';
+    if (vaultClaimedToday(s)) return vaultClaimedDetail(s);
     if (vaultInSeason(s)) {
       final clears = s.metaDepth.dailyVaultClears;
       final target = GameLogic.dailyVaultClearTarget;
       return 'Daily Vault $clears/$target · keep clearing.';
     }
     return 'Daily Vault after the first boss.';
+  }
+
+  /// After claim: reset countdown and tomorrow’s cave (audit vault tap).
+  static String vaultClaimedDetail(GameState state) {
+    final now = DateTime.now().toUtc();
+    final next = DateTime.utc(now.year, now.month, now.day + 1);
+    final hours = next.difference(now).inHours.clamp(0, 48);
+    final reset = hours <= 1
+        ? 'Resets at midnight.'
+        : 'Resets in ${hours}h.';
+    final cave = ReturnWeek.tomorrowTitle(state);
+    return 'Vault claimed today. $reset $cave';
   }
 }

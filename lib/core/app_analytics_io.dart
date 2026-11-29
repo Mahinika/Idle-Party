@@ -1,16 +1,17 @@
 import 'dart:async';
 
 import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'analytics_guard.dart';
 import 'crash_report.dart';
+import 'firebase_boot.dart';
 import 'flutter_test_env_stub.dart'
     if (dart.library.io) 'flutter_test_env_io.dart'
     as test_env;
+import 'immersive_ui.dart';
 import 'measurement_consent.dart';
 import 'remote_tune_boot.dart';
 import 'ump_consent_gate.dart';
@@ -87,21 +88,26 @@ void debugResetEarlyErrorBuffer() {
 Future<void> init() async {
   if (!_androidLive || _ready) return;
   try {
-    await Firebase.initializeApp();
+    await FirebaseBoot.ensureInitialized();
     _analytics = FirebaseAnalytics.instance;
-    // Manifest keeps both off until syncConsent returns. After UMP, Analytics
-    // collection turns on (a decline still sends consent-mode pings).
-    // Crashlytics turns on only when ads can be requested.
-    await _analytics!.setAnalyticsCollectionEnabled(false);
-    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(false);
+    // Consent Mode v2 denied until UMP. Collection is on so those pings
+    // exist. Crash reports are on for a later decline too, with no ad ID.
+    await _analytics!.setConsent(
+      analyticsStorageConsentGranted: false,
+      adStorageConsentGranted: false,
+      adUserDataConsentGranted: false,
+      adPersonalizationSignalsConsentGranted: false,
+    );
+    await _analytics!.setAnalyticsCollectionEnabled(true);
+    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
     _installCrashHandlers();
-    await syncConsent();
     _ready = true;
     await _flushUserProps();
     debugPrint('Firebase Analytics ready');
   } catch (e, st) {
+    CrashReport.recordNonFatal(e, st, reason: 'app_analytics_io:init');
     // Missing google-services.json / Firebase project → stay quiet.
-    debugPrint('Firebase Analytics init skipped: $e\n$st');
+    if (kDebugMode) debugPrint('Firebase Analytics init skipped: $e\n$st');
     _analytics = null;
     _ready = false;
   }
@@ -122,7 +128,8 @@ Future<void> syncConsent() async {
     // it once; this covers the path where no form ran.
     await _applyMeasurementConsent();
   } catch (e, st) {
-    debugPrint('Firebase Analytics consent sync failed: $e\n$st');
+    CrashReport.recordNonFatal(e, st, reason: 'app_analytics_io:consent');
+    if (kDebugMode) debugPrint('Firebase Analytics consent sync failed: $e\n$st');
   }
 }
 
@@ -140,17 +147,42 @@ Future<void> _applyMeasurementConsent() async {
     adPersonalizationSignalsConsentGranted: consent.adPersonalization,
   );
   await analytics.setAnalyticsCollectionEnabled(consent.analyticsCollection);
-  await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
-    consent.crashlytics,
-  );
+  await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
+  ImmersiveGate.allowed = canRequestAds;
   debugPrint('Firebase Analytics consent granted: ${consent.granted}');
 }
 
 /// Form closed. Apply the real answer, then fetch Remote Config.
-/// Remote Config still refuses the fetch when ads cannot be requested.
+/// The fetch does not wait on ad consent.
 Future<void> _resyncAfterConsentForm() async {
   await _applyMeasurementConsent();
   await RemoteTuneBoot.refresh();
+}
+
+Future<void> adImpression({
+  required String adFormat,
+  required String adUnitName,
+  double? value,
+  String? currency,
+  String? placement,
+}) async {
+  final code = currency?.trim().toUpperCase();
+  final analytics = _analytics;
+  if (analytics == null) return;
+  try {
+    await analytics.logAdImpression(
+      adPlatform: 'admob',
+      adFormat: adFormat,
+      adUnitName: adUnitName,
+      value: value,
+      currency: code,
+    );
+  } catch (e, st) {
+    CrashReport.recordNonFatal(e, st, reason: 'app_analytics_io:ad_impression');
+    if (kDebugMode) {
+      debugPrint('Firebase Analytics ad_impression failed: $e\n$st');
+    }
+  }
 }
 
 Future<void> logEvent(String name, [Map<String, Object>? params]) async {
@@ -163,7 +195,8 @@ Future<void> logEvent(String name, [Map<String, Object>? params]) async {
       parameters: AnalyticsGuard.params(params),
     );
   } catch (e, st) {
-    debugPrint('Firebase Analytics logEvent($name) failed: $e\n$st');
+    CrashReport.recordNonFatal(e, st, reason: 'app_analytics_io:log_event');
+    if (kDebugMode) debugPrint('Firebase Analytics logEvent($name) failed: $e\n$st');
   }
 }
 
@@ -176,7 +209,10 @@ Future<void> setUserProperty(String name, String value) async {
   try {
     await analytics.setUserProperty(name: safe.name, value: safe.value);
   } catch (e, st) {
-    debugPrint('Firebase Analytics user property ${safe.name} failed: $e\n$st');
+    CrashReport.recordNonFatal(e, st, reason: 'app_analytics_io:user_prop');
+    if (kDebugMode) {
+      debugPrint('Firebase Analytics user property ${safe.name} failed: $e\n$st');
+    }
   }
 }
 
@@ -187,9 +223,12 @@ Future<void> _flushUserProps() async {
     try {
       await analytics.setUserProperty(name: entry.key, value: entry.value);
     } catch (e, st) {
-      debugPrint(
-        'Firebase Analytics user property ${entry.key} failed: $e\n$st',
-      );
+      CrashReport.recordNonFatal(e, st, reason: 'app_analytics_io:flush_prop');
+      if (kDebugMode) {
+        debugPrint(
+          'Firebase Analytics user property ${entry.key} failed: $e\n$st',
+        );
+      }
     }
   }
 }
@@ -202,7 +241,8 @@ void syncCrashContext({required String zoneId, required String appVersion}) {
       FirebaseCrashlytics.instance.setCustomKey('app_version', appVersion),
     );
   } catch (e, st) {
-    debugPrint('Crashlytics setCustomKey failed: $e\n$st');
+    CrashReport.recordNonFatal(e, st, reason: 'app_analytics_io:crash_key');
+    if (kDebugMode) debugPrint('Crashlytics setCustomKey failed: $e\n$st');
   }
 }
 

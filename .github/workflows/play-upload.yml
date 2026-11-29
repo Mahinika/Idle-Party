@@ -37,8 +37,9 @@ jobs:
       - name: Download the tagged release AAB
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
         run: |
-          tag="${{ inputs.tag }}"
+          tag="$TAG"
           case "$tag" in
             v*) ;;
             *) echo "Tag must look like v1.13.6." >&2; exit 1 ;;
@@ -51,7 +52,7 @@ jobs:
           echo "Downloaded app-release.aab from $tag."
 
       - name: Upload to Play production at 5 percent
-        uses: r0adkll/upload-google-play@v1.1.5
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.idleparty.app

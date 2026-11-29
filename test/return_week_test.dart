@@ -38,11 +38,11 @@ void main() {
   test('days 1–7 name a different spend shelf on the same cave', () {
     const shelves = [
       'CAMP',
-      'FORGE',
+      'TRAIN',
       'EMBERS',
       'CINDERS',
       'SCROLLS',
-      'CAMP+FORGE',
+      'CAMP+TRAIN',
       'JACKPOT',
     ];
     final titles = <String>{};
@@ -71,10 +71,12 @@ void main() {
     final state = week(2, claimed: true);
     final chase = HubChase.forState(state, now: now);
     expect(chase.title, 'Tomorrow: Sandy Caverns');
-    expect(chase.detail, contains('Check-in 2/7'));
-    expect(chase.detail, contains('2,000 gold'));
-    expect(chase.detail.toLowerCase(), contains('leave them in the cave'));
-    expect(chase.detail, contains(ReturnWeek.keepsFighting));
+    expect(
+      chase.detail,
+      'Tomorrow: Sandy Caverns · gold for TRAIN',
+    );
+    expect(chase.detail, isNot(contains('2,000')));
+    expect(chase.detail, isNot(contains('2 000')));
     expect(chase.kind, isNot(HubChaseKind.clearFloors));
     expect(
       GameLogic.checkInWelcomeLine(state),
@@ -99,8 +101,17 @@ void main() {
     expect(state.metaDepth.dailyVaultClaimed, isFalse);
     expect(state.metaDepth.checkInDay, 2);
     final chase = HubChase.forState(state, now: later);
-    expect(chase.title, 'Sandy Caverns · FORGE');
-    expect(chase.detail, contains('Spend the gold in FORGE'));
+    expect(chase.title, 'Sandy Caverns · TRAIN');
+    expect(chase.detail, contains('Spend the gold in TRAIN'));
+  });
+
+  test('ready vault on CAMP day names free camp levels', () {
+    final ready = week(1).copyWith(
+      metaDepth: week(1).metaDepth.copyWith(
+        dailyVaultClears: GameLogic.dailyVaultClearTarget,
+      ),
+    );
+    expect(ReturnWeek.coachLine(ready), 'CAMP: 5 free levels ready');
   });
 
   test('gold, essence, and tickets name the shelf that can be spent now', () {
@@ -108,7 +119,7 @@ void main() {
     expect(ReturnWeek.readySpend(broke), isNull);
     final rich = week(5, gold: 50000, tickets: 3).copyWith(essence: 100);
     final ready = ReturnWeek.readySpend(rich);
-    expect(ready, contains('FORGE'));
+    expect(ready, contains('TRAIN'));
     expect(ready, contains('CAMP'));
     expect(ready, contains('SCROLLS'));
     expect(HubChase.forState(rich, now: now).detail, contains(ready!));
@@ -121,7 +132,10 @@ void main() {
     );
     expect(legacy.metaDepth.checkInDay, 1);
     expect(ReturnWeek.todayTitle(legacy), 'Sandy Caverns · CAMP');
-    final ascended = GameLogic.ascend(week(4).copyWith(essence: 40), now: now);
+    final ascended = GameLogic.ascend(
+      week(4).copyWith(essence: 40, bossVictories: 2),
+      now: now,
+    );
     expect(ascended.ascensionLevel, 1);
     expect(ascended.metaDepth.checkInDay, 4);
     expect(ReturnWeek.active(ascended), isFalse);
@@ -133,7 +147,7 @@ void main() {
 
   test('every cave name still fits the hunt button', () {
     for (final dungeon in DungeonCatalog.all) {
-      final title = '${dungeon.name} · CAMP+FORGE';
+      final title = '${dungeon.name} · CAMP+TRAIN';
       expect(title.length, lessThanOrEqualTo(30), reason: dungeon.name);
       final tomorrow = 'Tomorrow: ${dungeon.name}';
       expect(tomorrow.length, lessThanOrEqualTo(30), reason: dungeon.name);
@@ -156,7 +170,7 @@ void main() {
   testWidgets('camp names tomorrow\'s cave after the vault is claimed', (
     tester,
   ) async {
-    final state = week(3, claimed: true).copyWith(homeLayout: HomeLayout.home);
+    final state = week(2, claimed: true).copyWith(homeLayout: HomeLayout.home);
     final director = GameDirector.preview(initialState: state);
     final router = MenuRouter();
     addTearDown(director.dispose);
@@ -171,7 +185,10 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('Tomorrow: Sandy Caverns'), findsWidgets);
+    expect(
+      find.textContaining('Tomorrow: Sandy Caverns · gold for TRAIN'),
+      findsWidgets,
+    );
     expect(find.textContaining('keeps fighting while closed'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -202,6 +219,11 @@ void main() {
     );
     await tester.pump();
     expect(tester.takeException(), isNull);
-    expect(find.text('Tomorrow: Sandy Caverns'), findsWidgets);
+    expect(
+      find.textContaining(
+        'Tomorrow: Sandy Caverns · CAMP + TRAIN packs',
+      ),
+      findsWidgets,
+    );
   });
 }

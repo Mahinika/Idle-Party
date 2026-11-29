@@ -1,6 +1,8 @@
 import 'dart:math';
 
 import '../models/meta_depth.dart';
+import '../models/roi2_persist.dart';
+import 'day_clock.dart';
 import 'scroll_well.dart';
 
 /// POWERUPS: Ad Tickets from rewarded ads, spent on timed buffs.
@@ -12,8 +14,11 @@ abstract final class AdBoost {
   static const int minuteMs = 60 * 1000;
   static const int maxStackMs = 24 * hourMs;
 
-  /// Tickets granted per finished rewarded ad (or ad-free daily claim).
+  /// Tickets granted per finished rewarded ad.
   static const int ticketsPerAd = 1;
+
+  /// Ad-free claims this many tickets once per local day.
+  static const int adFreeDailyTickets = 5;
 
   /// Extra attack while Sharp Edge / Full Boost ATK timer is running.
   /// Felt vs GOLD ATK tracks; still far from a second combat class / +100%.
@@ -51,9 +56,13 @@ abstract final class AdBoost {
   static bool hasPerm(MetaDepthState md, int bit) =>
       (md.shopPermScrolls & bit) == bit && bit != 0;
 
-  /// Sharp Edge / Gold Rush / Study / Fleet / Lucky duration per ticket.
+  /// Sharp Edge / Study / Fleet / Lucky / Haste duration per ticket.
   static const int splitHours = 2;
   static const int splitMs = splitHours * hourMs;
+
+  /// Scroll of Gold (Gold Rush) per ticket. Other splits stay at [splitHours].
+  static const int goldRushHours = 4;
+  static const int goldRushMs = goldRushHours * hourMs;
 
   /// Full Boost: both timers (best ticket value vs buying splits).
   static const int hoursPerAd = 4;
@@ -162,7 +171,7 @@ abstract final class AdBoost {
     int? nowMs,
     DateTime? now,
   }) {
-    if (md.adFree && canClaimAdFreeDaily(md, now: now)) return 'READY';
+    if (md.hasVipPerks && canClaimAdFreeDaily(md, now: now)) return 'READY';
     if (!md.adFree && ScrollWell.canClaimFree(md, now: now)) return 'READY';
     final n = md.adTickets;
     if (n > 0) return n == 1 ? '1 TICKET' : '$n TICKETS';
@@ -210,17 +219,19 @@ abstract final class AdBoost {
     ];
   }
 
-  static String utcDayKey([DateTime? now]) {
-    final d = (now ?? DateTime.now().toUtc());
-    final y = d.year.toString().padLeft(4, '0');
-    final m = d.month.toString().padLeft(2, '0');
-    final day = d.day.toString().padLeft(2, '0');
-    return '$y-$m-$day';
+  /// Day key for daily ad counters.
+  ///
+  /// Uses [DayClock.effective]: local midnight, plus the ROI2 zone and
+  /// migration hold when [roi] is the save's `roi2`. The method name is
+  /// historical; this is not a UTC calendar day. Persisted field names
+  /// such as `extraTicketAdsUtc` stay unchanged.
+  static String utcDayKey([DateTime? now, Roi2Persist? roi]) {
+    return DayClock.effective(roi ?? const Roi2Persist(), now ?? DateTime.now());
   }
 
   static bool canClaimAdFreeDaily(MetaDepthState md, {DateTime? now}) {
-    if (!md.adFree) return false;
-    return md.adFreeDailyClaimUtc != utcDayKey(now);
+    if (!md.hasVipPerks) return false;
+    return md.adFreeDailyClaimUtc != utcDayKey(now, md.roi2);
   }
 
   /// Hub SCROLLS overlay spend/claim readiness (ad-free quiet check).
@@ -228,10 +239,12 @@ abstract final class AdBoost {
   /// Hub also gates with [MenuTabs.showScrolls] (first boss / Ascend) so
   /// day-one chrome stays quiet. The row sits under the cave button — see
   /// [HubScreen].
+  /// SCROLLS entry on the hub. F2P always sees it so they can watch or
+  /// buy tickets. Ad-free / VIP is quiet only when the daily claim is
+  /// already taken and there is no active buff or leftover ticket.
   static bool showHubFab(MetaDepthState md, {DateTime? now}) {
     if (anyBuffActive(md) || md.adTickets > 0) return true;
-    if (md.adFree) return canClaimAdFreeDaily(md, now: now);
-    if (ScrollWell.canClaimFree(md, now: now)) return true;
+    if (md.hasVipPerks) return canClaimAdFreeDaily(md, now: now);
     return true;
   }
 
@@ -312,7 +325,7 @@ class AdBuffOffer {
     AdBuffId.atk =>
       '+${AdBoost.attackPercent}% ATK · ${AdBoost.splitHours}h',
     AdBuffId.gold =>
-      '×${AdBoost.goldMul} gold · ${AdBoost.splitHours}h',
+      '×${AdBoost.goldMul} gold · ${AdBoost.goldRushHours}h',
     AdBuffId.xp =>
       '+${AdBoost.xpPercent}% party XP · ${AdBoost.splitHours}h',
     AdBuffId.move =>
@@ -343,9 +356,9 @@ abstract final class AdBuffCatalog {
       id: AdBuffId.gold,
       label: 'Scroll of Gold',
       blurb:
-          '×${AdBoost.goldMul} all gold (kills, chests, hub AFK) for ${AdBoost.splitHours} hours',
+          '×${AdBoost.goldMul} all gold (kills, chests, hub AFK) for ${AdBoost.goldRushHours} hours',
       ticketCost: 1,
-      durationMs: AdBoost.splitMs,
+      durationMs: AdBoost.goldRushMs,
     ),
     AdBuffOffer(
       id: AdBuffId.xp,

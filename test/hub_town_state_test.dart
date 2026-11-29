@@ -47,7 +47,7 @@ void main() {
 
   GameState vaultReadyTown({int al = 2}) {
     final stamp = DateTime.now().toUtc();
-    var state = quietTown(boss: 1, floor: 2, al: al);
+    var state = quietTown(boss: 2, floor: 2, al: al);
     state = GameLogic.ensureWeeklyContract(state, now: stamp);
     return state.copyWith(
       metaDepth: state.metaDepth.copyWith(
@@ -167,7 +167,7 @@ void main() {
     await tester.pump();
     expect(router.isOpen, isFalse);
     expect(
-      find.textContaining('Party swaps unlock at first Ascend'),
+      find.textContaining('First Ascend unlocks party swaps'),
       findsOneWidget,
     );
     await settleTimers(tester, director);

@@ -2,6 +2,7 @@ import 'ad_rewarded_stub.dart'
     if (dart.library.io) 'ad_rewarded_io.dart'
     as impl;
 
+import 'app_analytics.dart';
 import 'game_audio.dart';
 
 enum AdWatchResult { rewarded, skipped, failed, unavailable, busy }
@@ -76,6 +77,8 @@ abstract final class AdRewarded {
       return _showRewarded(placement: placement).whenComplete(() {
         _inFlight--;
         GameAudio.resyncAfterInterrupt();
+        // A skip, a fail, or a test hook never logs rewarded_complete.
+        AppAnalytics.discardArmedReward();
       });
     } catch (error) {
       _inFlight--;
@@ -92,4 +95,7 @@ abstract final class AdRewarded {
 
   /// SETTINGS → AD PRIVACY. Lets EU players change or withdraw AdMob consent.
   static Future<void> showPrivacyOptions() => impl.showPrivacyOptions();
+
+  /// UMP form. Called after the first fight and before a rewarded request.
+  static Future<void> presentConsentIfNeeded() => impl.presentConsentIfNeeded();
 }

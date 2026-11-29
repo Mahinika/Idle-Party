@@ -8,7 +8,9 @@ import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/home_layout.dart';
 import 'package:idle_party/core/meta_systems.dart';
 import 'package:idle_party/core/game_state.dart';
+import 'package:idle_party/models/hero_spec.dart';
 import 'package:idle_party/models/vfx_quality.dart';
+import 'package:idle_party/spatial/combat_floater_layout.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
 import 'package:idle_party/ui/meta/offline_welcome.dart';
 import 'package:idle_party/ui/confirm_dialogs.dart';
@@ -88,10 +90,7 @@ GameDirector homeShellGoldenDirector() {
 
 GameDirector homeShellFullGoldenDirector() {
   final state = GameLogic.enterDungeon(
-    _quietHubState().copyWith(
-      homeLayout: HomeLayout.home,
-      homePanelFull: true,
-    ),
+    _quietHubState().copyWith(homeLayout: HomeLayout.home, homePanelFull: true),
   );
   return GameDirector.preview(initialState: state);
 }
@@ -350,7 +349,12 @@ Future<GameDirector> fightHitGoldenDirector({
     final prior = GameLogic.random;
     GameLogic.random = Random(7);
     try {
-      final base = GameLogic.createInitialState(now: shellGoldenNow);
+      var base = GameLogic.createInitialState(now: shellGoldenNow);
+      final roster = [
+        for (final h in base.heroRoster)
+          if (h.specId == HeroSpecId.fire) h.copyWith(name: 'Blaze') else h,
+      ];
+      base = base.copyWith(heroRoster: roster);
       final director = GameDirector.preview(
         initialState: _freezeFightClock(
           base.copyWith(
@@ -374,7 +378,6 @@ Future<GameDirector> fightHitGoldenDirector({
       );
       await _bootFightQuiet(director);
       director.enterDungeon();
-      stageFightHitProof(director);
       return director;
     } finally {
       GameLogic.random = prior;
@@ -382,19 +385,30 @@ Future<GameDirector> fightHitGoldenDirector({
   });
 }
 
-/// Pins one hit, one death, and one gold number on the live world.
-void stageFightHitProof(GameDirector director) {
+SpatialActor? _spatialHero(SpatialWorld world, String name) {
+  for (final h in world.heroes) {
+    if (!h.isPet && h.name == name && h.hp > 0) return h;
+  }
+  return null;
+}
+
+/// Busy fight floaters for goldens — must run after fight chrome is ready.
+void stageFightHitProof(GameDirector director, {double combatPace = 1}) {
   final world = director.spatial;
   if (world == null) return;
-  SpatialActor? hero;
-  for (final h in world.heroes) {
-    if (!h.isPet && h.hp > 0) {
-      hero = h;
-      break;
-    }
+  world.combatPace = combatPace;
+  if (combatPace >= 2 && director.state.combatPace < 2) {
+    director.debugSetCombatPace(2);
   }
-  if (hero == null) return;
-  hero.hitFlash = 0.12;
+  world.floaters.clear();
+  world.bursts.clear();
+
+  final aegis = _spatialHero(world, 'Aegis');
+  final vale = _spatialHero(world, 'Vale');
+  final blaze = _spatialHero(world, 'Blaze');
+  final anchor = aegis ?? world.heroes.firstWhere((h) => !h.isPet);
+  anchor.hitFlash = 0.12;
+
   SpatialActor? foe;
   for (final e in world.enemies) {
     if (e.hp > 0 && !e.dormant) {
@@ -403,41 +417,122 @@ void stageFightHitProof(GameDirector director) {
     }
   }
   foe ??= world.enemies.isEmpty ? null : world.enemies.first;
-  if (foe != null) {
-    foe
-      ..hp = 0
-      ..x = hero.x + 1.1
-      ..y = hero.y + 0.15;
-    world.bursts.add(
-      SpatialBurst(
-        x: foe.x,
-        y: foe.y,
-        life: 0.45,
-        argb: 0xFFFFC14A,
-        radius: 0.8,
-      ),
+  if (foe == null) return;
+
+  foe
+    ..hp = 0
+    ..x = anchor.x + 0.85
+    ..y = anchor.y + 0.1;
+
+  world.bursts.add(
+    SpatialBurst(x: foe.x, y: foe.y, life: 3, argb: 0xFFFFC14A, radius: 0.8),
+  );
+
+  const hold = 4.0;
+  if (vale != null) {
+    SpatialCombat.spawnFloater(
+      world,
+      x: vale.x,
+      y: vale.y,
+      text: '+14',
+      argb: SpatialCombat.floaterHeal,
+      life: hold,
+      priority: 2,
+      onActor: anchor,
+      creditActor: vale,
     );
-    world.floaters.add(
-      SpatialFloater(
-        x: foe.x,
-        y: foe.y - 0.35,
-        text: '18',
-        argb: 0xFFFFE8A0,
-        life: 0.7,
-        priority: 1,
-      ),
+    SpatialCombat.spawnFloater(
+      world,
+      x: vale.x,
+      y: vale.y,
+      text: '+9',
+      argb: SpatialCombat.floaterHeal,
+      life: hold,
+      priority: 2,
+      onActor: blaze ?? anchor,
+      creditActor: vale,
     );
   }
-  world.floaters.add(
-    SpatialFloater(
-      x: hero.x,
-      y: hero.y - 0.7,
-      text: '8g',
-      argb: 0xFFFFD060,
-      life: 0.8,
-      priority: 2,
-    ),
+
+  SpatialCombat.spawnFloater(
+    world,
+    x: foe.x,
+    y: foe.y,
+    text: '18',
+    argb: SpatialCombat.floaterDamage,
+    life: hold,
+    priority: 1,
+    onActor: foe,
+    creditActor: aegis ?? anchor,
   );
+  SpatialCombat.spawnFloater(
+    world,
+    x: anchor.x,
+    y: anchor.y,
+    text: '11',
+    argb: SpatialCombat.floaterDamage,
+    life: hold,
+    priority: 1,
+    onActor: anchor,
+  );
+
+  if (blaze != null) {
+    SpatialCombat.spawnFloater(
+      world,
+      x: foe.x,
+      y: foe.y,
+      text: '42',
+      argb: SpatialCombat.floaterDamage,
+      life: hold,
+      priority: 2,
+      onActor: foe,
+      creditActor: blaze,
+    );
+    world.combatElapsed += CombatFloaterLayout.mergeWindowSec + 0.05;
+    SpatialCombat.spawnFloater(
+      world,
+      x: foe.x,
+      y: foe.y,
+      text: '12',
+      argb: SpatialCombat.floaterDamage,
+      life: hold,
+      priority: 1,
+      onActor: foe,
+      creditActor: blaze,
+    );
+    SpatialCombat.spawnFloater(
+      world,
+      x: blaze.x,
+      y: blaze.y,
+      text: 'DODGE',
+      argb: 0xFF90E0A0,
+      life: hold,
+      priority: 2,
+      onActor: blaze,
+    );
+  }
+
+  SpatialCombat.spawnFloater(
+    world,
+    x: foe.x,
+    y: foe.y,
+    text: '+3g',
+    argb: 0xFFFFE08A,
+    life: hold,
+    priority: 1,
+    onActor: foe,
+  );
+
+  for (final f in world.floaters) {
+    f.spawnAt = world.combatElapsed;
+  }
+  director.setUiPaused(true);
+  director.bumpCombatPaintFrame();
+}
+
+/// Sets the docked fight ticker line used in ticker shell goldens.
+void stageFightTickerLine(GameDirector director) {
+  director.showToast('Aegis unlocked Charge · Equipped Spark Cloth', life: 30);
 }
 
 OfflineProgressResult welcomeBackGoldenSummary(GameState state) {
@@ -495,15 +590,15 @@ Widget shellGoldenScaffold(Widget body) {
     data: shellGoldenMedia,
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        backgroundColor: GameTheme.ink,
-        body: body,
-      ),
+      home: Scaffold(backgroundColor: GameTheme.ink, body: body),
     ),
   );
 }
 
-Future<void> waitForFightChrome(WidgetTester tester, GameDirector director) async {
+Future<void> waitForFightChrome(
+  WidgetTester tester,
+  GameDirector director,
+) async {
   for (var i = 0; i < 40; i++) {
     await tester.pump(const Duration(milliseconds: 50));
     await tester.runAsync(
@@ -518,10 +613,11 @@ Future<void> waitForFightChrome(WidgetTester tester, GameDirector director) asyn
   await tester.pump();
 }
 
-Future<void> showWelcomeBackGolden(WidgetTester tester, GameDirector director) async {
-  director.uiFeedback.presentOffline(
-    welcomeBackGoldenSummary(director.state),
-  );
+Future<void> showWelcomeBackGolden(
+  WidgetTester tester,
+  GameDirector director,
+) async {
+  director.uiFeedback.presentOffline(welcomeBackGoldenSummary(director.state));
   await tester.pumpWidget(
     MaterialApp(
       home: Builder(
@@ -536,9 +632,10 @@ Future<void> showWelcomeBackGolden(WidgetTester tester, GameDirector director) a
   await pumpGoldenFrames(tester);
 }
 
-Future<void> expectShellGolden(WidgetTester tester, Finder finder, String name) {
-  return expectLater(
-    finder,
-    matchesGoldenFile('$shellGoldenRoot/$name'),
-  );
+Future<void> expectShellGolden(
+  WidgetTester tester,
+  Finder finder,
+  String name,
+) {
+  return expectLater(finder, matchesGoldenFile('$shellGoldenRoot/$name'));
 }

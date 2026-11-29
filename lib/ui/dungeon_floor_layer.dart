@@ -5,6 +5,9 @@ part of 'spatial_dungeon_view.dart';
 @visibleForTesting
 void debugHoldFloorBake() => _FloorLayerCache.debugHoldBake();
 
+@visibleForTesting
+void debugReleaseFloorBake() => _FloorLayerCache.releaseHoldBake();
+
 /// One soft white disc, tinted and blitted. A fresh radial shader every torch
 /// every frame used to stall the fight on the phone GPU.
 abstract final class _SoftGlow {
@@ -129,6 +132,8 @@ abstract final class _FloorLayerCache {
 
   @visibleForTesting
   static void debugHoldBake() => _holdBake = true;
+
+  static void releaseHoldBake() => _holdBake = false;
   static List<ui.Image?> _bands = [];
   static Future<void>? _bandFlight;
   static bool _bandQueued = false;
@@ -1158,7 +1163,7 @@ class _FloorDressingPainter extends CustomPainter {
       ..filterQuality = FilterQuality.none
       ..isAntiAlias = false;
     final tile = math.min(size.width / map.cols, size.height / map.rows);
-    final srcOf = (ui.Image image) => Rect.fromLTWH(
+    Rect srcOf(ui.Image image) => Rect.fromLTWH(
       0,
       0,
       image.width.toDouble(),

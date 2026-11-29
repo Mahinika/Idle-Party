@@ -59,7 +59,7 @@ class HomeTopBar extends StatelessWidget {
                 '${s.keystoneRunActive}|${s.keystoneTimerMs}|'
                 '${s.inDungeon}|${s.currentRoom.floorNumber}|'
                 '${GoldIncome.hubGoldPerMinute(s)}|'
-                '${HomeCatalog.townMenuBadge(s, director)}';
+                '${HomeCatalog.townMenuBadge(s, director, menuOpen: router.isOpen && router.route == MenuRoute.more)}';
           },
           builder: (context, state) =>
               _bar(context, state, router.route, router.essencePanel),
@@ -76,6 +76,10 @@ class HomeTopBar extends StatelessWidget {
   ) {
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final compactTop = state.homeLayout == HomeLayout.home && state.inDungeon;
+    final shortViewport = MediaQuery.sizeOf(context).height < 680;
+    final tightWallet = !state.inDungeon &&
+        shortViewport &&
+        textScale >= GameTheme.typeScaleMax - 0.01;
     final chaseHub = HubChase.forState(state);
     final questReady = chaseHub.kind == HubChaseKind.claimMissions;
     final goal = questReady
@@ -116,7 +120,11 @@ class HomeTopBar extends StatelessWidget {
     final chromeInset = textScale > GameTheme.typeScaleMax ? 6.0 : 8.0;
     // Town has no quick rail (F100): SCROLLS / POUCH / UPDATE wait in MENU,
     // so their red dot moves onto the MENU button.
-    final menuDot = HomeCatalog.townMenuBadge(state, director);
+    final menuDot = HomeCatalog.townMenuBadge(
+      state,
+      director,
+      menuOpen: router.isOpen && router.route == MenuRoute.more,
+    );
     // Stone fills the cutout. The words start below it.
     final topInset = MenuChrome.systemTopInset(context);
     return Material(
@@ -139,7 +147,9 @@ class HomeTopBar extends StatelessWidget {
                       flex: 0,
                       fit: FlexFit.loose,
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 72),
+                        constraints: BoxConstraints(
+                          maxWidth: tightWallet ? 64 : 72,
+                        ),
                         child: _tap(
                           label: 'Ascension Level ${state.ascensionLevel}',
                           onTap: () => showAlAscensionSheet(
@@ -182,7 +192,7 @@ class HomeTopBar extends StatelessWidget {
                       child: HudPill(
                         icon: UiIcon.gold,
                         text: formatGold(state.gold),
-                        sub: perMin > 0
+                        sub: perMin > 0 && !tightWallet
                             ? '+${GoldIncome.perMinuteLabel(perMin)}'
                             : null,
                         edge: GameTheme.buyGoldBottom,
@@ -217,6 +227,7 @@ class HomeTopBar extends StatelessWidget {
                       child: Text(
                         fast ? '2×' : '1×',
                         maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: GameTheme.button(
                           size: GameTheme.typeButtonDense,
                           color: fast
@@ -265,6 +276,7 @@ class HomeTopBar extends StatelessWidget {
                                     : Text(
                                         'MENU',
                                         maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         softWrap: false,
                                         textAlign: TextAlign.center,
                                         style: GameTheme.hint(
@@ -297,7 +309,7 @@ class HomeTopBar extends StatelessWidget {
                 SizedBox(height: textScale > 1.4 ? 0 : 1),
                 Text(
                   chase,
-                  maxLines: textScale <= 1.2 ? 2 : 1,
+                  maxLines: textScale <= GameTheme.typeScaleMax ? 2 : 1,
                   softWrap: true,
                   overflow: TextOverflow.ellipsis,
                   style: GameTheme.hint(color: GameTheme.parchmentDim),
@@ -312,7 +324,7 @@ class HomeTopBar extends StatelessWidget {
                         ? const SizedBox.shrink()
                         : Text(
                             chase,
-                            maxLines: textScale <= 1.2 ? 2 : 1,
+                            maxLines: textScale <= GameTheme.typeScaleMax ? 2 : 1,
                             softWrap: true,
                             overflow: TextOverflow.ellipsis,
                             style: GameTheme.hint(color: GameTheme.parchmentDim),
@@ -356,17 +368,13 @@ class HomeTopBar extends StatelessWidget {
       );
     }
     if (route == MenuRoute.essence) {
-      final embers = essencePanel == EssencePanel.keep;
       return (
-        embers ? 'Embers' : 'Cinders',
-        formatCount(embers ? state.metaDepth.embers : state.metaDepth.cinders),
+        'Cinders',
+        formatCount(state.metaDepth.cinders),
         () {
-          router.essencePanel = embers
-              ? EssencePanel.keep
-              : EssencePanel.relics;
           if (!router.homeAtSub) router.pushSub();
         },
-        embers ? UiIcon.embers : UiIcon.cinders,
+        UiIcon.cinders,
       );
     }
     if (route == MenuRoute.map) {

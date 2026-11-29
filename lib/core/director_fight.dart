@@ -107,6 +107,10 @@ extension GameDirectorFight on GameDirector {
     combatFrame.value = _visualFrame;
   }
 
+  /// Bumps [visualFrame] and [combatFrame] so live-layer floaters repaint.
+  @visibleForTesting
+  void bumpCombatPaintFrame() => _bumpCombatFrame();
+
   /// Real-time spatial combat step, once per screen refresh while in a dungeon.
   ///
   /// [extraSteps] catches up a single dropped ask without a second paint.
@@ -133,6 +137,7 @@ extension GameDirectorFight on GameDirector {
       return;
     }
     showToast('Loading ad…', life: 1.4);
+    _armRewardedGrant(ticketsGranted: AdBoost.ticketsPerAd);
     final result = await AdRewarded.showRewarded(
       placement: AnalyticsEvents.placementWipeRetry,
     );
@@ -165,6 +170,7 @@ extension GameDirectorFight on GameDirector {
       return;
     }
     showToast('Loading ad…', life: 1.4);
+    _armRewardedGrant();
     final result = await AdRewarded.showRewarded(
       placement: AnalyticsEvents.placementWipeRevive,
     );
@@ -681,8 +687,10 @@ extension GameDirectorFight on GameDirector {
     _syncMeasurementContext();
     _syncHubIdleTimer();
     final payoffs = LogicNotices.takeMetaPayoffs();
-    if (payoffs.isNotEmpty) {
-      showToast(payoffs.join(' · '), life: 3.0);
+    final bagLine = LogicNotices.takeBagCleanup().combatLine;
+    final leaveHints = <String>[...payoffs, ?bagLine];
+    if (leaveHints.isNotEmpty) {
+      showToast(leaveHints.join(' · '), life: 3.0);
     } else if (clearedExit && _state.homeLayout == HomeLayout.home) {
       showToast('$leaveCaveName cleared · back in town', life: 2.8);
     } else if (hadSpeedBoost) {

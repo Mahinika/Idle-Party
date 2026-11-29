@@ -17,6 +17,7 @@ import '../models/meta_depth.dart';
 import '../models/mission.dart';
 import '../models/pet.dart';
 import 'ad_boost.dart';
+import 'day_migrate.dart';
 import 'scroll_well.dart';
 import 'ad_offer.dart';
 import 'relic_ids.dart';
@@ -24,6 +25,7 @@ import 'relics.dart';
 import 'dungeon_generator.dart';
 import 'economy_service.dart';
 import 'blessing_constellation.dart';
+import 'crash_report.dart';
 import 'game_state.dart';
 import 'save_needs_update.dart';
 import 'gauntlet_pact.dart';
@@ -41,6 +43,7 @@ import 'encounter_factory.dart';
 import 'equipment_factory.dart';
 import 'market_service.dart';
 import 'market_listings_service.dart';
+import 'gear/gear_cleanup.dart';
 import 'gear_service.dart';
 import 'mission_board.dart';
 import 'loot_pipeline.dart';
@@ -187,6 +190,7 @@ class GameLogic {
       soulboundFragments: 0,
       godHandLevel: 0,
       layoutSeed: layoutSeed,
+      autoSellMaxPower: 0,
     );
     return state.copyWith(
       heroes: state.heroes
@@ -688,11 +692,11 @@ class GameLogic {
     );
   }
 
-  /// Free CAMP levels from a rewarded ad, per UTC day.
-  static const int campAdDailyCap = 3;
+  /// Free CAMP levels from a rewarded ad, per local day.
+  static const int campAdDailyCap = 5;
 
   static int campAdClaimsToday(GameState state, {DateTime? now}) {
-    final day = AdBoost.utcDayKey(now);
+    final day = AdBoost.utcDayKey(now, state.metaDepth.roi2);
     if (state.metaDepth.campAdUtc != day) return 0;
     return state.metaDepth.campAdClaims;
   }
@@ -716,7 +720,7 @@ class GameLogic {
     };
     if (identical(next, state)) return state;
     final depth = next.metaDepth.copyWith(
-      campAdUtc: AdBoost.utcDayKey(now),
+      campAdUtc: AdBoost.utcDayKey(now, next.metaDepth.roi2),
       campAdClaims: used + 1,
     );
     return next.copyWith(metaDepth: depth);
@@ -822,9 +826,12 @@ class GameLogic {
       _gameLogicContinueAfterWipe(state);
 
   /// Bosses needed this run before Ascend unlocks.
-  /// AL 0 → 1 boss, AL 1 → 2 bosses, etc.
-  static int bossesRequiredForAscension(int ascensionLevel) =>
-      ascensionLevel + 1;
+  /// The button stays secondary until 2 bosses. Later Ascend levels ask
+  /// for one more than the Ascend level when that is already above 2.
+  static int bossesRequiredForAscension(int ascensionLevel) {
+    final stepped = ascensionLevel + 1;
+    return stepped < 2 ? 2 : stepped;
+  }
 
   static bool canAscend(GameState state) =>
       !isMaxAscension(state) &&
@@ -938,14 +945,17 @@ class GameLogic {
     return state.copyWith(metaDepth: state.metaDepth.copyWith(adTickets: next));
   }
 
-  /// Ad-free: claim +1 ticket once per UTC day without watching.
+  /// VIP: claim [AdBoost.adFreeDailyTickets] once per local day, no ad.
   static GameState claimAdFreeDailyTicket(GameState state, {DateTime? now}) {
-    final clock = now ?? DateTime.now().toUtc();
+    final clock = now ?? DateTime.now();
     if (!AdBoost.canClaimAdFreeDaily(state.metaDepth, now: clock)) {
       return state;
     }
-    final day = AdBoost.utcDayKey(clock);
-    final withTicket = grantAdTicket(state);
+    final day = AdBoost.utcDayKey(clock, state.metaDepth.roi2);
+    final withTicket = grantAdTicket(
+      state,
+      count: AdBoost.adFreeDailyTickets,
+    );
     return withTicket.copyWith(
       metaDepth: withTicket.metaDepth.copyWith(adFreeDailyClaimUtc: day),
     );
@@ -956,7 +966,7 @@ class GameLogic {
     final clock = now ?? DateTime.now().toUtc();
     final md = ScrollWell.rollDay(state.metaDepth, now: clock);
     if (!ScrollWell.canClaimFree(md, now: clock)) return state;
-    final day = AdBoost.utcDayKey(clock);
+    final day = AdBoost.utcDayKey(clock, state.metaDepth.roi2);
     final withTicket = grantAdTicket(state);
     final rolled = ScrollWell.rollDay(withTicket.metaDepth, now: clock);
     return withTicket.copyWith(
@@ -973,7 +983,7 @@ class GameLogic {
     final clock = now ?? DateTime.now().toUtc();
     final md = ScrollWell.rollDay(state.metaDepth, now: clock);
     if (!ScrollWell.canAdvanceWithAd(md, now: clock)) return state;
-    final day = AdBoost.utcDayKey(clock);
+    final day = AdBoost.utcDayKey(clock, state.metaDepth.roi2);
     final nextClaims = (md.scrollWellBonusClaims + 1).clamp(
       0,
       ScrollWell.bonusSteps,
@@ -983,6 +993,25 @@ class GameLogic {
       metaDepth: withTicket.metaDepth.copyWith(
         scrollWellUtcDay: day,
         scrollWellBonusClaims: nextClaims,
+      ),
+      lastUpdated: DateTime.now(),
+    );
+  }
+
+  /// One extra ticket ad after the daily well. Caps at [ScrollWell.extraAdCap].
+  /// Wipe tickets stay on [grantAdTicket] and do not move this counter.
+  static GameState grantExtraTicketAd(GameState state, {DateTime? now}) {
+    final clock = now ?? DateTime.now().toUtc();
+    if (!ScrollWell.canWatchExtraAd(state.metaDepth, now: clock)) return state;
+    final used = ScrollWell.extraAdsToday(state.metaDepth, now: clock);
+    final withTicket = grantAdTicket(state);
+    if (withTicket.metaDepth.adTickets == state.metaDepth.adTickets) {
+      return state;
+    }
+    return withTicket.copyWith(
+      metaDepth: withTicket.metaDepth.copyWith(
+        extraTicketAdsUtc: AdBoost.utcDayKey(clock, state.metaDepth.roi2),
+        extraTicketAdsToday: used + 1,
       ),
       lastUpdated: DateTime.now(),
     );
@@ -1069,19 +1098,31 @@ class GameLogic {
     );
   }
 
-  /// Welcome Back watch: double [baseGold] and [baseEssence] already credited.
-  /// No new save field. Ad-free and Forever Rest refuse.
+  /// Welcome Back watch: ×[AdOffer.welcomeMul] [baseGold] and [baseEssence]
+  /// already credited, with a hub-gold floor on the gold.
+  ///
+  /// VIP grants this automatically. Plain Ad-free uses the same pile when
+  /// the player taps the card (no ad). Forever Rest is already ×3.
   static GameState grantWelcomeBackWatchGold(
     GameState state,
     int baseGold, {
     int baseEssence = 0,
+    bool allowAdFree = false,
+    int? minutesAway,
   }) {
     if (baseGold <= 0 && baseEssence <= 0) return state;
     final md = state.metaDepth;
-    if (md.adFree || AdBoost.hasPerm(md, AdBoost.permRest)) return state;
+    if ((!allowAdFree && md.hasVipPerks) ||
+        AdBoost.hasPerm(md, AdBoost.permRest)) {
+      return state;
+    }
     if (!showDailyChase(state)) return state;
-    final extraGold = baseGold > 0 ? baseGold : 0;
-    final extraEssence = baseEssence > 0 ? baseEssence : 0;
+    final extraGold = AdOffer.welcomeExtraGold(
+      state,
+      baseGold,
+      minutesAway: minutesAway,
+    );
+    final extraEssence = AdOffer.welcomeExtraEssence(baseEssence);
     if (extraGold <= 0 && extraEssence <= 0) return state;
     return state.copyWith(
       gold: state.gold + extraGold,
@@ -1133,6 +1174,7 @@ class GameLogic {
     final farmMul = FarmIntensity.rewardMult(state);
     final gained = applyGoldGain(state, (baseGold * mul * farmMul).round());
     if (gained <= 0) return state;
+    EconomyService.logGoldDelta(gained, source: 'combat');
     final paid = state.copyWith(
       gold: state.gold + gained,
       lifetimeGoldEarned: state.lifetimeGoldEarned + gained,
@@ -2441,7 +2483,8 @@ class GameLogic {
       if (decoded is! Map) return false;
       return saveVersionOf(Map<String, dynamic>.from(decoded)) >
           GameState.saveVersion;
-    } catch (_) {
+    } catch (e, st) {
+      CrashReport.recordNonFatal(e, st, reason: 'game_logic:raw_save_version');
       return false;
     }
   }
@@ -2490,6 +2533,7 @@ class GameLogic {
         next.hardmodeLevel > 0) {
       next = _beginKeystoneRun(next);
     }
+    next = DayMigrate.apply(next, _clock());
     return MetaSystems.evaluateAchievements(
       syncSpecUnlocks(
         ensureRogueHero(
@@ -2576,7 +2620,7 @@ class GameLogic {
       _noteSaveNeedsUpdate();
       return null;
     } catch (e, st) {
-      debugPrint('GameLogic.importSaveJson failed: $e\n$st');
+      if (kDebugMode) debugPrint('GameLogic.importSaveJson failed: $e\n$st');
       return null;
     } finally {
       if (logic != null) {
@@ -2785,12 +2829,22 @@ class GameLogic {
     String itemId, {
     int heroIndex = 0,
     EquipmentSlot? intoSlot,
-  }) => GearService.equipFromStash(
-    state,
-    itemId,
-    heroIndex: heroIndex,
-    intoSlot: intoSlot,
+  }) => _seedAutoSellCeilingIfNewSave(
+    GearService.equipFromStash(
+      state,
+      itemId,
+      heroIndex: heroIndex,
+      intoSlot: intoSlot,
+    ),
   );
+
+  /// New saves start at 0 until the first time worn gear changes.
+  static GameState _seedAutoSellCeilingIfNewSave(GameState state) {
+    if (state.autoSellMaxPower != 0) return state;
+    final ceiling = GearCleanup.recommendAutoSellCeiling(state);
+    if (ceiling == null) return state;
+    return state.copyWith(autoSellMaxPower: ceiling);
+  }
   static GameState unequipSlot(
     GameState state,
     EquipmentSlot slot, {
@@ -2894,8 +2948,16 @@ class GameLogic {
       GearService.autoEquipBetterGear(state);
 
   static ({GameState state, int equipped, List<String> names})
-  autoEquipBetterGearResult(GameState state) =>
-      GearService.autoEquipBetterGearResult(state);
+  autoEquipBetterGearResult(GameState state) {
+    final result = GearService.autoEquipBetterGearResult(state);
+    final seeded = _seedAutoSellCeilingIfNewSave(result.state);
+    if (identical(seeded, result.state)) return result;
+    return (
+      state: seeded,
+      equipped: result.equipped,
+      names: result.names,
+    );
+  }
 
   /// Wear ready upgrades when AUTO EQUIP is on. Ranked GR never swaps mid-run.
   static GameState maybeAutoEquip(GameState state) {
@@ -3291,11 +3353,13 @@ class GameLogic {
     String itemId, {
     int? heroIndex,
     EquipmentSlot? intoSlot,
-  }) => ApexForge.equipFromApexVault(
-    state,
-    itemId,
-    heroIndex: heroIndex,
-    intoSlot: intoSlot,
+  }) => _seedAutoSellCeilingIfNewSave(
+    ApexForge.equipFromApexVault(
+      state,
+      itemId,
+      heroIndex: heroIndex,
+      intoSlot: intoSlot,
+    ),
   );
   static ApexAutoEquipResult autoEquipAllApexVault(GameState state) =>
       ApexForge.autoEquipAllApexVault(state);
@@ -3453,7 +3517,8 @@ class OfflineProgressResult {
   /// Welcome Back line for [materialsGained]. Empty when nothing dropped.
   String get materialsLine => ApexForge.materialGainLine(materialsGained);
 
-  /// Optional rewarded ad on this card. Doubles this trip's gold and essence.
+  /// Optional rewarded ad on this card. Triples this trip's gold and essence
+  /// (gold at least 30 minutes of hub income).
   /// Hidden before the first boss, when Rest already multiplied the gold,
   /// and for ad-free or Forever Rest.
   bool get welcomeBackAdOffer {
@@ -3461,7 +3526,7 @@ class OfflineProgressResult {
       return false;
     }
     final md = state.metaDepth;
-    if (md.adFree || AdBoost.hasPerm(md, AdBoost.permRest)) return false;
+    if (md.hasVipPerks || AdBoost.hasPerm(md, AdBoost.permRest)) return false;
     return GameLogic.showDailyChase(state);
   }
 

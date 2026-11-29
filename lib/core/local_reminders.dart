@@ -55,16 +55,12 @@ abstract final class LocalReminders {
   static const String optInTitle = 'A quiet ping?';
 
   static String get optInBody =>
+      'Your party keeps fighting while the app is closed. '
       'In the morning: today\'s job. In the evening: a prize is waiting. '
       'Never between 10pm and 8am. Turn off anytime in SETTINGS.';
 
   static bool milestoneReached(GameState state) {
-    final reward =
-        FunnelAnalytics.has(state, FunnelAnalytics.firstReward) ||
-        FunnelAnalytics.has(state, FunnelAnalytics.firstBoss) ||
-        state.lifetimeGoldEarned > 0 ||
-        state.bossVictories > 0;
-    if (!reward) return false;
+    if (state.bossVictories < 1) return false;
     return FunnelAnalytics.has(state, FunnelAnalytics.firstEnter) ||
         state.highestFloorCleared >= 1 ||
         state.metaDepth.lifetimeFloorClears >= 1 ||
@@ -81,6 +77,7 @@ abstract final class LocalReminders {
   /// Never on install, never on first loot, never in a fight.
   static bool shouldOfferOptIn(GameState state) {
     if (state.inDungeon) return false;
+    if (state.bossVictories < 1) return false;
     if (state.metaDepth.notifyPrompted || state.metaDepth.notifyOptIn) {
       return false;
     }
@@ -93,11 +90,8 @@ abstract final class LocalReminders {
     GameState state, {
     required bool floorClear,
   }) {
-    if (!floorClear || state.isPartyDefeated) return false;
-    if (state.metaDepth.notifyPrompted || state.metaDepth.notifyOptIn) {
-      return false;
-    }
-    return _playedAFloor(state);
+    // Town or next session only — never over a floor-clear reward moment.
+    return false;
   }
 
   /// SETTINGS row after the milestone (or after they already answered).

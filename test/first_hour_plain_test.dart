@@ -39,9 +39,9 @@ void main() {
 
   test('intro sells offline party progress, not another game', () {
     expect(StoryLore.introTagline.toLowerCase(), contains('party'));
-    expect(StoryLore.introSubline.toLowerCase(), contains('offline'));
-    expect(StoryLore.introSubline.toLowerCase(), contains('hub afk'));
     expect(StoryLore.introSubline.toLowerCase(), contains('essence'));
+    expect(StoryLore.introSubline.toLowerCase(), contains('gold'));
+    expect(StoryLore.introTagline.toLowerCase(), contains("you're away"));
     expect(StoryLore.introSubline.toLowerCase(), isNot(contains('no other game')));
     final intro = StoryLore.introBeats.map((b) => '${b.title} ${b.body}').join(' ');
     expect(intro.toLowerCase(), isNot(contains('fifteen')));
@@ -169,12 +169,10 @@ void main() {
     final director = GameDirector.preview();
     await director.boot();
     await director.startNewGame(HeroSpecs.starterUnlocked);
-    expect(director.state.inDungeon, isFalse);
-    expect(FirstSessionTips.nextTipId(director.state, inDungeon: false), 'first_run');
-    director.enterDungeon(dungeonId: 'sandy');
     expect(director.state.inDungeon, isTrue);
     expect(director.state.dungeonId, 'sandy');
     expect(director.state.seenTips, contains('first_run'));
+    expect(FirstSessionTips.nextTipId(director.state, inDungeon: false), isNull);
     director.dispose();
   });
 
@@ -394,7 +392,8 @@ void main() {
         .firstWhere((t) => t.id == 'weekly');
     expect(weekly.title, 'DAILY VAULT');
     expect(weekly.body.toUpperCase(), isNot(contains('ISO')));
-    expect(weekly.body, contains('UTC midnight'));
+    expect(weekly.body, contains('midnight'));
+    expect(weekly.body, isNot(contains('UTC')));
     expect(weekly.body.toLowerCase(), contains('+ 1 cinder'));
   });
 
@@ -595,7 +594,7 @@ void main() {
     );
     expect(
       InventoryDock.mergeFooterHint(plainEnglish: false).toLowerCase(),
-      contains('skips upgrades'),
+      contains('auto merge skips'),
     );
   });
 

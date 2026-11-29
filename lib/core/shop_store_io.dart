@@ -7,6 +7,7 @@ import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
 import 'analytics_events.dart';
 import 'app_analytics.dart';
+import 'crash_report.dart';
 import 'flutter_test_env_stub.dart'
     if (dart.library.io) 'flutter_test_env_io.dart'
     as test_env;
@@ -101,7 +102,8 @@ Future<void> _queryProducts() async {
       debugPrint('ShopStore query error: ${response.error}');
     }
   } catch (e, st) {
-    debugPrint('ShopStore queryProductDetails failed: $e\n$st');
+    CrashReport.recordNonFatal(e, st, reason: 'shop_store_io:query_products');
+    if (kDebugMode) debugPrint('ShopStore queryProductDetails failed: $e\n$st');
     productsReady = _products.isNotEmpty;
   }
 }
@@ -120,9 +122,7 @@ Future<String?> buy(String productId) async {
   await _queryProducts();
   final details = _products[productId];
   if (details == null) {
-    return 'Play has not listed this pack yet. '
-        'Activated SKUs can take a few hours — clear Play Store cache, '
-        'fully close the app, and try again.';
+    return "This pack isn't available right now. Try again later.";
   }
   final item = ShopCatalog.byId[productId];
   if (item == null) return 'Unknown pack.';
@@ -251,7 +251,25 @@ Future<void> _settlePurchase(
         fromPastQuery: fromPastQuery,
         statusRestored: purchase.status == PurchaseStatus.restored,
       );
-      if (item != null && _onGranted != null) {
+      if (item == null) {
+        if (ShopCatalog.retiredProductIds.contains(purchase.productID)) {
+          if (purchase.pendingCompletePurchase) {
+            await InAppPurchase.instance.completePurchase(purchase);
+          }
+          return;
+        }
+        _onMessage?.call(
+          'This pack is not recognized. Contact support with your receipt.',
+        );
+        unawaited(
+          AppAnalytics.storePurchaseFail(
+            purchase.productID,
+            reason: 'unknown_sku',
+          ),
+        );
+        return;
+      }
+      if (_onGranted != null) {
         try {
           saved = await _onGranted!(
             productId: purchase.productID,
@@ -260,7 +278,8 @@ Future<void> _settlePurchase(
             recovered: fromPastQuery,
           );
         } catch (e, st) {
-          debugPrint('ShopStore grant failed: $e\n$st');
+          CrashReport.recordNonFatal(e, st, reason: 'shop_store_io:grant');
+          if (kDebugMode) debugPrint('ShopStore grant failed: $e\n$st');
           saved = false;
         }
       }
@@ -275,7 +294,7 @@ Future<void> _settlePurchase(
         }
         return;
       }
-      if (item != null && item.isConsumable) {
+      if (item.isConsumable) {
         await _consumePurchase(purchase);
       } else if (purchase.pendingCompletePurchase) {
         await InAppPurchase.instance.completePurchase(purchase);

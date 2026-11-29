@@ -40,6 +40,7 @@ class HomeEntry {
     required this.badge,
     required this.open,
     this.timer,
+    this.labelFor,
     this.accessibilityLabel,
   });
 
@@ -54,6 +55,7 @@ class HomeEntry {
   final bool Function(GameState state, GameDirector director) visible;
   final bool Function(GameState state) badge;
   final String? Function(GameState state)? timer;
+  final String Function(GameState state)? labelFor;
   final HomeOpen open;
 }
 
@@ -87,7 +89,8 @@ abstract final class HomeCatalog {
       place: HomePlace.leftRail,
       order: 30,
       icon: UiIcon.gold,
-      label: 'POUCH',
+      label: 'STARTER',
+      accessibilityLabel: 'Starter gold pouch',
       visible: (s, _) => ReinstallPouch.showOffer(s),
       badge: (_) => true,
       open: (context, director, _) => openPowerupsSheet(
@@ -124,6 +127,8 @@ abstract final class HomeCatalog {
       order: 20,
       icon: UiIcon.chest,
       label: 'VAULT',
+      labelFor: (s) => GameLogic.canClaimDailyVault(s) ? 'CLAIM' : 'VAULT',
+      accessibilityLabel: 'Daily vault',
       visible: (s, _) =>
           GameLogic.showDailyVault(s) && !s.metaDepth.dailyVaultClaimed,
       badge: (s) =>
@@ -302,7 +307,8 @@ abstract final class HomeCatalog {
       place: HomePlace.menuGrid,
       order: 85,
       icon: UiIcon.gold,
-      label: 'POUCH',
+      label: 'STARTER',
+      accessibilityLabel: 'Starter gold pouch',
       visible: (s, _) => ReinstallPouch.showOffer(s),
       badge: (_) => true,
       open: (context, director, _) => openPowerupsSheet(
@@ -418,16 +424,27 @@ abstract final class HomeCatalog {
     return TownNavPolicy.filterEntries(list, (e) => e.id);
   }
 
-  /// Red dot on the town MENU button: a cell moved there from the rail has
-  /// something waiting (tickets, the reinstall pouch, an update).
-  static bool townMenuBadge(GameState state, GameDirector director) =>
-      RemoteTune.townSquareActive(state.inDungeon) &&
-      of(HomePlace.menuGrid, town: true).any(
-        (e) =>
-            TownNavPolicy.townMenuFromRail.contains(e.id) &&
-            e.visible(state, director) &&
-            e.badge(state),
-      );
+  /// Red dot on the town MENU button: only when a moved rail cell has a claim.
+  static bool townMenuBadge(
+    GameState state,
+    GameDirector director, {
+    bool menuOpen = false,
+  }) {
+    if (menuOpen) return false;
+    if (!RemoteTune.townSquareActive(state.inDungeon)) return false;
+    return of(HomePlace.menuGrid, town: true).any(
+      (e) =>
+          TownNavPolicy.townMenuFromRail.contains(e.id) &&
+          e.visible(state, director) &&
+          _townMenuDot(e.id, state),
+    );
+  }
+
+  static bool _townMenuDot(String id, GameState state) => switch (id) {
+        'menu_pouch' => ReinstallPouch.showOffer(state),
+        'menu_vault' => GameLogic.canClaimDailyVault(state),
+        _ => false,
+      };
 }
 
 /// Friend invite sits on the MENU grid. It is a block, not a rail icon.

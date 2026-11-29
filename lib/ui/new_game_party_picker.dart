@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../core/game_logic.dart';
 import '../core/gear/gear_upgrade_copy.dart';
 import '../core/party_name_filter.dart';
-import '../core/remote_tune.dart';
 import '../core/starter_gear.dart';
 import '../models/hero.dart';
 import '../models/hero_spec.dart';
@@ -14,6 +13,7 @@ import 'hero_doll_sprite.dart';
 import 'hero_look_row.dart';
 import 'kenney_button.dart';
 import 'menu_chrome.dart';
+import 'web_click_bridge.dart';
 
 /// Pick exactly [GameLogic.starterPartySize] heroes: slot 1 tank, slot 2 healer,
 /// slot 3 DPS (starter kits only). Each slot keeps its own [HeroRace] and
@@ -97,31 +97,12 @@ class _NewGamePartyPickerState extends State<NewGamePartyPicker> {
     return HeroSpecs.def(HeroSpecs.starterUnlocked.first).classId;
   }
 
-  List<HeroSpecId> _startersForRole(PartyRoleBucket role) => [
-        for (final id in HeroSpecs.starterUnlocked)
-          if (HeroSpecs.partyRole(id) == role) id,
-      ];
-
   void _selectSlot(int index) {
     setState(() {
       _activeSlot = index;
       _filter = _classForSlot(index);
       _pickHint = null;
     });
-  }
-
-  Future<void> _playNow() async {
-    if (_starting) return;
-    for (var i = 0; i < _slots.length; i++) {
-      final role = _roleForSlot(i);
-      _slots[i] = _startersForRole(role).first;
-      _looks[i] = HeroRace.human;
-      _sexes[i] = HeroSex.defaultFor(HeroSpecs.def(_slots[i]!).gearAffinity);
-    }
-  if (_nameCtrl.text.trim().isEmpty) {
-      _nameCtrl.text = 'The Ember Guard';
-    }
-    await _tryStart(skipRaceDialog: true);
   }
 
   Future<void> _tryStart({bool skipRaceDialog = false}) async {
@@ -307,7 +288,7 @@ class _NewGamePartyPickerState extends State<NewGamePartyPicker> {
                   counterText: '',
                   labelText: 'Party name',
                   hintText: 'The Ember Guard',
-                  helperText: 'Shows on season ranks',
+                  helperText: '',
                   helperStyle: GameTheme.hint(color: GameTheme.parchmentDim),
                   labelStyle: GameTheme.section(color: GameTheme.parchmentDim),
                   hintStyle: GameTheme.readable(color: GameTheme.parchmentDim),
@@ -514,20 +495,6 @@ class _NewGamePartyPickerState extends State<NewGamePartyPicker> {
                 ),
                 const SizedBox(height: 6),
               ],
-              if (RemoteTune.firstClimbPlayNow) ...[
-                GameButton(
-                  label: 'PLAY NOW',
-                  style: GameButtonStyle.go,
-                  onPressed: _starting ? null : () => unawaited(_playNow()),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Or pick class and race below, then START.',
-                  textAlign: TextAlign.center,
-                  style: GameTheme.hint(color: GameTheme.parchmentDim),
-                ),
-                const SizedBox(height: 8),
-              ],
               Row(
                 children: [
                   Expanded(
@@ -586,67 +553,85 @@ class _SlotCard extends StatelessWidget {
       1 => 'HEALER',
       _ => 'DPS',
     };
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
+    final slotLabel = def == null
+        ? '$role slot ${index + 1}, empty'
+        : '${PartyHero.shownNameFor(hero?.name ?? def.defaultName)}, '
+            '${def.displaySpecName}, ${look.shortLabel}';
+    final semantics = selected ? '$slotLabel, selected' : slotLabel;
+    return WebClickScope(
+      label: semantics,
+      onPressed: onTap,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: semantics,
         onTap: onTap,
-        borderRadius: BorderRadius.circular(GameTheme.radiusSm),
-        child: DecoratedBox(
-          decoration: MenuChrome.cardBox(selected: selected),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
-            child: Column(
-              children: [
-                Opacity(
-                  opacity: dimmed ? 0.38 : 1,
-                  child: HeroDollSprite(
-                    hero: hero ??
-                        PartyHero.starting(
-                          name: 'Open',
-                          specId: HeroSpecId.protection,
-                          race: HeroRace.human,
-                        ),
-                    partyIndex: index,
-                    size: 48,
-                  ),
+        excludeSemantics: true,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(GameTheme.radiusSm),
+            child: DecoratedBox(
+              decoration: MenuChrome.cardBox(selected: selected),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
+                child: Column(
+                  children: [
+                    Opacity(
+                      opacity: dimmed ? 0.38 : 1,
+                      child: HeroDollSprite(
+                        hero: hero ??
+                            PartyHero.starting(
+                              name: 'Open',
+                              specId: HeroSpecId.protection,
+                              race: HeroRace.human,
+                            ),
+                        partyIndex: index,
+                        size: 48,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      def?.displayClassName ?? role,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GameTheme.readable(color: GameTheme.parchment),
+                    ),
+                    Text(
+                      def?.displaySpecName ?? 'Pick spec',
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GameTheme.hint(color: GameTheme.parchmentDim),
+                    ),
+                    Text(
+                      def == null
+                          ? 'Open'
+                          : PartyHero.shownNameFor(
+                              hero?.name ?? def.defaultName,
+                            ),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GameTheme.hint(color: GameTheme.parchmentDim),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      look.shortLabel,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GameTheme.hint(
+                        color: look == HeroRace.human
+                            ? GameTheme.parchmentDim
+                            : GameTheme.mossLit,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                // Name on top, class under it: the same order as the rest
-                // of the game (polish7 P004).
-                Text(
-                  def?.displayClassName ?? role,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GameTheme.readable(color: GameTheme.parchment),
-                ),
-                Text(
-                  def?.displaySpecName ?? 'Pick spec',
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GameTheme.hint(color: GameTheme.parchmentDim),
-                ),
-                Text(
-                  def == null
-                      ? 'Open'
-                      : PartyHero.shownNameFor(hero?.name ?? def.defaultName),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GameTheme.hint(color: GameTheme.parchmentDim),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  look.shortLabel,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GameTheme.hint(color: look == HeroRace.human
-                        ? GameTheme.parchmentDim
-                        : GameTheme.mossLit),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -672,49 +657,87 @@ class _SpecPickRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final semantics = taken
+        ? '${def.displaySpecName}, already picked'
+        : 'Pick ${def.displaySpecName}';
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(GameTheme.radiusSm),
-          child: DecoratedBox(
-            decoration: MenuChrome.listCard(),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              child: Row(
-                children: [
-                  HeroDollSprite(hero: preview, partyIndex: 0, size: 40),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+      child: WebClickScope(
+        label: semantics,
+        onPressed: onTap,
+        child: Semantics(
+          button: true,
+          enabled: !taken,
+          label: semantics,
+          onTap: taken ? null : onTap,
+          excludeSemantics: true,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: taken ? null : onTap,
+              borderRadius: BorderRadius.circular(GameTheme.radiusSm),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: GameTheme.minTouch),
+                child: DecoratedBox(
+                  decoration: MenuChrome.listCard(),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
+                    child: Row(
                       children: [
-                        Text(
-                          def.displayClassName,
-                          style: GameTheme.readable(color: GameTheme.parchment),
+                        HeroDollSprite(hero: preview, partyIndex: 0, size: 40),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                def.displayClassName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GameTheme.readable(
+                                  color: GameTheme.parchment,
+                                ),
+                              ),
+                              Text(
+                                def.displaySpecName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GameTheme.hint(
+                                  color: GameTheme.parchmentDim,
+                                ),
+                              ),
+                              Text(
+                                def.kitDetailLine,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: GameTheme.hint(
+                                  color: GameTheme.parchmentDim,
+                                ),
+                              ),
+                              Text(
+                                def.versusLine(versus),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: GameTheme.hint(color: GameTheme.torchHot),
+                              ),
+                            ],
+                          ),
                         ),
                         Text(
-                          def.displaySpecName,
-                          style: GameTheme.hint(color: GameTheme.parchmentDim),
-                        ),
-                        Text(
-                          def.kitDetailLine,
-                          style: GameTheme.hint(color: GameTheme.parchmentDim),
-                        ),
-                        Text(
-                          def.versusLine(versus),
-                          style: GameTheme.hint(color: GameTheme.torchHot),
+                          taken ? 'SET' : 'PICK',
+                          style: GameTheme.section(
+                            color: taken
+                                ? GameTheme.mossLit
+                                : GameTheme.torchHot,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  Text(
-                    taken ? 'SET' : 'PICK',
-                    style: GameTheme.section(color: taken ? GameTheme.mossLit : GameTheme.torchHot),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

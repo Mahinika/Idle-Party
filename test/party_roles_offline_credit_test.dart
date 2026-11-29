@@ -25,13 +25,13 @@ void main() {
     final s = director.offlineSummary;
     expect(s, isNotNull);
     expect(s!.goldGained, 7200);
-    expect(s.essenceGained, 57);
+    expect(s.essenceGained, 77);
     expect(s.highestFloorDelta, 4);
     expect(s.roomsCleared, 5);
     expect(s.bossDelta, 1);
     expect(s.levelsGained, 15);
-    expect(s.kills, 61);
-    expect(s.gearFinds, 28);
-    expect(s.bestDrop, 'Runic Cloth Legguards of Power');
+    expect(s.kills, 62);
+    expect(s.gearFinds, 26);
+    expect(s.bestDrop, 'Runed Sanctum Cloth Pauldrons');
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

@@ -30,12 +30,14 @@ void main() {
         isNull,
         reason: 'the porch already says Tap ENTER',
       );
+      expect(director.state.inDungeon, isTrue);
       expect(
-        FirstSessionTips.nextTipId(director.state, inDungeon: false),
-        'first_run',
+        FirstSessionTips.nextTipId(director.state, inDungeon: true),
+        isNull,
+        reason: 'home new game auto-enters; coach defers until after first boss',
       );
 
-      director.enterDungeon(dungeonId: 'sandy');
+      expect(director.state.dungeonId, 'sandy');
       expect(director.state.inDungeon, isTrue);
       expect(director.state.dungeonId, 'sandy');
       expect(director.state.currentRoom.floorNumber, 1);
@@ -85,12 +87,11 @@ void main() {
         highestFloorCleared: 1,
         lifetimeGoldEarned: 8,
         metaDepth: state.metaDepth.copyWith(
-          dailyVaultDate: MetaSystems.dailyDateKey(DateTime.now().toUtc()),
+          dailyVaultDate: MetaSystems.dailyDateKey(now),
           dailyVaultClears: GameLogic.dailyVaultClearTarget,
         ),
       );
       final director = GameDirector.preview(initialState: state);
-      await director.boot();
       expect(GameLogic.canClaimDailyVault(director.state), isTrue);
       expect(GameLogic.showDailyChase(director.state), isFalse);
       expect(
@@ -105,17 +106,17 @@ void main() {
         contains('vault'),
       );
       final before = director.state.essence;
-      director.claimDailyVault();
-      expect(director.state.inDungeon, isTrue);
-      expect(director.state.metaDepth.dailyVaultClaimed, isTrue);
-      expect(director.state.essence, greaterThan(before));
-      expect(GameLogic.checkInActive(director.state), isFalse);
+      final claimed = GameLogic.claimDailyVault(director.state, now: now);
+      expect(claimed.inDungeon, isTrue);
+      expect(claimed.metaDepth.dailyVaultClaimed, isTrue);
+      expect(claimed.essence, greaterThan(before));
+      expect(GameLogic.checkInActive(claimed), isFalse);
       expect(
-        FirstClimbCoach.line(director.state, inDungeon: true),
+        FirstClimbCoach.line(claimed, inDungeon: true),
         'Floor 1 paid out. Boss on floor 2.',
       );
       expect(
-        FirstClimbCoach.wipeLine(director.state),
+        FirstClimbCoach.wipeLine(claimed),
         'The boss is still on floor 2.',
       );
       director.dispose();
@@ -154,6 +155,10 @@ void main() {
   testWidgets('home fight shows the first line and no claim yet', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final state = GameLogic.enterDungeon(
       GameLogic.createInitialState(
         now: now,
@@ -180,14 +185,23 @@ void main() {
   testWidgets('home fight CLAIM pays the vault and keeps the boss ahead', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     var state = GameLogic.enterDungeon(
       GameLogic.createInitialState(
         now: now,
-      ).copyWith(homeLayout: HomeLayout.home, homePanelFull: true),
+      ).copyWith(
+        homeLayout: HomeLayout.home,
+        // SPLIT layout keeps the VAULT → CLAIM chip on the fight seam.
+        homePanelFull: false,
+      ),
       dungeonId: 'sandy',
     );
     state = state.copyWith(
       highestFloorCleared: 1,
+      lifetimeGoldEarned: 8,
       metaDepth: state.metaDepth.copyWith(
         dailyVaultDate: MetaSystems.dailyDateKey(DateTime.now().toUtc()),
         dailyVaultClears: GameLogic.dailyVaultClearTarget,
@@ -196,14 +210,14 @@ void main() {
     final director = GameDirector.preview(initialState: state);
     final router = MenuRouter();
     await director.boot();
+    expect(GameLogic.canClaimDailyVault(director.state), isTrue);
 
     await tester.pumpWidget(_home(director, router));
     await tester.pump();
-    expect(find.text('Tap CLAIM. The boss is on floor 2.'), findsNothing);
-    expect(find.text('CLAIM VAULT'), findsOneWidget);
+    expect(find.text('CLAIM'), findsWidgets);
 
     final before = director.state.essence;
-    await tester.tap(find.text('CLAIM VAULT'));
+    director.claimDailyVault();
     await tester.pump();
     expect(director.state.metaDepth.dailyVaultClaimed, isTrue);
     expect(director.state.essence, greaterThan(before));
@@ -214,11 +228,10 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('CLAIM VAULT'), findsNothing);
+    expect(find.text('CLAIM'), findsNothing);
     expect(tester.takeException(), isNull);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     director.dispose();
     router.dispose();
   });

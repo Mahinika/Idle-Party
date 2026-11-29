@@ -1,11 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 import 'flutter_test_env_stub.dart'
     if (dart.library.io) 'flutter_test_env_io.dart'
     as test_env;
+import 'firebase_boot.dart';
 import 'friend_referral.dart';
 
 /// Firebase friend list. Soft-fails when Auth or Firestore is off.
@@ -19,16 +19,14 @@ class FirestoreFriendReferralGateway implements FriendReferralGateway {
   Future<FirebaseFirestore?> _db() async {
     if (!_androidLive) return null;
     try {
-      if (Firebase.apps.isEmpty) {
-        await Firebase.initializeApp();
-      }
+      await FirebaseBoot.ensureInitialized();
       final auth = FirebaseAuth.instance;
       if (auth.currentUser == null) {
         await auth.signInAnonymously();
       }
       return FirebaseFirestore.instance;
     } catch (e, st) {
-      debugPrint('Friend list unavailable: $e\n$st');
+      if (kDebugMode) debugPrint('Friend list unavailable: $e\n$st');
       return null;
     }
   }
@@ -58,7 +56,7 @@ class FirestoreFriendReferralGateway implements FriendReferralGateway {
         'at': FieldValue.serverTimestamp(),
       });
     } catch (e, st) {
-      debugPrint('Friend code register failed: $e\n$st');
+      if (kDebugMode) debugPrint('Friend code register failed: $e\n$st');
     }
   }
 
@@ -77,7 +75,7 @@ class FirestoreFriendReferralGateway implements FriendReferralGateway {
       final n = (snap.data()?['claims'] as num?)?.toInt() ?? 0;
       return n.clamp(0, FriendReferral.maxFriends);
     } catch (e, st) {
-      debugPrint('Friend code read failed: $e\n$st');
+      if (kDebugMode) debugPrint('Friend code read failed: $e\n$st');
       return null;
     }
   }
@@ -122,7 +120,7 @@ class FirestoreFriendReferralGateway implements FriendReferralGateway {
         return FriendClaimStatus.accepted;
       });
     } catch (e, st) {
-      debugPrint('Friend claim transaction failed: $e\n$st');
+      if (kDebugMode) debugPrint('Friend claim transaction failed: $e\n$st');
       return FriendClaimStatus.unavailable;
     }
   }

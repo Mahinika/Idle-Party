@@ -52,6 +52,7 @@ extension GameDirectorCombatLoop on GameDirector {
           GameDirector._spatialDt * AdBoost.combatDtMul(_state.metaDepth);
       final dtMs = (dt * 1000).round();
 
+      final bossHpBefore = _livingBossHp(_spatial!);
       final result = SpatialCombat.step(_spatial!, _state, dt: dt);
       final before = _state;
       _spatial = result.world;
@@ -77,12 +78,17 @@ extension GameDirectorCombatLoop on GameDirector {
           _spatialTimer = null;
           _spatial = null;
           _awaitingWipeChoice = false;
-          showToast(
-            _state.metaDepth.riftBestTier > 0
-                ? 'Rift resolved · best R${_state.metaDepth.riftBestTier}'
-                : 'Rift ended',
-            life: 3.0,
-          );
+          final payoffs = LogicNotices.takeMetaPayoffs();
+          if (payoffs.isNotEmpty) {
+            showToast(payoffs.join(' · '), life: 3.0);
+          } else {
+            showToast(
+              _state.metaDepth.riftBestTier > 0
+                  ? 'Rift resolved · best R${_state.metaDepth.riftBestTier}'
+                  : 'Rift ended',
+              life: 3.0,
+            );
+          }
           _notifyShell();
           unawaited(_persistFlush());
           _syncSituationMusic();
@@ -106,12 +112,17 @@ extension GameDirectorCombatLoop on GameDirector {
           _spatialTimer = null;
           _spatial = null;
           _awaitingWipeChoice = false;
-          showToast(
-            _state.metaDepth.grBestTier > 0
-                ? 'Greater Rift · best GR${_state.metaDepth.grBestTier}'
-                : 'Greater Rift ended',
-            life: 3.0,
-          );
+          final payoffs = LogicNotices.takeMetaPayoffs();
+          if (payoffs.isNotEmpty) {
+            showToast(payoffs.join(' · '), life: 3.0);
+          } else {
+            showToast(
+              _state.metaDepth.grBestTier > 0
+                  ? 'Greater Rift · best GR${_state.metaDepth.grBestTier}'
+                  : 'Greater Rift ended',
+              life: 3.0,
+            );
+          }
           _notifyShell();
           unawaited(_persistFlush());
           _syncSituationMusic();
@@ -148,6 +159,16 @@ extension GameDirectorCombatLoop on GameDirector {
         GameAudio.kill();
         _feelKillCooldown = 0.22;
         pulseCombatShake(0.28);
+      }
+      if (_spatial != null &&
+          _bossDiedThisStep(bossHpBefore, _spatial!) &&
+          BossHitStop.allow(
+            pace: pace,
+            debugScale: _debugTimeScale,
+            vfx: _state.vfxQuality,
+            steps: steps,
+          )) {
+        _spatial!.hitStopSec = BossHitStop.seconds;
       }
 
       // Live auto-flask (same threshold as AFK): avg living HP < 35%.
@@ -310,6 +331,7 @@ extension GameDirectorCombatLoop on GameDirector {
         final gold = wasTreasure ? GameLogic.treasureGoldBudget(_state) : 0;
         final beforeDungeon = _state.highestDungeonCleared;
         final wasBoss = _state.currentRoom.type == RoomType.boss;
+        final wasDaily = MetaSystems.isActiveDailyRun(_state);
         final beforeClear = _state;
         // Combat: kill gear already on pickup; floor fillers roll here.
         // Treasure: also rolls chest gear (skipLootRoll: false).
@@ -338,6 +360,30 @@ extension GameDirectorCombatLoop on GameDirector {
               metaDepth: WispGift.armAfterFirstBoss(_state.metaDepth),
             );
           }
+          unawaited(
+            AppAnalytics.bossClear(
+              dungeonId: _state.dungeonId,
+              floor: floorNo,
+            ),
+          );
+        if (!_state.metaDepth.roi2.consentPrompted) {
+          _state = _state.copyWith(
+            metaDepth: _state.metaDepth.copyWith(
+              roi2: _state.metaDepth.roi2.copyWith(consentPrompted: true),
+            ),
+          );
+          unawaited(AdRewarded.presentConsentIfNeeded());
+        }
+        }
+        if (wasDaily &&
+            _state.dailyClaimed &&
+            !beforeClear.dailyClaimed) {
+          unawaited(
+            AppAnalytics.dailyRunComplete(
+              dungeonId: _state.dungeonId,
+              floor: floorNo,
+            ),
+          );
         }
         // Floor gold / XP / drops stay in the bottom log. Toasts are unlocks.
         final leveledHeroes = <int>[];
@@ -634,6 +680,21 @@ String? bestNewDropName(GameState before, GameState after) {
   if (best == null) return null;
   final name = best!.name.trim();
   return name.isEmpty ? best!.combatPopLabel : name;
+}
+
+Map<SpatialActor, int> _livingBossHp(SpatialWorld world) {
+  return <SpatialActor, int>{
+    for (final enemy in world.enemies)
+      if (enemy.role.name == 'boss' && enemy.hp > 0) enemy: enemy.hp,
+  };
+}
+
+bool _bossDiedThisStep(Map<SpatialActor, int> before, SpatialWorld world) {
+  for (final enemy in before.keys) {
+    if (!world.enemies.contains(enemy)) continue;
+    if (enemy.hp <= 0) return true;
+  }
+  return false;
 }
 
 LootRarity _bestNewLootRarity(GameState before, GameState after) {

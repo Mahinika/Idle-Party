@@ -8,7 +8,29 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Combat text sits in side gutters by who it happens to: party events (damage taken, heals, DODGE/BLOCK/PARRY, buffs) on the left, enemy events (damage taken including CRIT, enemy mitigation, debuffs) on the right. Party damage taken uses a distinct red and a minus sign so it stays readable next to teal heals. Labels rise slowly (0.45 tiles over at least 0.8s), stay above the FARM/PUSH/LEAVE/LIST row, and keep inside the screen edges. Hit merge stays within 0.4s; mid-fight toasts stay under the target strip.
+
+- ROI round 2: Play leaderboard month fallback, seasonal week rotation past 2026-W53, WISP claim timing, shop unknown SKU safety, Firebase single boot, CI push dedupe + release appbundle on PR, sampled virtual-currency analytics, auto-sell single pass, guides dedupe, FTUE integration_test, status in `docs/roi2_status.md`.
+- ROI batch 2: title PLAY + restore sheet, FARM/PUSH hint through 3 clears, MENU dot for claims only, CAMP coach line, locked town signs, modal budget, notify after first boss, Play Games protect card, hide locked nav tabs.
+- IP-048–222: Crashlytics non-fatals on save/friend/boot catches, release `debugPrint` gated behind `kDebugMode`, post-frame measure guards on fight chrome/docks, deferred install-referrer read, shop restore idempotency test.
+- Fixlist batch 2: d7/d14/d30 funnel events, boss_clear and daily_run_complete analytics, Crashlytics non-fatals on IO catches, dungeon.mp3 and town preview assets out of APK, text-scale persist on drag end, analyzer infos, and fixlist status doc.
+- IP-383 / IP-402: LEAVE explains bag merge gold spend and hunt consolation essence (+Ne) in toast copy.
+- Fixlist batch 3: CrashReport on save/swap/friend paths, kDebugMode-gated release logs, post-frame perf guards, full 95-item status doc.
+- Fixlist UI batch 4 (IP-337–381): `TextOverflow.ellipsis` on remaining capped `Text` widgets in shell/hub HUD; mechanical fixlist status in `docs/fixlist-ui-751c-status.md`.
+- Fixlist UI batch 3 (IP-026–030): a11y on race/spec picks, rift tier stepper, offline banner, sheet scrim; party HUD and coach lines allow two lines at 1.45; MARKET chip ellipsis; Apex material rows min touch; offline welcome still opens at 5 min away (not 2 min).
+- Fixlist UI (IP-022–228): SLOW chip hint, SCROLLS rail rename, MERGE copy, ASCEND ghost, vault claimed tap, quest reroll (ad) label, party chip text scale, shop blurbs, Apex CRAFT a11y, Cinders on ESSENCE bar, title CHOOSE PARTY, starter pouch label.
+- Fixlist UI copy: town QUESTS sign, TRAIN/MENU/MARKET player strings, hub→town via NavCopy, lantern and bag empty hints, Discord defer after offline return, relic discover line.
+- Apex rank follows Ascend: max rank stays 3 through AL4, then one more rank every 5 Ascend levels up to 7 at AL20. Ranks 1–3 keep the +0.08 power step. Ranks 4–7 use a +0.005 step so a max-rank weapon at AL20 is about 1.44× the best boss drop. Each Ascend rebakes Apex item level to the new AL at the same rank. CRAFT shows the current max rank and when the next rank unlocks.
+- Boss kills freeze the fight for 75 ms unless the pace is 2× or faster, or Minimal VFX is on. A spark fountain plays over the drop. New installs start with louder music and effects. A save that already chose a volume keeps it. Classic layout saves open on the home shell.
+- Rewarded ads: WISP watch pays at least 2 hours of hub gold (8 a day, every 8 min, set in code). Welcome Back is ×3 with a floor of minutes away, capped at 30. The card still waits 5 minutes. Ad-free skips the video and pays the same reward as a watch. VIP perks stay with saves that already owned Ad-free. Daily jobs reset at local midnight.
+- Pre-Sunday UI polish: fight HUD drops in-cave hunt lines and CLAIM over the floor, F# CLEAR clears on the next floor, loot names spawn above the party, tomorrow vault copy names shelf not wallet gold, shorter SHOP header and Play wait text, two-line hero/gear names, 360×640 @1.45 layout on home and wallet.
+- Copy polish (#136): shorter title tagline, one NEW PARTY start button, town FORGE · CRAFT naming, OPEN TRAIN on welcome back, plain ESSENCE and CRAFT lines, INN lock text matches roster size, Patch Notes no longer auto-covers the town square, and a clearer cave-cleared boss toast when no next zone opens.
+- **Hero range / positioning:** Option A′ ranges + melee arc v2 (per-spec arc radius/step, tank stand, lone-melee rank fallback, combat arc / swarm rank); see `docs/RANGE_POSITIONING_AUDIT.md`.
 - Sim nightly: tighten AoE×12 combat-share regression (parse median band, 4 trials); documents #116 spatial shift and #130 re-center (no kit coeffs in this PR).
+- **Feral melee paint:** hide travel weapon bolts from non-ranged casters; compact caster announce puff instead of full disc; Maim impact stays on target.
+- **Melee signature VFX:** Execute, Kidney Shot, Revealing Strike, and Maim use distinct showcase/fight overlays (vertical cleave, low jab + daze, cross-slash expose mark, triple rake shreds); skip shared disc/motion for those four; regression test + before/after sheet under `docs/design/abilities-61/rendered/`.
+
+
 
 - **Abilities-61 VFX (pass 2):** per-ability showcase signatures, motion phases (charge/smear/impact), 6-frame anim strips under `docs/design/abilities-61/rendered/anim/`, ffmpeg GIF script, and centered in-fight staging.
 - **Abilities-61 VFX (pass 2c):** drop generic weapon slash arc for bespoke melee signatures (showcase + fight); pixel regression on lower-left worm; anim assets are strips/GIFs only (no per-frame PNG dirs).
