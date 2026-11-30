@@ -181,3 +181,8 @@ docs/competitor_research/**/*.txt
 docs/competitor_research/**/logcat*
 docs/competitor_research/**/screens/
 
+
+# Local warrior-prototype working copies (high-res concepts, trial fits).
+/ref/
+/out/trial/
+/out/cells_6x/
