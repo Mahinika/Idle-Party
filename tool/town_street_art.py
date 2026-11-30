@@ -185,7 +185,7 @@ def cozy_path() -> Image.Image:
 
 def cozy_path_alt() -> Image.Image:
     """Same geometry as [cozy_path]; stones seeded in 194..346 get other tints,
-    so the viewport's joint column (178) and the outer columns stay equal."""
+    so columns 178-180 around the viewport's joint (x=180) stay equal."""
     return _street(360, 36, True, seed=7, variant_range=(194, 346), variant_seed=23)
 
 

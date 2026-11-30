@@ -30,6 +30,7 @@ if str(TOOL_DIR) not in sys.path:
     sys.path.insert(0, str(TOOL_DIR))
 import town_life_art as life_art  # noqa: E402
 import town_street_art as street_art  # noqa: E402
+import town_decor_art as decor_art  # noqa: E402
 
 INK = (32, 22, 18, 255)
 
@@ -1356,6 +1357,7 @@ python3 tool/generate_town_art.py
 | vault_shut.png / vault_open.png | Ironbound chest on a plinth |
 | cozy_props.png | Street lantern, crates, flower planter, bench (src rects in `TownCozyProps`) |
 | yard_props.png | Laundry line, 56×26, 1:1 (`tool/town_street_art.py`, `TownCozyProps.laundry`) |
+| decor.png | Beds, bushes, tufts, barrel, sacks, crate, fence, wheelbarrow, signpost, hay, cat, hens, bird; 1:1 (`tool/town_decor_art.py`, rects in `TownDecorCells`) |
 """
 
 
@@ -1430,6 +1432,7 @@ def main() -> int:
         ("yard_props.png", street_art.clothesline()),
         ("alert.png", life_art.alert()),
         ("cozy_props.png", authored("cozy_props")),
+        ("decor.png", decor_art.decor_sheet()[0]),
         ("well.png", authored("well")),
         ("vault_shut.png", authored("vault_shut")),
         ("vault_open.png", authored("vault_open")),

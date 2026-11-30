@@ -55,3 +55,4 @@ python3 tool/generate_town_art.py
 | vault_shut.png / vault_open.png | Ironbound chest on a plinth |
 | cozy_props.png | Street lantern, crates, flower planter, bench (src rects in `TownCozyProps`) |
 | yard_props.png | Laundry line, 56×26, 1:1 (`tool/town_street_art.py`, `TownCozyProps.laundry`) |
+| decor.png | Beds, bushes, tufts, barrel, sacks, crate, fence, wheelbarrow, signpost, hay, cat, hens, bird; 1:1 (`tool/town_decor_art.py`, rects in `TownDecorCells`) |

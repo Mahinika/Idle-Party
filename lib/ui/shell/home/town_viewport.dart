@@ -607,7 +607,7 @@ class _TownSquare extends StatelessWidget {
             align: Alignment.bottomCenter,
           ),
         for (final planting in layout.plantings)
-          if (!_coversLabel(planting.rect, labels))
+          if (townDecorFits(planting.rect, layout, size))
             _sprite(
               planting.rect,
               _plantingAsset(planting.asset),
@@ -618,6 +618,7 @@ class _TownSquare extends StatelessWidget {
           child: TownAmbientLayer(
             layout: layout,
             size: size,
+            tier: tier,
           ),
         ),
         _building(

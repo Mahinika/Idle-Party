@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:idle_party/models/town_building.dart';
 import 'package:idle_party/models/vfx_quality.dart';
 import 'package:idle_party/ui/game_theme.dart';
 import 'package:idle_party/ui/shell/home/town_ambient.dart';
@@ -249,6 +250,70 @@ void main() {
     final layout = TownSceneLayout.pack(a56);
     final line = townYardProps(layout, a56).single.dst;
     expect(line.bottom, closeTo(layout.streets.first.top + 2, 1));
+  });
+
+  test('town decor stays off labels, tap faces, cobbles and the party row', () {
+    for (final (size, scale) in const [
+      (Size(360, 412), 1.0), // A56 town viewport
+      (Size(360, 780), 1.0),
+      (Size(360, 340), 1.0),
+      (Size(360, 420), 1.45),
+      (Size(320, 300), 1.0),
+    ]) {
+      final layout = TownSceneLayout.pack(size, textScale: scale);
+      for (var tier = 0; tier < TownTier.paintedTiers; tier++) {
+        for (final prop in townDecor(layout, size, tier)) {
+          final at = '$size x$scale t$tier ${prop.src} ${prop.dst}';
+          expect(
+            layout.labels.any((l) => prop.dst.overlaps(l.inflate(2))),
+            isFalse,
+            reason: '$at on a label',
+          );
+          for (final hit in layout.hitTargets) {
+            expect(
+              prop.dst.overlaps(hit.deflate(6)),
+              isFalse,
+              reason: '$at on tap face $hit',
+            );
+          }
+          expect(
+            prop.dst.bottom,
+            lessThanOrEqualTo(layout.party.top + 1),
+            reason: '$at in the party row',
+          );
+          for (final street in [...layout.streets, ...layout.approaches]) {
+            expect(
+              prop.dst.overlaps(street),
+              isFalse,
+              reason: '$at on cobbles',
+            );
+          }
+          expect(prop.dst.left, greaterThanOrEqualTo(0), reason: at);
+          expect(prop.dst.right, lessThanOrEqualTo(size.width), reason: at);
+        }
+      }
+      // Plantings are decor too: each one either fits the rule or is not
+      // painted, and the packer slides them off the tap faces first.
+      for (final p in layout.plantings) {
+        if (!townDecorFits(p.rect, layout, size)) continue;
+        for (final hit in layout.hitTargets) {
+          expect(
+            p.rect.overlaps(hit.deflate(6)),
+            isFalse,
+            reason: '$size ${p.rect}',
+          );
+        }
+      }
+    }
+    const a56 = Size(360, 412);
+    final layout = TownSceneLayout.pack(a56);
+    final t0 = townDecor(layout, a56, 0).length;
+    final t1 = townDecor(layout, a56, 1).length;
+    final t2 = townDecor(layout, a56, 2).length;
+    // Timber town is the sparsest, banner town the richest.
+    expect(t0, greaterThanOrEqualTo(8));
+    expect(t1, greaterThan(t0));
+    expect(t2, greaterThan(t1));
   });
 
   test('decor rule rejects tap faces and name chips', () {

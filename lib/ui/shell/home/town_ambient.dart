@@ -230,8 +230,8 @@ List<TownYardProp> townYardProps(TownSceneLayout layout, Size size) {
       .toList(growable: false);
 }
 
-/// The one placement rule for street decor (cozy props and the laundry
-/// line): on screen, above the party row, clear of every name chip by 2 px, and out of
+/// The one placement rule for every decor sprite (plantings, cozy props,
+/// the laundry line and [townDecor]): on screen, above the party row, clear of every name chip by 2 px, and out of
 /// each building's tap face (its hit box less the 6 px margin).
 bool townDecorFits(Rect r, TownSceneLayout layout, Size size) {
   if (r.left < 0 || r.right > size.width) return false;
@@ -242,13 +242,124 @@ bool townDecorFits(Rect r, TownSceneLayout layout, Size size) {
   return !layout.hitTargets.any((hit) => r.overlaps(hit.deflate(6)));
 }
 
+/// Cells of decor.png (tool/town_decor_art.py), drawn 1:1.
+abstract final class TownDecorCells {
+  static const flowerbed = Rect.fromLTWH(0, 11, 24, 9);
+  static const flowerStrip = Rect.fromLTWH(25, 14, 16, 6);
+  static const wellFlowers = Rect.fromLTWH(42, 12, 11, 8);
+  static const pots = Rect.fromLTWH(54, 8, 14, 12);
+  static const bush = Rect.fromLTWH(69, 9, 15, 11);
+  static const bushRound = Rect.fromLTWH(85, 10, 12, 10);
+  static const tuft = Rect.fromLTWH(98, 15, 7, 5);
+  static const tuftFlower = Rect.fromLTWH(106, 14, 7, 6);
+  static const barrel = Rect.fromLTWH(114, 6, 12, 14);
+  static const sacks = Rect.fromLTWH(127, 10, 14, 10);
+  static const crate = Rect.fromLTWH(142, 10, 11, 10);
+  static const fence = Rect.fromLTWH(154, 9, 24, 11);
+  static const wheelbarrow = Rect.fromLTWH(179, 7, 22, 13);
+  static const signpost = Rect.fromLTWH(202, 0, 13, 20);
+  static const cat = Rect.fromLTWH(216, 11, 10, 9);
+  static const hen = Rect.fromLTWH(227, 12, 9, 8);
+  static const henBrown = Rect.fromLTWH(237, 12, 9, 8);
+  static const bird = Rect.fromLTWH(247, 15, 6, 5);
+  static const hay = Rect.fromLTWH(254, 10, 14, 10);
+}
+
+/// True when [r] stays off every street and spur, kerbs included, so new
+/// decor never sits on the cobbles.
+bool townDecorOffCobbles(Rect r, TownSceneLayout layout) =>
+    !layout.streets.any(r.overlaps) && !layout.approaches.any(r.overlaps);
+
+/// Static decor that fills the lawn: beds, bushes, kerb tufts, yard goods
+/// by CRAFT and MARKET, a fence, wheelbarrow and hay in the back yard, a
+/// signpost at the town edge, and small life (hens, a cat, a bird).
+///
+/// Tier 0 (timber town) is the sparsest; each painted tier adds a layer,
+/// and tier 2 (banner town) is the richest. Every piece passes
+/// [townDecorFits] and [townDecorOffCobbles]; one that does not fit a
+/// screen is dropped, never nudged onto a tap face.
+List<TownYardProp> townDecor(TownSceneLayout layout, Size size, int tier) {
+  if (layout.front.length < 3) return const [];
+  final guild = layout.guild;
+  final vault = layout.vault;
+  final well = layout.well;
+  final forge = layout.front[0];
+  final market = layout.front[1];
+  final street = layout.streets.isEmpty ? layout.lane : layout.streets.first;
+  // The back yard: between the guild and the vault, above the well.
+  final yardLeft = guild.right;
+  final yardRight = vault.left;
+  final yardBottom = well.top;
+  TownYardProp at(Rect src, double left, double bottom) => TownYardProp(
+    src: src,
+    dst: Rect.fromLTWH(
+      left.roundToDouble(),
+      (bottom - src.height).roundToDouble(),
+      src.width,
+      src.height,
+    ),
+  );
+  final w = size.width;
+  final props = <TownYardProp>[
+    // Tier 0: a little life and the basics.
+    at(TownDecorCells.fence, yardRight - 30, yardBottom - 22),
+    at(TownDecorCells.hen, (yardLeft + yardRight) / 2 - 8, yardBottom - 8),
+    at(TownDecorCells.wellFlowers, well.left - 6, well.bottom),
+    at(TownDecorCells.signpost, 2, street.bottom + 20),
+    // Market stock on the street side, behind the stall.
+    at(TownDecorCells.sacks, market.left + 10, market.top + 5),
+    at(TownDecorCells.bushRound, yardRight - 15, yardBottom + 26),
+    for (final f in const [0.03, 0.33, 0.55, 0.95])
+      at(TownDecorCells.tuft, w * f - 3, street.top),
+    for (final f in const [0.06, 0.4, 0.6, 0.9])
+      at(TownDecorCells.tuft, w * f - 3, street.bottom + 5),
+    if (tier >= 1) ...[
+      at(TownDecorCells.wheelbarrow, yardLeft + 8, yardBottom - 4),
+      at(TownDecorCells.henBrown, yardRight - 44, yardBottom - 2),
+      at(TownDecorCells.cat, yardRight - 8, street.top),
+      at(TownDecorCells.flowerStrip, guild.right - 22, street.top),
+      at(TownDecorCells.flowerStrip, guild.left + 6, street.top),
+      at(TownDecorCells.barrel, market.right - 22, market.top + 5),
+      at(TownDecorCells.pots, 1, forge.bottom - 2),
+      for (final f in const [0.2, 0.78])
+        at(TownDecorCells.tuftFlower, w * f - 3, street.bottom + 6),
+    ],
+    if (tier >= 2) ...[
+      at(TownDecorCells.fence, yardRight - 54, yardBottom - 22),
+      at(TownDecorCells.bird, yardRight - 28, yardBottom - 31),
+      at(TownDecorCells.hay, yardLeft + 32, yardBottom - 16),
+      at(TownDecorCells.flowerbed, yardLeft + 2, yardBottom - 22),
+      at(TownDecorCells.bush, vault.left + 10, vault.top - 2),
+      at(TownDecorCells.crate, market.left + 25, market.top + 5),
+      at(TownDecorCells.hen, yardRight - 70, yardBottom - 18),
+      for (final f in const [0.15, 0.45, 0.7])
+        at(TownDecorCells.tuftFlower, w * f - 3, street.top),
+    ],
+  ];
+  return props
+      .where(
+        (p) =>
+            townDecorFits(p.dst, layout, size) &&
+            townDecorOffCobbles(p.dst, layout),
+      )
+      .toList(growable: false);
+}
+
 /// Static yard props (barrel, crate, laundry line), cozy street props,
 /// warm light pools and foundation shadows. Sits under the buildings.
 class TownAmbientLayer extends StatefulWidget {
-  const TownAmbientLayer({super.key, required this.layout, required this.size});
+  const TownAmbientLayer({
+    super.key,
+    required this.layout,
+    required this.size,
+    this.tier = 0,
+  });
 
   final TownSceneLayout layout;
   final Size size;
+
+  /// Painted town tier (0..2); more decor at higher tiers.
+  final int tier;
 
   @override
   State<TownAmbientLayer> createState() => _TownAmbientLayerState();
@@ -261,6 +372,9 @@ class _TownAmbientLayerState extends State<TownAmbientLayer> {
   ImageStream? _cozyStream;
   ImageStreamListener? _cozyListener;
   ui.Image? _cozy;
+  ImageStream? _decorStream;
+  ImageStreamListener? _decorListener;
+  ui.Image? _decor;
 
   @override
   void didChangeDependencies() {
@@ -290,6 +404,16 @@ class _TownAmbientLayerState extends State<TownAmbientLayer> {
       _cozyStream = cozy;
       cozy.addListener(listener);
     }
+    final decor = AssetImage(CustomAssets.townDecor).resolve(config);
+    if (decor.key != _decorStream?.key) {
+      final listener = _decorListener ??= ImageStreamListener((info, _) {
+        if (!mounted || identical(_decor, info.image)) return;
+        setState(() => _decor = info.image);
+      });
+      _decorStream?.removeListener(listener);
+      _decorStream = decor;
+      decor.addListener(listener);
+    }
   }
 
   @override
@@ -298,6 +422,8 @@ class _TownAmbientLayerState extends State<TownAmbientLayer> {
     if (propListener != null) _propStream?.removeListener(propListener);
     final cozyListener = _cozyListener;
     if (cozyListener != null) _cozyStream?.removeListener(cozyListener);
+    final decorListener = _decorListener;
+    if (decorListener != null) _decorStream?.removeListener(decorListener);
     super.dispose();
   }
 
@@ -310,8 +436,10 @@ class _TownAmbientLayerState extends State<TownAmbientLayer> {
           painter: _AmbientPainter(
             props: _props,
             cozy: _cozy,
+            decor: _decor,
             layout: widget.layout,
             size: widget.size,
+            tier: widget.tier,
           ),
           child: const SizedBox.expand(),
         ),
@@ -324,14 +452,18 @@ class _AmbientPainter extends CustomPainter {
   _AmbientPainter({
     required this.props,
     required this.cozy,
+    required this.decor,
     required this.layout,
     required this.size,
+    required this.tier,
   });
 
   final ui.Image? props;
   final ui.Image? cozy;
+  final ui.Image? decor;
   final TownSceneLayout layout;
   final Size size;
+  final int tier;
 
   @override
   void paint(Canvas canvas, Size canvasSize) {
@@ -342,6 +474,12 @@ class _AmbientPainter extends CustomPainter {
     }
     _paintPools(canvas);
     final paint = Paint()..filterQuality = FilterQuality.none;
+    final decorImage = decor;
+    if (decorImage != null) {
+      for (final mark in townDecor(layout, size, tier)) {
+        canvas.drawImageRect(decorImage, mark.src, mark.dst, paint);
+      }
+    }
     final propImage = props;
     if (propImage != null) {
       for (final mark in townYardProps(layout, size)) {
@@ -391,6 +529,8 @@ class _AmbientPainter extends CustomPainter {
   bool shouldRepaint(_AmbientPainter oldDelegate) =>
       oldDelegate.props != props ||
       oldDelegate.cozy != cozy ||
+      oldDelegate.decor != decor ||
+      oldDelegate.tier != tier ||
       oldDelegate.layout != layout ||
       oldDelegate.size != size;
 }
