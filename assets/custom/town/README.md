@@ -8,7 +8,7 @@ Owned Idle Party pixel art for the out-of-dungeon town.
 |-------|--------|
 | Author | Idle Party (this repository) |
 | Tool | `tool/generate_town_art.py` |
-| Method | Hand-placed pixel materials (stone courses, tile rows, cloth folds, chibi townsfolk). No foreign packs. |
+| Method | Hand-placed pixel materials (stone courses, tile rows, cloth folds, chibi townsfolk). No foreign packs. Authored overrides (AI-assisted concept, downscaled to a locked 64-colour palette with the ink contour, then pixel-edited) come from `tool/art_src/town/`: the innkeeper folk row and `inn_t2.png`. |
 | External packs | None |
 | License | Same as the rest of `assets/custom/` — original game art |
 
@@ -32,7 +32,7 @@ python3 tool/generate_town_art.py
 | Ground | Dark saturated lawn, 128×128, seamless tufts. Cobble flower beds stay on path tiles only |
 | Roofs | Individual tiles. Guild slate, houses terracotta, market a folded awning |
 | Windows | Hot amber glass, wood mullions, light stays inside the frame |
-| People | Smith, courier, and gardener. Idle + 4 walk frames |
+| People | Smith, innkeeper (authored row 1), and gardener. Idle + 4 walk frames |
 | Scale | `FilterQuality.none`. Folk are authored for the 48×56 yard |
 
 ## Files
@@ -49,7 +49,7 @@ python3 tool/generate_town_art.py
 | meadow.png / thicket.png / scuff.png | Unique lawn clumps, placed once |
 | worn.png | Small worn patch for a doorway |
 | contact.png | Dark grass under a building |
-| folk.png | 3 people × 5 frames, 96×112 cells |
+| folk.png | 3 people × 5 frames, 96×112 cells (row 1 from `tool/art_src/town/folk_innkeeper_row.png`) |
 | well.png | Stone well |
-| forge / market / inn / guild `_t0..t2` | Facades |
+| forge / market / inn / guild `_t0..t2` | Facades (`inn_t2` from `tool/art_src/town/inn_t2.png`) |
 | vault_shut.png / vault_open.png | Ironbound chest on a plinth |
