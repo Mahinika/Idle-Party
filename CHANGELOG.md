@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Art fix: rebake every warrior pose × tier as a complete sprite (pose-specific dress, not warped idle layers). The high helm visor is a closed great-helm eye slit. Per-pose review sheets are in `out3/`. Attack/block unequipped bodies are still a weak fill where the authored shield was stripped; walk is still not a true opposite-foot stride. Live hookup is not in this change. No economy, save, or stat changes.
+
 - Art proto: innkeeper-style warrior with a shared undertunic body, additive low/high gear layers (helm, chest, shoulders, cloak, sword, shield; optional high greaves), a per-frame anchor table, and authored poses for idle, walk (4 frames), attack, block, dodge, parry, hit (recoil), death and victory. Sword stays on the viewer's right, shield on the left. Review sheets in `out2/`. Live hero rig is not hooked up yet. No economy, save, or stat changes.
 
 - Town art: the near-lane walker in the town folk sheet is now an authored innkeeper (right-facing idle + 4-frame walk with arm swing, 96×112 cells, locked 64-colour palette, 1 px warm ink), and `inn_t2.png` is a new front-on timber-and-stone inn on the same 120×160 canvas and ground line. Sources live in `tool/art_src/town/` and `tool/generate_town_art.py` pastes them in, so a regen keeps them. Art only; the ten town goldens are regenerated because the folk row and the tier-2 inn changed.
