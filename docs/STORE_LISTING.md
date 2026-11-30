@@ -248,9 +248,11 @@ the default.
   `IDLE_PARTY_PKG=com.idleparty.app.test`. That build is not debuggable, so
   the scripts write its prefs as root. Run `adb root` on the
   `google_apis` `Samsung_A56` AVD first (Play Store images cannot do this).
-- Boot that AVD with `-gpu angle_indirect`. With `-gpu host` (and on the
-  no-GPU smoke AVDs) Impeller paints a flat beige (`#B3A69C`) over the town
-  and the HUD.
+- Boot that AVD with `-gpu angle_indirect`.
+- The beige wash over the town and HUD was not a GPU-mode / Impeller issue.
+  Locked buildings (the INN on every fresh save) were tinted with a `#B3A69C`
+  blend. Fixed in PR #148 by a 62% greyscale colour matrix on locked buildings
+  that keeps alpha, so only the art itself greys out.
 - Shot 7: `capture_a56_shots.py` turns off `autoCaveOnLeave` in the injected
   save. Otherwise three hours away walk into the cave, and Welcome Back
   never opens in a live fight.

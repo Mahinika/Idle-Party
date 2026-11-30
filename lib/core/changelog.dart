@@ -122,7 +122,7 @@ abstract final class ChangelogCatalog {
   static const List<ChangelogRelease> releases = <ChangelogRelease>[
     ChangelogRelease(
       version: currentVersion,
-      date: 'Nov 29, 2026',
+      date: 'Nov 30, 2026',
       summary:
           'Your party fights on its own. Tap ENTER DUNGEON from town. Town is home.',
       added: <String>[

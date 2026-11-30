@@ -56,7 +56,7 @@ their own PRs.
       already carried price and currency. Confirm *App activity → In-app
       purchases / Purchase history* is declared for Analytics; if it is not,
       add it before the upload.
-- [ ] 6. Confirm the in-game patch-note date (`Nov 29, 2026` in
+- [ ] 6. Confirm the in-game patch-note date (`Nov 30, 2026` in
       `lib/core/changelog.dart`). If the release goes out on a later day,
       change the date in a small PR first.
 
