@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Art proto: bake a new 11-frame warrior pose set (idle, walk1, walk2, windup, swing, block, dodge, parry, hit, death, victory) for none/low/high from approved innkeeper-style sheets. Cells are 96×168 with a shared foot baseline, innkeeper palette, and 1 px ink. Sources, the bake tool, sheets, and a manifest live under `tool/hero_art_src/warrior/`; 3× review images are in `out4/`. The earlier 96×112 body/frames/layers and anchors are unchanged. Live hookup is not in this change. No economy, save, or stat changes.
+
 - Art fix: rebake every warrior pose × tier as a complete sprite (pose-specific dress, not warped idle layers). The high helm visor is a closed great-helm eye slit. Per-pose review sheets are in `out3/`. Attack/block unequipped bodies are still a weak fill where the authored shield was stripped; walk is still not a true opposite-foot stride. Live hookup is not in this change. No economy, save, or stat changes.
 
 - Art proto: innkeeper-style warrior with a shared undertunic body, additive low/high gear layers (helm, chest, shoulders, cloak, sword, shield; optional high greaves), a per-frame anchor table, and authored poses for idle, walk (4 frames), attack, block, dodge, parry, hit (recoil), death and victory. Sword stays on the viewer's right, shield on the left. Review sheets in `out2/`. Live hero rig is not hooked up yet. No economy, save, or stat changes.

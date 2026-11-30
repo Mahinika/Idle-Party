@@ -1,0 +1,528 @@
+{
+  "cell": [
+    96,
+    168
+  ],
+  "baseline_y": 164,
+  "foot_pad": 4,
+  "target_standing_h": 100,
+  "frame_order": [
+    "idle",
+    "walk1",
+    "walk2",
+    "windup",
+    "swing",
+    "block",
+    "dodge",
+    "parry",
+    "hit",
+    "death",
+    "victory"
+  ],
+  "ink": [
+    32,
+    22,
+    18
+  ],
+  "palette_size": 88,
+  "note": "Cells are 96\u00d7168 so the B-sheet victory sword fits at a standing height of 100 px. High helm is an open nasal helm, kept as drawn. Not hooked into the live hero rig.",
+  "tiers": {
+    "none": {
+      "tier": "none",
+      "poses": {
+        "idle": {
+          "src": "none_a.jpg",
+          "src_bbox": [
+            54,
+            152,
+            235,
+            550
+          ],
+          "src_size": [
+            181,
+            398
+          ],
+          "scale": 0.25316455696202533
+        },
+        "walk1": {
+          "src": "none_a.jpg",
+          "src_bbox": [
+            299,
+            154,
+            485,
+            549
+          ],
+          "src_size": [
+            186,
+            395
+          ],
+          "scale": 0.25316455696202533
+        },
+        "walk2": {
+          "src": "none_a.jpg",
+          "src_bbox": [
+            534,
+            156,
+            727,
+            548
+          ],
+          "src_size": [
+            193,
+            392
+          ],
+          "scale": 0.25316455696202533
+        },
+        "windup": {
+          "src": "none_a.jpg",
+          "src_bbox": [
+            766,
+            123,
+            971,
+            549
+          ],
+          "src_size": [
+            205,
+            426
+          ],
+          "scale": 0.25316455696202533
+        },
+        "swing": {
+          "src": "none_a.jpg",
+          "src_bbox": [
+            982,
+            175,
+            1226,
+            544
+          ],
+          "src_size": [
+            244,
+            369
+          ],
+          "scale": 0.25316455696202533
+        },
+        "block": {
+          "src": "none_b.jpg",
+          "src_bbox": [
+            28,
+            184,
+            215,
+            505
+          ],
+          "src_size": [
+            187,
+            321
+          ],
+          "scale": 0.3246753246753247
+        },
+        "dodge": {
+          "src": "none_b.jpg",
+          "src_bbox": [
+            241,
+            200,
+            432,
+            505
+          ],
+          "src_size": [
+            191,
+            305
+          ],
+          "scale": 0.3246753246753247
+        },
+        "parry": {
+          "src": "none_b.jpg",
+          "src_bbox": [
+            444,
+            197,
+            602,
+            505
+          ],
+          "src_size": [
+            158,
+            308
+          ],
+          "scale": 0.3246753246753247
+        },
+        "hit": {
+          "src": "none_b.jpg",
+          "src_bbox": [
+            626,
+            210,
+            827,
+            506
+          ],
+          "src_size": [
+            201,
+            296
+          ],
+          "scale": 0.3246753246753247
+        },
+        "death": {
+          "src": "none_b.jpg",
+          "src_bbox": [
+            822,
+            421,
+            1093,
+            525
+          ],
+          "src_size": [
+            271,
+            104
+          ],
+          "scale": 0.3246753246753247
+        },
+        "victory": {
+          "src": "none_b.jpg",
+          "src_bbox": [
+            1092,
+            142,
+            1248,
+            508
+          ],
+          "src_size": [
+            156,
+            366
+          ],
+          "scale": 0.3246753246753247
+        }
+      },
+      "ref_height_a": 395.0,
+      "ref_height_b": 308.0,
+      "scale_a": 0.25316455696202533,
+      "scale_b": 0.3246753246753247
+    },
+    "low": {
+      "tier": "low",
+      "poses": {
+        "idle": {
+          "src": "low_a.jpg",
+          "src_bbox": [
+            25,
+            154,
+            255,
+            539
+          ],
+          "src_size": [
+            230,
+            385
+          ],
+          "scale": 0.26109660574412535
+        },
+        "walk1": {
+          "src": "low_a.jpg",
+          "src_bbox": [
+            267,
+            156,
+            496,
+            539
+          ],
+          "src_size": [
+            229,
+            383
+          ],
+          "scale": 0.26109660574412535
+        },
+        "walk2": {
+          "src": "low_a.jpg",
+          "src_bbox": [
+            505,
+            158,
+            738,
+            539
+          ],
+          "src_size": [
+            233,
+            381
+          ],
+          "scale": 0.26109660574412535
+        },
+        "windup": {
+          "src": "low_a.jpg",
+          "src_bbox": [
+            739,
+            88,
+            990,
+            539
+          ],
+          "src_size": [
+            251,
+            451
+          ],
+          "scale": 0.26109660574412535
+        },
+        "swing": {
+          "src": "low_a.jpg",
+          "src_bbox": [
+            971,
+            181,
+            1260,
+            539
+          ],
+          "src_size": [
+            289,
+            358
+          ],
+          "scale": 0.26109660574412535
+        },
+        "block": {
+          "src": "low_b.jpg",
+          "src_bbox": [
+            14,
+            229,
+            206,
+            490
+          ],
+          "src_size": [
+            192,
+            261
+          ],
+          "scale": 0.3831417624521073
+        },
+        "dodge": {
+          "src": "low_b.jpg",
+          "src_bbox": [
+            218,
+            257,
+            446,
+            495
+          ],
+          "src_size": [
+            228,
+            238
+          ],
+          "scale": 0.3831417624521073
+        },
+        "parry": {
+          "src": "low_b.jpg",
+          "src_bbox": [
+            451,
+            230,
+            641,
+            490
+          ],
+          "src_size": [
+            190,
+            260
+          ],
+          "scale": 0.3831417624521073
+        },
+        "hit": {
+          "src": "low_b.jpg",
+          "src_bbox": [
+            654,
+            231,
+            837,
+            493
+          ],
+          "src_size": [
+            183,
+            262
+          ],
+          "scale": 0.3831417624521073
+        },
+        "death": {
+          "src": "low_b.jpg",
+          "src_bbox": [
+            855,
+            396,
+            1098,
+            501
+          ],
+          "src_size": [
+            243,
+            105
+          ],
+          "scale": 0.3805668016194332
+        },
+        "victory": {
+          "src": "low_b.jpg",
+          "src_bbox": [
+            1085,
+            86,
+            1257,
+            491
+          ],
+          "src_size": [
+            172,
+            405
+          ],
+          "scale": 0.3831417624521073
+        }
+      },
+      "ref_height_a": 383.0,
+      "ref_height_b": 261.0,
+      "scale_a": 0.26109660574412535,
+      "scale_b": 0.3831417624521073
+    },
+    "high": {
+      "tier": "high",
+      "poses": {
+        "idle": {
+          "src": "high_a.jpg",
+          "src_bbox": [
+            24,
+            159,
+            249,
+            538
+          ],
+          "src_size": [
+            225,
+            379
+          ],
+          "scale": 0.26455026455026454
+        },
+        "walk1": {
+          "src": "high_a.jpg",
+          "src_bbox": [
+            262,
+            160,
+            492,
+            538
+          ],
+          "src_size": [
+            230,
+            378
+          ],
+          "scale": 0.26455026455026454
+        },
+        "walk2": {
+          "src": "high_a.jpg",
+          "src_bbox": [
+            502,
+            163,
+            731,
+            538
+          ],
+          "src_size": [
+            229,
+            375
+          ],
+          "scale": 0.26455026455026454
+        },
+        "windup": {
+          "src": "high_a.jpg",
+          "src_bbox": [
+            739,
+            90,
+            984,
+            538
+          ],
+          "src_size": [
+            245,
+            448
+          ],
+          "scale": 0.26455026455026454
+        },
+        "swing": {
+          "src": "high_a.jpg",
+          "src_bbox": [
+            970,
+            183,
+            1259,
+            537
+          ],
+          "src_size": [
+            289,
+            354
+          ],
+          "scale": 0.26455026455026454
+        },
+        "block": {
+          "src": "high_b.jpg",
+          "src_bbox": [
+            15,
+            230,
+            203,
+            488
+          ],
+          "src_size": [
+            188,
+            258
+          ],
+          "scale": 0.3875968992248062
+        },
+        "dodge": {
+          "src": "high_b.jpg",
+          "src_bbox": [
+            220,
+            258,
+            446,
+            493
+          ],
+          "src_size": [
+            226,
+            235
+          ],
+          "scale": 0.3875968992248062
+        },
+        "parry": {
+          "src": "high_b.jpg",
+          "src_bbox": [
+            450,
+            231,
+            639,
+            488
+          ],
+          "src_size": [
+            189,
+            257
+          ],
+          "scale": 0.3875968992248062
+        },
+        "hit": {
+          "src": "high_b.jpg",
+          "src_bbox": [
+            653,
+            230,
+            836,
+            491
+          ],
+          "src_size": [
+            183,
+            261
+          ],
+          "scale": 0.3875968992248062
+        },
+        "death": {
+          "src": "high_b.jpg",
+          "src_bbox": [
+            856,
+            395,
+            1098,
+            500
+          ],
+          "src_size": [
+            242,
+            105
+          ],
+          "scale": 0.3821138211382114
+        },
+        "victory": {
+          "src": "high_b.jpg",
+          "src_bbox": [
+            1085,
+            87,
+            1253,
+            489
+          ],
+          "src_size": [
+            168,
+            402
+          ],
+          "scale": 0.3875968992248062
+        }
+      },
+      "ref_height_a": 378.0,
+      "ref_height_b": 258.0,
+      "scale_a": 0.26455026455026454,
+      "scale_b": 0.3875968992248062
+    }
+  },
+  "sources": {
+    "high_a.jpg": "24cd3d7101500339824cc0e10f123eb3d8da48d538a4ffc15be2e3aaddaa7490",
+    "high_b.jpg": "14a9ab462c76e2166495a2060fb3a55616a4544ce9ba9454543b005409dde5aa",
+    "low_a.jpg": "d05a1387a6714625c03d1cbb69eb807a7f40252d866dd8213fd436347a610360",
+    "low_b.jpg": "1ab26ac60426f39590f035117623c2ef296ae39a8e9daa6c155e847bce5e9c75",
+    "none_a.jpg": "7cd45bfc98e085d98dd027bbc2ff061353bd513f6c171f6eafa060706f69e4c6",
+    "none_b.jpg": "d7cb965725cf4df26b6f8701db2d1a3be89e5945e1dead0054c9571cb1218d25"
+  }
+}
