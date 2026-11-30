@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Art proto: an innkeeper-style warrior sample (96×112 cells, ink outline, idle/attack/block/hit, male and female idle, low/high gear layers). Render-only preview sheets and `tool/hero_warrior_art.py`; the live hero rig is not hooked up. No economy, save, or stat changes.
+
 - Town art: the near-lane walker in the town folk sheet is now an authored innkeeper (right-facing idle + 4-frame walk with arm swing, 96×112 cells, locked 64-colour palette, 1 px warm ink), and `inn_t2.png` is a new front-on timber-and-stone inn on the same 120×160 canvas and ground line. Sources live in `tool/art_src/town/` and `tool/generate_town_art.py` pastes them in, so a regen keeps them. Art only; the ten town goldens are regenerated because the folk row and the tier-2 inn changed.
 
 - Polish batch 1 (1.16 polish week, #116):
