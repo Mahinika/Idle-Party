@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- CI: docs-only PRs (only docs/ or .md files) no longer need a CHANGELOG.md entry.
+
 - Docs: `PLAY_STORE.md` and `STORE_LISTING.md` record 1.15.0 (253) as sent to Play production at 100% (listing text, 8 phone shots, preview video, Remote Config template v2). Docs only.
 
 - Tests: pin the playtest target-strip and fight top-bar goldens to a fixed 2026-W48 clock (`2026-11-28`) so they do not drift every Monday.
