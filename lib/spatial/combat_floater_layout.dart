@@ -69,6 +69,21 @@ abstract final class CombatFloaterLayout {
   /// Extra pixels between stacked gutter rows, on top of glyph height.
   static const double gutterLaneRowGapPx = 3;
 
+  /// Gutter label text is sized as if the view showed this many columns, so
+  /// zooming the fight in (bigger heroes) does not grow combat numbers into
+  /// the centre scrum band.
+  static const double gutterLaneTextRefCols = 20;
+
+  /// Tile size used for gutter label text: the real [tile], capped at the
+  /// tile a [gutterLaneTextRefCols]-wide view would have.
+  static double gutterTextTile({
+    required double tile,
+    required double viewWidthPx,
+  }) {
+    final ref = viewWidthPx / gutterLaneTextRefCols;
+    return tile < ref ? tile : ref;
+  }
+
   /// Pixels reserved at the bottom of the fight view for gutter lanes.
   static double gutterLaneBottomInsetPx({
     required double tile,

@@ -367,7 +367,8 @@ void main() {
       expect(decoded.colorblindMode, isFalse);
       expect(decoded.uiTextScale, 1.0);
       expect(decoded.dungeonZoom, DungeonZoom.normal);
-      expect(decoded.viewCols, 20);
+      // 1.16: Normal frames 16 tiles (was 20), Robert-approved zoom.
+      expect(decoded.viewCols, 16);
       expect(decoded.hapticsEnabled, isTrue);
       expect(decoded.keepScreenAwake, isTrue);
       expect(decoded.lastDailyDate, isNull);
@@ -390,7 +391,8 @@ void main() {
     final preset = wide.toJson()..remove('dungeonViewCols');
     final fromPreset = GameLogic.stateFromJson(preset);
     expect(fromPreset.dungeonViewCols, isNull);
-    expect(fromPreset.viewCols, 24);
+    // 1.16: Wide frames 20 tiles (was 24).
+    expect(fromPreset.viewCols, 20);
 
     final pinched = wide.copyWith(dungeonViewCols: 14.2);
     final round = GameLogic.stateFromJson(pinched.toJson());
@@ -404,6 +406,6 @@ void main() {
 
     final cleared = pinched.copyWith(clearDungeonViewCols: true);
     expect(cleared.dungeonViewCols, isNull);
-    expect(cleared.viewCols, 24);
+    expect(cleared.viewCols, 20);
   });
 }

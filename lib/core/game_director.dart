@@ -140,6 +140,12 @@ class GameDirector extends ChangeNotifier {
   /// pre-grant party back.
   int _saveEpoch = 0;
 
+  /// Quick AUTO EQUIP wears inside this window share one toast.
+  static const Duration autoEquipBatchWindow = Duration(seconds: 6);
+  DateTime? _autoEquipToastAt;
+  int _autoEquipBatchCount = 0;
+  int _autoEquipBatchLift = 0;
+
   /// A journal still holds a party that is not in the active slot, or a
   /// finished swap could not be read back. Autosave, combat, and purchases
   /// stay off until [retrySaveRecovery] adopts the durable file.
@@ -916,10 +922,29 @@ class GameDirector extends ChangeNotifier {
       return;
     }
     final lift = GearService.plannedAutoEquipLift(_state);
+    final liftTotal = GearService.plannedAutoEquipLiftTotal(_state);
     final result = GameLogic.autoEquipBetterGearResult(_state);
     if (result.equipped <= 0) return;
-    final worn = GearService.wornLineWithLift(result.names, lift);
-    if (worn.isNotEmpty) showToast(worn, life: 2.2);
+    // Several wears close together become one counted toast instead of a
+    // stream of "Equipped: …" lines over the fight (1.16 J4).
+    final now = DateTime.now();
+    final last = _autoEquipToastAt;
+    if (last != null &&
+        now.difference(last) < GameDirector.autoEquipBatchWindow) {
+      _autoEquipBatchCount += result.equipped;
+      _autoEquipBatchLift += liftTotal;
+      showToast(
+        GearService.batchedWornLine(_autoEquipBatchCount, _autoEquipBatchLift),
+        life: 2.6,
+        replace: true,
+      );
+    } else {
+      _autoEquipBatchCount = result.equipped;
+      _autoEquipBatchLift = liftTotal;
+      final worn = GearService.wornLineWithLift(result.names, lift);
+      if (worn.isNotEmpty) showToast(worn, life: 2.2);
+    }
+    _autoEquipToastAt = now;
     _state = result.state;
     final spatial = _spatial;
     if (spatial != null) {

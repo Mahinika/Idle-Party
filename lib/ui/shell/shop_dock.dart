@@ -57,14 +57,13 @@ class ShopDock extends StatefulWidget {
   /// Home sheet: one pick + expand (matches SPLIT forge).
   final bool homeCompact;
 
-  /// One-line SHOP header; names only packs on the live shelf.
+  /// One-line SHOP header. It no longer lists pack names: the cards below
+  /// already do, and the header named packs that were not on the card list
+  /// (1.16, approved by Robert). Text only; the shelf is unchanged.
   static String _paidShelfSummary({Set<String>? playListed}) {
-    final names = ShopCatalog.shelf(playListed: playListed)
-        .map((e) => e.name)
-        .toList();
-    if (names.isEmpty) return 'Paid packs below once Play connects.';
-    if (names.length <= 3) return '${names.join(', ')} below once Play connects.';
-    return '${names.take(3).join(', ')}, and more below once Play connects.';
+    final names = ShopCatalog.shelf(playListed: playListed);
+    if (playListed != null && names.isNotEmpty) return 'Paid packs are below.';
+    return 'Paid packs show below once Play connects.';
   }
 
   static String conveniencePolicyLead({
@@ -73,7 +72,7 @@ class ShopDock extends StatefulWidget {
     Set<String>? playListed,
   }) {
     final scrolls = layout == HomeLayout.home
-        ? 'SCROLLS tickets: fight rail.'
+        ? 'Free tickets are in SCROLLS.'
         : 'SCROLLS tickets live on the hub.';
     final lead = '$scrolls ${_paidShelfSummary(playListed: playListed)}';
     return layout == HomeLayout.home ? lead : NavCopy.playerText(lead, layout);
@@ -87,7 +86,7 @@ class ShopDock extends StatefulWidget {
     final essenceBit = showEssence ? ' Essence is under ESSENCE.' : '';
     final paid = _paidShelfSummary(playListed: playListed);
     final scrolls = layout == HomeLayout.home
-        ? 'SCROLLS tickets: fight rail.'
+        ? 'Free tickets are in SCROLLS.'
         : 'Free tickets are SCROLLS on the hub.';
     final raw =
         '$scrolls $paid '

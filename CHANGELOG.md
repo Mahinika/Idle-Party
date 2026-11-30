@@ -8,6 +8,20 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Polish batch 1 (1.16 polish week, #116):
+  - Town: locked buildings keep their colours with a light dim plus a small lock badge (no more grey ghosts). Building name plates no longer truncate ("QUE…", "CR…"), because the lock glyph moved out of the text row.
+  - Fight view: zoomed in so heroes are bigger (DungeonZoom close/normal/wide now 13/16/20 columns, was 16/20/24). Camera taus (0.05/0.09) and follow behaviour are unchanged. Gutter combat numbers keep their pre-zoom text size, so they stay out of the centre band.
+  - Fight start: in live fights the first awake pack now starts a short walk (about 4 steps) from the party, so a fight opens with an enemy on screen. Position only: same enemies, stats, rewards, chamber and wake rules. The offline sim keeps the old layout, so away results do not change. Floors play out a little faster online because the opening walk is shorter.
+  - Short phones (360x640): the FARM/PUSH dock is capped at one touch row, so the fight picture gets more height. Layout only; no camera change.
+  - NEW PARTY picker: class chips scroll with the list (fixes a 22 px overflow at 360x640 and 1.45 text), and the hint names the role you still need ("Pick your tank/healer/damage dealer").
+  - Start screen: PLAY, CONTINUE and NEW GAME use the green go style; "Have a save?" and the version sit on a dark plate so they read over the fire art.
+  - Copy: no more "~" in player-facing text (now "about"; guarded by `test/no_tilde_copy_test.dart`), "Back in the fight" replaces the dev-speak return toast, TIP A FRIEND is now INVITE A FRIEND, PLAY A HIT is now TEST SOUND.
+  - Shop: header and lead text no longer list pack names, and the "Supporter pack" mention is gone from the shop text. Text only: same products, prices, SKUs and billing.
+  - Auto-equip: several auto-equips within 6 s merge into one toast ("Equipped 3 items · Score +42 better") instead of a toast storm.
+  - Sound: every GameButton and segmented tab now plays the UI tap/tab sound.
+  - Gold/upgrade rows: price chips and captions can wrap to 2-3 lines at large text instead of clipping.
+  - Goldens regenerated on purpose: town (dim + lock badge + name plates), fight and fight-hit/floater/ticker (zoom and first pack), essence/gold/shop/scrolls/settings/forge sheets (copy and wrap), home shell split/full/compact shop, and the 1.45 gear doll (fight zoom shows through the sheet). New tests: `first_pack_closer_test.dart`, `polish116_batch1_test.dart`, `no_tilde_copy_test.dart`.
+
 - CI: docs-only PRs (only docs/ or .md files) no longer need a CHANGELOG.md entry.
 
 - Docs: `PLAY_STORE.md` and `STORE_LISTING.md` record 1.15.0 (253) as sent to Play production at 100% (listing text, 8 phone shots, preview video, Remote Config template v2). Docs only.

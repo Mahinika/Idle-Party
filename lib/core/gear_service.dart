@@ -217,6 +217,12 @@ abstract final class GearService {
   static String plannedAutoEquipLift(GameState state) =>
       GearBiSPlanner.plannedUpgradeSummary(state);
 
+  static int plannedAutoEquipLiftTotal(GameState state) =>
+      GearBiSPlanner.plannedUpgradeTotal(state);
+
+  static String batchedWornLine(int count, int lift) =>
+      GearBiSPlanner.batchedWornLine(count, lift);
+
   static String wornLineWithLift(List<String> names, String lift) =>
       GearBiSPlanner.wornLineWithLift(names, lift);
 

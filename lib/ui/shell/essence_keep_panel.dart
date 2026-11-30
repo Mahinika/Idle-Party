@@ -37,8 +37,8 @@ class EssenceKeepPanel extends StatelessWidget {
   /// God Hand smash modes: (style id, label, what it does).
   static const godHandStyles = <(int, String, String)>[
     (0, 'BAL', 'Balanced smash'),
-    (1, 'FOCUS', 'Smaller + stronger (~+22% dmg · −18% radius)'),
-    (2, 'WIDE', 'Wider + weaker (~−12% dmg · +22% radius)'),
+    (1, 'FOCUS', 'Smaller + stronger (about +22% dmg · −18% radius)'),
+    (2, 'WIDE', 'Wider + weaker (about −12% dmg · +22% radius)'),
   ];
 
   const EssenceKeepPanel({super.key, required this.director});

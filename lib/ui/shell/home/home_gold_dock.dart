@@ -29,6 +29,11 @@ class HomeGoldDock extends StatelessWidget {
           MenuAlerts.marketAlert(state).count > 0,
         ];
 
+  /// 360×640-class phones: fight chrome holds its touch floor, no taller.
+  static const double shortScreenHeight = 700;
+  static bool shortScreen(BuildContext context) =>
+      MediaQuery.sizeOf(context).height < shortScreenHeight;
+
   @override
   Widget build(BuildContext context) {
     return Material(
@@ -42,6 +47,11 @@ class HomeGoldDock extends StatelessWidget {
         ),
         child: MenuChrome.segmented(
           dense: true,
+          // Short phone: hold the row at the 44 dp touch floor instead of
+          // growing with large text, so the fight keeps its rows (1.16 F1).
+          maxHeight: HomeGoldDock.shortScreen(context)
+              ? GameTheme.minTouch + 2 * GameTheme.chunkyRim
+              : null,
           labels: const ['TRAIN', 'CAMP', 'MARKET'],
           icons: UiIcon.goldDockSegment,
           // Which rows have something to buy, like Brick (audit F022).

@@ -590,7 +590,7 @@ extension GameDirectorPlatform on GameDirector {
       return;
     }
     await LocalNotify.present(pings: [ping], tray: null);
-    showToast('Return ping in ~12s — background the app', life: 3.2);
+    showToast('Return ping in about 12s — background the app', life: 3.2);
   }
 
   /// Opt-in Play Games sign-in (leaderboards + cloud). Returns true when signed in.
