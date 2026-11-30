@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Town art: the near-lane walker in the town folk sheet is now an authored innkeeper (right-facing idle + 4-frame walk with arm swing, 96×112 cells, locked 64-colour palette, 1 px warm ink), and `inn_t2.png` is a new front-on timber-and-stone inn on the same 120×160 canvas and ground line. Sources live in `tool/art_src/town/` and `tool/generate_town_art.py` pastes them in, so a regen keeps them. Art only; the ten town goldens are regenerated because the folk row and the tier-2 inn changed.
+
 - Polish batch 1 (1.16 polish week, #116):
   - Town: locked buildings keep their colours with a light dim plus a small lock badge (no more grey ghosts). Building name plates no longer truncate ("QUE…", "CR…"), because the lock glyph moved out of the text row.
   - Fight view: zoomed in so heroes are bigger (DungeonZoom close/normal/wide now 13/16/20 columns, was 16/20/24). Camera taus (0.05/0.09) and follow behaviour are unchanged. Gutter combat numbers keep their pre-zoom text size, so they stay out of the centre band.
