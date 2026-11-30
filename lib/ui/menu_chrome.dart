@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../core/game_audio.dart';
 import 'chunky_face.dart';
 import 'game_button.dart';
 import 'game_icon.dart';
@@ -660,6 +661,13 @@ abstract final class MenuChrome {
   /// Padlock in place of segment [i]'s icon when [segmented] is locked.
   static Key segmentLockKey(int i) => ValueKey('segment-lock-$i');
 
+  /// Segment pick plus the soft tab click (1.16 J1). The pick runs first so
+  /// its own cue wins the shared UI gap in [GameAudio.play].
+  static void _segmentTap(ValueChanged<int> onSelect, int i) {
+    onSelect(i);
+    GameAudio.uiTab();
+  }
+
   static Widget segmented({
     required List<String> labels,
     required int selectedIndex,
@@ -718,7 +726,7 @@ abstract final class MenuChrome {
             Expanded(
               child: WebClickScope(
                 label: labels[i],
-                onPressed: () => onSelect(i),
+                onPressed: () => _segmentTap(onSelect, i),
                 child: Semantics(
                   button: true,
                   selected: i == selectedIndex,
@@ -727,7 +735,7 @@ abstract final class MenuChrome {
                       : dots?[i] == true
                       ? '${labels[i]}, can buy'
                       : labels[i],
-                  onTap: () => onSelect(i),
+                  onTap: () => _segmentTap(onSelect, i),
                   excludeSemantics: true,
                   child: Material(
                     color: Colors.transparent,
@@ -747,7 +755,7 @@ abstract final class MenuChrome {
                           )
                         : null,
                     child: InkWell(
-                      onTap: () => onSelect(i),
+                      onTap: () => _segmentTap(onSelect, i),
                       child: icons == null
                           ? Center(
                               child: Text(

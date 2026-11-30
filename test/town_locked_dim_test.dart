@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/ui/shell/home/town_viewport.dart';
 
-/// Locked town art must grey only the art's own pixels. A blend-mode
+/// Locked town art must dim only the art's own pixels. A blend-mode
 /// colour filter painted flat #B3A69C on clear pixels and flooded the
 /// whole town and HUD (fresh saves: INN is locked until the first ascend).
 void main() {
@@ -68,10 +68,12 @@ void main() {
     ]) {
       expect(at(p.$1, p.$2), [0, 0, 0, 0], reason: 'pixel $p');
     }
-    // The art itself is grey (r == g == b) and dimmed (~62% alpha).
+    // 1.16: the art keeps its own colour (red stays red), is lightly dimmed,
+    // and stays opaque. The lock badge marks it locked, not a grey ghost.
     final c = at(20, 20);
-    expect((c[0] - c[1]).abs(), lessThanOrEqualTo(2));
-    expect((c[1] - c[2]).abs(), lessThanOrEqualTo(2));
-    expect(c[3], inInclusiveRange(150, 165));
+    expect(c[0], greaterThan(c[1] + 60), reason: 'hue kept: $c');
+    expect(c[1], greaterThan(c[2] - 4), reason: 'hue kept: $c');
+    expect(c[0], inInclusiveRange(130, 190), reason: 'lightly dimmed: $c');
+    expect(c[3], 255);
   });
 }

@@ -225,7 +225,7 @@ class _SettingsOverlayState extends State<SettingsOverlay>
         ),
         const SizedBox(height: 8),
         GameButton(
-          label: 'PLAY A HIT',
+          label: 'TEST SOUND',
           tip: 'Sample sound at the current SFX level.',
           style: GameButtonStyle.grey,
           dense: true,
@@ -591,7 +591,7 @@ class _SettingsOverlayState extends State<SettingsOverlay>
           ),
           const SizedBox(height: 8),
           GameButton(
-            label: 'DEV: RETURN PING ~12s',
+            label: 'DEV: RETURN PING 12s',
             style: GameButtonStyle.grey,
             onPressed: () => director.debugScheduleReturnPing(),
           ),

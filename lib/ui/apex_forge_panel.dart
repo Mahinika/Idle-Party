@@ -659,7 +659,7 @@ class _ApexHubPanelState extends State<ApexHubPanel> {
           const SizedBox(height: 2),
           Text(
             '$targetProgress / $targetRequired · '
-            '${bossesLeft <= 0 ? 'READY on next boss' : '~$bossesLeft boss${bossesLeft == 1 ? '' : 'es'}'}',
+            '${bossesLeft <= 0 ? 'READY on next boss' : 'about $bossesLeft boss${bossesLeft == 1 ? '' : 'es'}'}',
             style: GameTheme.hint(color: GameTheme.mossLit),
           ),
           if (manualTarget) ...[
