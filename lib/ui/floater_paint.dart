@@ -259,7 +259,13 @@ List<({SpatialFloater floater, Rect rect})> layoutGutterLabelRects({
   final minLineH = tile * CombatFloaterLayout.gutterLaneLineTiles;
 
   Size measure(SpatialFloater floater) {
-    final critScale = floater.isCrit ? 1.12 : 1.0;
+    final lifeFrac = floater.initialLife <= 0
+        ? 1.0
+        : (floater.life / floater.initialLife);
+    final critScale = CombatFloaterLayout.critScale(
+      isCrit: floater.isCrit,
+      lifeFrac: lifeFrac,
+    );
     final raw =
         tile *
         0.30 *
@@ -427,7 +433,16 @@ void paintFloaterLabels({
       final speech = floater.speech;
       final age = (visualFrame - floater.born) / floater.span;
       final alpha = (1 - age).clamp(0.0, 1.0);
-      final critScale = floater.isCrit ? 1.12 : 1.0;
+      final lifeFrac = floater.span <= 0
+          ? 1.0
+          : (1.0 - ((visualFrame - floater.born) / floater.span)).clamp(
+              0.0,
+              1.0,
+            );
+      final critScale = CombatFloaterLayout.critScale(
+        isCrit: floater.isCrit,
+        lifeFrac: lifeFrac,
+      );
       final isPill = floater.placement == CombatFloaterPlacement.unitPill;
       final isGutter = floater.placement.isGutter;
       final pillMaxW =

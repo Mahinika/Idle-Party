@@ -2,6 +2,7 @@ import 'ad_boost.dart';
 import 'ashen_crown.dart';
 import 'game_logic.dart';
 import 'game_state.dart';
+
 /// In-game guide copy for MENU → INFO.
 abstract final class GameGuides {
   /// Early topics before the first boss (plain chrome).
@@ -418,7 +419,7 @@ abstract final class GameGuides {
       title: 'SCROLLS',
       body:
           'Tap SCROLLS under the party in a run, or in MENU in town (after first boss).\n\n'
-          '• TIP A FRIEND: 10 Ad Tickets per friend (up to 30 friends).\n'
+          '• INVITE A FRIEND: 10 Ad Tickets per friend (up to 30 friends).\n'
           '• Tickets buy timed scrolls: +${AdBoost.attackPercent}% ATK, ×${AdBoost.goldMul} gold, '
           '+${AdBoost.xpPercent}% XP (${AdBoost.splitHours}h each · 1 ticket).\n'
           '• Scroll of Battle: AP + gold for ${AdBoost.hoursPerAd}h (2 tickets) — best value.\n'

@@ -20,33 +20,33 @@ class CampRatesSection extends StatelessWidget {
     return Padding(
       padding: ShellLayout.listPadding,
       child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          'Hub ${GoldIncome.perMinuteLabel(hub)}',
-          style: GameTheme.readable(color: GameTheme.mossLit),
-        ),
-        ShellLayout.gap(4),
-        ShellLayout.hint(
-          run > 0
-              ? 'Essence ~1 per 12 min after 10 min. Run ${GoldIncome.perMinuteLabel(run)}.'
-              : 'Essence ~1 per 12 min after 10 min. Run — enter a dungeon.',
-          maxLines: 2,
-        ),
-        ShellLayout.gap(6),
-        Wrap(
-          spacing: 6,
-          runSpacing: 4,
-          children: [
-            for (final p in GoldIncome.multiplierParts(state).take(2))
-              MenuChrome.chip(
-                label: '${p.$1} +${p.$2}%',
-                tone: GameTheme.parchmentDim,
-              ),
-          ],
-        ),
-      ],
-    ),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Hub ${GoldIncome.perMinuteLabel(hub)}',
+            style: GameTheme.readable(color: GameTheme.mossLit),
+          ),
+          ShellLayout.gap(4),
+          ShellLayout.hint(
+            run > 0
+                ? 'About 1 essence per 12 min after 10 min. This run ${GoldIncome.perMinuteLabel(run)}.'
+                : 'About 1 essence per 12 min after 10 min. Enter a dungeon to start a run.',
+            maxLines: 2,
+          ),
+          ShellLayout.gap(6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: [
+              for (final p in GoldIncome.multiplierParts(state).take(2))
+                MenuChrome.chip(
+                  label: '${p.$1} +${p.$2}%',
+                  tone: GameTheme.parchmentDim,
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -202,8 +202,12 @@ void main() {
       await closePrompts(t);
       expect(t.takeException(), isNull);
       final header = find.byKey(townHeaderKey);
-      expect(header, findsOneWidget);
-      a100ExpectWhole(t, find.text('Sandy Caverns'));
+      if (TownEnterCoach.active(d.state)) {
+        expect(header, findsNothing);
+      } else {
+        expect(header, findsOneWidget);
+        a100ExpectWhole(t, find.text('Sandy Caverns'));
+      }
       final rule = find.text(FarmStrengthPicker.compactUnlockLine(d.state, 4));
       a100ExpectWhole(t, rule);
       final p = t.renderObject<RenderParagraph>(rule);

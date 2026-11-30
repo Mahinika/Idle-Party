@@ -69,9 +69,30 @@ int _hop(int column) => column.isEven ? 2 : 0;
 List<TownFolkFrame> townFolkFrames(double t, {required bool moving}) {
   if (!moving) {
     return const [
-      TownFolkFrame(person: 0, u: 0.12, column: 0, flip: false, bob: 0, lift: 0.82),
-      TownFolkFrame(person: 1, u: 0.84, column: 0, flip: false, bob: 0, lift: 0.08),
-      TownFolkFrame(person: 2, u: 0.48, column: 0, flip: false, bob: 0, lift: 0.42),
+      TownFolkFrame(
+        person: 0,
+        u: 0.12,
+        column: 0,
+        flip: false,
+        bob: 0,
+        lift: 0.82,
+      ),
+      TownFolkFrame(
+        person: 1,
+        u: 0.84,
+        column: 0,
+        flip: false,
+        bob: 0,
+        lift: 0.08,
+      ),
+      TownFolkFrame(
+        person: 2,
+        u: 0.48,
+        column: 0,
+        flip: false,
+        bob: 0,
+        lift: 0.42,
+      ),
     ];
   }
   final loopMs = TownFolkSheet.loop.inMilliseconds;
@@ -97,13 +118,47 @@ List<TownFolkFrame> townFolkFrames(double t, {required bool moving}) {
     ),
     TownFolkFrame(
       person: 2,
-      u: 0.56,
+      u: 0.28,
       column: 0,
       flip: false,
       bob: idleBob,
       lift: 0.42,
     ),
   ];
+}
+
+/// Push overlapping walkers apart along the yard (T6).
+List<TownFolkFrame> spaceTownFolk(
+  List<TownFolkFrame> frames, {
+  double minSep = 0.18,
+}) {
+  if (frames.length < 2) return frames;
+  final ordered = [...frames]..sort((a, b) => a.u.compareTo(b.u));
+  for (var i = 1; i < ordered.length; i++) {
+    final prev = ordered[i - 1];
+    final cur = ordered[i];
+    if (cur.u - prev.u >= minSep) continue;
+    final mid = (prev.u + cur.u) / 2;
+    final left = (mid - minSep / 2).clamp(0.0, 1.0);
+    final right = (mid + minSep / 2).clamp(0.0, 1.0);
+    ordered[i - 1] = TownFolkFrame(
+      person: prev.person,
+      u: left,
+      column: prev.column,
+      flip: prev.flip,
+      bob: prev.bob,
+      lift: prev.lift,
+    );
+    ordered[i] = TownFolkFrame(
+      person: cur.person,
+      u: right,
+      column: cur.column,
+      flip: cur.flip,
+      bob: cur.bob,
+      lift: cur.lift,
+    );
+  }
+  return ordered;
 }
 
 /// Walkers and one idler on the yard. The ticker stops when motion is off,
@@ -246,7 +301,7 @@ class _FolkPainter extends CustomPainter {
     }
     final moving = clock?.isAnimating ?? false;
     final t = clock?.value ?? 0;
-    final frames = townFolkFrames(t, moving: moving);
+    final frames = spaceTownFolk(townFolkFrames(t, moving: moving));
     // Nearest-neighbor to the party row height. Shrink only on a short yard.
     var spriteH = yardHeight;
     var spriteW = yardHeight * TownFolkSheet.cellW / TownFolkSheet.cellH;
@@ -275,7 +330,12 @@ class _FolkPainter extends CustomPainter {
       if (frame.flip) {
         canvas.translate(x + spriteW, y);
         canvas.scale(-1, 1);
-        canvas.drawImageRect(image, src, Rect.fromLTWH(0, 0, spriteW, spriteH), paint);
+        canvas.drawImageRect(
+          image,
+          src,
+          Rect.fromLTWH(0, 0, spriteW, spriteH),
+          paint,
+        );
       } else {
         canvas.drawImageRect(
           image,

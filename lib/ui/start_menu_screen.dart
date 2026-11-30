@@ -184,16 +184,19 @@ class _StartMenuScreenState extends State<StartMenuScreen>
                                 children: [
                                   const GameIcon.asset(
                                     UiIcon.shieldRound,
-                                    size: GameTheme.iconShowcase,
+                                    size: GameTheme.iconShowcase + 8,
                                   ),
-                                  const SizedBox(height: 4),
+                                  const SizedBox(height: 6),
                                   Text(
                                     'IDLE PARTY',
                                     key: StartMenuScreen.wordmarkKey,
                                     textAlign: TextAlign.center,
-                                    style: GameTheme.title(
-                                      color: GameTheme.torchHot,
-                                    ),
+                                    style:
+                                        GameTheme.title(
+                                          color: GameTheme.torchHot,
+                                        ).copyWith(
+                                          fontSize: GameTheme.typeTitle + 6,
+                                        ),
                                   ),
                                 ],
                               ),
@@ -205,7 +208,9 @@ class _StartMenuScreenState extends State<StartMenuScreen>
                             child: Text(
                               StoryLore.introTagline,
                               textAlign: TextAlign.center,
-                              style: GameTheme.readable(color: GameTheme.parchment),
+                              style: GameTheme.readable(
+                                color: GameTheme.parchment,
+                              ),
                             ),
                           ),
                           // One line of copy under the wordmark; the long
@@ -231,11 +236,13 @@ class _StartMenuScreenState extends State<StartMenuScreen>
                               child: Text(
                                 'Play Games backup found on this account.',
                                 textAlign: TextAlign.center,
-                                style: GameTheme.section(color: GameTheme.mossLit),
+                                style: GameTheme.section(
+                                  color: GameTheme.mossLit,
+                                ),
                               ),
                             ),
                           ],
-                          const Spacer(flex: 3),
+                          const Spacer(flex: 1),
                           Opacity(
                             opacity: ctaOpacity,
                             child: Column(
@@ -274,7 +281,9 @@ class _StartMenuScreenState extends State<StartMenuScreen>
                                         textAlign: TextAlign.center,
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
-                                        style: GameTheme.section(color: GameTheme.torchHot),
+                                        style: GameTheme.section(
+                                          color: GameTheme.torchHot,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -315,8 +324,8 @@ class _StartMenuScreenState extends State<StartMenuScreen>
                                         : 'Have a save?',
                                     onPressed: _inputUnlocked
                                         ? () => setState(
-                                              () => _showRestore = !_showRestore,
-                                            )
+                                            () => _showRestore = !_showRestore,
+                                          )
                                         : null,
                                   ),
                                 ] else
@@ -387,9 +396,11 @@ class _StartMenuScreenState extends State<StartMenuScreen>
                                           MetaSystems.currentVersion,
                                         ),
                                   textAlign: TextAlign.center,
-                                  style: GameTheme.hint(color: GameTheme.parchmentDim.withValues(
+                                  style: GameTheme.hint(
+                                    color: GameTheme.parchmentDim.withValues(
                                       alpha: 0.7,
-                                    )),
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
@@ -548,30 +559,36 @@ class _SaveSlotRow extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            slot.label,
-                            style: GameTheme.hint(color: GameTheme.torchHot),
-                          ),
-                          Text(
-                            headline,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GameTheme.readable(color: slot.occupied
-                                  ? GameTheme.parchment
-                                  : GameTheme.parchmentDim),
-                          ),
-                          if (slot.detail != null)
-                            Text(
-                              slot.detail!,
-                              // Wraps at 1.45 beside PLAY (polish7 P009).
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: GameTheme.hint(color: GameTheme.parchmentDim),
-                            ),
-                        ],
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  slot.label,
+                                  style: GameTheme.hint(
+                                    color: GameTheme.torchHot,
+                                  ),
+                                ),
+                                Text(
+                                  headline,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GameTheme.readable(
+                                    color: slot.occupied
+                                        ? GameTheme.parchment
+                                        : GameTheme.parchmentDim,
+                                  ),
+                                ),
+                                if (slot.detail != null)
+                                  Text(
+                                    slot.detail!,
+                                    // Wraps at 1.45 beside PLAY (polish7 P009).
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GameTheme.hint(
+                                      color: GameTheme.parchmentDim,
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
                           // The row is the button: say what a tap does

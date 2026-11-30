@@ -55,7 +55,6 @@ void main() {
     await ensureShellGoldenFonts();
   });
 
-
   testWidgets('classic hub header tracks wallet gold', (tester) async {
     bindA56View(tester);
     final director = hubGoldenDirector();
@@ -64,11 +63,7 @@ void main() {
     addTearDown(director.dispose);
     await tester.pumpWidget(
       shellGoldenScaffold(
-        HubScreen(
-          director: director,
-          router: router,
-          onEnterDungeon: (_) {},
-        ),
+        HubScreen(director: director, router: router, onEnterDungeon: (_) {}),
       ),
     );
     await pumpGoldenFrames(tester, ms: 200);
@@ -136,7 +131,11 @@ void main() {
       ),
     );
     await pumpGoldenFrames(tester);
-    await expectShellGolden(tester, find.byType(Scaffold), 'hub_urgent_a56.png');
+    await expectShellGolden(
+      tester,
+      find.byType(Scaffold),
+      'hub_urgent_a56.png',
+    );
   });
 
   testWidgets('hub SCROLLS row golden A56', (tester) async {
@@ -147,15 +146,16 @@ void main() {
       shellGoldenScaffold(
         Padding(
           padding: ShellLayout.sheetPadding,
-          child: HubPowerupsFab(
-            state: director.state,
-            onOpen: () {},
-          ),
+          child: HubPowerupsFab(state: director.state, onOpen: () {}),
         ),
       ),
     );
     await pumpGoldenFrames(tester);
-    await expectShellGolden(tester, find.byType(Scaffold), 'hub_scrolls_a56.png');
+    await expectShellGolden(
+      tester,
+      find.byType(Scaffold),
+      'hub_scrolls_a56.png',
+    );
   });
 
   testWidgets('home shell fight golden A56 (5 heroes)', (tester) async {
@@ -211,7 +211,11 @@ void main() {
     await waitForFightChrome(tester, director);
     await tester.pump(const Duration(milliseconds: 800));
     expect(tester.takeException(), isNull);
-    await expectShellGolden(tester, find.byKey(key), 'home_shell_split_a56.png');
+    await expectShellGolden(
+      tester,
+      find.byKey(key),
+      'home_shell_split_a56.png',
+    );
     director.dispose();
     live = false;
     await tester.pumpWidget(const SizedBox.shrink());
@@ -310,9 +314,7 @@ void main() {
         SizedBox(
           height: 720,
           child: Stack(
-            children: [
-              MenuSurface(director: director, router: router),
-            ],
+            children: [MenuSurface(director: director, router: router)],
           ),
         ),
       ),
@@ -321,11 +323,7 @@ void main() {
     // The wallet coin/flask must not depend on an earlier test warming the
     // image cache (home sheets no longer paint the wallet first).
     await settleGoldenImages(tester);
-    await expectShellGolden(
-      tester,
-      find.byType(OverlayScrim),
-      'gold_a56.png',
-    );
+    await expectShellGolden(tester, find.byType(OverlayScrim), 'gold_a56.png');
   });
 
   testWidgets('FORGE inline SPLIT golden A56', (tester) async {
@@ -339,20 +337,13 @@ void main() {
           key: key,
           child: SizedBox(
             height: 280,
-            child: ForgeOverlay(
-              director: director,
-              inlineUnderFight: true,
-            ),
+            child: ForgeOverlay(director: director, inlineUnderFight: true),
           ),
         ),
       ),
     );
     await pumpGoldenFrames(tester);
-    await expectShellGolden(
-      tester,
-      find.byKey(key),
-      'forge_inline_a56.png',
-    );
+    await expectShellGolden(tester, find.byKey(key), 'forge_inline_a56.png');
   });
 
   testWidgets('GOLD MARKET tab golden A56', (tester) async {
@@ -371,9 +362,7 @@ void main() {
           child: SizedBox(
             height: 720,
             child: Stack(
-              children: [
-                MenuSurface(director: director, router: router),
-              ],
+              children: [MenuSurface(director: director, router: router)],
             ),
           ),
         ),
@@ -416,10 +405,7 @@ void main() {
           key: key,
           child: SizedBox(
             height: 680,
-            child: SettingsOverlay(
-              director: director,
-              onClose: () {},
-            ),
+            child: SettingsOverlay(director: director, onClose: () {}),
           ),
         ),
       ),
@@ -440,9 +426,7 @@ void main() {
         SizedBox(
           height: 720,
           child: Stack(
-            children: [
-              MenuSurface(director: director, router: router),
-            ],
+            children: [MenuSurface(director: director, router: router)],
           ),
         ),
       ),
@@ -498,9 +482,7 @@ void main() {
           child: SizedBox(
             height: 720,
             child: Stack(
-              children: [
-                MenuSurface(director: director, router: router),
-              ],
+              children: [MenuSurface(director: director, router: router)],
             ),
           ),
         ),
@@ -543,11 +525,7 @@ void main() {
       ),
     );
     await pumpGoldenFrames(tester);
-    await expectShellGolden(
-      tester,
-      find.byKey(key),
-      'hub_gauntlet_a56.png',
-    );
+    await expectShellGolden(tester, find.byKey(key), 'hub_gauntlet_a56.png');
   });
 
   testWidgets('MAP ENDGAME list golden A56', (tester) async {
@@ -571,11 +549,9 @@ void main() {
     await pumpGoldenFrames(tester);
     await tester.tap(find.text('ENDGAME'));
     await pumpGoldenFrames(tester);
-    await expectShellGolden(
-      tester,
-      find.byKey(key),
-      'map_endgame_a56.png',
-    );
+    await settleGoldenImages(tester);
+    await pumpGoldenFrames(tester);
+    await expectShellGolden(tester, find.byKey(key), 'map_endgame_a56.png');
   });
 
   testWidgets('GEAR sheet golden A56', (tester) async {
@@ -590,19 +566,13 @@ void main() {
         SizedBox(
           height: 720,
           child: Stack(
-            children: [
-              MenuSurface(director: director, router: router),
-            ],
+            children: [MenuSurface(director: director, router: router)],
           ),
         ),
       ),
     );
     await pumpGearGoldenUntilDoll(tester);
-    await expectShellGolden(
-      tester,
-      find.byType(OverlayScrim),
-      'gear_a56.png',
-    );
+    await expectShellGolden(tester, find.byType(OverlayScrim), 'gear_a56.png');
   });
 
   testWidgets('SCROLLS sheet golden A56', (tester) async {
@@ -623,11 +593,7 @@ void main() {
       ),
     );
     await pumpGoldenFrames(tester, ms: 500);
-    await expectShellGolden(
-      tester,
-      find.text('SCROLLS'),
-      'scrolls_a56.png',
-    );
+    await expectShellGolden(tester, find.text('SCROLLS'), 'scrolls_a56.png');
   });
 
   testWidgets('SHOP featured is not duplicated in catalog', (tester) async {
@@ -641,19 +607,13 @@ void main() {
         data: shellGoldenMedia,
         child: MaterialApp(
           home: Scaffold(
-            body: SizedBox(
-              height: 720,
-              child: ShopDock(director: director),
-            ),
+            body: SizedBox(height: 720, child: ShopDock(director: director)),
           ),
         ),
       ),
     );
     await pumpGoldenFrames(tester);
-    expect(
-      find.text('Ad-free'),
-      findsOneWidget,
-    );
+    expect(find.text('Ad-free'), findsOneWidget);
   });
 
   testWidgets('SHOP sheet golden A56', (tester) async {
@@ -669,10 +629,7 @@ void main() {
           debugShowCheckedModeBanner: false,
           home: Scaffold(
             backgroundColor: GameTheme.ink,
-            body: SizedBox(
-              height: 720,
-              child: ShopDock(director: director),
-            ),
+            body: SizedBox(height: 720, child: ShopDock(director: director)),
           ),
         ),
       ),
@@ -719,5 +676,4 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 20));
   });
-
 }

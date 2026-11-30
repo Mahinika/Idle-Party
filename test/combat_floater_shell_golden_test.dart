@@ -122,7 +122,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 20));
   });
 
-  testWidgets('gutter numbers stay clear of FARM/PUSH/LEAVE/LIST', (
+  testWidgets('gutter loot stays clear of FARM/PUSH/LEAVE/UPGRADES', (
     tester,
   ) async {
     debugHoldFloorBake();
@@ -175,7 +175,7 @@ void main() {
     expect(
       dungeon.cameraBottomInset,
       greaterThan(0),
-      reason: 'fight shell must reserve the FARM/PUSH/LEAVE/LIST row',
+      reason: 'fight shell must reserve the FARM/PUSH/LEAVE/UPGRADES row',
     );
     final viewRect = tester.getRect(viewFinder);
     final tile = viewRect.width / dungeon.director.state.viewCols;
@@ -195,21 +195,16 @@ void main() {
 
     final world = director.spatial!;
     expect(
+      world.floaters.any((f) => f.placement == CombatFloaterPlacement.unitPill),
+      isTrue,
+      reason: 'combat numbers and DODGE/BLOCK/PARRY sit on the actor',
+    );
+    expect(
       world.floaters.any(
         (f) => f.placement == CombatFloaterPlacement.gutterParty,
       ),
       isTrue,
-    );
-    expect(
-      world.floaters.any(
-        (f) => f.placement == CombatFloaterPlacement.gutterEnemy,
-      ),
-      isTrue,
-    );
-    expect(
-      world.floaters.every((f) => f.placement.isGutter),
-      isTrue,
-      reason: 'no combat text may stay in the scrum or on unit pills',
+      reason: 'loot stays in the party gutter',
     );
 
     final viewCols = dungeon.director.state.viewCols.toDouble();
@@ -244,7 +239,8 @@ void main() {
         expect(
           labelBottom,
           lessThanOrEqualTo(rect.top + 0.5),
-          reason: '${item.floater.text} overlaps the FARM/PUSH/LEAVE/LIST row',
+          reason:
+              '${item.floater.text} overlaps the FARM/PUSH/LEAVE/UPGRADES row',
         );
       }
     }

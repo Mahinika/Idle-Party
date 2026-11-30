@@ -132,7 +132,16 @@ class _SettingsOverlayState extends State<SettingsOverlay>
             Tab(text: 'ACCOUNT'),
           ],
         ),
-        const SizedBox(height: 8),
+        if (BuildStamp.shortSha.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.only(top: 2, bottom: 4),
+            child: Text(
+              BuildStamp.versionLabel(MetaSystems.currentVersion),
+              textAlign: TextAlign.center,
+              style: GameTheme.readable(color: GameTheme.parchmentDim),
+            ),
+          ),
+        ],
         Expanded(
           child: TabBarView(
             controller: _tabs,
@@ -152,8 +161,8 @@ class _SettingsOverlayState extends State<SettingsOverlay>
   Widget _scrollPage(_SettingsPage page, Widget child) {
     return SingleChildScrollView(
       key: PageStorageKey<String>('settings-${page.name}'),
-      padding: ShellLayout.scrollBodyPadding.copyWith(
-        bottom: ShellLayout.scrollBodyPadding.bottom + GameTheme.primaryTouch,
+      padding: ShellLayout.listPadding.copyWith(
+        bottom: ShellLayout.listPadding.bottom + GameTheme.primaryTouch,
       ),
       child: child,
     );
@@ -166,7 +175,7 @@ class _SettingsOverlayState extends State<SettingsOverlay>
         // Tab + one line; the long rules fold (audit F084).
         Text(
           'Music, ambience, combat sound, and vibration.',
-          style: GameTheme.hint(color: GameTheme.parchmentDim),
+          style: GameTheme.readable(color: GameTheme.parchmentDim),
         ),
         MenuChrome.fold(
           title: 'How sound works',

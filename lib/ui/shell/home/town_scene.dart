@@ -87,7 +87,8 @@ class TownSceneLayout {
     final w = size.width;
     final h = size.height;
     final labelH = math.min(14 * textScale + 6, 40).toDouble();
-    final partyH = (h < 380 ? 46.0 : 54.0) +
+    final partyH =
+        (h < 380 ? 46.0 : 54.0) +
         (textScale > GameTheme.typeScaleMax ? 8.0 : 0.0);
     final skyMin = h < 380 ? 16.0 : 28.0;
     final skyCap = h < 380 ? 56.0 : 84.0;
@@ -200,13 +201,11 @@ class TownSceneLayout {
         left = math.max(edge, b.right - lw);
       } else {
         left = b.center.dx - lw / 2;
-        if (left < edge) left = edge;
-        if (left + lw > w - edge) left = w - edge - lw;
       }
-      if (left < edge) {
-        left = edge;
-        lw = math.min(neededW, w - edge * 2);
-      }
+      // Always keep the full nameplate inside the viewport (T13).
+      if (lw > w - edge * 2) lw = math.max(28.0, w - edge * 2);
+      if (left + lw > w - edge) left = w - edge - lw;
+      if (left < edge) left = edge;
       return Rect.fromLTWH(left, top, lw, height);
     }
 
@@ -286,18 +285,28 @@ class TownSceneLayout {
     for (var x = 72.0; x < w - 70; x += 54) {
       plantings.add(TownPlanting(Rect.fromLTWH(x, grass - 6, 32, 26), 'shrub'));
     }
-      // Clusters at the lawn edges and beside the spur. Not on the doors.
+    // Clusters at the lawn edges and beside the spur. Not on the doors.
     plantings.add(TownPlanting(Rect.fromLTWH(34, grass + 30, 34, 28), 'herbs'));
-    plantings.add(TownPlanting(Rect.fromLTWH(w - 42, grass + 18, 38, 30), 'wild'));
+    plantings.add(
+      TownPlanting(Rect.fromLTWH(w - 42, grass + 18, 38, 30), 'wild'),
+    );
     if (lane.height >= 70) {
-      plantings.add(TownPlanting(Rect.fromLTWH(6, lane.top + 6, 40, 32), 'shrub'));
+      plantings.add(
+        TownPlanting(Rect.fromLTWH(6, lane.top + 6, 40, 32), 'shrub'),
+      );
       if (approaches.isNotEmpty) {
         final spur = approaches.first;
         plantings.add(
-          TownPlanting(Rect.fromLTWH(spur.left - 34, spur.top + 6, 30, 26), 'wild'),
+          TownPlanting(
+            Rect.fromLTWH(spur.left - 34, spur.top + 6, 30, 26),
+            'wild',
+          ),
         );
         plantings.add(
-          TownPlanting(Rect.fromLTWH(spur.right + 4, spur.top + 16, 30, 26), 'herbs'),
+          TownPlanting(
+            Rect.fromLTWH(spur.right + 4, spur.top + 16, 30, 26),
+            'herbs',
+          ),
         );
       }
     }

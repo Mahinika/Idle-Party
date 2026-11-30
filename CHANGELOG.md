@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Polish 1.16 batch 2: primary CTAs use the green go face; fight pace is labelled PACE and FARM strength PACKS; LIST/BIG is UPGRADES/FIGHT; combat numbers and DODGE/BLOCK/PARRY sit on the actor with hero tints, crit punch, and collision stacking; first-pack target copy uses Floor / HP / DPS and one name case; town folk no longer overlap, party dolls have shadows and a short idle bob, the lawn tints to the night sky, and the VAULT plate stays on screen; empty market, settings padding, map letterbox, MENU tiles, sheet headers, and hero chips at large text; upgrade taps rise in pitch, gold coins fly into the HUD chip, and crits get a 1–2 frame hit-stop plus a white flash (reduced motion respected). Copy-only shop/endgame/toast/friend-invite wording. No economy, camera-tau, typeScaleMax, or save-format change.
+
 - CI: docs-only PRs (only docs/ or .md files) no longer need a CHANGELOG.md entry.
 
 - Docs: `PLAY_STORE.md` and `STORE_LISTING.md` record 1.15.0 (253) as sent to Play production at 100% (listing text, 8 phone shots, preview video, Remote Config template v2). Docs only.

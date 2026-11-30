@@ -206,8 +206,21 @@ abstract final class CombatFloaterLayout {
     required bool speech,
     CombatFloaterTarget target = CombatFloaterTarget.unknown,
   }) {
-    // Combat, barks, loot, and ability names all leave the scrum. The
-    // lane is "who it happens to": party left, enemies right.
+    // Combat numbers and DODGE/BLOCK/PARRY sit on the actor (F4).
+    // Loot, banners, and ability names stay in the gutters.
+    final combatNumber =
+        isHostileNumber(text) ||
+        isBeneficialNumber(text, argb, healArgb) ||
+        isMitigationWord(text) ||
+        isAbsorbWord(text);
+    if (combatNumber &&
+        !isPartyRewardOrEvent(text, priority) &&
+        !isAbilityOrStatusName(text) &&
+        !speech) {
+      return CombatFloaterPlacement.unitPill;
+    }
+    // Barks, loot, and ability names leave the scrum. The lane is
+    // "who it happens to": party left, enemies right.
     final party = onPartyLane(
       target: target,
       text: text,
@@ -235,7 +248,8 @@ abstract final class CombatFloaterLayout {
         isAbilityOrStatusName(raw)) {
       return raw;
     }
-    final initial = sourceInitial.isEmpty ? '' : '${sourceInitial.trim()} ';
+    // Letter prefixes ("B 12") are gone (F5); paint tints by hero instead.
+    const initial = '';
     if (partyIncoming && isHostileNumber(raw)) {
       final crit = isCrit || isCritText(raw);
       var body = raw.replaceFirst(
@@ -254,7 +268,9 @@ abstract final class CombatFloaterLayout {
       }
       return '$initial$body'.trim();
     }
-    if (placement.isRightGutter && isCrit) {
+    if ((placement.isRightGutter ||
+            placement == CombatFloaterPlacement.unitPill) &&
+        isCrit) {
       if (isCritText(raw)) {
         return '$initial$raw'.trim();
       }
@@ -364,4 +380,29 @@ abstract final class CombatFloaterLayout {
 
   static bool isCritText(String text) =>
       RegExp(r'^CRIT\b', caseSensitive: false).hasMatch(text.trim());
+
+  /// Readable hero accent for outgoing combat numbers (F5).
+  static int heroTintArgb(String name) {
+    const colors = <int>[
+      0xFF7EC8E3, // ice blue
+      0xFFE8C35A, // gold
+      0xFFE07A5F, // rust
+      0xFF9BDB7A, // moss
+      0xFFC9A0DC, // violet
+    ];
+    final t = name.trim();
+    if (t.isEmpty) return colors.first;
+    var h = 0;
+    for (final c in t.codeUnits) {
+      h = (h * 31 + c) & 0x7fffffff;
+    }
+    return colors[h % colors.length];
+  }
+
+  /// Crit punch: starts larger and eases down over the floater life (F6).
+  static double critScale({required bool isCrit, double lifeFrac = 1}) {
+    if (!isCrit) return 1.0;
+    final punch = lifeFrac.clamp(0.0, 1.0);
+    return 1.22 + 0.33 * punch;
+  }
 }

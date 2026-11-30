@@ -264,7 +264,8 @@ abstract final class GameAudio {
       _downMusic ??= await soloud.loadAsset(AudioAssets.downMusic);
       _sfxReady = true;
     } catch (e, st) {
-      if (kDebugMode) debugPrint('GameAudio.warmRemainingAssets failed: $e\n$st');
+      if (kDebugMode)
+        debugPrint('GameAudio.warmRemainingAssets failed: $e\n$st');
       if (loading.isNotEmpty) {
         AudioFailureReport.loadFailed(loading, e, st);
       }
@@ -310,7 +311,8 @@ abstract final class GameAudio {
         try {
           await SoLoud.instance.disposeSource(source);
         } catch (e, st) {
-          if (kDebugMode) debugPrint('GameAudio drop stale source failed: $path: $e\n$st');
+          if (kDebugMode)
+            debugPrint('GameAudio drop stale source failed: $path: $e\n$st');
         }
         return null;
       }
@@ -619,7 +621,10 @@ abstract final class GameAudio {
       path = variation.path;
       final source = _sourcesByPath[variation.path];
       if (source == null) return;
-      final pitch = (variation.rollPitch(_rng) * speedMul).clamp(0.85, 1.15);
+      final pitched = variation.rollPitch(_rng) * speedMul;
+      final pitch = speedMul > 1.15
+          ? pitched.clamp(0.85, 1.50)
+          : pitched.clamp(0.85, 1.15);
       final layerVol = (variation.rollVolume(_rng) * volumeMul).clamp(0.0, 1.5);
       final gain = _idGain[id] ?? 1.0;
       final soloud = SoLoud.instance;
@@ -987,7 +992,8 @@ abstract final class GameAudio {
       try {
         await SoLoud.instance.disposeSource(source);
       } catch (e, st) {
-        if (kDebugMode) debugPrint('GameAudio ambience dispose failed: $e\n$st');
+        if (kDebugMode)
+          debugPrint('GameAudio ambience dispose failed: $e\n$st');
       }
     }
   }
@@ -1253,7 +1259,27 @@ abstract final class GameAudio {
       play(AudioAssets.lootIdFor(rarity));
   static void gold() => play('gold');
   static void equip() => play('equip');
-  static void forgeUp() => play('forge_up');
+  static DateTime? _lastForgeUpAt;
+  static int _forgeUpStreak = 0;
+
+  /// Consecutive upgrade taps rise in pitch, then reset after a short pause.
+  static void forgeUp() {
+    if (muted) return;
+    final now = _clock();
+    final last = _lastForgeUpAt;
+    if (last != null &&
+        now.difference(last) < const Duration(milliseconds: 900)) {
+      _forgeUpStreak = (_forgeUpStreak + 1).clamp(0, 7);
+    } else {
+      _forgeUpStreak = 0;
+    }
+    _lastForgeUpAt = now;
+    debugPlayCount++;
+    _hapticFor('forge_up');
+    final speed = 1.0 + _forgeUpStreak * 0.07;
+    _playLayer('forge_up', volumeMul: 1.0, pan: 0.0, speedMul: speed);
+  }
+
   static void achievement() => play('achievement');
   static void ascend() => play('ascend');
   static void flask() => play('flask');

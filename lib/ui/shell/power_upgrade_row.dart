@@ -251,6 +251,17 @@ class PowerUpgradePriceChip extends StatelessWidget {
     this.footnote,
   });
 
+  /// "Need N more" only when the shortfall is not the full price (C3).
+  static String? needMoreCaption({
+    required int cost,
+    required int have,
+    required String Function(int n) format,
+  }) {
+    final short = cost - have;
+    if (short <= 0 || have <= 0) return null;
+    return 'Need ${format(short)} more';
+  }
+
   final String label;
   final VoidCallback? onPressed;
   final bool primary;
@@ -303,7 +314,9 @@ class PowerUpgradePriceChip extends StatelessWidget {
             style: GameTheme.readable(
               color: !enabled
                   ? GameTheme.buyGreyText
-                  : (essence ? GameTheme.essenceBuyText : GameTheme.buyGoldText),
+                  : (essence
+                        ? GameTheme.essenceBuyText
+                        : GameTheme.buyGoldText),
             ),
           ),
           if (captionLine != null)
@@ -341,29 +354,31 @@ class PowerUpgradePriceChip extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        face,
-                        if (q != null && q > 1 && enabled)
-                          Positioned(
-                            top: -badgeLift - 1,
-                            right: -3,
-                            child: QtyBadge(quantity: q),
-                          ),
-                      ],
-                    ),
-                    if (footnoteLine != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 1),
-                        child: Text(
-                          footnoteLine,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: GameTheme.readable(color: GameTheme.parchmentDim),
-                        ),
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          face,
+                          if (q != null && q > 1 && enabled)
+                            Positioned(
+                              top: -badgeLift - 1,
+                              right: -3,
+                              child: QtyBadge(quantity: q),
+                            ),
+                        ],
                       ),
+                      if (footnoteLine != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 1),
+                          child: Text(
+                            footnoteLine,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: GameTheme.readable(
+                              color: GameTheme.parchmentDim,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),

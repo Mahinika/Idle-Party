@@ -76,7 +76,7 @@ class FarmStrengthPicker extends StatelessWidget {
 
   /// Seam chip text, e.g. "FARM 2×".
   static String seamLabel(GameState s) =>
-      'FARM ${FarmIntensity.effectiveMult(s)}×';
+      'PACKS ${FarmIntensity.effectiveMult(s)}×';
 
   static Future<void> openSheet(BuildContext context, GameDirector director) {
     return showModalBottomSheet<void>(
