@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Tests: pin the playtest target-strip and fight top-bar goldens to a fixed 2026-W48 clock (`2026-11-28`) so they do not drift every Monday.
+
 - Release date: in-game 1.15.0 patch notes and the 1.15.0 CHANGELOG heading now say Nov 30, 2026. Docs: STORE_LISTING 1.15 notes no longer blame the beige town wash on GPU mode — it was the locked-building `#B3A69C` tint, fixed in PR #148.
 
 - Store listing: 1.15.0 shoot tooling (capture scripts target the sideload test package via `IDLE_PARTY_PKG`, 1.15 nav and crops, Welcome Back stays in town, crawl without LEAVE, new fight/return clips and preview beats; preview music is now the in-game CC0 boss track `boss_fairy.ogg`, cut so the drop hits the boss kill, at −14 LUFS) and the listing-assets freshness dates in `docs/PLAY_STORE.md`. Tooling and docs only; no app change.
