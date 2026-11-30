@@ -24,6 +24,8 @@ from PIL import Image
 TOOL_DIR = Path(__file__).resolve().parent
 ASSETS_DIR = TOOL_DIR.parent / "assets" / "custom" / "town"
 ROOT = TOOL_DIR.parent
+# Authored (AI-assisted, pixel-edited) art that replaces a generated asset.
+AUTHORED_DIR = TOOL_DIR / "art_src" / "town"
 if str(TOOL_DIR) not in sys.path:
     sys.path.insert(0, str(TOOL_DIR))
 import town_life_art as life_art  # noqa: E402
@@ -1308,7 +1310,7 @@ Owned Idle Party pixel art for the out-of-dungeon town.
 |-------|--------|
 | Author | Idle Party (this repository) |
 | Tool | `tool/generate_town_art.py` |
-| Method | Hand-placed pixel materials (stone courses, tile rows, cloth folds, chibi townsfolk). No foreign packs. |
+| Method | Hand-placed pixel materials (stone courses, tile rows, cloth folds, chibi townsfolk). No foreign packs. Authored overrides (AI-assisted concept, downscaled to a locked 64-colour palette with the ink contour, then pixel-edited) come from `tool/art_src/town/`: the innkeeper folk row and `inn_t2.png`. |
 | External packs | None |
 | License | Same as the rest of `assets/custom/` — original game art |
 
@@ -1332,7 +1334,7 @@ python3 tool/generate_town_art.py
 | Ground | Dark saturated lawn, 128×128, seamless tufts. Cobble flower beds stay on path tiles only |
 | Roofs | Individual tiles. Guild slate, houses terracotta, market a folded awning |
 | Windows | Hot amber glass, wood mullions, light stays inside the frame |
-| People | Smith, courier, and gardener. Idle + 4 walk frames |
+| People | Smith, innkeeper (authored row 1), and gardener. Idle + 4 walk frames |
 | Scale | `FilterQuality.none`. Folk are authored for the 48×56 yard |
 
 ## Files
@@ -1349,11 +1351,30 @@ python3 tool/generate_town_art.py
 | meadow.png / thicket.png / scuff.png | Unique lawn clumps, placed once |
 | worn.png | Small worn patch for a doorway |
 | contact.png | Dark grass under a building |
-| folk.png | 3 people × 5 frames, 96×112 cells |
+| folk.png | 3 people × 5 frames, 96×112 cells (row 1 from `tool/art_src/town/folk_innkeeper_row.png`) |
 | well.png | Stone well |
-| forge / market / inn / guild `_t0..t2` | Facades |
+| forge / market / inn / guild `_t0..t2` | Facades (`inn_t2` from `tool/art_src/town/inn_t2.png`) |
 | vault_shut.png / vault_open.png | Ironbound chest on a plinth |
 """
+
+
+def with_authored_folk(sheet: Image.Image) -> Image.Image:
+    """Row 1 (the near walker) is the authored innkeeper: right-facing idle + 4 walk frames."""
+    row = Image.open(AUTHORED_DIR / "folk_innkeeper_row.png").convert("RGBA")
+    if row.size != (FOLK_CELL_W * 5, FOLK_CELL_H):
+        raise SystemExit(f"folk_innkeeper_row.png must be {FOLK_CELL_W * 5}x{FOLK_CELL_H}")
+    out = sheet.convert("RGBA").copy()
+    out.paste(Image.new("RGBA", row.size), (0, FOLK_CELL_H))
+    out.paste(row, (0, FOLK_CELL_H))
+    return out
+
+
+def authored_inn_t2() -> Image.Image:
+    """Front-on authored inn; same 120x160 canvas and ground line as inn_t0/t1."""
+    img = Image.open(AUTHORED_DIR / "inn_t2.png").convert("RGBA")
+    if img.size != (120, 160):
+        raise SystemExit("art_src/town/inn_t2.png must be 120x160")
+    return img
 
 
 def main() -> int:
@@ -1381,7 +1402,7 @@ def main() -> int:
         ("nameplate.png", life_art.nameplate()),
         ("pennants.png", life_art.pennants()),
         ("lanterns.png", life_art.lanterns()),
-        ("folk.png", generate_folk()),
+        ("folk.png", with_authored_folk(generate_folk())),
         ("yard_props.png", life_art.yard_props()),
         ("alert.png", life_art.alert()),
         ("well.png", generate_well()),
@@ -1394,7 +1415,7 @@ def main() -> int:
             [
                 (f"forge_t{t}.png", generate_forge(t)),
                 (f"market_t{t}.png", generate_market(t)),
-                (f"inn_t{t}.png", generate_inn(t)),
+                (f"inn_t{t}.png", authored_inn_t2() if t == 2 else generate_inn(t)),
                 (f"guild_t{t}.png", generate_guild(t)),
             ]
         )
