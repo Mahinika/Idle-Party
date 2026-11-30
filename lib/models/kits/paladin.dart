@@ -449,7 +449,7 @@ const List<ClassAbilityDef> _paladinKit = <ClassAbilityDef>[
       specId: HeroSpecId.retribution,
       name: 'Divine Shield',
       shortLabel: 'DShield',
-      description: 'Short immunity (~4s).',
+      description: 'Short immunity (about 4s).',
       unlockLevel: 12,
       cooldown: 60,
       effect: AbilityEffectKind.emergencyDefend,

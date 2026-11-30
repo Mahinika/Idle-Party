@@ -92,8 +92,8 @@ abstract final class GameAudio {
   /// Per-id gain multiplier on top of [sfxVolume].
   static const Map<String, double> _idGain = <String, double>{
     'ui': 0.75,
-    'ui_tap': 0.70,
-    'ui_tab': 0.68,
+    'ui_tap': 0.48,
+    'ui_tab': 0.46,
     'ui_confirm': 0.74,
     'ui_back': 0.66,
     'ui_deny': 0.70,

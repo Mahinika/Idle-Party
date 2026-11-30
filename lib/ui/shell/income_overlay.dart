@@ -29,8 +29,8 @@ class CampRatesSection extends StatelessWidget {
         ShellLayout.gap(4),
         ShellLayout.hint(
           run > 0
-              ? 'Essence ~1 per 12 min after 10 min. Run ${GoldIncome.perMinuteLabel(run)}.'
-              : 'Essence ~1 per 12 min after 10 min. Run — enter a dungeon.',
+              ? 'About 1 essence per 12 min after 10 min. Run ${GoldIncome.perMinuteLabel(run)}.'
+              : 'About 1 essence per 12 min after 10 min. Run gold starts when you enter a dungeon.',
           maxLines: 2,
         ),
         ShellLayout.gap(6),

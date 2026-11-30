@@ -179,10 +179,11 @@ def render_spells() -> None:
 
 def render_moments() -> None:
     def ui_tap(buf, rng):
-        mix_at(buf, 0, tone(0.04, 1400, 0.015, harmonics=(1, 0.2)), 0.4)
+        # Short, low transient — menu buttons fire often.
+        mix_at(buf, 0, tone(0.03, 880, 0.012, harmonics=(1, 0.12)), 0.28)
 
     def ui_tab(buf, rng):
-        mix_at(buf, 0, tone(0.05, 880, 0.02, harmonics=(1, 0.15)), 0.4)
+        mix_at(buf, 0, tone(0.035, 620, 0.016, harmonics=(1, 0.08)), 0.26)
 
     def ui_confirm(buf, rng):
         mix_at(buf, 0, tone(0.08, 523, 0.04, harmonics=(1, 0.15)), 0.4)

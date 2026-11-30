@@ -984,7 +984,7 @@ extension GameDirectorSave on GameDirector {
               });
             }
             if (!deferCombatLoop) {
-              showToast('Floor combat restarted (positions reset)', life: 3.2);
+              showToast('Back in the fight', life: 2.4);
             }
           } else {
             _spatialTimer?.cancel();

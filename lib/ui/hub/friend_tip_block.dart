@@ -60,7 +60,7 @@ class _FriendTipBlockState extends State<FriendTipBlock> {
         // Quiet outline: the free ticket above is the main action (F028).
         GameButton(
           key: FriendTipBlock.tipKey,
-          label: 'TIP A FRIEND',
+          label: 'INVITE A FRIEND',
           tip: 'Opens the share sheet. Messages, mail, Discord, and more.',
           style: GameButtonStyle.ghost,
           dense: true,

@@ -11,7 +11,7 @@ extension GameDirectorFight on GameDirector {
     }
     if (_spatialTimer == null) {
       _startSpatialLoop();
-      showToast('Floor combat restarted (positions reset)', life: 3.2);
+      showToast('Back in the fight', life: 2.4);
     }
   }
 
@@ -68,6 +68,8 @@ extension GameDirectorFight on GameDirector {
           FarmIntensity.threatMult(_state),
       afkAssist: ticketAshenCrown ? false : null,
       roleCover: true,
+      // 1.16: the first pack starts a short walk away (live fights only).
+      pullFirstPack: true,
     );
     _battleToken = _state.battleNumber;
     if (kDebugMode && _debugHoldNextRebuild) {

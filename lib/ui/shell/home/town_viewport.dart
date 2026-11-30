@@ -842,7 +842,7 @@ class _TownSquare extends StatelessWidget {
       rect: rect,
       child: IgnorePointer(
         child: Opacity(
-          opacity: locked ? 0.55 : 1,
+          opacity: locked ? 0.85 : 1,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -857,14 +857,6 @@ class _TownSquare extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    if (locked) ...[
-                      const GameIcon.glyph(
-                        UiGlyph.lock,
-                        size: 10,
-                        color: GameTheme.parchmentDim,
-                      ),
-                      const SizedBox(width: 2),
-                    ],
                     Flexible(
                       child: Text(
                         label,
@@ -1131,7 +1123,7 @@ class _TownBuildingArtState extends State<_TownBuildingArt> {
     );
     final badgeKey = widget.badgeKey;
     final painted = widget.dimmed ? townLockedDim(image) : image;
-    if (badgeKey == null) return painted;
+    if (badgeKey == null && !widget.dimmed) return painted;
     return LayoutBuilder(
       builder: (context, box) {
         final outer = Offset.zero & box.biggest;
@@ -1149,6 +1141,15 @@ class _TownBuildingArtState extends State<_TownBuildingArt> {
           clipBehavior: Clip.none,
           children: [
             painted,
+            if (badgeKey == null)
+              Positioned(
+                left: left,
+                top: top,
+                width: r,
+                height: r,
+                child: const IgnorePointer(child: _TownLockBadge()),
+              )
+            else
             Positioned(
               left: left,
               top: top,
@@ -1177,6 +1178,29 @@ class _TownBuildingArtState extends State<_TownBuildingArt> {
           ],
         );
       },
+    );
+  }
+}
+
+/// Locked building marker: lock glyph in the same dark ring as the alert.
+class _TownLockBadge extends StatelessWidget {
+  const _TownLockBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: GameTheme.ink.withValues(alpha: 0.82),
+        border: Border.all(color: GameTheme.parchmentDim, width: 2),
+      ),
+      child: const Center(
+        child: GameIcon.glyph(
+          UiGlyph.lock,
+          size: 14,
+          color: GameTheme.parchment,
+        ),
+      ),
     );
   }
 }
@@ -1461,7 +1485,12 @@ class TownPreview extends StatelessWidget {
   }
 }
 
-/// Locked building art on the square: grey, a little darker, at 62% opacity.
+/// Locked building art on the square: full colour, lightly dimmed.
+///
+/// 1.16 polish: the old grey 62% ghost made a fresh town look dead (four of
+/// five buildings are locked on day one). The art keeps its own colours,
+/// loses ~25% saturation and ~18% brightness, and stays opaque. The lock
+/// badge in [_TownBuildingArt] says "locked", not the colour.
 ///
 /// A colour matrix works per pixel and keeps alpha, so the clear padding
 /// around the art stays clear. The old `ColorFilter.mode(buyGreyText,
@@ -1469,9 +1498,9 @@ class TownPreview extends StatelessWidget {
 /// pixels it painted flat `#B3A69C`, which flooded the whole town and HUD.
 @visibleForTesting
 const ColorFilter townLockedDimFilter = ColorFilter.matrix(<double>[
-  0.1913, 0.6437, 0.0650, 0, 0, //
-  0.1913, 0.6437, 0.0650, 0, 0, //
-  0.1913, 0.6437, 0.0650, 0, 0, //
+  0.6586, 0.1466, 0.0148, 0, 0, //
+  0.0436, 0.7616, 0.0148, 0, 0, //
+  0.0436, 0.1466, 0.6298, 0, 0, //
   0, 0, 0, 1, 0, //
 ]);
 
@@ -1479,5 +1508,5 @@ const ColorFilter townLockedDimFilter = ColorFilter.matrix(<double>[
 @visibleForTesting
 Widget townLockedDim(Widget art) => ColorFiltered(
       colorFilter: townLockedDimFilter,
-      child: Opacity(opacity: 0.62, child: art),
+      child: art,
     );

@@ -302,7 +302,7 @@ abstract final class WispGift {
     final left = dailyCap - claimsToday(state.metaDepth, now: clock);
     if (nextMs > nowMs) {
       final min = ((nextMs - nowMs) / 60000).ceil().clamp(1, 120);
-      return 'Next gold lantern in ~$min min · $left left today.';
+      return 'Next gold lantern in about $min min · $left left today.';
     }
     return 'Gold lantern may appear during the next fight.';
   }

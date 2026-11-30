@@ -418,7 +418,7 @@ abstract final class GameGuides {
       title: 'SCROLLS',
       body:
           'Tap SCROLLS under the party in a run, or in MENU in town (after first boss).\n\n'
-          '• TIP A FRIEND: 10 Ad Tickets per friend (up to 30 friends).\n'
+          '• INVITE A FRIEND: 10 Ad Tickets per friend (up to 30 friends).\n'
           '• Tickets buy timed scrolls: +${AdBoost.attackPercent}% ATK, ×${AdBoost.goldMul} gold, '
           '+${AdBoost.xpPercent}% XP (${AdBoost.splitHours}h each · 1 ticket).\n'
           '• Scroll of Battle: AP + gold for ${AdBoost.hoursPerAd}h (2 tickets) — best value.\n'
@@ -606,7 +606,7 @@ abstract final class GameGuides {
           'timed Mothveil ladder (no mid-run gear).\n\n'
           '• Kills fill progress; at 100% defeat the Rift Guardian before the par timer.\n'
           '• Clear with ≥25% timer left to unlock +2 tiers; otherwise +1. Fails keep best tier.\n'
-          '• GR20+ keeps ~90s clock; essence + gold pay on clear (Farm Rift is the loot path).\n'
+          '• GR20+ keeps about a 90s clock; essence + gold pay on clear (Farm Rift is the loot path).\n'
           '• Hub RANKS + KEY · BOARDS show Play season boards when opted in.\n'
           '• ENTER on ENDGAME picks tier; leave mid-run pays consolation essence.',
     ),
