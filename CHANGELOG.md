@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Docs: `PLAY_STORE.md` and `STORE_LISTING.md` record 1.15.0 (253) as sent to Play production at 100% (listing text, 8 phone shots, preview video, Remote Config template v2). Docs only.
+
 - Tests: pin the playtest target-strip and fight top-bar goldens to a fixed 2026-W48 clock (`2026-11-28`) so they do not drift every Monday.
 
 - Release date: in-game 1.15.0 patch notes and the 1.15.0 CHANGELOG heading now say Nov 30, 2026. Docs: STORE_LISTING 1.15 notes no longer blame the beige town wash on GPU mode — it was the locked-building `#B3A69C` tint, fixed in PR #148.
@@ -16,7 +18,7 @@ checks that this file changed.
 
 - Town: locked buildings (the INN on every fresh save) no longer flood the town and HUD with flat beige `#B3A69C`. The dim now uses a greyscale colour matrix that keeps alpha, so only the art itself greys out. Regression test `test/town_locked_dim_test.dart`; the ten town goldens are regenerated because the old ones had the beige baked in.
 
-## [1.15.0] — prepared 2026-11-30 (not on Play yet)
+## [1.15.0] — 2026-11-30 (sent to Play production at 100%)
 
 - Release prep for 1.15.0 (253): version bump, in-game patch notes, Play What's New (en-US, sv-SE), `docs/RELEASE_1.15.0_CHECKLIST.md`, and a docs sync (Play status and IAP prices, privacy policy ad placements and consent wording, README, store listing proposal, analytics catalog, Play skill).
 
