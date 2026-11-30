@@ -297,7 +297,7 @@ Future<GameDirector> _fightDirectorPinnedEnemy({
   // shellGoldenWeekNow (W46) or the existing PNGs would miss.
   // lastUpdated stays slightly ahead of the machine clock so boot catch-up
   // is a no-op (a Nov 28 stamp would look days away and open Welcome Back).
-  const pinnedNow = DateTime.utc(2026, 11, 28, 12);
+  final pinnedNow = DateTime.utc(2026, 11, 28, 12);
   final prior = GameLogic.debugNow;
   GameLogic.debugNow = pinnedNow;
   try {
