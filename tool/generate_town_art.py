@@ -1310,7 +1310,7 @@ Owned Idle Party pixel art for the out-of-dungeon town.
 |-------|--------|
 | Author | Idle Party (this repository) |
 | Tool | `tool/generate_town_art.py` |
-| Method | Hand-placed pixel materials (stone courses, tile rows, cloth folds, chibi townsfolk). No foreign packs. Authored overrides (AI-assisted concept with the game's own sprites as reference, downscaled to a per-sprite palette with the ink contour, then pixel-edited) come from `tool/art_src/town/`: the innkeeper folk row, every building facade tier (`forge/market/inn/guild_t0..t2`), the well, both vault states and `cozy_props.png`. |
+| Method | Hand-placed pixel materials (stone courses, tile rows, cloth folds, chibi townsfolk). No foreign packs. Authored overrides (AI-assisted concept with the game's own sprites as reference, downscaled to a per-sprite palette with the ink contour, then pixel-edited) come from `tool/art_src/town/`: the three folk walker rows, static townsfolk and big decor, every building facade tier (`forge/market/inn/guild_t0..t2`), the well, both vault states and `cozy_props.png`. |
 | External packs | None |
 | License | Same as the rest of `assets/custom/` — original game art |
 
@@ -1334,7 +1334,7 @@ python3 tool/generate_town_art.py
 | Ground | Dark saturated lawn, 128×128, seamless tufts. Cobble flower beds stay on path tiles only |
 | Roofs | Individual tiles. Guild slate, houses terracotta, market a folded awning |
 | Windows | Hot amber glass, wood mullions, light stays inside the frame |
-| People | Smith, innkeeper (authored row 1), and gardener. Idle + 4 walk frames |
+| People | Smith, innkeeper and gardener, all authored rows. Idle + 4 walk frames |
 | Scale | `FilterQuality.none`. Folk are authored for the 48×56 yard |
 
 ## Files
@@ -1351,24 +1351,30 @@ python3 tool/generate_town_art.py
 | meadow.png / thicket.png / scuff.png | Unique lawn clumps, placed once |
 | worn.png | Doorstep cobbles that thin out into the lawn (`tool/town_street_art.py`) |
 | contact.png | Dark grass under a building |
-| folk.png | 3 people × 5 frames, 96×112 cells (row 1 from `tool/art_src/town/folk_innkeeper_row.png`) |
+| folk.png | 3 people × 5 frames, 96×112 cells (rows from `tool/art_src/town/folk_smith_row.png`, `folk_innkeeper_row.png`, `folk_gardener_row.png`) |
 | well.png | Stone well |
 | forge / market / inn / guild `_t0..t2` | Facades, all authored in `tool/art_src/town/` |
 | vault_shut.png / vault_open.png | Ironbound chest on a plinth |
 | cozy_props.png | Street lantern, crates, flower planter, bench (src rects in `TownCozyProps`) |
 | yard_props.png | Laundry line, 56×26, 1:1 (`tool/town_street_art.py`, `TownCozyProps.laundry`) |
 | decor.png | Beds, bushes, tufts, barrel, sacks, crate, fence, wheelbarrow, signpost, hay, cat, hens, bird; 1:1 (`tool/town_decor_art.py`, rects in `TownDecorCells`) |
+| decor_big.png | Woodpile, cart, pond, fountain, rose arch, vegetable bed, barrels, crates, sacks, apple tree, white bush, bunting fence; 1:1 (`tool/art_src/town/decor_big.png`, rects in `TownBigDecorCells`) |
+| townsfolk.png | Static townsfolk (blacksmith, vendor, guard, hen keeper, two children, washerwoman, seated bard) and animals (dog, hens, rooster, ducks, cat, bird) at 4 px per logical px (`tool/art_src/town/townsfolk.png`, rects in `TownFolkCells`) |
 """
 
 
 def with_authored_folk(sheet: Image.Image) -> Image.Image:
-    """Row 1 (the near walker) is the authored innkeeper: right-facing idle + 4 walk frames."""
-    row = Image.open(AUTHORED_DIR / "folk_innkeeper_row.png").convert("RGBA")
-    if row.size != (FOLK_CELL_W * 5, FOLK_CELL_H):
-        raise SystemExit(f"folk_innkeeper_row.png must be {FOLK_CELL_W * 5}x{FOLK_CELL_H}")
+    """Every walker row is authored at the innkeeper's density: right-facing idle + 4 walk frames.
+
+    Row 0 smith, row 1 innkeeper, row 2 gardener (`tool/art_src/town/folk_*_row.png`).
+    """
     out = sheet.convert("RGBA").copy()
-    out.paste(Image.new("RGBA", row.size), (0, FOLK_CELL_H))
-    out.paste(row, (0, FOLK_CELL_H))
+    for index, name in enumerate(("folk_smith_row", "folk_innkeeper_row", "folk_gardener_row")):
+        row = Image.open(AUTHORED_DIR / f"{name}.png").convert("RGBA")
+        if row.size != (FOLK_CELL_W * 5, FOLK_CELL_H):
+            raise SystemExit(f"{name}.png must be {FOLK_CELL_W * 5}x{FOLK_CELL_H}")
+        out.paste(Image.new("RGBA", row.size), (0, index * FOLK_CELL_H))
+        out.paste(row, (0, index * FOLK_CELL_H))
     return out
 
 
@@ -1392,6 +1398,10 @@ AUTHORED_SIZES = {
     "vault_shut": (88, 104),
     "vault_open": (88, 104),
     "cozy_props": (68, 36),
+    # Static townsfolk and animals, 4 source px per logical px (innkeeper density).
+    "townsfolk": (581, 103),
+    # Bigger yard decor, 1:1 like decor.png.
+    "decor_big": (420, 38),
 }
 
 
@@ -1433,6 +1443,8 @@ def main() -> int:
         ("alert.png", life_art.alert()),
         ("cozy_props.png", authored("cozy_props")),
         ("decor.png", decor_art.decor_sheet()[0]),
+        ("decor_big.png", authored("decor_big")),
+        ("townsfolk.png", authored("townsfolk")),
         ("well.png", authored("well")),
         ("vault_shut.png", authored("vault_shut")),
         ("vault_open.png", authored("vault_open")),

@@ -311,9 +311,103 @@ void main() {
     final t1 = townDecor(layout, a56, 1).length;
     final t2 = townDecor(layout, a56, 2).length;
     // Timber town is the sparsest, banner town the richest.
-    expect(t0, greaterThanOrEqualTo(8));
-    expect(t1, greaterThan(t0));
-    expect(t2, greaterThan(t1));
+    expect(t0, greaterThanOrEqualTo(12));
+    expect(t1, greaterThan(t0 + 8));
+    expect(t2, greaterThan(t1 + 8));
+  });
+
+  test('townsfolk and big decor fill the town, more at each tier', () {
+    const a56 = Size(360, 412);
+    final layout = TownSceneLayout.pack(a56);
+    List<Rect> cells(int tier, TownDecorSheet sheet) => [
+      for (final m in townDecor(layout, a56, tier))
+        if (m.sheet == sheet) m.src,
+    ];
+    final people = <Rect, int>{
+      TownFolkCells.blacksmith: 0,
+      TownFolkCells.guard: 0,
+      TownFolkCells.vendor: 1,
+      TownFolkCells.henKeeper: 1,
+      TownFolkCells.washerwoman: 1,
+      TownFolkCells.boy: 1,
+      TownFolkCells.bard: 2,
+      TownFolkCells.girl: 2,
+    };
+    for (var tier = 0; tier < TownTier.paintedTiers; tier++) {
+      final folk = cells(tier, TownDecorSheet.folk);
+      for (final MapEntry(key: cell, value: from) in people.entries) {
+        expect(folk.contains(cell), tier >= from, reason: 't$tier $cell');
+      }
+    }
+    // Big pieces at the well's and lamps' scale, and more of them per tier.
+    final big = [for (var t = 0; t < 3; t++) cells(t, TownDecorSheet.big)];
+    expect(big[0].length, greaterThanOrEqualTo(4));
+    expect(big[1].length, greaterThan(big[0].length));
+    expect(big[2].length, greaterThan(big[1].length));
+    expect(cells(2, TownDecorSheet.big), contains(TownBigDecorCells.pond));
+    final folkCount = [
+      for (var t = 0; t < 3; t++) cells(t, TownDecorSheet.folk).length,
+    ];
+    expect(folkCount[1], greaterThan(folkCount[0]));
+    expect(folkCount[2], greaterThan(folkCount[1]));
+  });
+
+  test('big decor and townsfolk keep their spots and do not pile up', () {
+    for (final (size, scale) in const [
+      (Size(360, 412), 1.0),
+      (Size(360, 780), 1.0),
+      (Size(360, 340), 1.0),
+      (Size(360, 420), 1.45),
+      (Size(320, 300), 1.0),
+    ]) {
+      final layout = TownSceneLayout.pack(size, textScale: scale);
+      Set<String> anchored(int tier) => {
+        for (final m in townDecor(layout, size, tier))
+          if (m.sheet != TownDecorSheet.small) '${m.src} ${m.dst}',
+      };
+      for (var tier = 0; tier + 1 < TownTier.paintedTiers; tier++) {
+        // A growing town never moves a piece it already has.
+        expect(
+          anchored(tier + 1).containsAll(anchored(tier)),
+          isTrue,
+          reason: '$size x$scale t$tier',
+        );
+      }
+      for (var tier = 0; tier < TownTier.paintedTiers; tier++) {
+        final marks = townDecor(layout, size, tier);
+        for (final m in marks) {
+          if (m.sheet == TownDecorSheet.folk) {
+            // Innkeeper density: 4 source px per logical px.
+            expect(m.dst.width, m.src.width / TownFolkCells.density);
+            expect(m.dst.height, m.src.height / TownFolkCells.density);
+          }
+        }
+        // Only riders (ducks on the pond, the bard on his bench) overlap.
+        bool rider(Rect src) =>
+            src == TownFolkCells.duck ||
+            src == TownFolkCells.mallard ||
+            src == TownFolkCells.bard;
+        for (var i = 0; i < marks.length; i++) {
+          for (var j = i + 1; j < marks.length; j++) {
+            final a = marks[i];
+            final b = marks[j];
+            if (rider(a.src) || rider(b.src)) continue;
+            expect(
+              a.dst.overlaps(b.dst),
+              isFalse,
+              reason: '$size t$tier ${a.src}@${a.dst} vs ${b.src}@${b.dst}',
+            );
+          }
+        }
+        // A big piece replaces the lawn clump under it.
+        for (final p in layout.plantings) {
+          if (!townPlantingShown(p.rect, layout, size, tier)) continue;
+          for (final m in marks.where((m) => m.sheet == TownDecorSheet.big)) {
+            expect(m.dst.overlaps(p.rect.deflate(4)), isFalse);
+          }
+        }
+      }
+    }
   });
 
   test('decor rule rejects tap faces and name chips', () {
