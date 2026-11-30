@@ -112,6 +112,7 @@ abstract final class AudioVariationCatalog {
         playId.startsWith('spell_') || playId.startsWith('cast_');
     final isHit = playId.startsWith('hit');
     final isSwish = playId.startsWith('swish_');
+    final isUiTap = playId == 'ui_tap' || playId == 'ui_tab';
 
     final vars = <AudioVariation>[];
     for (var i = 0; i < paths.length; i++) {
@@ -119,10 +120,15 @@ abstract final class AudioVariationCatalog {
       final t = paths.length <= 1 ? 0.0 : i / (paths.length - 1);
 
       // Spread pitch/volume slightly per variant index.
-      final pitchSpread = isSpell ? 0.06 : (isHit ? 0.05 : 0.04);
-      final volSpread = isSpell ? 0.10 : (isHit ? 0.08 : 0.06);
-      final pitchCenter = isSpell ? 1.0 + (t - 0.5) * 0.04 : 1.0;
-      final volCenter = isSwish ? 0.95 : 1.0;
+      final pitchSpread = isUiTap
+          ? 0.02
+          : (isSpell ? 0.06 : (isHit ? 0.05 : 0.04));
+      final volSpread =
+          isUiTap ? 0.04 : (isSpell ? 0.10 : (isHit ? 0.08 : 0.06));
+      final pitchCenter = isUiTap
+          ? 0.90
+          : (isSpell ? 1.0 + (t - 0.5) * 0.04 : 1.0);
+      final volCenter = isUiTap ? 0.88 : (isSwish ? 0.95 : 1.0);
 
       vars.add(
         AudioVariation(
