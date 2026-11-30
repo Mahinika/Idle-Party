@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Town art: the near-lane walker in the town folk sheet is now an authored innkeeper (right-facing idle + 4-frame walk with arm swing, 96×112 cells, locked 64-colour palette, 1 px warm ink), and `inn_t2.png` is a new front-on timber-and-stone inn on the same 120×160 canvas and ground line. Sources live in `tool/art_src/town/` and `tool/generate_town_art.py` pastes them in, so a regen keeps them. Art only; the ten town goldens are regenerated because the folk row and the tier-2 inn changed.
+
 - CI: docs-only PRs (only docs/ or .md files) no longer need a CHANGELOG.md entry.
 
 - Docs: `PLAY_STORE.md` and `STORE_LISTING.md` record 1.15.0 (253) as sent to Play production at 100% (listing text, 8 phone shots, preview video, Remote Config template v2). Docs only.
