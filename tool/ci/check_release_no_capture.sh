@@ -34,7 +34,7 @@ MARKERS=(
   'installCaptureHooks'
   'CAPTURE (isolated save)'
   'film_capture_http_io'
-  'icom.idleparty.app.capture'
+  'com.idleparty.app.capture'
 )
 
 MANIFEST="$WORKDIR/base/manifest/AndroidManifest.xml"
