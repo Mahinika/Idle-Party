@@ -653,6 +653,14 @@ class _TownSquare extends StatelessWidget {
               state,
             ),
           ),
+        if (layout.front.isNotEmpty)
+          Positioned.fill(
+            child: TownChimneySmoke(
+              origin: townForgeChimney(layout.front.first, tier),
+              quality: state.vfxQuality,
+              disableAnimations: MediaQuery.disableAnimationsOf(context),
+            ),
+          ),
         for (final patch in layout.thresholds)
           if (!_coversLabel(patch, labels))
             _sprite(

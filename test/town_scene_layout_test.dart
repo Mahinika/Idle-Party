@@ -177,4 +177,88 @@ void main() {
       isTrue,
     );
   });
+
+  test('cozy props stay off name chips, tap faces and the party row', () {
+    for (final (size, scale) in const [
+      (Size(360, 412), 1.0), // A56 town viewport
+      (Size(360, 780), 1.0),
+      (Size(360, 340), 1.0),
+      (Size(360, 420), 1.45),
+      (Size(320, 300), 1.0),
+    ]) {
+      final layout = TownSceneLayout.pack(size, textScale: scale);
+      for (final prop in townCozyProps(layout, size)) {
+        expect(
+          layout.labels.any((l) => prop.dst.overlaps(l.inflate(2))),
+          isFalse,
+          reason: '$size ${prop.dst} on a label',
+        );
+        for (final hit in layout.hitTargets) {
+          expect(
+            prop.dst.overlaps(hit.deflate(6)),
+            isFalse,
+            reason: '$size ${prop.dst} on tap face $hit',
+          );
+        }
+        expect(prop.dst.bottom, lessThanOrEqualTo(layout.party.top + 1));
+      }
+    }
+    final a56 = TownSceneLayout.pack(const Size(360, 412));
+    final cozy = townCozyProps(a56, const Size(360, 412));
+    expect(cozy.where((p) => p.src == TownCozyProps.lantern), hasLength(2));
+    expect(cozy, hasLength(5));
+  });
+
+  test('light pools and foundation shadows follow the buildings', () {
+    final layout = TownSceneLayout.pack(const Size(360, 412));
+    final pools = townLightPools(layout, const Size(360, 412));
+    // Forge, stall, inn, guild, and one per street lamp.
+    expect(pools, hasLength(6));
+    for (final pool in pools) {
+      expect(pool.strength, inInclusiveRange(0.0, 1.0));
+    }
+    final shadows = townGroundShadows(layout);
+    expect(shadows, hasLength(12));
+    for (final (rect, alpha) in shadows) {
+      expect(rect.left, rect.left.roundToDouble());
+      expect(rect.top, rect.top.roundToDouble());
+      expect(alpha, lessThan(0.5));
+    }
+  });
+
+  test('chimney smoke rises, drifts and fades deterministically', () {
+    const origin = Offset(100, 50);
+    final a = townSmokePuff(origin, 0.1, 0);
+    final b = townSmokePuff(origin, 0.6, 0);
+    expect(b.center.dy, lessThan(a.center.dy));
+    expect(b.center.dx, greaterThan(a.center.dx));
+    expect(b.radius, greaterThan(a.radius));
+    expect(b.alpha, lessThan(a.alpha));
+    expect(townSmokePuff(origin, 0.6, 0), townSmokePuff(origin, 0.6, 0));
+    final forge = const Rect.fromLTWH(10, 200, 108, 140.4);
+    expect(townForgeChimney(forge, 0).dy, greaterThan(townForgeChimney(forge, 2).dy));
+  });
+
+  testWidgets('minimal VFX draws no smoke; reduce motion holds a still frame', (
+    tester,
+  ) async {
+    Future<void> pump(VfxQuality q, bool still) => tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: TownChimneySmoke(
+          origin: const Offset(40, 40),
+          quality: q,
+          disableAnimations: still,
+        ),
+      ),
+    );
+    await pump(VfxQuality.minimal, false);
+    expect(find.byKey(const ValueKey('town-smoke')), findsNothing);
+    await pump(VfxQuality.lite, true);
+    expect(find.byKey(const ValueKey('town-smoke')), findsOneWidget);
+    expect(tester.hasRunningAnimations, isFalse);
+    await pump(VfxQuality.full, false);
+    expect(tester.hasRunningAnimations, isTrue);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

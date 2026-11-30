@@ -1285,18 +1285,16 @@ def generate_backdrop() -> Image.Image:
 
 def generate_sheet() -> Image.Image:
     sheet = Image.new("RGBA", (680, 640), (186, 206, 196, 255))
-    kinds = (
-        ("FORGE", generate_forge),
-        ("MARKET", generate_market),
-        ("INN", generate_inn),
-        ("GUILD", generate_guild),
-    )
-    for col, (_name, fn) in enumerate(kinds):
+    for col, kind in enumerate(("forge", "market", "inn", "guild")):
         for tier in range(3):
-            sprite = fn(tier)
+            name = f"{kind}_t{tier}"
+            sprite = authored_inn_t2() if name == "inn_t2" else authored(name)
             sheet.paste(sprite, (12 + col * 166, 16 + tier * 188), sprite)
-    sheet.paste(generate_vault(False), (12, 560), generate_vault(False))
-    sheet.paste(generate_well(), (110, 560), generate_well())
+    vault = authored("vault_shut")
+    well = authored("well")
+    # The bottom row is shorter than the vault, so they are pasted bottom-up.
+    sheet.paste(vault, (12, 640 - vault.height), vault)
+    sheet.paste(well, (110, 640 - well.height), well)
     return sheet
 
 
@@ -1310,7 +1308,7 @@ Owned Idle Party pixel art for the out-of-dungeon town.
 |-------|--------|
 | Author | Idle Party (this repository) |
 | Tool | `tool/generate_town_art.py` |
-| Method | Hand-placed pixel materials (stone courses, tile rows, cloth folds, chibi townsfolk). No foreign packs. Authored overrides (AI-assisted concept, downscaled to a locked 64-colour palette with the ink contour, then pixel-edited) come from `tool/art_src/town/`: the innkeeper folk row and `inn_t2.png`. |
+| Method | Hand-placed pixel materials (stone courses, tile rows, cloth folds, chibi townsfolk). No foreign packs. Authored overrides (AI-assisted concept with the game's own sprites as reference, downscaled to a per-sprite palette with the ink contour, then pixel-edited) come from `tool/art_src/town/`: the innkeeper folk row, every building facade tier (`forge/market/inn/guild_t0..t2`), the well, both vault states and `cozy_props.png`. |
 | External packs | None |
 | License | Same as the rest of `assets/custom/` — original game art |
 
@@ -1353,8 +1351,9 @@ python3 tool/generate_town_art.py
 | contact.png | Dark grass under a building |
 | folk.png | 3 people × 5 frames, 96×112 cells (row 1 from `tool/art_src/town/folk_innkeeper_row.png`) |
 | well.png | Stone well |
-| forge / market / inn / guild `_t0..t2` | Facades (`inn_t2` from `tool/art_src/town/inn_t2.png`) |
+| forge / market / inn / guild `_t0..t2` | Facades, all authored in `tool/art_src/town/` |
 | vault_shut.png / vault_open.png | Ironbound chest on a plinth |
+| cozy_props.png | Street lantern, crates, flower planter, bench (src rects in `TownCozyProps`) |
 """
 
 
@@ -1374,6 +1373,29 @@ def authored_inn_t2() -> Image.Image:
     img = Image.open(AUTHORED_DIR / "inn_t2.png").convert("RGBA")
     if img.size != (120, 160):
         raise SystemExit("art_src/town/inn_t2.png must be 120x160")
+    return img
+
+
+# Authored facades (AI-assisted concept, downscaled to a per-sprite palette
+# with the ink contour, then pixel-edited). Same canvas and ground line as
+# the procedural tiers, so TownSceneLayout is unchanged.
+AUTHORED_SIZES = {
+    "forge": (120, 156),
+    "market": (120, 140),
+    "inn": (120, 160),
+    "guild": (156, 176),
+    "well": (56, 68),
+    "vault_shut": (88, 104),
+    "vault_open": (88, 104),
+    "cozy_props": (68, 36),
+}
+
+
+def authored(name: str) -> Image.Image:
+    key = name.rsplit("_t", 1)[0] if name[-3:-1] == "_t" else name
+    img = Image.open(AUTHORED_DIR / f"{name}.png").convert("RGBA")
+    if img.size != AUTHORED_SIZES[key]:
+        raise SystemExit(f"art_src/town/{name}.png must be {AUTHORED_SIZES[key]}")
     return img
 
 
@@ -1405,18 +1427,19 @@ def main() -> int:
         ("folk.png", with_authored_folk(generate_folk())),
         ("yard_props.png", life_art.yard_props()),
         ("alert.png", life_art.alert()),
-        ("well.png", generate_well()),
-        ("vault_shut.png", generate_vault(False)),
-        ("vault_open.png", generate_vault(True)),
+        ("cozy_props.png", authored("cozy_props")),
+        ("well.png", authored("well")),
+        ("vault_shut.png", authored("vault_shut")),
+        ("vault_open.png", authored("vault_open")),
         ("buildings_sheet.png", generate_sheet()),
     ]
     for t in range(3):
         assets.extend(
             [
-                (f"forge_t{t}.png", generate_forge(t)),
-                (f"market_t{t}.png", generate_market(t)),
-                (f"inn_t{t}.png", authored_inn_t2() if t == 2 else generate_inn(t)),
-                (f"guild_t{t}.png", generate_guild(t)),
+                (f"forge_t{t}.png", authored(f"forge_t{t}")),
+                (f"market_t{t}.png", authored(f"market_t{t}")),
+                (f"inn_t{t}.png", authored_inn_t2() if t == 2 else authored(f"inn_t{t}")),
+                (f"guild_t{t}.png", authored(f"guild_t{t}")),
             ]
         )
 

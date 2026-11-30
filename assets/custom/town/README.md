@@ -8,7 +8,7 @@ Owned Idle Party pixel art for the out-of-dungeon town.
 |-------|--------|
 | Author | Idle Party (this repository) |
 | Tool | `tool/generate_town_art.py` |
-| Method | Hand-placed pixel materials (stone courses, tile rows, cloth folds, chibi townsfolk). No foreign packs. Authored overrides (AI-assisted concept, downscaled to a locked 64-colour palette with the ink contour, then pixel-edited) come from `tool/art_src/town/`: the innkeeper folk row and `inn_t2.png`. |
+| Method | Hand-placed pixel materials (stone courses, tile rows, cloth folds, chibi townsfolk). No foreign packs. Authored overrides (AI-assisted concept with the game's own sprites as reference, downscaled to a per-sprite palette with the ink contour, then pixel-edited) come from `tool/art_src/town/`: the innkeeper folk row, every building facade tier (`forge/market/inn/guild_t0..t2`), the well, both vault states and `cozy_props.png`. |
 | External packs | None |
 | License | Same as the rest of `assets/custom/` — original game art |
 
@@ -51,5 +51,6 @@ python3 tool/generate_town_art.py
 | contact.png | Dark grass under a building |
 | folk.png | 3 people × 5 frames, 96×112 cells (row 1 from `tool/art_src/town/folk_innkeeper_row.png`) |
 | well.png | Stone well |
-| forge / market / inn / guild `_t0..t2` | Facades (`inn_t2` from `tool/art_src/town/inn_t2.png`) |
+| forge / market / inn / guild `_t0..t2` | Facades, all authored in `tool/art_src/town/` |
 | vault_shut.png / vault_open.png | Ironbound chest on a plinth |
+| cozy_props.png | Street lantern, crates, flower planter, bench (src rects in `TownCozyProps`) |
