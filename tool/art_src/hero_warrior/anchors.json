@@ -1,0 +1,273 @@
+{
+  "version": 2,
+  "cell": [
+    96,
+    112
+  ],
+  "facing": "right",
+  "sides": {
+    "shield": "left",
+    "weapon": "right"
+  },
+  "layer_order": [
+    "cloak",
+    "body",
+    "chest",
+    "legs",
+    "shoulders",
+    "helm",
+    "shield",
+    "weapon"
+  ],
+  "idle_ref": "idle",
+  "anchor_use": {
+    "helm": "head",
+    "chest": "torso",
+    "shoulders": "torso",
+    "cloak": "torso",
+    "legs": "torso",
+    "weapon": "main_hand",
+    "shield": "off_hand"
+  },
+  "frames": {
+    "idle": {
+      "head": [
+        49,
+        14
+      ],
+      "torso": [
+        47,
+        46
+      ],
+      "main_hand": [
+        66,
+        70
+      ],
+      "off_hand": [
+        28,
+        64
+      ]
+    },
+    "walk_0": {
+      "head": [
+        46,
+        15
+      ],
+      "torso": [
+        44,
+        45
+      ],
+      "main_hand": [
+        58,
+        57
+      ],
+      "off_hand": [
+        33,
+        56
+      ]
+    },
+    "walk_1": {
+      "head": [
+        46,
+        14
+      ],
+      "torso": [
+        44,
+        45
+      ],
+      "main_hand": [
+        58,
+        57
+      ],
+      "off_hand": [
+        33,
+        56
+      ]
+    },
+    "walk_2": {
+      "head": [
+        46,
+        14
+      ],
+      "torso": [
+        44,
+        45
+      ],
+      "main_hand": [
+        58,
+        57
+      ],
+      "off_hand": [
+        33,
+        56
+      ]
+    },
+    "walk_3": {
+      "head": [
+        46,
+        14
+      ],
+      "torso": [
+        44,
+        45
+      ],
+      "main_hand": [
+        58,
+        57
+      ],
+      "off_hand": [
+        33,
+        56
+      ]
+    },
+    "attack": {
+      "head": [
+        58,
+        19
+      ],
+      "torso": [
+        47,
+        44
+      ],
+      "main_hand": [
+        72,
+        26
+      ],
+      "off_hand": [
+        22,
+        54
+      ]
+    },
+    "block": {
+      "head": [
+        41,
+        19
+      ],
+      "torso": [
+        46,
+        43
+      ],
+      "main_hand": [
+        62,
+        64
+      ],
+      "off_hand": [
+        28,
+        50
+      ]
+    },
+    "dodge": {
+      "head": [
+        55,
+        23
+      ],
+      "torso": [
+        50,
+        49
+      ],
+      "main_hand": [
+        70,
+        58
+      ],
+      "off_hand": [
+        26,
+        62
+      ]
+    },
+    "parry": {
+      "head": [
+        52,
+        21
+      ],
+      "torso": [
+        51,
+        48
+      ],
+      "main_hand": [
+        70,
+        44
+      ],
+      "off_hand": [
+        36,
+        44
+      ]
+    },
+    "hit": {
+      "head": [
+        45,
+        20
+      ],
+      "torso": [
+        45,
+        47
+      ],
+      "main_hand": [
+        64,
+        62
+      ],
+      "off_hand": [
+        30,
+        58
+      ]
+    },
+    "death": {
+      "head": [
+        56,
+        45
+      ],
+      "torso": [
+        51,
+        73
+      ],
+      "main_hand": [
+        70,
+        88
+      ],
+      "off_hand": [
+        32,
+        88
+      ]
+    },
+    "victory": {
+      "head": [
+        40,
+        17
+      ],
+      "torso": [
+        44,
+        40
+      ],
+      "main_hand": [
+        68,
+        28
+      ],
+      "off_hand": [
+        28,
+        18
+      ]
+    }
+  },
+  "pose_layers": {
+    "attack": {
+      "low": {
+        "weapon": "layers/pose/attack_weapon.png",
+        "shield": "layers/pose/attack_shield.png"
+      },
+      "high": {
+        "weapon": "layers/pose/attack_weapon_high.png",
+        "shield": "layers/pose/attack_shield_high.png"
+      }
+    },
+    "block": {
+      "low": {
+        "weapon": "layers/pose/block_weapon.png",
+        "shield": "layers/pose/block_shield.png"
+      },
+      "high": {
+        "weapon": "layers/pose/block_weapon_high.png",
+        "shield": "layers/pose/block_shield_high.png"
+      }
+    }
+  },
+  "notes": "Shared undertunic body is body/m_idle.png (and the pose bodies). Gear is additive. Walk_2 is a recovery / left-weight plant authored by shearing the right-contact calves; thighs still lean with the original stride. Female art is unchanged from the earlier proto."
+}

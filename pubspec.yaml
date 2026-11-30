@@ -102,8 +102,9 @@ flutter:
     - assets/custom/hero_proto/warrior/
     - assets/custom/hero_proto/warrior/body/
     - assets/custom/hero_proto/warrior/frames/
-    - assets/custom/hero_proto/warrior/layers/m_idle_low/
-    - assets/custom/hero_proto/warrior/layers/m_idle_high/
+    - assets/custom/hero_proto/warrior/layers/low/
+    - assets/custom/hero_proto/warrior/layers/high/
+    - assets/custom/hero_proto/warrior/layers/pose/
     - assets/custom/hero_proto/warrior/layers/f_idle_high/
     - assets/custom/rig/
     - assets/custom/ui/
