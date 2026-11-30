@@ -31,12 +31,37 @@ jobs:
           if ! changed="$(git diff --name-only "$base...$head" 2>/dev/null)"; then
             changed="$(git diff --name-only "$base" HEAD)"
           fi
-          if printf '%s\n' "$changed" | grep -qx CHANGELOG.md; then
-            echo "CHANGELOG.md updated."
-          else
+          fail_changelog() {
             echo "Pull requests targeting main must update CHANGELOG.md with a short entry." >&2
             printf '%s\n' "$changed" >&2
             exit 1
+          }
+          # Empty file list still fails. Docs-only PRs (every path under docs/
+          # or ending in .md, case-insensitive) do not need a CHANGELOG entry.
+          if [ -z "$changed" ]; then
+            fail_changelog
+          fi
+          if printf '%s\n' "$changed" | grep -qx CHANGELOG.md; then
+            echo "CHANGELOG.md updated."
+          else
+            docs_only=1
+            while IFS= read -r f; do
+              [ -z "$f" ] && continue
+              case "$f" in
+                docs/*) continue ;;
+              esac
+              lc="$(printf '%s' "$f" | tr '[:upper:]' '[:lower:]')"
+              case "$lc" in
+                *.md) continue ;;
+              esac
+              docs_only=0
+              break
+            done < <(printf '%s\n' "$changed")
+            if [ "$docs_only" -eq 1 ]; then
+              echo "Docs-only PR: CHANGELOG.md not required."
+            else
+              fail_changelog
+            fi
           fi
 
   analyze-test:
