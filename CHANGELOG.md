@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Capture: debug-only film mode for Shorts recording — Android `capture` flavor (`com.idleparty.app.capture`), compile-time `CAPTURE`/`FILM_CAPTURE` gate, isolated `icap_` saves, no Firebase/cloud sync, boss scenes + real loot bursts + HUD/crit/camera/speed controls, optional localhost HTTP on Android, web robot entry via `main_capture.dart` + `--dart-define=CAPTURE=true`, CI scan that fails if prod release AAB contains capture markers. Docs: `docs/film-mode.md`.
+
 - Town art: the near-lane walker in the town folk sheet is now an authored innkeeper (right-facing idle + 4-frame walk with arm swing, 96×112 cells, locked 64-colour palette, 1 px warm ink), and `inn_t2.png` is a new front-on timber-and-stone inn on the same 120×160 canvas and ground line. Sources live in `tool/art_src/town/` and `tool/generate_town_art.py` pastes them in, so a regen keeps them. Art only; the ten town goldens are regenerated because the folk row and the tier-2 inn changed.
 
 - Polish batch 1 (1.16 polish week, #116):

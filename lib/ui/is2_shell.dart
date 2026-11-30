@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../capture/film_capture_build.dart';
+import '../capture/film_mode_session.dart';
 import '../core/game_director.dart';
 import '../core/game_logic.dart';
 import '../core/game_state.dart';
@@ -351,6 +353,8 @@ class _Is2FightTopBarState extends State<_Is2FightTopBar> {
       children: [
         if (widget.homeChrome || !d.dungeonTilesReady)
           const SizedBox.shrink()
+        else if (filmCaptureActive && FilmModeSession.instance.hudHidden)
+          const SizedBox.shrink()
         else
           DungeonTopHud(
             state: state,
@@ -433,6 +437,9 @@ class _Is2CombatCornerChromeState extends State<_Is2CombatCornerChrome> {
   @override
   Widget build(BuildContext context) {
     if (!_tilesReady) return const SizedBox.shrink();
+    if (filmCaptureActive && FilmModeSession.instance.hudHidden) {
+      return const SizedBox.shrink();
+    }
     final d = widget.director;
     final state = d.state;
     final hudSide = GameTheme.edgeGap;

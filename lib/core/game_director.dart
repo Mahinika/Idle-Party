@@ -37,6 +37,9 @@ import 'funnel_analytics.dart';
 import 'game_logic.dart';
 import 'game_state.dart';
 import 'gauntlet_pact.dart';
+import '../capture/film_capture_build.dart';
+import '../capture/film_mode_session.dart';
+import '../capture/film_scene.dart';
 import 'game_storage.dart';
 import 'save_flush_gate.dart';
 import 'day_clock.dart';
@@ -99,10 +102,14 @@ part 'director_bag.dart';
 part 'director_save.dart';
 part 'director_fight.dart';
 part 'director_platform.dart';
+part 'director_film_capture.dart';
 
 enum EquipFromStashResult { equipped, notInStash, cannotEquip }
 
 class GameDirector extends ChangeNotifier {
+  /// Capture entry hooks HTTP + isolated storage after construction.
+  static void Function(GameDirector director)? debugOnCreate;
+
   GameDirector(
     this._storage, {
     GameState? initialState,
@@ -110,10 +117,16 @@ class GameDirector extends ChangeNotifier {
   }) : _state = initialState ?? GameLogic.createInitialState() {
     _syncDevicePrefs();
     PlayGamesBridge.onUploadCommitted = _noteUploadedLineage;
+    debugOnCreate?.call(this);
   }
 
+  /// Capture flavor may replace this before [GameDirector.persistent] (main_capture).
+  static GameStorage Function()? debugStorageFactory;
+
   factory GameDirector.persistent() {
-    return GameDirector(SharedPreferencesGameStorage());
+    final factory =
+        debugStorageFactory ?? () => SharedPreferencesGameStorage();
+    return GameDirector(factory());
   }
 
   factory GameDirector.preview({GameState? initialState}) {

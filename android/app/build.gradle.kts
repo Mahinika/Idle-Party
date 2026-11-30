@@ -57,6 +57,18 @@ android {
         jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
+    flavorDimensions += "dist"
+    productFlavors {
+        create("prod") {
+            dimension = "dist"
+        }
+        create("capture") {
+            dimension = "dist"
+            applicationIdSuffix = ".capture"
+            manifestPlaceholders["appLabel"] = "Idle Party Capture"
+        }
+    }
+
     defaultConfig {
         applicationId = if (idleTestPackage) "com.idleparty.app.test" else "com.idleparty.app"
         manifestPlaceholders["appLabel"] = if (idleTestPackage) "Idle Party Test" else "Idle Party"
@@ -89,6 +101,15 @@ android {
                 storeFile = file(keystoreProperties["storeFile"] as String)
                 storePassword = keystoreProperties["storePassword"] as String
             }
+        }
+    }
+
+    productFlavors.named("capture") {
+        signingConfig = signingConfigs.getByName("debug")
+    }
+    if (hasTestKeystore) {
+        productFlavors.named("capture") {
+            signingConfig = signingConfigs.getByName("test")
         }
     }
 

@@ -249,16 +249,20 @@ class SimulatedSaveKill implements Exception {
 }
 
 class SharedPreferencesGameStorage implements GameStorage {
-  SharedPreferencesGameStorage({SharedPreferences? preferences})
-    : _preferences = preferences;
-
-  static const String _saveKey = GameStorage.mirrorKey;
-  static const String _legacySaveKey = GameStorage.legacyMirrorKey;
-  static const String _corruptSaveKey = GameStorage.mirrorCorruptKey;
-  static const String _activeKey = 'idle_party_active_slot';
-  static const String _slotsReadyKey = 'idle_party_slots_ready';
+  /// Non-empty only for the Android `capture` flavor ([CaptureSaveKeys.prefix]).
+  SharedPreferencesGameStorage({
+    SharedPreferences? preferences,
+    this.prefsKeyPrefix = '',
+  }) : _preferences = preferences;
 
   final SharedPreferences? _preferences;
+  final String prefsKeyPrefix;
+
+  String get _saveKey => '$prefsKeyPrefix${GameStorage.mirrorKey}';
+  String get _legacySaveKey => '$prefsKeyPrefix${GameStorage.legacyMirrorKey}';
+  String get _corruptSaveKey => '$prefsKeyPrefix${GameStorage.mirrorCorruptKey}';
+  String get _activeKey => '${prefsKeyPrefix}idle_party_active_slot';
+  String get _slotsReadyKey => '${prefsKeyPrefix}idle_party_slots_ready';
   int _active = 0;
   bool _unprovenWrite = false;
   int? _unprovenSlot;
@@ -285,7 +289,7 @@ class SharedPreferencesGameStorage implements GameStorage {
   Future<SharedPreferences> get _prefs async =>
       _preferences ?? SharedPreferences.getInstance();
 
-  static String _slotKey(int index) => 'idle_party_save_slot_$index';
+  String _slotKey(int index) => '${prefsKeyPrefix}idle_party_save_slot_$index';
 
   @override
   int get activeSlotIndex => _active;

@@ -13,6 +13,7 @@ import 'remote_tune.dart';
 import 'game_state.dart';
 import 'gear/drop_tables.dart';
 import 'keystone.dart';
+import '../capture/film_capture_build.dart';
 import '../spatial/hideout_stash.dart';
 
 /// What a kill, a chest or a cleared floor is worth, and the item it rolls.
@@ -316,6 +317,34 @@ abstract final class LootPipeline {
     EquipmentSlot.ring,
     EquipmentSlot.trinket,
   ];
+
+  /// Capture flavor: real gear rolls at a fixed rarity (never writes save fields).
+  static List<LootDrop> filmForcedGearDrops({
+    required int count,
+    required LootRarity rarity,
+    required int battleNumber,
+    required int ascensionLevel,
+    required String dungeonId,
+    required List<PartyHero> party,
+    int hardmodeLevel = 0,
+  }) {
+    if (!filmCaptureActive || count < 1) return const [];
+    final hm = hardmodeLevel.clamp(0, Keystone.maxLevel);
+    final out = <LootDrop>[];
+    for (var i = 0; i < count; i++) {
+      out.add(
+        _rollGearDrop(
+          battleNumber: battleNumber,
+          rarity: rarity,
+          party: party,
+          dungeonId: dungeonId,
+          ascensionLevel: ascensionLevel,
+          hardmodeLevel: hm,
+        ),
+      );
+    }
+    return out;
+  }
 
   static LootDrop _rollGearDrop({
     required int battleNumber,

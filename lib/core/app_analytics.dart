@@ -12,10 +12,16 @@ import 'onboarding_funnel.dart';
 abstract final class AppAnalytics {
   static final Random _vcSample = Random();
 
+  /// Capture flavor: skip Firebase init and all SDK logging.
+  static bool debugSkipRemote = false;
+
   /// Test hook — records every [logEvent] (including reserved `first_open`).
   static void Function(String name, Map<String, Object>? params)? debugSink;
 
-  static Future<void> init() => impl.init();
+  static Future<void> init() {
+    if (debugSkipRemote) return Future<void>.value();
+    return impl.init();
+  }
 
   /// Capture Dart errors before Crashlytics is attached. No platform call.
   static void armEarlyErrorBuffer() => impl.armEarlyErrorBuffer();

@@ -157,7 +157,7 @@ jobs:
 
       - name: Compile debug Kotlin
         working-directory: android
-        run: gradle :app:compileDebugKotlin --no-daemon
+        run: gradle :app:compileProdDebugKotlin --no-daemon
 
   release-appbundle-pr:
     if: github.event_name == 'pull_request'
@@ -212,4 +212,7 @@ jobs:
           gradle-version: '8.14'
 
       - name: Build release app bundle (unsigned)
-        run: flutter build appbundle --release
+        run: flutter build appbundle --release --flavor prod
+
+      - name: Verify release AAB has no capture fingerprints
+        run: bash tool/ci/check_release_no_capture.sh
