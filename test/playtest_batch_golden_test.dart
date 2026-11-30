@@ -292,53 +292,66 @@ Future<GameDirector> _fightDirectorPinnedEnemy({
   EnemyRole role = EnemyRole.normal,
   EnemyArchetype archetype = EnemyArchetype.brute,
 }) async {
-  final base = GameLogic.createInitialState();
-  final director = GameDirector.preview(
-    initialState: base.copyWith(
-      homeLayout: HomeLayout.home,
-      highestFloorCleared: 1,
-      bossVictories: 1,
-      metaDepth: base.metaDepth.copyWith(lifetimeFloorClears: 1),
-      inDungeon: true,
-      seenTips: const [
-        'first_run',
-        'hub_enter',
-        'godhand',
-        'farm_push',
-        'kit_abilities',
-        'bag',
-        'forge',
-        'sanctuary',
-      ],
-    ),
-  );
-  await director.boot();
-  director.enterDungeon();
-  final world = director.spatial;
-  if (world == null || world.enemies.isEmpty) {
+  // These goldens were last shot in 2026-W48. Pin that week so layout salt
+  // (weeklyKey hash in enterDungeon) does not drift every Monday. Do not use
+  // shellGoldenWeekNow (W46) or the existing PNGs would miss.
+  // lastUpdated stays slightly ahead of the machine clock so boot catch-up
+  // is a no-op (a Nov 28 stamp would look days away and open Welcome Back).
+  final pinnedNow = DateTime.utc(2026, 11, 28, 12);
+  final prior = GameLogic.debugNow;
+  GameLogic.debugNow = pinnedNow;
+  try {
+    final base = GameLogic.createInitialState(now: pinnedNow);
+    final director = GameDirector.preview(
+      initialState: base.copyWith(
+        lastUpdated: DateTime.now().add(const Duration(minutes: 10)),
+        homeLayout: HomeLayout.home,
+        highestFloorCleared: 1,
+        bossVictories: 1,
+        metaDepth: base.metaDepth.copyWith(lifetimeFloorClears: 1),
+        inDungeon: true,
+        seenTips: const [
+          'first_run',
+          'hub_enter',
+          'godhand',
+          'farm_push',
+          'kit_abilities',
+          'bag',
+          'forge',
+          'sanctuary',
+        ],
+      ),
+    );
+    await director.boot();
+    director.enterDungeon();
+    final world = director.spatial;
+    if (world == null || world.enemies.isEmpty) {
+      return director;
+    }
+    final template = world.enemies.firstWhere((e) => e.hp > 0 && !e.dormant);
+    final replacement = SpatialActor(
+      id: template.id,
+      name: name,
+      team: template.team,
+      x: template.x,
+      y: template.y,
+      hp: template.hp,
+      maxHp: template.maxHp,
+      attack: template.attack,
+      defense: template.defense,
+      moveSpeed: template.moveSpeed,
+      attackRange: template.attackRange,
+      attackCooldown: template.attackCooldown,
+      role: role,
+      archetype: archetype,
+    );
+    final idx = world.enemies.indexWhere((e) => e.id == template.id);
+    if (idx >= 0) {
+      world.enemies[idx] = replacement;
+    }
+    director.hudFocusEnemyId = replacement.id;
     return director;
+  } finally {
+    GameLogic.debugNow = prior;
   }
-  final template = world.enemies.firstWhere((e) => e.hp > 0 && !e.dormant);
-  final replacement = SpatialActor(
-    id: template.id,
-    name: name,
-    team: template.team,
-    x: template.x,
-    y: template.y,
-    hp: template.hp,
-    maxHp: template.maxHp,
-    attack: template.attack,
-    defense: template.defense,
-    moveSpeed: template.moveSpeed,
-    attackRange: template.attackRange,
-    attackCooldown: template.attackCooldown,
-    role: role,
-    archetype: archetype,
-  );
-  final idx = world.enemies.indexWhere((e) => e.id == template.id);
-  if (idx >= 0) {
-    world.enemies[idx] = replacement;
-  }
-  director.hudFocusEnemyId = replacement.id;
-  return director;
 }
