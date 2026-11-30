@@ -80,10 +80,10 @@ git. That live text still has three claims the game does not make:
   wipe revive), not one town spot.
 - *"At party level 100"*: endgame opens when every active hero is Lv100.
 
-The blocks below fix those lines. They are **proposed, not published**.
-Pasting them into Play (or sending them through the API) needs the owner's
-yes. The title stays **Idle Party: Idle RPG** unless the owner picks the
-2026-11-24 ASO option *Idle Party: Pixel Idle RPG* (26 characters).
+The blocks below fix those lines. They were **sent to Play on 2026-11-30**
+with 1.15.0 (owner yes), together with the corrected 2026-11-24 drafts for
+the other nine locales. The title stayed **Idle Party: Idle RPG**; the
+2026-11-24 ASO option *Idle Party: Pixel Idle RPG* (26 characters) was not used.
 
 ### Short description (80 chars max)
 
