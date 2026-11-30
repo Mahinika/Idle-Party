@@ -97,9 +97,9 @@ def _street(length: int, across: int, along_x: bool, seed: int, variant_range=No
         for u in range(length):
             me = label[v][u]
             up, left, down, right = img_neighbors(u, v)
-            # u == 0 and the last u are both joint, so the tile edges match
-            # the repo's seam check and a repeat reads as one wider joint.
-            if u == 0 or u == length - 1 or (down is not None and down != me) or (right is not None and right != me):
+            # Neighbours wrap in u, so the last column joins column 0 like
+            # any interior pair and a repeat has no seam.
+            if (down is not None and down != me) or (right is not None and right != me):
                 joint = JOINT_DEEP if (_h(seed, u, v, 9) < 0.3) else JOINT
                 r = _h(seed, u, v, 10)
                 edge = min(v, inner - 1 - v)
@@ -162,7 +162,7 @@ def _street(length: int, across: int, along_x: bool, seed: int, variant_range=No
             for du in range(L):
                 for v in range(v0, v1):
                     uu = (u0 + du) % length
-                    if du == L - 1 or uu == 0:
+                    if du == L - 1:
                         put(uu, v, JOINT)
                         continue
                     row = v - v0

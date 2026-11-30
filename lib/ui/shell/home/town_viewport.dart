@@ -722,46 +722,64 @@ class _TownSquare extends StatelessWidget {
     return false;
   }
 
-  /// Two cobble courses. The join is the shared mortar column in both tiles.
+  /// Two cobble courses. The join is the shared mortar column in both tiles:
+  /// path.png up to [joint], then path_b.png from its own [joint] column on,
+  /// repeated so the street reaches the far edge of [rect] at any height.
+  /// The tiles wrap in x, so a repeat adds no seam.
   Widget _street(Rect rect) {
     final scale = rect.height / 36.0;
+    final tileW = 360.0 * scale;
     final joint = 180.0 * scale;
     final leftW = math.min(joint, rect.width);
+    final rightW = rect.width - leftW;
+    // path_b tiles needed to cover rightW once shifted left by [joint].
+    final tiles = rightW <= 0 ? 0 : ((rightW + joint) / tileW).ceil();
+    Widget tile(String asset) => Image.asset(
+      asset,
+      width: tileW,
+      height: rect.height,
+      fit: BoxFit.fill,
+      filterQuality: FilterQuality.none,
+      excludeFromSemantics: true,
+    );
     return Positioned.fromRect(
       rect: rect,
       child: IgnorePointer(
         child: ClipRect(
-          child: Row(
+          child: Stack(
             children: [
-              SizedBox(
+              Positioned(
+                left: 0,
+                top: 0,
                 width: leftW,
                 height: rect.height,
                 child: ClipRect(
-                  child: Align(
+                  child: OverflowBox(
                     alignment: Alignment.centerLeft,
-                    child: Image.asset(
-                      CustomAssets.townPath,
-                      height: rect.height,
-                      fit: BoxFit.fitHeight,
-                      filterQuality: FilterQuality.none,
-                      excludeFromSemantics: true,
-                    ),
+                    minWidth: tileW,
+                    maxWidth: tileW,
+                    child: tile(CustomAssets.townPath),
                   ),
                 ),
               ),
-              if (rect.width > leftW + 1)
-                Expanded(
+              if (tiles > 0)
+                Positioned(
+                  left: leftW,
+                  top: 0,
+                  width: rightW,
+                  height: rect.height,
                   child: ClipRect(
-                    child: Align(
+                    child: OverflowBox(
                       alignment: Alignment.centerLeft,
+                      minWidth: tileW * tiles,
+                      maxWidth: tileW * tiles,
                       child: Transform.translate(
                         offset: Offset(-joint, 0),
-                        child: Image.asset(
-                          CustomAssets.townPathAlt,
-                          height: rect.height,
-                          fit: BoxFit.fitHeight,
-                          filterQuality: FilterQuality.none,
-                          excludeFromSemantics: true,
+                        child: Row(
+                          children: [
+                            for (var i = 0; i < tiles; i++)
+                              tile(CustomAssets.townPathAlt),
+                          ],
                         ),
                       ),
                     ),

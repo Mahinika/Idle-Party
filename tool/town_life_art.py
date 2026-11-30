@@ -422,17 +422,27 @@ def _match_outer_columns(pix: Pix, src: Image.Image, n: int = 6) -> None:
 
 
 def assert_path_seam(img: Image.Image) -> None:
-    """Left column and right column stay in the same mortar family."""
-    px = img.convert("RGB").load()
+    """The tile wraps in x: the last column meets column 0 no harder than
+    the hardest column pair inside the tile, so a repeat adds no line. A
+    straight joint down both edges (the old "mortar at both ends" tile)
+    fails this, because it doubles the joint at every repeat."""
+    px = img.convert("RGBA").load()
     w, h = img.size
-    total = 0.0
-    for y in range(h):
-        a = px[0, y]
-        b = px[w - 1, y]
-        total += (abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])) / 3
-    mean = total / h
-    if mean > 18:
-        raise SystemExit(f"path tile horizontal seam is {mean:.1f}")
+
+    def gap(a: int, b: int) -> float:
+        total = 0.0
+        for y in range(h):
+            p, q = px[a, y], px[b, y]
+            total += sum(abs(p[k] - q[k]) for k in range(4)) / 4
+        return total / h
+
+    interior = max(gap(x, x + 1) for x in range(w - 1))
+    seam = gap(w - 1, 0)
+    edge_joint = sum(
+        1 for y in range(h) if max(px[0, y][:3]) < 48 and max(px[w - 1, y][:3]) < 48
+    )
+    if seam > interior or edge_joint > h * 0.6:
+        raise SystemExit(f"path tile wrap seam {seam:.1f} vs interior {interior:.1f}")
 
 
 def assert_same_joint(a: Image.Image, b: Image.Image, x: int = 178) -> None:

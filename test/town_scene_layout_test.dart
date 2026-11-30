@@ -217,6 +217,40 @@ void main() {
     expect(laundry.single.src, TownCozyProps.laundry);
   });
 
+  test('plantings and the laundry line stay off the cobbles', () {
+    for (final (size, scale) in const [
+      (Size(360, 412), 1.0),
+      (Size(360, 780), 1.0),
+      (Size(360, 340), 1.0),
+      (Size(360, 420), 1.45),
+      (Size(320, 300), 1.0),
+    ]) {
+      final layout = TownSceneLayout.pack(size, textScale: scale);
+      for (final street in layout.streets) {
+        final cobbles = street.deflate(2);
+        for (final p in layout.plantings) {
+          expect(
+            p.rect.overlaps(cobbles),
+            isFalse,
+            reason: '$size ${p.asset} ${p.rect}',
+          );
+        }
+        for (final line in townYardProps(layout, size)) {
+          expect(
+            line.dst.overlaps(cobbles),
+            isFalse,
+            reason: '$size ${line.dst}',
+          );
+        }
+      }
+    }
+    // A56: the line stands on the grass just above the street.
+    const a56 = Size(360, 412);
+    final layout = TownSceneLayout.pack(a56);
+    final line = townYardProps(layout, a56).single.dst;
+    expect(line.bottom, closeTo(layout.streets.first.top + 2, 1));
+  });
+
   test('decor rule rejects tap faces and name chips', () {
     const size = Size(360, 412);
     final layout = TownSceneLayout.pack(size);

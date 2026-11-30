@@ -301,6 +301,22 @@ class TownSceneLayout {
         );
       }
     }
+    // Bushes and beds never sit on the cobbles: one that overlaps a street
+    // moves to the kerb on the side its centre is on, so the street reads
+    // clear from edge to edge.
+    for (var i = 0; i < plantings.length; i++) {
+      var r = plantings[i].rect;
+      for (final street in streets) {
+        final cobbles = street.deflate(2);
+        if (!r.overlaps(cobbles)) continue;
+        r = r.center.dy <= street.center.dy
+            ? r.shift(Offset(0, cobbles.top - r.bottom))
+            : r.shift(Offset(0, cobbles.bottom - r.top));
+      }
+      if (r != plantings[i].rect) {
+        plantings[i] = TownPlanting(r, plantings[i].asset);
+      }
+    }
     final thresholds = <Rect>[
       for (final building in front)
         Rect.fromLTWH(building.center.dx - 28, building.bottom + 1, 56, 22),

@@ -63,7 +63,6 @@ List<TownYardProp> townCozyProps(TownSceneLayout layout, Size size) {
     src.height,
   );
   final base = street.top + 8;
-  final rightGap = layout.vault.left - layout.well.right;
   final props = <TownYardProp>[
     // Lamp posts in the gaps of the back row.
     TownYardProp(
@@ -75,17 +74,25 @@ List<TownYardProp> townCozyProps(TownSceneLayout layout, Size size) {
         base,
       ),
     ),
+    // The second lamp stands on the lower kerb between the market and the
+    // inn; the yard right of the well belongs to the laundry line.
     TownYardProp(
       src: TownCozyProps.lantern,
       dst: at(
         TownCozyProps.lantern,
-        layout.well.right + rightGap * 0.55 - TownCozyProps.lantern.width / 2,
-        base,
+        (layout.front[1].right + layout.front[2].left) / 2 -
+            TownCozyProps.lantern.width / 2,
+        street.bottom + 3,
       ),
     ),
     TownYardProp(
       src: TownCozyProps.bench,
-      dst: at(TownCozyProps.bench, layout.well.right - 3, street.top + 4),
+      // On the lower kerb between the forge and the market.
+      dst: at(
+        TownCozyProps.bench,
+        (forge.right + market.left) / 2 - TownCozyProps.bench.width / 2,
+        street.bottom + 4,
+      ),
     ),
     // Between the front doors.
     TownYardProp(
@@ -199,17 +206,22 @@ bool townAmbientMotionEnabled({
 
 List<TownYardProp> townYardProps(TownSceneLayout layout, Size size) {
   if (layout.front.length < 3) return const [];
-  final lane = layout.lane;
-  // The laundry line, authored 1:1 like the cozy props. The old barrel and
-  // crates gave way to [townCozyProps].
+  final street = layout.streets.isEmpty ? layout.lane : layout.streets.first;
+  const cell = TownCozyProps.laundry;
+  // The laundry line stands on the grass just above the street, beside the
+  // well, and keeps a few px clear of the vault's whole hit box.
+  final left = math.min(
+    layout.well.right + 4,
+    layout.vault.left - 5 - cell.width,
+  );
   final props = <TownYardProp>[
     TownYardProp(
-      src: TownCozyProps.laundry,
+      src: cell,
       dst: Rect.fromLTWH(
-        layout.well.right + 4,
-        lane.top + 4,
-        TownCozyProps.laundry.width,
-        TownCozyProps.laundry.height,
+        left.roundToDouble(),
+        (street.top + 2 - cell.height).floorToDouble(),
+        cell.width,
+        cell.height,
       ),
     ),
   ];
