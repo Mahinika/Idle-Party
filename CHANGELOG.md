@@ -20,7 +20,7 @@ checks that this file changed.
   - Copy: no more "~" in player-facing text (now "about"; guarded by `test/no_tilde_copy_test.dart`), "Back in the fight" replaces the dev-speak return toast, TIP A FRIEND is now INVITE A FRIEND, PLAY A HIT is now TEST SOUND.
   - Shop: header and lead text no longer list pack names, and the "Supporter pack" mention is gone from the shop text. Text only: same products, prices, SKUs and billing.
   - Auto-equip: several auto-equips within 6 s merge into one toast ("Equipped 3 items · Score +42 better") instead of a toast storm.
-  - Sound: every GameButton and segmented tab now plays the UI tap/tab sound.
+  - Sound: every GameButton and segmented tab plays a soft UI tap/tab (lower gain, warmer pitch, gentler owned synth clips).
   - Gold/upgrade rows: price chips and captions can wrap to 2-3 lines at large text instead of clipping.
   - Goldens regenerated on purpose: town (dim + lock badge + name plates), fight and fight-hit/floater/ticker (zoom and first pack), essence/gold/shop/scrolls/settings/forge sheets (copy and wrap), home shell split/full/compact shop, and the 1.45 gear doll (fight zoom shows through the sheet). New tests: `first_pack_closer_test.dart`, `polish116_batch1_test.dart`, `no_tilde_copy_test.dart`.
 
