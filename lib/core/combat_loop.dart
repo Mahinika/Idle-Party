@@ -29,7 +29,7 @@ extension GameDirectorCombatLoop on GameDirector {
     final catchUp = extraSteps.clamp(0, 1);
     final steps = FightFrameBudget.steps(
       pace: pace,
-      debugScale: _debugTimeScale,
+      debugScale: combatDebugScale,
       catchUp: catchUp,
       lastSimMs: _lastCombatTickMs,
     );
@@ -49,7 +49,9 @@ extension GameDirectorCombatLoop on GameDirector {
       }
 
       final dt =
-          GameDirector._spatialDt * AdBoost.combatDtMul(_state.metaDepth);
+          GameDirector._spatialDt *
+          AdBoost.combatDtMul(_state.metaDepth) *
+          (filmCaptureActive ? captureTimeScale : 1.0);
       final dtMs = (dt * 1000).round();
 
       final bossHpBefore = _livingBossHp(_spatial!);
@@ -164,7 +166,7 @@ extension GameDirectorCombatLoop on GameDirector {
           _bossDiedThisStep(bossHpBefore, _spatial!) &&
           BossHitStop.allow(
             pace: pace,
-            debugScale: _debugTimeScale,
+            debugScale: combatDebugScale,
             vfx: _state.vfxQuality,
             steps: steps,
           )) {

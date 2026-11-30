@@ -37,6 +37,9 @@ import 'funnel_analytics.dart';
 import 'game_logic.dart';
 import 'game_state.dart';
 import 'gauntlet_pact.dart';
+import 'film_capture_delegate.dart';
+import 'film_capture_gate.dart';
+import 'film_runtime.dart';
 import 'game_storage.dart';
 import 'save_flush_gate.dart';
 import 'day_clock.dart';
@@ -99,6 +102,7 @@ part 'director_bag.dart';
 part 'director_save.dart';
 part 'director_fight.dart';
 part 'director_platform.dart';
+part 'director_capture_bridge.dart';
 
 enum EquipFromStashResult { equipped, notInStash, cannotEquip }
 
@@ -110,10 +114,13 @@ class GameDirector extends ChangeNotifier {
   }) : _state = initialState ?? GameLogic.createInitialState() {
     _syncDevicePrefs();
     PlayGamesBridge.onUploadCommitted = _noteUploadedLineage;
+    FilmCaptureDelegate.onCreate(this);
   }
 
   factory GameDirector.persistent() {
-    return GameDirector(SharedPreferencesGameStorage());
+    final factory = FilmCaptureDelegate.storageFactory ??
+        () => SharedPreferencesGameStorage();
+    return GameDirector(factory());
   }
 
   factory GameDirector.preview({GameState? initialState}) {
@@ -2840,8 +2847,15 @@ class GameDirector extends ChangeNotifier {
   @visibleForTesting
   Future<void> debugResumeFromBackground() => _resumeFromBackground();
 
+  /// Capture panel / HTTP toggles; no-op when capture gate is off.
+  void refreshCaptureUi() {
+    if (!filmCaptureActive) return;
+    notifyListeners();
+  }
+
   @override
   void dispose() {
+    unawaited(FilmCaptureDelegate.stop());
     _directorClosed = true;
     _spatialTimer?.cancel();
     _spatialTimer = null;
