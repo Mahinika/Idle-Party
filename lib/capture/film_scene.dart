@@ -1,13 +1,13 @@
 import 'dart:math' as math;
 
 import '../core/dungeon_generator.dart';
+import '../core/film_capture_gate.dart';
+import '../core/film_runtime.dart';
 import '../core/game_logic.dart';
 import '../core/game_state.dart';
+import '../models/dungeon_def.dart';
 import '../models/dungeon_mode.dart';
 import '../models/dungeon_room.dart';
-import '../models/dungeon_def.dart';
-import 'film_capture_build.dart';
-import 'film_mode_session.dart';
 
 /// Builds in-memory dungeon state for capture. Does not touch save ids/keys.
 abstract final class FilmScene {
@@ -25,7 +25,7 @@ abstract final class FilmScene {
           ),
         ),
     ];
-  if (heroes.isEmpty) {
+    if (heroes.isEmpty) {
       heroes = state.heroes;
     }
     return state.copyWith(
@@ -35,7 +35,6 @@ abstract final class FilmScene {
     );
   }
 
-  /// One boss room in [dungeonId] with deterministic [layoutSeed].
   static GameState bossRoom({
     required GameState state,
     required String dungeonId,
@@ -98,16 +97,16 @@ abstract final class FilmScene {
     );
   }
 
-  static GameState prepareCaptureScene({
+  static GameState? prepareCaptureScene({
     required GameState state,
     required String dungeonId,
     int? layoutSeed,
-    bool winnable = true,
+    required bool winnable,
   }) {
-    if (!filmCaptureActive) return state;
-    final seed = layoutSeed ?? FilmModeSession.instance.sceneSeed ?? 42_001;
-    FilmModeSession.instance.sceneSeed = seed;
-    FilmModeSession.instance.sceneZoneId = dungeonId;
+    if (!filmCaptureActive) return null;
+    final seed = layoutSeed ?? FilmRuntime.sceneSeed ?? 42_001;
+    FilmRuntime.sceneSeed = seed;
+    FilmRuntime.sceneZoneId = dungeonId;
     var next = primeParty(state, winnable: winnable);
     next = bossRoom(state: next, dungeonId: dungeonId, layoutSeed: seed);
     return next;

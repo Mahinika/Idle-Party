@@ -14,8 +14,8 @@ import 'floater_paint.dart';
 import 'shell/shell_common.dart';
 import 'ability_vfx_paint.dart';
 import 'spell_shape_paint.dart';
-import '../capture/film_capture_build.dart';
-import '../capture/film_mode_session.dart';
+import '../core/film_capture_gate.dart';
+import '../core/film_runtime.dart';
 import 'dungeon_camera.dart';
 import '../core/game_logic.dart';
 import '../core/hero_identity.dart';
@@ -1495,8 +1495,7 @@ class _TileCamera {
     final approach = farPack ?? chest;
     var cols = math.min(targetCols, world.cols.toDouble());
     if (filmCaptureActive) {
-      final session = FilmModeSession.instance;
-      final delta = session.zoomColsDelta.clamp(0.0, cols / 2);
+      final delta = FilmRuntime.zoomColsDelta.clamp(0.0, cols / 2);
       if (delta > 0) {
         cols = (cols - delta).clamp(cols / 2, cols);
       }
@@ -1578,7 +1577,7 @@ class _TileCamera {
         : null;
     var focusX = party.x;
     var focusY = party.y;
-    if (filmCaptureActive && FilmModeSession.instance.lockOnBoss) {
+    if (filmCaptureActive && FilmRuntime.lockOnBoss) {
       for (final e in world.enemies) {
         if (e.hp > 0 && !e.dormant && e.role == EnemyRole.boss) {
           focusX = e.x;
@@ -1587,7 +1586,7 @@ class _TileCamera {
         }
       }
     }
-    final raw = filmCaptureActive && FilmModeSession.instance.lockOnBoss
+    final raw = filmCaptureActive && FilmRuntime.lockOnBoss
         ? (x: focusX, y: focusY)
         : dungeonLiveFocus(
       awaitingExit: world.awaitingExit,

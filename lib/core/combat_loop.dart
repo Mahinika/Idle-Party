@@ -51,7 +51,7 @@ extension GameDirectorCombatLoop on GameDirector {
       final dt =
           GameDirector._spatialDt *
           AdBoost.combatDtMul(_state.metaDepth) *
-          (filmCaptureActive ? filmTimeScale : 1.0);
+          (filmCaptureActive ? captureTimeScale : 1.0);
       final dtMs = (dt * 1000).round();
 
       final bossHpBefore = _livingBossHp(_spatial!);

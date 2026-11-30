@@ -25,7 +25,7 @@ extension GameDirectorSave on GameDirector {
     // Title-screen placeholder and boot-failure empty state must not overwrite
     // a real save (hub idle used to write after 25s).
     if (!_hasExistingSave) return;
-    if (filmCaptureSuppressSave || FilmPersistGate.suppress) {
+    if (filmCaptureSuppressSave) {
       _saveChain = _saveChain.then((_) async => false);
       return;
     }

@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../core/film_capture_gate.dart';
+import '../core/film_runtime.dart';
 import '../core/game_director.dart';
 import '../models/dungeon_def.dart';
 import '../models/loot.dart';
+import '../ui/game_button.dart';
 import '../ui/menu_chrome.dart';
 import '../ui/theme.dart';
-import 'film_capture_build.dart';
-import 'film_mode_session.dart';
 
-/// In-app controls for the capture flavor.
+/// In-app controls for the capture flavor (loaded only from [main_capture.dart]).
 class FilmModePanel extends StatefulWidget {
   const FilmModePanel({required this.director, super.key});
 
@@ -28,17 +29,15 @@ class _FilmModePanelState extends State<FilmModePanel> {
   @override
   void initState() {
     super.initState();
-    final s = FilmModeSession.instance;
-    _zoneId = s.sceneZoneId;
-    _seed = s.sceneSeed ?? _seed;
-    _speed = s.timeScale;
+    _zoneId = FilmRuntime.sceneZoneId;
+    _seed = FilmRuntime.sceneSeed ?? _seed;
+    _speed = FilmRuntime.timeScale;
   }
 
   @override
   Widget build(BuildContext context) {
     if (!filmCaptureActive) return const SizedBox.shrink();
     final d = widget.director;
-    final session = FilmModeSession.instance;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -48,7 +47,7 @@ class _FilmModePanelState extends State<FilmModePanel> {
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
-          value: _zoneId,
+          initialValue: _zoneId,
           items: [
             for (final z in DungeonCatalog.all)
               DropdownMenuItem(value: z.id, child: Text(z.name)),
@@ -68,7 +67,7 @@ class _FilmModePanelState extends State<FilmModePanel> {
           label: 'START BOSS SCENE',
           style: GameButtonStyle.go,
           onPressed: () {
-            d.filmStartBossScene(
+            d.startCaptureBossScene(
               dungeonId: _zoneId,
               layoutSeed: _seed,
             );
@@ -77,11 +76,11 @@ class _FilmModePanelState extends State<FilmModePanel> {
         const SizedBox(height: 8),
         SwitchListTile(
           title: const Text('Invulnerable party'),
-          value: session.invulnerableParty,
-          onChanged: (v) => setState(() => session.invulnerableParty = v),
+          value: FilmRuntime.invulnerableParty,
+          onChanged: (v) => setState(() => FilmRuntime.invulnerableParty = v),
         ),
         DropdownButtonFormField<LootRarity>(
-          value: _burstRarity,
+          initialValue: _burstRarity,
           items: [
             for (final r in LootRarity.values)
               DropdownMenuItem(value: r, child: Text(r.name.toUpperCase())),
@@ -99,7 +98,7 @@ class _FilmModePanelState extends State<FilmModePanel> {
           label: 'ARM BURST ON NEXT KILL',
           style: GameButtonStyle.grey,
           onPressed: () {
-            d.filmArmDropBurst(rarity: _burstRarity, count: _burstCount);
+            d.armCaptureDropBurst(rarity: _burstRarity, count: _burstCount);
           },
         ),
         const SizedBox(height: 8),
@@ -112,25 +111,25 @@ class _FilmModePanelState extends State<FilmModePanel> {
           onChanged: (v) {
             setState(() {
               _speed = v;
-              session.timeScale = v;
+              FilmRuntime.timeScale = v;
             });
-            d.filmNotifyUi();
+            d.refreshCaptureUi();
           },
         ),
         SwitchListTile(
           title: const Text('Hide HUD'),
-          value: session.hudHidden,
+          value: FilmRuntime.hudHidden,
           onChanged: (v) {
-            setState(() => session.hudHidden = v);
-            d.filmNotifyUi();
+            setState(() => FilmRuntime.hudHidden = v);
+            d.refreshCaptureUi();
           },
         ),
         SwitchListTile(
           title: const Text('Lock camera on boss'),
-          value: session.lockOnBoss,
+          value: FilmRuntime.lockOnBoss,
           onChanged: (v) {
-            setState(() => session.lockOnBoss = v);
-            d.filmNotifyUi();
+            setState(() => FilmRuntime.lockOnBoss = v);
+            d.refreshCaptureUi();
           },
         ),
         Text('Zoom in (max 2×)', style: GameTheme.hint()),
@@ -138,21 +137,21 @@ class _FilmModePanelState extends State<FilmModePanel> {
           min: 0,
           max: 8,
           divisions: 8,
-          value: session.zoomColsDelta.clamp(0, 8),
+          value: FilmRuntime.zoomColsDelta.clamp(0, 8),
           onChanged: (v) {
-            setState(() => session.zoomColsDelta = v);
-            d.filmNotifyUi();
+            setState(() => FilmRuntime.zoomColsDelta = v);
+            d.refreshCaptureUi();
           },
         ),
         DropdownButtonFormField<int>(
-          value: session.critMode,
+          initialValue: FilmRuntime.critMode,
           items: const [
             DropdownMenuItem(value: 0, child: Text('Hide CRIT numbers')),
             DropdownMenuItem(value: 1, child: Text('Big CRIT payoffs only')),
           ],
           onChanged: (v) {
-            setState(() => session.critMode = v ?? 0);
-            d.filmNotifyUi();
+            setState(() => FilmRuntime.critMode = v ?? 0);
+            d.refreshCaptureUi();
           },
           decoration: const InputDecoration(labelText: 'Crit display'),
         ),

@@ -291,6 +291,8 @@ class SharedPreferencesGameStorage implements GameStorage {
 
   String _slotKey(int index) => '${prefsKeyPrefix}idle_party_save_slot_$index';
 
+  String _prefsKey(String bare) => '$prefsKeyPrefix$bare';
+
   @override
   int get activeSlotIndex => _active;
 
@@ -490,14 +492,17 @@ class SharedPreferencesGameStorage implements GameStorage {
     final prefs = await _prefs;
     await _prepare(prefs);
     final raw = await encodeGameJson(state.toJson());
-    return prefs.setString(GameStorage.previousKeyFor(_active), raw);
+    return prefs.setString(
+      _prefsKey(GameStorage.previousKeyFor(_active)),
+      raw,
+    );
   }
 
   @override
   Future<GameState?> restorePreviousSlot() async {
     final prefs = await _prefs;
     await _prepare(prefs);
-    final raw = prefs.getString(GameStorage.previousKeyFor(_active));
+    final raw = prefs.getString(_prefsKey(GameStorage.previousKeyFor(_active)));
     if (raw == null || raw.isEmpty) return null;
     final parsed = GameLogic.importSaveJson(raw);
     if (parsed == null) return null;
@@ -610,7 +615,9 @@ class SharedPreferencesGameStorage implements GameStorage {
     }
     if (filled(prefs.getString(_corruptSaveKey))) return true;
     for (var i = 0; i < GameStorage.slotCount; i++) {
-      if (filled(prefs.getString(GameStorage.slotCorruptKey(i)))) return true;
+      if (filled(prefs.getString(_prefsKey(GameStorage.slotCorruptKey(i))))) {
+        return true;
+      }
       final raw = prefs.getString(_slotKey(i));
       if (filled(raw) &&
           GameLogic.importSaveJson(raw!, keepCombatRandom: true) == null) {
@@ -681,7 +688,8 @@ class SharedPreferencesGameStorage implements GameStorage {
   @override
   Future<String?> loadExtra(String key) async {
     final prefs = await _prefs;
-    final raw = prefs.getString(key);
+    final k = _prefsKey(key);
+    final raw = prefs.getString(k);
     if (raw == null || raw.isEmpty) return null;
     return raw;
   }
@@ -689,16 +697,17 @@ class SharedPreferencesGameStorage implements GameStorage {
   @override
   Future<bool> writeExtra(String key, String? json) async {
     final prefs = await _prefs;
+    final k = _prefsKey(key);
     if (json == null || json.isEmpty) {
-      final removed = await prefs.remove(key);
+      final removed = await prefs.remove(k);
       if (!removed) return false;
       await prefs.reload();
-      return prefs.getString(key) == null;
+      return prefs.getString(k) == null;
     }
-    final wrote = await prefs.setString(key, json);
+    final wrote = await prefs.setString(k, json);
     if (!wrote) return false;
     await prefs.reload();
-    return prefs.getString(key) == json;
+    return prefs.getString(k) == json;
   }
 
   @override

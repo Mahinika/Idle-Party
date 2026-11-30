@@ -10,7 +10,7 @@ int combatApplyHeroIncomingDamage(
   bool isMelee = true,
 }) {
   if (filmCaptureActive &&
-      FilmModeSession.instance.invulnerableParty &&
+      FilmRuntime.invulnerableParty &&
       !hero.isPet) {
     return 0;
   }

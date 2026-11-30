@@ -42,18 +42,25 @@ abstract final class AppAnalytics {
       impl.debugEmitPlatformError(error, stack);
 
   /// Re-read UMP after SETTINGS → AD PRIVACY.
-  static Future<void> syncConsent() => impl.syncConsent();
+  static Future<void> syncConsent() {
+    if (debugSkipRemote) return Future<void>.value();
+    return impl.syncConsent();
+  }
 
   /// Crash reports: current cave and build label. Fire-and-forget.
   static void syncCrashContext({
     required String zoneId,
     required String appVersion,
-  }) => impl.syncCrashContext(zoneId: zoneId, appVersion: appVersion);
+  }) {
+    if (debugSkipRemote) return;
+    impl.syncCrashContext(zoneId: zoneId, appVersion: appVersion);
+  }
 
   static Future<void> logEvent(
     String name, [
     Map<String, Object>? params,
   ]) async {
+    if (debugSkipRemote) return;
     final stepped = OnboardingFunnel.attachStep(name, params);
     final safeName = AnalyticsGuard.eventName(name);
     final safeParams = AnalyticsGuard.params(stepped);
@@ -105,6 +112,7 @@ abstract final class AppAnalytics {
   }
 
   static Future<void> setUserProperty(String name, String value) async {
+    if (debugSkipRemote) return;
     final safe = AnalyticsGuard.userProperty(name, value);
     if (safe == null) return;
     await impl.setUserProperty(safe.name, safe.value);
@@ -355,6 +363,7 @@ abstract final class AppAnalytics {
     String? currency,
     String? placement,
   }) async {
+    if (debugSkipRemote) return;
     final code = currency?.trim().toUpperCase();
     final params = <String, Object>{
       'ad_format': adFormat,

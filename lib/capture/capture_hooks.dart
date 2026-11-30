@@ -1,20 +1,7 @@
-import 'dart:async';
+// Deprecated: use [capture_registry.dart]. Kept so older docs/commands still compile.
+import 'capture_registry.dart' show registerCaptureModule;
 
-import '../core/app_analytics.dart';
-import '../core/game_director.dart';
-import 'capture_game_storage.dart';
-import 'film_capture_build.dart';
-import 'film_capture_http.dart';
-import 'film_mode_session.dart';
+export 'capture_registry.dart' show registerCaptureModule;
 
-/// Registers capture-only services before `main.dart` boots the app.
-void installCaptureHooks() {
-  if (!filmCaptureActive) return;
-  GameDirector.debugStorageFactory = CaptureGameStorage.new;
-  debugFilmPersistSuppress = () => FilmPersistGate.suppress;
-  AppAnalytics.debugSkipRemote = true;
-  GameDirector.debugOnCreate = (director) {
-    FilmCaptureHttp.bindDirector(director);
-    unawaited(FilmCaptureHttp.ensureStarted());
-  };
-}
+@Deprecated('Use registerCaptureModule')
+void installCaptureHooks() => registerCaptureModule();

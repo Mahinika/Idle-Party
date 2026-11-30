@@ -13,7 +13,7 @@ import 'remote_tune.dart';
 import 'game_state.dart';
 import 'gear/drop_tables.dart';
 import 'keystone.dart';
-import '../capture/film_capture_build.dart';
+import 'film_capture_gate.dart';
 import '../spatial/hideout_stash.dart';
 
 /// What a kill, a chest or a cleared floor is worth, and the item it rolls.

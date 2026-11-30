@@ -37,9 +37,9 @@ import 'funnel_analytics.dart';
 import 'game_logic.dart';
 import 'game_state.dart';
 import 'gauntlet_pact.dart';
-import '../capture/film_capture_build.dart';
-import '../capture/film_mode_session.dart';
-import '../capture/film_scene.dart';
+import 'film_capture_delegate.dart';
+import 'film_capture_gate.dart';
+import 'film_runtime.dart';
 import 'game_storage.dart';
 import 'save_flush_gate.dart';
 import 'day_clock.dart';
@@ -102,14 +102,11 @@ part 'director_bag.dart';
 part 'director_save.dart';
 part 'director_fight.dart';
 part 'director_platform.dart';
-part 'director_film_capture.dart';
+part 'director_capture_bridge.dart';
 
 enum EquipFromStashResult { equipped, notInStash, cannotEquip }
 
 class GameDirector extends ChangeNotifier {
-  /// Capture entry hooks HTTP + isolated storage after construction.
-  static void Function(GameDirector director)? debugOnCreate;
-
   GameDirector(
     this._storage, {
     GameState? initialState,
@@ -117,15 +114,12 @@ class GameDirector extends ChangeNotifier {
   }) : _state = initialState ?? GameLogic.createInitialState() {
     _syncDevicePrefs();
     PlayGamesBridge.onUploadCommitted = _noteUploadedLineage;
-    debugOnCreate?.call(this);
+    FilmCaptureDelegate.onCreate(this);
   }
 
-  /// Capture flavor may replace this before [GameDirector.persistent] (main_capture).
-  static GameStorage Function()? debugStorageFactory;
-
   factory GameDirector.persistent() {
-    final factory =
-        debugStorageFactory ?? () => SharedPreferencesGameStorage();
+    final factory = FilmCaptureDelegate.storageFactory ??
+        () => SharedPreferencesGameStorage();
     return GameDirector(factory());
   }
 
@@ -2853,8 +2847,15 @@ class GameDirector extends ChangeNotifier {
   @visibleForTesting
   Future<void> debugResumeFromBackground() => _resumeFromBackground();
 
+  /// Capture panel / HTTP toggles; no-op when capture gate is off.
+  void refreshCaptureUi() {
+    if (!filmCaptureActive) return;
+    notifyListeners();
+  }
+
   @override
   void dispose() {
+    unawaited(FilmCaptureDelegate.stop());
     _directorClosed = true;
     _spatialTimer?.cancel();
     _spatialTimer = null;

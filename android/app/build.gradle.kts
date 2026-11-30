@@ -137,6 +137,18 @@ android {
     }
 }
 
+// Capture flavor has no Firebase client; never run Google Services on it.
+gradle.taskGraph.whenReady {
+    allTasks.forEach { task ->
+        val name = task.name
+        if (name.contains("Capture", ignoreCase = true) &&
+            (name.contains("GoogleServices", ignoreCase = true) ||
+                name.contains("Crashlytics", ignoreCase = true))) {
+            task.enabled = false
+        }
+    }
+}
+
 flutter {
     source = "../.."
 }

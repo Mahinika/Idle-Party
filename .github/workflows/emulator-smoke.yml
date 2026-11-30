@@ -107,10 +107,10 @@ jobs:
           set -euo pipefail
           flutter pub get
           python3 tool/ci/patch_android_test_apk.py apply
-          flutter build apk --release \
+          flutter build apk --release --flavor prod \
             --target-platform android-x64 \
             --dart-define=GIT_SHA="$(git rev-parse HEAD)"
-          cp build/app/outputs/flutter-apk/app-x86_64-release.apk apk/idle-party-test-x86_64.apk
+          cp build/app/outputs/flutter-apk/app-x86_64-prod-release.apk apk/idle-party-test-x86_64.apk
           python3 tool/ci/patch_android_test_apk.py restore
 
       - name: Enable KVM
