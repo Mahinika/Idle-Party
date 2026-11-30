@@ -29,6 +29,7 @@ AUTHORED_DIR = TOOL_DIR / "art_src" / "town"
 if str(TOOL_DIR) not in sys.path:
     sys.path.insert(0, str(TOOL_DIR))
 import town_life_art as life_art  # noqa: E402
+import town_street_art as street_art  # noqa: E402
 
 INK = (32, 22, 18, 255)
 
@@ -1196,7 +1197,7 @@ def generate_ground() -> Image.Image:
 
 
 def generate_path() -> Image.Image:
-    return life_art.path()
+    return street_art.cozy_path()
 
 
 def generate_folk() -> Image.Image:
@@ -1341,19 +1342,20 @@ python3 tool/generate_town_art.py
 |------|-----|
 | backdrop.png | Dusk sky, moon, low sun, ridge, distant roof |
 | ground.png | Dusk lawn, 128×128, edges meet |
-| path.png / path_b.png | Cobble street, 360×36, flower beds at the ends |
-| approach.png | Cobble spur, 36×192, mortar meets at the wrap |
+| path.png / path_b.png | Cobble street with kerbs, 360×36, wraps in x (`tool/town_street_art.py`) |
+| approach.png | Cobble spur with kerbs, 36×192, wraps in y (`tool/town_street_art.py`) |
 | alert.png | Claim spark on guild and vault |
 | tree_round.png / tree_tall.png | Leaf clumps, blossoms, fruit |
 | shrub.png / wild.png / herbs.png | Edge plantings |
 | meadow.png / thicket.png / scuff.png | Unique lawn clumps, placed once |
-| worn.png | Small worn patch for a doorway |
+| worn.png | Doorstep cobbles that thin out into the lawn (`tool/town_street_art.py`) |
 | contact.png | Dark grass under a building |
 | folk.png | 3 people × 5 frames, 96×112 cells (row 1 from `tool/art_src/town/folk_innkeeper_row.png`) |
 | well.png | Stone well |
 | forge / market / inn / guild `_t0..t2` | Facades, all authored in `tool/art_src/town/` |
 | vault_shut.png / vault_open.png | Ironbound chest on a plinth |
 | cozy_props.png | Street lantern, crates, flower planter, bench (src rects in `TownCozyProps`) |
+| yard_props.png | Laundry line, 56×26, 1:1 (`tool/town_street_art.py`, `TownCozyProps.laundry`) |
 """
 
 
@@ -1409,14 +1411,14 @@ def main() -> int:
         ("backdrop.png", generate_backdrop()),
         ("ground.png", generate_ground()),
         ("path.png", generate_path()),
-        ("path_b.png", life_art.path_alt()),
-        ("approach.png", life_art.approach()),
+        ("path_b.png", street_art.cozy_path_alt()),
+        ("approach.png", street_art.cozy_approach()),
         ("tree_round.png", generate_tree_round()),
         ("tree_tall.png", generate_tree_tall()),
         ("shrub.png", life_art.shrub()),
         ("wild.png", life_art.wild()),
         ("herbs.png", life_art.herbs()),
-        ("worn.png", life_art.worn()),
+        ("worn.png", street_art.doorstep()),
         ("meadow.png", life_art.meadow()),
         ("thicket.png", life_art.thicket()),
         ("scuff.png", life_art.scuff()),
@@ -1425,7 +1427,7 @@ def main() -> int:
         ("pennants.png", life_art.pennants()),
         ("lanterns.png", life_art.lanterns()),
         ("folk.png", with_authored_folk(generate_folk())),
-        ("yard_props.png", life_art.yard_props()),
+        ("yard_props.png", street_art.clothesline()),
         ("alert.png", life_art.alert()),
         ("cozy_props.png", authored("cozy_props")),
         ("well.png", authored("well")),

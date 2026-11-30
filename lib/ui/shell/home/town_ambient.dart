@@ -24,6 +24,9 @@ abstract final class TownCozyProps {
   static const planter = Rect.fromLTWH(34, 19, 14, 17);
   static const bench = Rect.fromLTWH(49, 26, 19, 10);
 
+  /// Laundry line, the only cell of yard_props.png.
+  static const laundry = Rect.fromLTWH(0, 0, 56, 26);
+
   /// Lamp head inside [lantern], as a fraction of the cell.
   static const lampAt = Offset(0.7, 0.28);
 }
@@ -95,14 +98,7 @@ List<TownYardProp> townCozyProps(TownSceneLayout layout, Size size) {
     ),
   ];
   return props
-      .where(
-        (p) =>
-            p.dst.left >= 0 &&
-            p.dst.right <= size.width &&
-            p.dst.bottom <= size.height - layout.party.height + 1 &&
-            !layout.labels.any((label) => p.dst.overlaps(label.inflate(2))) &&
-            !layout.hitTargets.any((hit) => p.dst.overlaps(hit.deflate(6))),
-      )
+      .where((p) => townDecorFits(p.dst, layout, size))
       .toList(growable: false);
 }
 
@@ -204,26 +200,34 @@ bool townAmbientMotionEnabled({
 List<TownYardProp> townYardProps(TownSceneLayout layout, Size size) {
   if (layout.front.length < 3) return const [];
   final lane = layout.lane;
-  // The old yard barrel and crates gave way to the authored cozy props
-  // ([townCozyProps]); the laundry line stays.
+  // The laundry line, authored 1:1 like the cozy props. The old barrel and
+  // crates gave way to [townCozyProps].
   final props = <TownYardProp>[
     TownYardProp(
-      src: const Rect.fromLTWH(88, 12, 72, 40),
+      src: TownCozyProps.laundry,
       dst: Rect.fromLTWH(
         layout.well.right + 4,
-        lane.top + lane.height * 0.28,
-        56,
-        28,
+        lane.top + 4,
+        TownCozyProps.laundry.width,
+        TownCozyProps.laundry.height,
       ),
     ),
   ];
   return props
-      .where(
-        (p) =>
-            p.dst.bottom <= size.height - layout.party.height - 2 &&
-            !layout.labels.any((label) => p.dst.overlaps(label.inflate(2))),
-      )
+      .where((p) => townDecorFits(p.dst, layout, size))
       .toList(growable: false);
+}
+
+/// The one placement rule for street decor (cozy props and the laundry
+/// line): on screen, above the party row, clear of every name chip by 2 px, and out of
+/// each building's tap face (its hit box less the 6 px margin).
+bool townDecorFits(Rect r, TownSceneLayout layout, Size size) {
+  if (r.left < 0 || r.right > size.width) return false;
+  if (r.bottom > size.height - layout.party.height + 1) return false;
+  if (layout.labels.any((label) => r.overlaps(label.inflate(2)))) {
+    return false;
+  }
+  return !layout.hitTargets.any((hit) => r.overlaps(hit.deflate(6)));
 }
 
 /// Static yard props (barrel, crate, laundry line), cozy street props,

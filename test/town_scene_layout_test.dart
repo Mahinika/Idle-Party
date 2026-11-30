@@ -52,7 +52,8 @@ void main() {
       expect(labels[i].left, greaterThanOrEqualTo(-0.5));
       expect(labels[i].right, lessThanOrEqualTo(size.width + 0.5));
       expect(
-        labels[i].overlaps(buildings[i]) || buildings[i].contains(labels[i].center),
+        labels[i].overlaps(buildings[i]) ||
+            buildings[i].contains(labels[i].center),
         isTrue,
         reason: 'label off the facade ${labels[i]} ${buildings[i]}',
       );
@@ -178,7 +179,7 @@ void main() {
     );
   });
 
-  test('cozy props stay off name chips, tap faces and the party row', () {
+  test('street decor stays off name chips, tap faces and the party row', () {
     for (final (size, scale) in const [
       (Size(360, 412), 1.0), // A56 town viewport
       (Size(360, 780), 1.0),
@@ -187,7 +188,11 @@ void main() {
       (Size(320, 300), 1.0),
     ]) {
       final layout = TownSceneLayout.pack(size, textScale: scale);
-      for (final prop in townCozyProps(layout, size)) {
+      // Cozy props and the laundry line share one placement rule.
+      for (final prop in [
+        ...townCozyProps(layout, size),
+        ...townYardProps(layout, size),
+      ]) {
         expect(
           layout.labels.any((l) => prop.dst.overlaps(l.inflate(2))),
           isFalse,
@@ -207,6 +212,22 @@ void main() {
     final cozy = townCozyProps(a56, const Size(360, 412));
     expect(cozy.where((p) => p.src == TownCozyProps.lantern), hasLength(2));
     expect(cozy, hasLength(5));
+    // The laundry line is still in the A56 yard.
+    final laundry = townYardProps(a56, const Size(360, 412));
+    expect(laundry.single.src, TownCozyProps.laundry);
+  });
+
+  test('decor rule rejects tap faces and name chips', () {
+    const size = Size(360, 412);
+    final layout = TownSceneLayout.pack(size);
+    for (final hit in layout.hitTargets) {
+      final onFace = Rect.fromCenter(center: hit.center, width: 8, height: 8);
+      expect(townDecorFits(onFace, layout, size), isFalse, reason: '$hit');
+    }
+    for (final label in layout.labels) {
+      final nearChip = Rect.fromLTWH(label.right + 1, label.top, 4, 4);
+      expect(townDecorFits(nearChip, layout, size), isFalse, reason: '$label');
+    }
   });
 
   test('light pools and foundation shadows follow the buildings', () {
@@ -236,7 +257,10 @@ void main() {
     expect(b.alpha, lessThan(a.alpha));
     expect(townSmokePuff(origin, 0.6, 0), townSmokePuff(origin, 0.6, 0));
     final forge = const Rect.fromLTWH(10, 200, 108, 140.4);
-    expect(townForgeChimney(forge, 0).dy, greaterThan(townForgeChimney(forge, 2).dy));
+    expect(
+      townForgeChimney(forge, 0).dy,
+      greaterThan(townForgeChimney(forge, 2).dy),
+    );
   });
 
   testWidgets('minimal VFX draws no smoke; reduce motion holds a still frame', (

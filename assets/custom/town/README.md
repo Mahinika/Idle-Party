@@ -41,16 +41,17 @@ python3 tool/generate_town_art.py
 |------|-----|
 | backdrop.png | Dusk sky, moon, low sun, ridge, distant roof |
 | ground.png | Dusk lawn, 128×128, edges meet |
-| path.png / path_b.png | Cobble street, 360×36, flower beds at the ends |
-| approach.png | Cobble spur, 36×192, mortar meets at the wrap |
+| path.png / path_b.png | Cobble street with kerbs, 360×36, wraps in x (`tool/town_street_art.py`) |
+| approach.png | Cobble spur with kerbs, 36×192, wraps in y (`tool/town_street_art.py`) |
 | alert.png | Claim spark on guild and vault |
 | tree_round.png / tree_tall.png | Leaf clumps, blossoms, fruit |
 | shrub.png / wild.png / herbs.png | Edge plantings |
 | meadow.png / thicket.png / scuff.png | Unique lawn clumps, placed once |
-| worn.png | Small worn patch for a doorway |
+| worn.png | Doorstep cobbles that thin out into the lawn (`tool/town_street_art.py`) |
 | contact.png | Dark grass under a building |
 | folk.png | 3 people × 5 frames, 96×112 cells (row 1 from `tool/art_src/town/folk_innkeeper_row.png`) |
 | well.png | Stone well |
 | forge / market / inn / guild `_t0..t2` | Facades, all authored in `tool/art_src/town/` |
 | vault_shut.png / vault_open.png | Ironbound chest on a plinth |
 | cozy_props.png | Street lantern, crates, flower planter, bench (src rects in `TownCozyProps`) |
+| yard_props.png | Laundry line, 56×26, 1:1 (`tool/town_street_art.py`, `TownCozyProps.laundry`) |
