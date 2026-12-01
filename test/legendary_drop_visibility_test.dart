@@ -43,6 +43,19 @@ void main() {
     SpatialCombat.colorblindMode = false;
   });
 
+  test('epic glow paints under the party and the icon paints under bars', () {
+    final src = File('lib/ui/dungeon_tile_painter.dart').readAsStringSync();
+    final glow = src.indexOf('paintLingeringEpicGround(');
+    final icon = src.indexOf('paintLingeringEpicIcon(');
+    final actors = src.indexOf('paintDungeonActors(');
+    final floaters = src.indexOf('paintDungeonFloaters(');
+    expect(glow, greaterThan(0));
+    expect(icon, greaterThan(glow));
+    expect(actors, greaterThan(icon));
+    expect(floaters, greaterThan(actors));
+    expect(src.contains('paintLingeringEpicLoot('), isFalse);
+  });
+
   test('camera taus and type scale stay put', () {
     expect(dungeonCamFollowTau, 0.05);
     expect(dungeonCamRetargetTau, 0.09);
@@ -102,9 +115,11 @@ void main() {
     expect(away.next, _awayNext);
   }, timeout: const Timeout(Duration(minutes: 2)));
 
-  test('legendary stays on the ground the death tick and is already in the bag', () {
-    // On af28af0c this loot is gone before the step returns (vacuum range
-    // 2.35, boss melee 2.2). The bag credit still happens this tick.
+  test('legendary stays visible after pickup credit and is already in the bag', () {
+    // Credit uses the same near-hero / vacuum conditions as main. On a boss
+    // that pickup is the step the boss dies, because melee range is 2.2 and
+    // vacuum range is 2.35. The picture starts only after that credit. On
+    // af28af0c the loot is gone before the step returns.
     final scripted = _scriptLegendaryDeath();
     final step = scripted.step;
     final pictured = step.world.groundLoot.where(
@@ -270,32 +285,25 @@ void main() {
       rarity: LootRarity.legendary,
       battleNumber: 40,
     );
-    world.bursts
-      ..clear()
-      ..add(
-        SpatialBurst(
-          x: hero.x,
-          y: hero.y,
-          argb: 0xFFFFF0A0,
-          radius: 1.8,
-          life: 3,
-        ),
-      )
-      ..add(
-        SpatialBurst(
-          x: hero.x,
-          y: hero.y,
-          argb: 0xFFFFC14A,
-          radius: 1.35,
-          life: 3,
-          kind: SpatialBurstKind.ring,
-        ),
-      );
+    hero.hp = max(1, hero.effectiveMaxHp ~/ 2);
+    world.bursts.clear();
+    world.floaters.add(
+      SpatialFloater(
+        x: hero.x,
+        y: hero.y - 1.05,
+        text: '248',
+        argb: 0xFFFFF6C8,
+        life: 2,
+        initialLife: 2,
+        priority: 3,
+        vy: 0,
+      ),
+    );
     world.groundLoot
       ..clear()
       ..add(
         GroundLoot(
-          x: hero.x,
+          x: hero.x + 0.95,
           y: hero.y,
           age: 0.4,
           banked: true,
@@ -319,8 +327,8 @@ void main() {
     expect(shot.height, 780);
     expect(
       shot.orange,
-      greaterThan(250),
-      reason: 'legendary orange glow must sit above the death burst',
+      greaterThan(40),
+      reason: 'legendary name and glow must still read as orange',
     );
     director.dispose();
     directorLive = false;

@@ -325,7 +325,7 @@ class DungeonTopHud extends StatelessWidget {
         world != null &&
         (alive ||
             world.combatElapsed > 1.0 ||
-            world.groundLoot.isNotEmpty ||
+            world.groundLoot.any((loot) => !loot.banked) ||
             world.enemies.any((e) => e.hp < e.maxHp));
     if (!midFloor) {
       director.travelToFloor(target);

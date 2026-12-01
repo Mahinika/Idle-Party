@@ -8,7 +8,7 @@ checks that this file changed.
 
 ## [Unreleased]
 
-- Fight: an epic or legendary drop is still added to the bag the moment it drops, and now stays visible on the ground for 1.5 seconds — orange glow, ring, and a light pillar, with the item name in its rarity color (legendary orange). The green pickup spark plays when that picture ends. `loot_epic` / `loot_legendary` play when the glow appears. Common, uncommon, rare, gold, and essence still vacuum immediately. Away fights do not linger. No economy or save change.
+- Fight: an epic or legendary drop is still added to the bag the moment it drops, and now stays visible on the ground for 1.5 seconds. The glow, ring, and light pillar sit under the party, so the hero, HP bar, and numbers stay readable. The item icon and its name plate sit on the glow and under those bars. `loot_epic` / `loot_legendary` play when the glow appears. The green pickup spark plays when the picture ends. Common, uncommon, rare, gold, and essence still vacuum immediately. Away fights do not linger. No economy or save change.
 
 - Town: the smith's legs are redrawn from scratch as a 6-frame walk (contact, down, passing with the knee lifted and the foot off the ground, then the same for the other leg). The trousers and boots change silhouette every frame, the far leg is drawn darker, the legs swap front and back, and the arms swing opposite the legs. His head, torso, palette and standing pose are unchanged. `folk.png` is now 7 cells wide (only the smith uses cells 5-6). He steps every 100 ms with no code bob (the art dips 1 source px on the down frames) and paces at about 18 logical px/s so his planted foot does not skate. The innkeeper and gardener are unchanged. The three town walk goldens are regenerated.
 

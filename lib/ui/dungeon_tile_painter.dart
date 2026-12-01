@@ -359,7 +359,9 @@ class _TileRoomPainter extends CustomPainter {
         } else {
           final socket = chestPoints.indexOf((prop.x, prop.y));
           if (socket >= 0 &&
-              !world.groundLoot.any((l) => l.chestSocket == socket)) {
+              !world.groundLoot.any(
+                (l) => l.chestSocket == socket && !l.banked,
+              )) {
             kind = MapPropKind.chestOpen;
           }
         }
@@ -412,7 +414,7 @@ class _TileRoomPainter extends CustomPainter {
     paintExitFinale(canvas, tile, center);
 
     for (final loot in world.groundLoot) {
-      // Epic pictures paint after death bursts so the glow stays readable.
+      // Epic pictures use the linger painter: glow under the party, icon above it.
       if (combatLootPictureVisible(loot)) continue;
       if (!_inView(loot.x, loot.y)) continue;
       final bob = presentationCalm ? 0.0 : math.sin(loot.age * 9) * 0.12;
@@ -527,13 +529,15 @@ class _TileRoomPainter extends CustomPainter {
       canvas.drawCircle(gc, tile * 0.1, Paint()..color = ring);
     }
 
+    // Glow sits on the floor. The icon is next, still under bodies, bars, and numbers.
+    paintLingeringEpicGround(canvas, tile, originX, originY);
     paintSpellGlow(canvas, tile, originX, originY);
     paintDungeonProjectiles(canvas, tile, originX, originY);
+    paintLingeringEpicIcon(canvas, tile, originX, originY);
     paintDungeonActors(canvas, tile, originX, originY);
     paintAmbientParticles(canvas, size);
     paintSpellSparks(canvas, tile, originX, originY);
     paintDungeonFloaters(canvas, size, tile, originX, originY);
-    paintLingeringEpicLoot(canvas, tile, originX, originY);
   }
 
   void _paintGroundKind(
