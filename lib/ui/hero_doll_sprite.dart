@@ -179,10 +179,15 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
     // FilterQuality.none made GEAR dolls softer than the dungeon.
     const decodeW = 128;
 
+    final isLpcWarrior = LpcWarriorPaperdollFlags.enabled &&
+        BodyFamilyCatalog.familyFor(widget.hero) == BodyFamily.warrior;
+
     ui.Image? body;
     final overlays = <String, ui.Image>{};
     try {
-      body = await DecodedImageCache.load(bodyPath, targetWidth: decodeW);
+      if (!isLpcWarrior) {
+        body = await DecodedImageCache.load(bodyPath, targetWidth: decodeW);
+      }
       await HeroRigLibrary.load(BodyFamilyCatalog.familyFor(widget.hero));
       final pose = CharacterVisualPose.resolve(
         hero: widget.hero,
@@ -191,14 +196,15 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
         owned: true,
       );
       final paths = <String>{
-        if (pose.bodyTintAsset != null) pose.bodyTintAsset!,
-        for (final layer in pose.layers)
-          if (layer.ownedAsset != null) layer.ownedAsset!,
-        if (LpcWarriorPaperdollFlags.enabled &&
-            BodyFamilyCatalog.familyFor(widget.hero) == BodyFamily.warrior)
+        if (isLpcWarrior)
           ...LpcWarriorCatalog.pathsForIdleTier(
             LpcWarriorGearTierResolver.forHero(widget.hero),
-          ),
+          )
+        else ...[
+          if (pose.bodyTintAsset != null) pose.bodyTintAsset!,
+          for (final layer in pose.layers)
+            if (layer.ownedAsset != null) layer.ownedAsset!,
+        ],
       };
       for (final path in paths) {
         try {
@@ -235,12 +241,22 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
     }
 
     if (!mounted || gen != _loadGen) return;
-    // Stay on the class picture until the skeleton is cut. Painting the
-    // body early showed the still doll for several seconds.
-    try {
-      await HeroRigPainter.warmHero(widget.hero);
-    } catch (e, st) {
-      if (kDebugMode) debugPrint('HeroDollSprite rig warm failed: $e\n$st');
+    if (isLpcWarrior) {
+      final tier = LpcWarriorGearTierResolver.forHero(widget.hero);
+      final idlePath = LpcWarriorCatalog.framePath(
+        tier: tier,
+        stem: 'idle',
+        frameIndex: 0,
+      );
+      body = overlays[idlePath];
+    } else {
+      // Stay on the class picture until the skeleton is cut. Painting the
+      // body early showed the still doll for several seconds.
+      try {
+        await HeroRigPainter.warmHero(widget.hero);
+      } catch (e, st) {
+        if (kDebugMode) debugPrint('HeroDollSprite rig warm failed: $e\n$st');
+      }
     }
     if (!mounted || gen != _loadGen) return;
     setState(() {
@@ -363,12 +379,15 @@ class _OwnedDollPainter extends CustomPainter {
       owned: true,
     );
     final images = Map<String, ui.Image>.of(overlays);
-    final idle = pose.bodyIdleAsset;
-    if (idle != null) images[idle] = body;
+    final isLpcWarrior = LpcWarriorPaperdollFlags.enabled &&
+        BodyFamilyCatalog.familyFor(hero) == BodyFamily.warrior;
+    if (!isLpcWarrior) {
+      final idle = pose.bodyIdleAsset;
+      if (idle != null) images[idle] = body;
+    }
     final center = Offset(size.width / 2, size.height / 2);
     final span = size.shortestSide;
-    if (LpcWarriorPaperdollFlags.enabled &&
-        BodyFamilyCatalog.familyFor(hero) == BodyFamily.warrior &&
+    if (isLpcWarrior &&
         LpcWarriorPainter.paint(
           canvas,
           center,
@@ -379,6 +398,7 @@ class _OwnedDollPainter extends CustomPainter {
         )) {
       return;
     }
+    if (isLpcWarrior) return;
     HeroRigPainter.paintOwned(
       canvas,
       center,
