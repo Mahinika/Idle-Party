@@ -14,7 +14,9 @@ import 'package:idle_party/spatial/combat_floater_layout.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
 import 'package:idle_party/ui/meta/offline_welcome.dart';
 import 'package:idle_party/ui/confirm_dialogs.dart';
+import 'package:idle_party/ui/decoded_image_cache.dart';
 import 'package:idle_party/ui/theme.dart';
+import 'package:idle_party/visual/warrior_baked_look.dart';
 
 import 'support/role_icons_fight_harness.dart';
 
@@ -608,9 +610,45 @@ Future<void> waitForFightChrome(
       break;
     }
   }
+  await waitForBakedWarriorArt(tester, director);
   director.clearToast();
   await tester.pump(const Duration(milliseconds: 1600));
   await tester.pump();
+}
+
+/// Fight actors paint from [DecodedImageCache], not [Image] widgets, so
+/// [settleGoldenImages] cannot see them. Precache the warrior cells the
+/// painter peeks so a golden cannot snapshot the paper doll while the
+/// dungeon catalog is still loading. Does not advance the combat clock.
+Future<void> waitForBakedWarriorArt(
+  WidgetTester tester,
+  GameDirector director,
+) async {
+  final looks = <WarriorGearLook>{
+    for (final hero in director.state.heroes)
+      if (WarriorBakedLook.applies(hero)) WarriorBakedLook.resolve(hero),
+  };
+  if (looks.isEmpty) return;
+  final paths = [
+    for (final look in looks)
+      for (final pose in WarriorBakedPose.order)
+        WarriorBakedLook.assetPath(look, pose),
+  ];
+  await tester.runAsync(() async {
+    for (final path in paths) {
+      await DecodedImageCache.load(path, targetWidth: WarriorBakedLook.cellW);
+    }
+  });
+  await tester.pump();
+  final missing = [
+    for (final path in paths)
+      if (DecodedImageCache.peek(path, targetWidth: WarriorBakedLook.cellW) ==
+          null)
+        path,
+  ];
+  if (missing.isNotEmpty) {
+    fail('fight golden could not precache baked warrior art: $missing');
+  }
 }
 
 Future<void> showWelcomeBackGolden(
