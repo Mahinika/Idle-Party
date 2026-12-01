@@ -6,11 +6,11 @@ void main() {
   test('CI compiles Kotlin; release appbundle only on pull_request', () {
     final ci = File('.github/workflows/ci.yml').readAsStringSync();
     expect(ci, contains('compile-kotlin'));
-    expect(ci, contains('gradle :app:compileDebugKotlin'));
+    expect(ci, contains('gradle :app:compileProdDebugKotlin'));
     expect(ci, isNot(contains('flutter build apk')));
     expect(ci, contains('release-appbundle-pr'));
     expect(ci, contains("github.event_name == 'pull_request'"));
-    expect(ci, contains('flutter build appbundle'));
+    expect(ci, contains('flutter build appbundle --release --flavor prod'));
   });
 
   test('APK workflows stay on their existing triggers', () {

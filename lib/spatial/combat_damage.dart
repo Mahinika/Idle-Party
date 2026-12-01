@@ -9,6 +9,11 @@ int combatApplyHeroIncomingDamage(
   required math.Random rng,
   bool isMelee = true,
 }) {
+  if (filmCaptureActive &&
+      FilmRuntime.invulnerableParty &&
+      !hero.isPet) {
+    return 0;
+  }
   if (hero.iceBlockTimer > 0 || hero.vanishTimer > 0) {
     SpatialCombat.spawnFloater(
       world,

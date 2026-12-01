@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'GitHub Release tag whose app-release.aab to upload (example v1.13.6)'
+        description: 'GitHub Release tag whose app-prod-release.aab to upload (example v1.13.6)'
         required: true
         type: string
 
@@ -46,17 +46,17 @@ jobs:
           esac
           gh release download "$tag" \
             --repo "${{ github.repository }}" \
-            --pattern 'app-release.aab' \
-            --output app-release.aab
-          test -s app-release.aab
-          echo "Downloaded app-release.aab from $tag."
+            --pattern 'app-prod-release.aab' \
+            --output app-prod-release.aab
+          test -s app-prod-release.aab
+          echo "Downloaded app-prod-release.aab from $tag (prod flavor)."
 
       - name: Upload to Play production at 5 percent
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.idleparty.app
-          releaseFiles: app-release.aab
+          releaseFiles: app-prod-release.aab
           track: production
           status: inProgress
           userFraction: '0.05'
