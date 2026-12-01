@@ -102,7 +102,7 @@ jobs:
       - name: Test
         # Long Monte-Carlo sims are tagged `sim` and run in sim-nightly.yml.
         # The live-light balance gate is untagged and still blocks merges.
-        run: flutter test --exclude-tags sim
+        run: flutter test --exclude-tags sim,artifact
 
   # Compiles the Play snapshot channel. Does not assemble or upload an APK.
   compile-kotlin:

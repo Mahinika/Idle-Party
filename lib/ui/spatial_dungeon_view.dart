@@ -688,7 +688,7 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
       ...BodyFamilyCatalog.allAssetPaths,
       ...OwnedGearAssets.dollOverlayPaths,
       if (LpcWarriorPaperdollFlags.enabled)
-        ...LpcWarriorCatalog.allAssetPaths(),
+        ...LpcWarriorCatalog.pathsForParty(widget.director.state.heroes),
     ];
     final bodyImages = await _loadInSlices(
       gen,

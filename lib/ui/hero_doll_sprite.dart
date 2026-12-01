@@ -7,8 +7,10 @@ import '../assets/custom_assets.dart';
 import '../models/hero.dart';
 import '../visual/body_family.dart';
 import '../visual/rig/hero_rig_library.dart';
+import '../visual/lpc/lpc_warrior_catalog.dart';
 import '../visual/lpc/lpc_warrior_flags.dart';
 import '../visual/lpc/lpc_warrior_painter.dart';
+import '../visual/lpc/lpc_warrior_tier.dart';
 import '../visual/rig/hero_rig_painter.dart';
 import '../visual/owned_gear_assets.dart';
 import '../visual/character_visual_pose.dart';
@@ -194,9 +196,8 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
           if (layer.ownedAsset != null) layer.ownedAsset!,
         if (LpcWarriorPaperdollFlags.enabled &&
             BodyFamilyCatalog.familyFor(widget.hero) == BodyFamily.warrior)
-          ...LpcWarriorPainter.pathsForHero(
-            widget.hero,
-            const HeroAnimPose(kind: HeroAnimKind.idle, frame: 0),
+          ...LpcWarriorCatalog.pathsForTier(
+            LpcWarriorGearTierResolver.forHero(widget.hero),
           ),
       };
       for (final path in paths) {
