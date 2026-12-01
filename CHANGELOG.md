@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Visual (debug): LPC-layout warrior paperdoll milestone 1 — one base body plus swappable gear layers per animation frame under `assets/custom/char/warrior/lpc/`, palette-matched to owned warrior art, `assets/credits/lpc_credits.csv`, and `LPC_ATTRIBUTION.md`. Debug-only flag (release always off; MORE → SETTINGS toggle or `--dart-define=LPC_WARRIOR_PAPERDOLL=true`; no Remote Config). Falls back to the cutout rig when off or a sheet is missing. No save, economy, or balance changes.
+
 - Town: the smith's legs are redrawn from scratch as a 6-frame walk (contact, down, passing with the knee lifted and the foot off the ground, then the same for the other leg). The trousers and boots change silhouette every frame, the far leg is drawn darker, the legs swap front and back, and the arms swing opposite the legs. His head, torso, palette and standing pose are unchanged. `folk.png` is now 7 cells wide (only the smith uses cells 5-6). He steps every 100 ms with no code bob (the art dips 1 source px on the down frames) and paces at about 18 logical px/s so his planted foot does not skate. The innkeeper and gardener are unchanged. The three town walk goldens are regenerated.
 
 - Town: the smith walker gets a real walk cycle (near leg forward, passing, far leg forward, passing; the near leg is drawn light and the far leg darker, and the hammer arm and free hand swing opposite the legs) and no longer hops: his 2 px passing-frame lift is dropped (the art carries a 1 source px rise). He now paces the CRAFT end of the street at about 32 logical px/s so his feet match his stride instead of skating across the whole street at 135 px/s. The innkeeper and gardener are unchanged. The three town walk goldens are regenerated.

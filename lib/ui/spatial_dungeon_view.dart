@@ -41,6 +41,9 @@ import '../visual/owned_gear_assets.dart';
 import '../visual/rig/hero_rig_library.dart';
 import '../visual/rig/hero_rig_painter.dart';
 import '../visual/hero_anim_state.dart';
+import '../visual/lpc/lpc_warrior_catalog.dart';
+import '../visual/lpc/lpc_warrior_flags.dart';
+import '../visual/lpc/lpc_warrior_painter.dart';
 import '../assets/custom_assets.dart';
 import '../assets/kenney_assets.dart';
 import 'decoded_image_cache.dart';
@@ -684,6 +687,8 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
     final bodyPaths = [
       ...BodyFamilyCatalog.allAssetPaths,
       ...OwnedGearAssets.dollOverlayPaths,
+      if (LpcWarriorPaperdollFlags.enabled)
+        ...LpcWarriorCatalog.allAssetPaths(),
     ];
     final bodyImages = await _loadInSlices(
       gen,

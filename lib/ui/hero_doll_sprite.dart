@@ -7,6 +7,8 @@ import '../assets/custom_assets.dart';
 import '../models/hero.dart';
 import '../visual/body_family.dart';
 import '../visual/rig/hero_rig_library.dart';
+import '../visual/lpc/lpc_warrior_flags.dart';
+import '../visual/lpc/lpc_warrior_painter.dart';
 import '../visual/rig/hero_rig_painter.dart';
 import '../visual/owned_gear_assets.dart';
 import '../visual/character_visual_pose.dart';
@@ -190,6 +192,12 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
         if (pose.bodyTintAsset != null) pose.bodyTintAsset!,
         for (final layer in pose.layers)
           if (layer.ownedAsset != null) layer.ownedAsset!,
+        if (LpcWarriorPaperdollFlags.enabled &&
+            BodyFamilyCatalog.familyFor(widget.hero) == BodyFamily.warrior)
+          ...LpcWarriorPainter.pathsForHero(
+            widget.hero,
+            const HeroAnimPose(kind: HeroAnimKind.idle, frame: 0),
+          ),
       };
       for (final path in paths) {
         try {
@@ -356,10 +364,24 @@ class _OwnedDollPainter extends CustomPainter {
     final images = Map<String, ui.Image>.of(overlays);
     final idle = pose.bodyIdleAsset;
     if (idle != null) images[idle] = body;
+    final center = Offset(size.width / 2, size.height / 2);
+    final span = size.shortestSide;
+    if (LpcWarriorPaperdollFlags.enabled &&
+        BodyFamilyCatalog.familyFor(hero) == BodyFamily.warrior &&
+        LpcWarriorPainter.paint(
+          canvas,
+          center,
+          span,
+          pose: pose,
+          images: images,
+          hero: hero,
+        )) {
+      return;
+    }
     HeroRigPainter.paintOwned(
       canvas,
-      Offset(size.width / 2, size.height / 2),
-      size.shortestSide,
+      center,
+      span,
       body: body,
       images: images,
       pose: pose,

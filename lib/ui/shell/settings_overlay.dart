@@ -11,6 +11,7 @@ import '../../core/community_links.dart';
 import '../../core/meta_systems.dart';
 import '../../core/game_audio.dart';
 import '../../core/game_director.dart';
+import '../../visual/lpc/lpc_warrior_flags.dart';
 import '../../core/game_logic.dart';
 import '../../core/local_reminders.dart';
 import '../../core/game_state.dart';
@@ -588,6 +589,12 @@ class _SettingsOverlayState extends State<SettingsOverlay>
           capture,
         ],
         if (kDebugMode) ...[
+          const SizedBox(height: 8),
+          _SettingsToggle(
+            label: 'DEV: LPC WARRIOR PAPERDOLL',
+            value: LpcWarriorPaperdollFlags.enabled,
+            onChanged: director.debugSetLpcWarriorPaperdoll,
+          ),
           const SizedBox(height: 8),
           GameButton(
             label: 'DEV: FAKE PLAY UPDATE',
