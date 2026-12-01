@@ -29,6 +29,8 @@ AUTHORED_DIR = TOOL_DIR / "art_src" / "town"
 if str(TOOL_DIR) not in sys.path:
     sys.path.insert(0, str(TOOL_DIR))
 import town_life_art as life_art  # noqa: E402
+import town_street_art as street_art  # noqa: E402
+import town_decor_art as decor_art  # noqa: E402
 
 INK = (32, 22, 18, 255)
 
@@ -1196,7 +1198,7 @@ def generate_ground() -> Image.Image:
 
 
 def generate_path() -> Image.Image:
-    return life_art.path()
+    return street_art.cozy_path()
 
 
 def generate_folk() -> Image.Image:
@@ -1285,18 +1287,16 @@ def generate_backdrop() -> Image.Image:
 
 def generate_sheet() -> Image.Image:
     sheet = Image.new("RGBA", (680, 640), (186, 206, 196, 255))
-    kinds = (
-        ("FORGE", generate_forge),
-        ("MARKET", generate_market),
-        ("INN", generate_inn),
-        ("GUILD", generate_guild),
-    )
-    for col, (_name, fn) in enumerate(kinds):
+    for col, kind in enumerate(("forge", "market", "inn", "guild")):
         for tier in range(3):
-            sprite = fn(tier)
+            name = f"{kind}_t{tier}"
+            sprite = authored_inn_t2() if name == "inn_t2" else authored(name)
             sheet.paste(sprite, (12 + col * 166, 16 + tier * 188), sprite)
-    sheet.paste(generate_vault(False), (12, 560), generate_vault(False))
-    sheet.paste(generate_well(), (110, 560), generate_well())
+    vault = authored("vault_shut")
+    well = authored("well")
+    # The bottom row is shorter than the vault, so they are pasted bottom-up.
+    sheet.paste(vault, (12, 640 - vault.height), vault)
+    sheet.paste(well, (110, 640 - well.height), well)
     return sheet
 
 
@@ -1310,7 +1310,7 @@ Owned Idle Party pixel art for the out-of-dungeon town.
 |-------|--------|
 | Author | Idle Party (this repository) |
 | Tool | `tool/generate_town_art.py` |
-| Method | Hand-placed pixel materials (stone courses, tile rows, cloth folds, chibi townsfolk). No foreign packs. Authored overrides (AI-assisted concept, downscaled to a locked 64-colour palette with the ink contour, then pixel-edited) come from `tool/art_src/town/`: the innkeeper folk row and `inn_t2.png`. |
+| Method | Hand-placed pixel materials (stone courses, tile rows, cloth folds, chibi townsfolk). No foreign packs. Authored overrides (AI-assisted concept with the game's own sprites as reference, downscaled to a per-sprite palette with the ink contour, then pixel-edited) come from `tool/art_src/town/`: the three folk walker rows, static townsfolk and big decor, every building facade tier (`forge/market/inn/guild_t0..t2`), the well, both vault states and `cozy_props.png`. |
 | External packs | None |
 | License | Same as the rest of `assets/custom/` — original game art |
 
@@ -1334,7 +1334,7 @@ python3 tool/generate_town_art.py
 | Ground | Dark saturated lawn, 128×128, seamless tufts. Cobble flower beds stay on path tiles only |
 | Roofs | Individual tiles. Guild slate, houses terracotta, market a folded awning |
 | Windows | Hot amber glass, wood mullions, light stays inside the frame |
-| People | Smith, innkeeper (authored row 1), and gardener. Idle + 4 walk frames |
+| People | Smith, innkeeper and gardener, all authored rows. Smith: stand + 6-frame walk; innkeeper and gardener: stand + 4 walk frames |
 | Scale | `FilterQuality.none`. Folk are authored for the 48×56 yard |
 
 ## Files
@@ -1343,29 +1343,45 @@ python3 tool/generate_town_art.py
 |------|-----|
 | backdrop.png | Dusk sky, moon, low sun, ridge, distant roof |
 | ground.png | Dusk lawn, 128×128, edges meet |
-| path.png / path_b.png | Cobble street, 360×36, flower beds at the ends |
-| approach.png | Cobble spur, 36×192, mortar meets at the wrap |
+| path.png / path_b.png | Cobble street with kerbs, 360×36, wraps in x (`tool/town_street_art.py`) |
+| approach.png | Cobble spur with kerbs, 36×192, wraps in y (`tool/town_street_art.py`) |
 | alert.png | Claim spark on guild and vault |
 | tree_round.png / tree_tall.png | Leaf clumps, blossoms, fruit |
 | shrub.png / wild.png / herbs.png | Edge plantings |
 | meadow.png / thicket.png / scuff.png | Unique lawn clumps, placed once |
-| worn.png | Small worn patch for a doorway |
+| worn.png | Doorstep cobbles that thin out into the lawn (`tool/town_street_art.py`) |
 | contact.png | Dark grass under a building |
-| folk.png | 3 people × 5 frames, 96×112 cells (row 1 from `tool/art_src/town/folk_innkeeper_row.png`) |
+| folk.png | 3 rows × 7 cells (smith 7, others 5), 96×112 cells (rows from `tool/art_src/town/folk_smith_row.png`, `folk_innkeeper_row.png`, `folk_gardener_row.png`) |
 | well.png | Stone well |
-| forge / market / inn / guild `_t0..t2` | Facades (`inn_t2` from `tool/art_src/town/inn_t2.png`) |
+| forge / market / inn / guild `_t0..t2` | Facades, all authored in `tool/art_src/town/` |
 | vault_shut.png / vault_open.png | Ironbound chest on a plinth |
+| cozy_props.png | Street lantern, crates, flower planter, bench (src rects in `TownCozyProps`) |
+| yard_props.png | Laundry line, 56×26, 1:1 (`tool/town_street_art.py`, `TownCozyProps.laundry`) |
+| decor.png | Beds, bushes, tufts, barrel, sacks, crate, fence, wheelbarrow, signpost, hay, cat, hens, bird; 1:1 (`tool/town_decor_art.py`, rects in `TownDecorCells`) |
+| decor_big.png | Woodpile, cart, pond, fountain, rose arch, vegetable bed, barrels, crates, sacks, apple tree, white bush, bunting fence; 1:1 (`tool/art_src/town/decor_big.png`, rects in `TownBigDecorCells`) |
+| townsfolk.png | Static townsfolk (blacksmith, vendor, guard, hen keeper, two children, washerwoman, seated bard) and animals (dog, hens, rooster, ducks, cat, bird) at 4 px per logical px (`tool/art_src/town/townsfolk.png`, rects in `TownFolkCells`) |
 """
 
 
 def with_authored_folk(sheet: Image.Image) -> Image.Image:
-    """Row 1 (the near walker) is the authored innkeeper: right-facing idle + 4 walk frames."""
-    row = Image.open(AUTHORED_DIR / "folk_innkeeper_row.png").convert("RGBA")
-    if row.size != (FOLK_CELL_W * 5, FOLK_CELL_H):
-        raise SystemExit(f"folk_innkeeper_row.png must be {FOLK_CELL_W * 5}x{FOLK_CELL_H}")
-    out = sheet.convert("RGBA").copy()
-    out.paste(Image.new("RGBA", row.size), (0, FOLK_CELL_H))
-    out.paste(row, (0, FOLK_CELL_H))
+    """Every walker row is authored at the innkeeper's density, right-facing.
+
+    Row 0 smith: stand + a 6-frame walk (contact, down, passing per side), so
+    the sheet is 7 cells wide. Row 1 innkeeper and row 2 gardener: stand + 4
+    walk frames (`tool/art_src/town/folk_*_row.png`); their extra cells stay
+    empty.
+    """
+    rows = (
+        ("folk_smith_row", 7),
+        ("folk_innkeeper_row", 5),
+        ("folk_gardener_row", 5),
+    )
+    out = Image.new("RGBA", (FOLK_CELL_W * 7, sheet.height), (0, 0, 0, 0))
+    for index, (name, cells) in enumerate(rows):
+        row = Image.open(AUTHORED_DIR / f"{name}.png").convert("RGBA")
+        if row.size != (FOLK_CELL_W * cells, FOLK_CELL_H):
+            raise SystemExit(f"{name}.png must be {FOLK_CELL_W * cells}x{FOLK_CELL_H}")
+        out.paste(row, (0, index * FOLK_CELL_H))
     return out
 
 
@@ -1374,6 +1390,33 @@ def authored_inn_t2() -> Image.Image:
     img = Image.open(AUTHORED_DIR / "inn_t2.png").convert("RGBA")
     if img.size != (120, 160):
         raise SystemExit("art_src/town/inn_t2.png must be 120x160")
+    return img
+
+
+# Authored facades (AI-assisted concept, downscaled to a per-sprite palette
+# with the ink contour, then pixel-edited). Same canvas and ground line as
+# the procedural tiers, so TownSceneLayout is unchanged.
+AUTHORED_SIZES = {
+    "forge": (120, 156),
+    "market": (120, 140),
+    "inn": (120, 160),
+    "guild": (156, 176),
+    "well": (56, 68),
+    "vault_shut": (88, 104),
+    "vault_open": (88, 104),
+    "cozy_props": (68, 36),
+    # Static townsfolk and animals, 4 source px per logical px (innkeeper density).
+    "townsfolk": (581, 103),
+    # Bigger yard decor, 1:1 like decor.png.
+    "decor_big": (420, 38),
+}
+
+
+def authored(name: str) -> Image.Image:
+    key = name.rsplit("_t", 1)[0] if name[-3:-1] == "_t" else name
+    img = Image.open(AUTHORED_DIR / f"{name}.png").convert("RGBA")
+    if img.size != AUTHORED_SIZES[key]:
+        raise SystemExit(f"art_src/town/{name}.png must be {AUTHORED_SIZES[key]}")
     return img
 
 
@@ -1387,14 +1430,14 @@ def main() -> int:
         ("backdrop.png", generate_backdrop()),
         ("ground.png", generate_ground()),
         ("path.png", generate_path()),
-        ("path_b.png", life_art.path_alt()),
-        ("approach.png", life_art.approach()),
+        ("path_b.png", street_art.cozy_path_alt()),
+        ("approach.png", street_art.cozy_approach()),
         ("tree_round.png", generate_tree_round()),
         ("tree_tall.png", generate_tree_tall()),
         ("shrub.png", life_art.shrub()),
         ("wild.png", life_art.wild()),
         ("herbs.png", life_art.herbs()),
-        ("worn.png", life_art.worn()),
+        ("worn.png", street_art.doorstep()),
         ("meadow.png", life_art.meadow()),
         ("thicket.png", life_art.thicket()),
         ("scuff.png", life_art.scuff()),
@@ -1403,20 +1446,24 @@ def main() -> int:
         ("pennants.png", life_art.pennants()),
         ("lanterns.png", life_art.lanterns()),
         ("folk.png", with_authored_folk(generate_folk())),
-        ("yard_props.png", life_art.yard_props()),
+        ("yard_props.png", street_art.clothesline()),
         ("alert.png", life_art.alert()),
-        ("well.png", generate_well()),
-        ("vault_shut.png", generate_vault(False)),
-        ("vault_open.png", generate_vault(True)),
+        ("cozy_props.png", authored("cozy_props")),
+        ("decor.png", decor_art.decor_sheet()[0]),
+        ("decor_big.png", authored("decor_big")),
+        ("townsfolk.png", authored("townsfolk")),
+        ("well.png", authored("well")),
+        ("vault_shut.png", authored("vault_shut")),
+        ("vault_open.png", authored("vault_open")),
         ("buildings_sheet.png", generate_sheet()),
     ]
     for t in range(3):
         assets.extend(
             [
-                (f"forge_t{t}.png", generate_forge(t)),
-                (f"market_t{t}.png", generate_market(t)),
-                (f"inn_t{t}.png", authored_inn_t2() if t == 2 else generate_inn(t)),
-                (f"guild_t{t}.png", generate_guild(t)),
+                (f"forge_t{t}.png", authored(f"forge_t{t}")),
+                (f"market_t{t}.png", authored(f"market_t{t}")),
+                (f"inn_t{t}.png", authored_inn_t2() if t == 2 else authored(f"inn_t{t}")),
+                (f"guild_t{t}.png", authored(f"guild_t{t}")),
             ]
         )
 
