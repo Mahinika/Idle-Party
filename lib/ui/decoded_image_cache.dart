@@ -30,6 +30,13 @@ abstract final class DecodedImageCache {
 
   static bool anyDisposed(Iterable<ui.Image?> images) => images.any(isDisposed);
 
+  /// Already-decoded image, if present. Does not start a load.
+  static ui.Image? peek(String asset, {int? targetWidth, int? targetHeight}) {
+    final image = _images['$asset@${targetWidth ?? 0}x${targetHeight ?? 0}'];
+    if (image == null || isDisposed(image)) return null;
+    return image;
+  }
+
   static Future<ui.Image> load(
     String asset, {
     int? targetWidth,

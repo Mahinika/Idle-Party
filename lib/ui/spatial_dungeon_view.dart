@@ -39,6 +39,8 @@ import '../visual/owned_gear_assets.dart';
 import '../visual/rig/hero_rig_library.dart';
 import '../visual/rig/hero_rig_painter.dart';
 import '../visual/hero_anim_state.dart';
+import '../visual/warrior_baked_look.dart';
+import '../visual/warrior_baked_painter.dart';
 import '../assets/custom_assets.dart';
 import '../assets/kenney_assets.dart';
 import 'decoded_image_cache.dart';
@@ -678,6 +680,29 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
           MapEntry(spec, shared[i++]),
       ]);
 
+    // Baked warrior cells first so the warrior class can paint before
+    // the overlay catalog finishes. Partial loads are kept.
+    final bakedPaths = WarriorBakedLook.allAssetPaths;
+    final bakedImages = await _loadInSlices(
+      gen,
+      bakedPaths
+          .map(
+            (path) =>
+                () => loadSoft(path, targetWidth: WarriorBakedLook.cellW),
+          )
+          .toList(),
+    );
+    if (!mounted || gen != _loadGen) return;
+    final bakedEntries = <MapEntry<String, ui.Image>>[
+      for (var i = 0; i < bakedImages.length && i < bakedPaths.length; i++)
+        if (bakedImages[i] != null) MapEntry(bakedPaths[i], bakedImages[i]!),
+    ];
+    if (bakedEntries.isNotEmpty) {
+      setState(() {
+        _bodyByPath.addEntries(bakedEntries);
+      });
+    }
+
     // Doll overlays only — BAG `*_icon` crops are never painted in a dungeon.
     final bodyPaths = [
       ...BodyFamilyCatalog.allAssetPaths,
@@ -699,10 +724,11 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
     ];
     await HeroRigLibrary.loadEnabled();
     if (!mounted || gen != _loadGen) return;
-    if (bodyEntries.isNotEmpty) {
+    if (bodyEntries.isNotEmpty || bakedEntries.isNotEmpty) {
       setState(() {
         _bodyByPath
           ..clear()
+          ..addEntries(bakedEntries)
           ..addEntries(bodyEntries);
       });
     } else if (mounted) {

@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Warrior hookup: the three baked innkeeper-style looks (none / low / high, 11 poses each, 96×168) now draw on the warrior class only in town, GEAR/HUD, and fights. Equipped visible gear picks the look from existing rarity and itemLevel (none: common / starter; low: uncommon–rare or itemLevel ≥ 15; high: epic–legendary or itemLevel ≥ 40). Other classes keep the paper doll. Visual only: no stat, economy, reward, balance, or save-format changes; enemy catalog untouched. Camera taus, typeScaleMax 1.45, 44/48 dp targets, and DODGE/BLOCK/PARRY combat behaviour are unchanged. Fight goldens that show the warrior were regenerated (look only).
+
 - Art proto: bake a new 11-frame warrior pose set (idle, walk1, walk2, windup, swing, block, dodge, parry, hit, death, victory) for none/low/high from approved innkeeper-style sheets. Cells are 96×168 with a shared foot baseline, innkeeper palette, and 1 px ink. Sources, the bake tool, sheets, and a manifest live under `tool/hero_art_src/warrior/`; 3× review images are in `out4/`. The earlier 96×112 body/frames/layers and anchors are unchanged. Live hookup is not in this change. No economy, save, or stat changes.
 
 - Art fix: rebake every warrior pose × tier as a complete sprite (pose-specific dress, not warped idle layers). The high helm visor is a closed great-helm eye slit. Per-pose review sheets are in `out3/`. Attack/block unequipped bodies are still a weak fill where the authored shield was stripped; walk is still not a true opposite-foot stride. Live hookup is not in this change. No economy, save, or stat changes.

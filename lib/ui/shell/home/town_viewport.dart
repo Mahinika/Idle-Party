@@ -972,6 +972,7 @@ class _PartyRow extends StatelessWidget {
       label: 'Party resting in town',
       child: Stack(
         alignment: Alignment.bottomCenter,
+        clipBehavior: Clip.none,
         children: [
           Image.asset(
             CustomAssets.townContact,

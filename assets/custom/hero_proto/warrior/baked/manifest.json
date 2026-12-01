@@ -1,0 +1,22 @@
+{
+  "cell": [
+    96,
+    168
+  ],
+  "baseline_y": 164,
+  "foot_pad": 4,
+  "target_standing_h": 100,
+  "frame_order": [
+    "idle",
+    "walk1",
+    "walk2",
+    "windup",
+    "swing",
+    "block",
+    "dodge",
+    "parry",
+    "hit",
+    "death",
+    "victory"
+  ]
+}

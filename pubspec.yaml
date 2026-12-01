@@ -106,6 +106,10 @@ flutter:
     - assets/custom/hero_proto/warrior/layers/high/
     - assets/custom/hero_proto/warrior/layers/pose/
     - assets/custom/hero_proto/warrior/layers/f_idle_high/
+    - assets/custom/hero_proto/warrior/baked/
+    - assets/custom/hero_proto/warrior/baked/none/
+    - assets/custom/hero_proto/warrior/baked/low/
+    - assets/custom/hero_proto/warrior/baked/high/
     - assets/custom/rig/
     - assets/custom/ui/
     - assets/custom/ui/chrome/

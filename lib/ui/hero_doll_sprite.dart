@@ -11,6 +11,8 @@ import '../visual/rig/hero_rig_painter.dart';
 import '../visual/owned_gear_assets.dart';
 import '../visual/character_visual_pose.dart';
 import '../visual/hero_anim_state.dart';
+import '../visual/warrior_baked_look.dart';
+import '../visual/warrior_baked_painter.dart';
 import 'decoded_image_cache.dart';
 import '../assets/kenney_assets.dart';
 import 'kenney_sprite.dart';
@@ -58,6 +60,7 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
   Map<String, ui.Image> _overlays = const {};
   String? _fallbackPath;
   String? _formPath;
+  bool _bakedWarrior = false;
   int _loadGen = 0;
   int _artEpoch = 0;
   bool _reloadQueued = false;
@@ -129,7 +132,8 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
       if (other.id != e.value.id ||
           other.visualSetId != e.value.visualSetId ||
           other.armorType != e.value.armorType ||
-          other.rarity != e.value.rarity) {
+          other.rarity != e.value.rarity ||
+          other.itemLevel != e.value.itemLevel) {
         return false;
       }
     }
@@ -147,6 +151,38 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
 
   Future<void> _reloadBody() async {
     final gen = ++_loadGen;
+    if (WarriorBakedLook.applies(widget.hero)) {
+      final look = WarriorBakedLook.resolve(widget.hero);
+      final pose = widget.walkFrame == 0
+          ? WarriorBakedPose.idle
+          : (widget.walkFrame.isOdd
+                ? WarriorBakedPose.walk1
+                : WarriorBakedPose.walk2);
+      final path = WarriorBakedLook.assetPath(look, pose);
+      ui.Image? baked;
+      try {
+        baked = await DecodedImageCache.load(
+          path,
+          targetWidth: WarriorBakedLook.cellW,
+        );
+      } catch (e, st) {
+        if (kDebugMode) {
+          debugPrint('HeroDollSprite baked warrior load failed: $e\n$st');
+        }
+      }
+      if (!mounted || gen != _loadGen) return;
+      setState(() {
+        _formPath = null;
+        _fallbackPath = null;
+        _body = baked;
+        _overlays = const {};
+        _bakedWarrior = baked != null;
+        _artEpoch = DecodedImageCache.epoch;
+      });
+      if (baked != null) return;
+      // Missing cell: fall through to the paper doll.
+    }
+
     final useForm =
         !widget.forcePaperDoll &&
         CustomAssets.hasUniqueHeroSprite(widget.hero.specId);
@@ -164,6 +200,7 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
         _body = form;
         _overlays = const {};
         _fallbackPath = null;
+        _bakedWarrior = false;
         _artEpoch = DecodedImageCache.epoch;
       });
       return;
@@ -217,12 +254,16 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
               }
             }
           } else {
-            if (kDebugMode) debugPrint('HeroDollSprite overlay load failed ($path): $e\n$st');
+            if (kDebugMode) {
+              debugPrint('HeroDollSprite overlay load failed ($path): $e\n$st');
+            }
           }
         }
       }
     } catch (e, st) {
-      if (kDebugMode) debugPrint('HeroDollSprite body/overlays load failed: $e\n$st');
+      if (kDebugMode) {
+        debugPrint('HeroDollSprite body/overlays load failed: $e\n$st');
+      }
     }
 
     if (!mounted || gen != _loadGen) return;
@@ -238,6 +279,7 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
       _formPath = null;
       _body = body;
       _overlays = overlays;
+      _bakedWarrior = false;
       _artEpoch = DecodedImageCache.epoch;
     });
   }
@@ -262,6 +304,11 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
       } else {
         child = KenneySprite(asset: formPath, size: widget.size);
       }
+    } else if (body != null && _bakedWarrior) {
+      child = CustomPaint(
+        size: Size.square(widget.size),
+        painter: _BakedWarriorDollPainter(image: body),
+      );
     } else if (body != null) {
       child = CustomPaint(
         size: Size.square(widget.size),
@@ -374,4 +421,24 @@ class _OwnedDollPainter extends CustomPainter {
       hero.id != oldDelegate.hero.id ||
       hero.equipped != oldDelegate.hero.equipped ||
       partyIndex != oldDelegate.partyIndex;
+}
+
+class _BakedWarriorDollPainter extends CustomPainter {
+  const _BakedWarriorDollPainter({required this.image});
+
+  final ui.Image image;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    WarriorBakedPainter.paint(
+      canvas,
+      Offset(size.width / 2, size.height / 2),
+      size.shortestSide,
+      image: image,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _BakedWarriorDollPainter oldDelegate) =>
+      !identical(image, oldDelegate.image);
 }

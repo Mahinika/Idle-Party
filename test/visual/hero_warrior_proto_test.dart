@@ -7,9 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Render-only checks for the innkeeper-style warrior prototype.
 ///
-/// These assets are not hooked into the live HeroRigPainter. The test
-/// confirms the authored 96×112 cells, the ink outline, the additive
-/// gear layers, sword/shield sides, and the per-frame anchor table.
+/// The 96×112 proto cells, layers, and anchors are still not hooked into
+/// the live HeroRigPainter. Live warriors use a separate 96×168 baked
+/// sheet set. This test keeps checking the 96×112 authored cells, the
+/// ink outline, the additive gear layers, sword/shield sides, and the
+/// per-frame anchor table.
 void main() {
   const cellW = 96;
   const cellH = 112;
@@ -146,10 +148,12 @@ void main() {
 
   test('shared body is the canonical idle undertunic', () async {
     // body/m_idle.png and frames/m_idle_none.png must be the same cell.
-    final a = (await rgba(await decode('body/m_idle.png'))).buffer.asUint8List();
-    final b = (await rgba(await decode('frames/m_idle_none.png')))
-        .buffer
-        .asUint8List();
+    final a = (await rgba(
+      await decode('body/m_idle.png'),
+    )).buffer.asUint8List();
+    final b = (await rgba(
+      await decode('frames/m_idle_none.png'),
+    )).buffer.asUint8List();
     expect(a, equals(b));
   });
 
@@ -203,8 +207,9 @@ void main() {
   test('shared body has no leftover enamel or plate field', () async {
     // The undertunic must not carry high-tier enamel (the blue kite field)
     // or a closed gold-brow helm. A few warm greys in the belt are fine.
-    final bytes = (await rgba(await decode('body/m_idle.png'))).buffer
-        .asUint8List();
+    final bytes = (await rgba(
+      await decode('body/m_idle.png'),
+    )).buffer.asUint8List();
     var enamel = 0;
     for (var i = 0; i < bytes.length; i += 4) {
       if (bytes[i + 3] < 128) {

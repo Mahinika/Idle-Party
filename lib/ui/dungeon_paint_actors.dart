@@ -429,7 +429,8 @@ extension _DungeonPaintActors on _TileRoomPainter {
         paintStanceBodyMark(canvas, c, tile, partyHero.specId);
         final moving = hero.vx.abs() > 0.05 || hero.vy.abs() > 0.05;
         final dead = !hero.isAlive;
-        final showHit = !dead &&
+        final showHit =
+            !dead &&
             _HitPose.hold(
               id: hero.id,
               simHit: hero.hitFlash > 0.02,
@@ -529,7 +530,33 @@ extension _DungeonPaintActors on _TileRoomPainter {
             hero.vx.abs() + hero.vy.abs() > 2.2) {
           motion *= 0.45;
         }
-        if (formImg != null) {
+        var drewBakedWarrior = false;
+        if (WarriorBakedLook.applies(partyHero)) {
+          final bakedPath = WarriorBakedLook.assetPath(
+            WarriorBakedLook.resolve(partyHero),
+            WarriorBakedLook.frameFor(anim),
+          );
+          final baked =
+              bodyByPath[bakedPath] ??
+              DecodedImageCache.peek(
+                bakedPath,
+                targetWidth: WarriorBakedLook.cellW,
+              );
+          if (baked != null) {
+            WarriorBakedPainter.paint(
+              canvas,
+              c + motion,
+              tile * scale,
+              image: baked,
+              flipX: flipX,
+              alpha: paintAlpha,
+            );
+            drewBakedWarrior = true;
+          }
+        }
+        if (drewBakedWarrior) {
+          // Warrior baked cell already painted. Paper-doll path skipped.
+        } else if (formImg != null) {
           // Persistent form bodies — no gear overlays (silhouette is the kit).
           // Same step bob as the paper doll so a walk is not a frozen PNG.
           drawSprite(
