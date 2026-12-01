@@ -562,20 +562,21 @@ extension _DungeonPaintActors on _TileRoomPainter {
                 alpha: paintAlpha,
               );
             }
-            drew = drew ||
-                HeroRigPainter.paintOwned(
-                  canvas,
-                  c,
-                  tile * scale,
-                  body: bodyImg,
-                  images: bodyByPath,
-                  pose: ownedPose,
-                  alpha: paintAlpha,
-                  heroId: hero.id,
-                  spreadFrames: true,
-                  frameToken: visualFrame,
-                  allowStillDoll: false,
-                );
+            if (!drew) {
+              drew = HeroRigPainter.paintOwned(
+                canvas,
+                c,
+                tile * scale,
+                body: bodyImg,
+                images: bodyByPath,
+                pose: ownedPose,
+                alpha: paintAlpha,
+                heroId: hero.id,
+                spreadFrames: true,
+                frameToken: visualFrame,
+                allowStillDoll: false,
+              );
+            }
             if (!drew) {
               final standIn =
                   heroesBySpec[partyHero.specId] ??

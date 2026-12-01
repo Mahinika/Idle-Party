@@ -196,7 +196,7 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
           if (layer.ownedAsset != null) layer.ownedAsset!,
         if (LpcWarriorPaperdollFlags.enabled &&
             BodyFamilyCatalog.familyFor(widget.hero) == BodyFamily.warrior)
-          ...LpcWarriorCatalog.pathsForTier(
+          ...LpcWarriorCatalog.pathsForIdleTier(
             LpcWarriorGearTierResolver.forHero(widget.hero),
           ),
       };

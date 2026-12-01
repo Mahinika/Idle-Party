@@ -33,6 +33,14 @@ abstract final class LpcWarriorCatalog {
     return '$framesDir/${folder}_${stem}_$clamped.png';
   }
 
+  /// Doll / roster idle preview — avoid loading every animation stem.
+  static List<String> pathsForIdleTier(LpcWarriorGearTier tier) {
+    return [
+      for (var i = 0; i < frameCount('idle'); i++)
+        framePath(tier: tier, stem: 'idle', frameIndex: i),
+    ];
+  }
+
   static List<String> pathsForTier(LpcWarriorGearTier tier) {
     final folder = LpcWarriorGearTierResolver.folder(tier);
     final out = <String>[];

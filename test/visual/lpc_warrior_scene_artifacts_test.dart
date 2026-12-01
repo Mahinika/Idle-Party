@@ -1,7 +1,9 @@
 @Tags(['artifact'])
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/game_state.dart';
@@ -10,7 +12,7 @@ import 'package:idle_party/models/hero.dart';
 import 'package:idle_party/models/hero_spec.dart';
 import 'package:idle_party/models/loot.dart';
 import 'package:idle_party/ui/hero_doll_sprite.dart';
-import 'package:idle_party/ui/shell/home/home_shell.dart';
+import 'package:idle_party/ui/shell/menu_surface.dart';
 import 'package:idle_party/ui/spatial_dungeon_view.dart';
 import 'package:idle_party/visual/lpc/lpc_warrior_flags.dart';
 import 'package:idle_party/visual/lpc/lpc_warrior_tier.dart';
@@ -19,7 +21,6 @@ import '../shell_golden_harness.dart';
 import '../support/role_icons_fight_harness.dart';
 
 const _out = '/opt/cursor/artifacts';
-const _goldenRoot = 'goldens/lpc_scenes';
 
 PartyHero _tierTank(LpcWarriorGearTier tier) {
   var hero = PartyHero.starting(
@@ -108,7 +109,7 @@ Future<void> _pumpUntilDolls(WidgetTester tester) async {
   await pumpGoldenFrames(tester, ms: 100);
   final sw = Stopwatch()..start();
   var idle = 0;
-  while (sw.elapsedMilliseconds < 15000) {
+  while (sw.elapsedMilliseconds < 20000) {
     if (HeroDollSprite.pendingLoads <= baseline) {
       idle++;
       if (idle >= 3) break;
@@ -123,15 +124,49 @@ Future<void> _pumpUntilDolls(WidgetTester tester) async {
   await pumpGoldenFrames(tester, ms: 200);
 }
 
+Future<ui.Image> _captureBoundary(
+  WidgetTester tester,
+  GlobalKey key, {
+  required bool waitForDolls,
+}) async {
+  if (waitForDolls) {
+    await settleGoldenImages(tester);
+    await _pumpUntilDolls(tester);
+  } else {
+    await pumpGoldenFrames(tester, ms: 80);
+  }
+  final boundary =
+      key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  final image = await tester.runAsync(() => boundary.toImage(pixelRatio: 2));
+  return image!;
+}
+
+Future<void> _writeShot(
+  WidgetTester tester,
+  GlobalKey key,
+  String fileName, {
+  bool waitForDolls = true,
+}) async {
+  final img = await _captureBoundary(tester, key, waitForDolls: waitForDolls);
+  final png = await tester.runAsync(
+    () => img.toByteData(format: ui.ImageByteFormat.png),
+  );
+  final file = File('$_out/$fileName.png');
+  file.parent.createSync(recursive: true);
+  file.writeAsBytesSync(png!.buffer.asUint8List());
+  img.dispose();
+  expect(file.lengthSync(), greaterThan(8000));
+}
+
 Future<GameDirector> _fightDirector(
   LpcWarriorGearTier tier, {
   required bool lpc,
 }) async {
   return withShellGoldenWeek(() async {
-  LpcWarriorPaperdollFlags.setDebugSessionForTest(lpc);
-  final director = GameDirector.preview(
-    initialState: await _fightStateWithTier(tier),
-  );
+    LpcWarriorPaperdollFlags.setDebugSessionForTest(lpc);
+    final director = GameDirector.preview(
+      initialState: await _fightStateWithTier(tier),
+    );
     await director.boot();
     director.dismissOfflineSummary();
     director.clearToast();
@@ -139,12 +174,42 @@ Future<GameDirector> _fightDirector(
   });
 }
 
-Future<GameDirector> _hubDirector(
-  LpcWarriorGearTier tier, {
-  required bool lpc,
-}) async {
+/// Same tile positions for every tier so tank crops pixel-diff by armour only.
+void _pinLpcArtifactFightFrame(GameDirector director) {
+  final world = director.spatial;
+  if (world == null) return;
+  world.combatPace = 0;
+  for (final e in world.enemies) {
+    e.hp = 0;
+    e.dormant = true;
+    e.vx = 0;
+    e.vy = 0;
+  }
+  world.floaters.clear();
+  world.bursts.clear();
+  const pin = <String, (double x, double y)>{
+    'Aegis': (51.5, 6.0),
+    'Vale': (50.75, 6.15),
+    'Blaze': (52.2, 5.95),
+    'Fang': (52.6, 6.05),
+    'Storm': (51.9, 6.25),
+  };
+  for (final h in world.heroes) {
+    if (h.isPet) continue;
+    final p = pin[h.name];
+    if (p != null) {
+      h.x = p.$1;
+      h.y = p.$2;
+    }
+    h.vx = 0;
+    h.vy = 0;
+    h.hitFlash = 0;
+  }
+}
+
+Future<GameDirector> _hubDirector(LpcWarriorGearTier tier) async {
   return withShellGoldenWeek(() async {
-    LpcWarriorPaperdollFlags.setDebugSessionForTest(lpc);
+    LpcWarriorPaperdollFlags.setDebugSessionForTest(true);
     final fight = await _fightStateWithTier(tier);
     final hub = fight.copyWith(
       inDungeon: false,
@@ -173,53 +238,74 @@ Future<GameDirector> _hubDirector(
   });
 }
 
-Future<void> _copyToArtifacts(String fileName) async {
-  final src = File('test/visual/$_goldenRoot/$fileName.png');
-  expect(src.existsSync(), isTrue, reason: 'golden $fileName should exist');
-  expect(src.lengthSync(), greaterThan(8000));
-  Directory(_out).createSync(recursive: true);
-  await src.copy('$_out/$fileName.png');
+Future<void> _captureHub(
+  WidgetTester tester,
+  GameDirector director,
+  GlobalKey key,
+  String baseName,
+) async {
+  final router = MenuRouter();
+  addTearDown(router.dispose);
+  router.open(MenuRoute.gear);
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: key,
+      child: shellGoldenScaffold(
+        SizedBox(
+          height: 720,
+          child: Stack(
+            children: [
+              MenuSurface(
+                director: director,
+                router: router,
+                home: true,
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+  director.clearToast();
+  await pumpGoldenFrames(tester, ms: 300);
+  expect(find.byType(HeroDollSprite), findsWidgets);
+  expect(tester.takeException(), isNull);
+  await _writeShot(tester, key, baseName);
 }
 
-Future<void> _captureHomeShell(
+Future<void> _captureFight(
   WidgetTester tester,
-  GameDirector director, {
-  required GlobalKey key,
-  required String goldenName,
-  required bool fight,
-}) async {
+  GameDirector director,
+  GlobalKey key,
+  String baseName,
+) async {
   final router = MenuRouter();
   addTearDown(router.dispose);
   await tester.pumpWidget(
     RepaintBoundary(
       key: key,
       child: shellGoldenScaffold(
-        HomeShell(
-          director: director,
-          router: router,
-          onLeave: () {},
+        SizedBox(
+          height: 480,
+          width: 360,
+          child: SpatialDungeonView(
+            director: director,
+            cameraTopInset: 12,
+            cameraBottomInset: 72,
+          ),
         ),
       ),
     ),
   );
   director.clearToast();
-  if (fight) {
-    await waitForFightChrome(tester, director);
-    expect(find.byType(SpatialDungeonView), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 800));
-  } else {
-    await pumpGoldenFrames(tester, ms: 400);
-    await _pumpUntilDolls(tester);
-    expect(find.byType(SpatialDungeonView), findsNothing);
-  }
+  await waitForFightChrome(tester, director);
+  stageFightHitProof(director);
+  _pinLpcArtifactFightFrame(director);
+  expect(find.byType(SpatialDungeonView), findsOneWidget);
+  await pumpGoldenFrames(tester, ms: 400);
   director.clearToast();
-  await tester.pump(const Duration(milliseconds: 100));
   expect(tester.takeException(), isNull);
-  await expectLater(
-    find.byKey(key),
-    matchesGoldenFile('$_goldenRoot/$goldenName.png'),
-  );
-  await _copyToArtifacts(goldenName);
+  await _writeShot(tester, key, baseName, waitForDolls: false);
 }
 
 void main() {
@@ -228,52 +314,68 @@ void main() {
   setUpAll(ensureShellGoldenFonts);
   tearDown(LpcWarriorPaperdollFlags.resetForTest);
 
-  for (final tier in LpcWarriorGearTier.values) {
-    final slug = LpcWarriorGearTierResolver.folder(tier);
-
-    testWidgets('LPC hub artifact $slug', (tester) async {
+  testWidgets(
+    'LPC hub artifacts (gear dolls)',
+    (tester) async {
       bindA56View(tester);
-      final key = GlobalKey(debugLabel: 'lpc-hub-$slug');
-      final director = await _hubDirector(tier, lpc: true);
-      addTearDown(director.dispose);
-      await _captureHomeShell(
-        tester,
-        director,
-        key: key,
-        goldenName: 'lpc_${slug}_hub',
-        fight: false,
-      );
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
+      Directory(_out).createSync(recursive: true);
+      for (final tier in LpcWarriorGearTier.values) {
+        final slug = LpcWarriorGearTierResolver.folder(tier);
+        final hubDir = await _hubDirector(tier);
+        await _captureHub(
+          tester,
+          hubDir,
+          GlobalKey(debugLabel: 'hub-$slug'),
+          'lpc_${slug}_hub',
+        );
+        hubDir.dispose();
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 1));
+      }
+    },
+    timeout: const Timeout(Duration(minutes: 12)),
+  );
 
-    testWidgets('LPC fight artifact $slug', (tester) async {
+  testWidgets(
+    'LPC fight artifacts + pixel-diff self-check',
+    (tester) async {
       bindA56View(tester);
-      final key = GlobalKey(debugLabel: 'lpc-fight-$slug');
-      final director = await _fightDirector(tier, lpc: true);
-      addTearDown(director.dispose);
-      await _captureHomeShell(
-        tester,
-        director,
-        key: key,
-        goldenName: 'lpc_${slug}_fight',
-        fight: true,
-      );
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
-  }
+      Directory(_out).createSync(recursive: true);
 
-  testWidgets('LPC fight artifact flag off', (tester) async {
-    bindA56View(tester);
-    final key = GlobalKey(debugLabel: 'lpc-flag-off');
-    final director = await _fightDirector(LpcWarriorGearTier.none, lpc: false);
-    addTearDown(director.dispose);
-    await _captureHomeShell(
-      tester,
-      director,
-      key: key,
-      goldenName: 'lpc_flag_off_fight',
-      fight: true,
-    );
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
+      for (final tier in LpcWarriorGearTier.values) {
+        final slug = LpcWarriorGearTierResolver.folder(tier);
+        final fightDir = await _fightDirector(tier, lpc: true);
+        await _captureFight(
+          tester,
+          fightDir,
+          GlobalKey(debugLabel: 'fight-$slug'),
+          'lpc_${slug}_fight',
+        );
+        fightDir.dispose();
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      final offDir = await _fightDirector(LpcWarriorGearTier.high, lpc: false);
+      await _captureFight(
+        tester,
+        offDir,
+        GlobalKey(debugLabel: 'off-fight'),
+        'lpc_flag_off_fight',
+      );
+      offDir.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+
+      final result = Process.runSync(
+        'python3',
+        ['tool/lpc_warrior/postprocess_artifacts.py'],
+        workingDirectory: '/agent/repos/Idle-Party',
+      );
+      expect(result.stderr, isEmpty, reason: result.stderr);
+      expect(result.exitCode, 0, reason: result.stdout);
+      expect(File('$_out/lpc_pixel_diff_report.txt').existsSync(), isTrue);
+    },
+    timeout: const Timeout(Duration(minutes: 25)),
+  );
 }

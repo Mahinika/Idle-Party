@@ -115,6 +115,46 @@ void main() {
     expect(on, off);
   });
 
+  test('LPC tier frames paint with visible pixel difference', () async {
+    LpcWarriorPaperdollFlags.setDebugSessionForTest(true);
+    final images = await _allLpcImages();
+    final none = _renderWarrior(
+      hero: _warrior(),
+      anim: const HeroAnimPose(kind: HeroAnimKind.idle, frame: 0),
+      images: images,
+    );
+    final high = _renderWarrior(
+      hero: _warrior(
+        equipped: {
+          EquipmentSlot.chest: const EquipmentItem(
+            id: 'h',
+            name: 'Plate',
+            slot: EquipmentSlot.chest,
+            rarity: LootRarity.epic,
+            armorType: ArmorType.plate,
+            itemLevel: 60,
+          ),
+        },
+      ),
+      anim: const HeroAnimPose(kind: HeroAnimKind.idle, frame: 0),
+      images: images,
+    );
+    final a = await none.toByteData(format: ui.ImageByteFormat.rawRgba);
+    final b = await high.toByteData(format: ui.ImageByteFormat.rawRgba);
+    var diff = 0;
+    for (var i = 0; i < a!.lengthInBytes; i += 4) {
+      if (a.getUint8(i) != b!.getUint8(i) ||
+          a.getUint8(i + 1) != b.getUint8(i + 1) ||
+          a.getUint8(i + 2) != b.getUint8(i + 2) ||
+          a.getUint8(i + 3) != b.getUint8(i + 3)) {
+        diff++;
+      }
+    }
+    expect(diff, greaterThan(500));
+    none.dispose();
+    high.dispose();
+  });
+
   test('LPC painter falls back when frame is missing', () {
     final hero = _warrior();
     final pose = CharacterVisualPose.resolve(
