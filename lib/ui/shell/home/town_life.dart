@@ -66,6 +66,12 @@ int _walkColumn(double t) {
 
 int _hop(int column) => column.isEven ? 2 : 0;
 
+/// Smith walk span along the yard (fractions of the lane travel). About a
+/// quarter of the lane per half loop keeps him near 32 logical px/s at A56,
+/// two of his steps per 4-frame cycle.
+const _smithFrom = 0.04;
+const _smithSpan = 0.24;
+
 List<TownFolkFrame> townFolkFrames(double t, {required bool moving}) {
   if (!moving) {
     return const [
@@ -79,12 +85,15 @@ List<TownFolkFrame> townFolkFrames(double t, {required bool moving}) {
   final follow = _walkColumn(t + 0.18);
   final idleBob = ((t * loopMs) ~/ 420) % 2 == 0 ? 0 : 2;
   return [
+    // The smith paces the CRAFT end of the street at a walking pace that
+    // matches his stride, so his feet do not skate; his passing frames carry
+    // their own 1 px rise in the art, so he gets no extra hop.
     TownFolkFrame(
       person: 0,
-      u: _ping(t),
+      u: _smithFrom + _smithSpan * _ping(t),
       column: lead,
       flip: (t - t.floorToDouble()) >= 0.5,
-      bob: _hop(lead),
+      bob: 0,
       lift: 0.82,
     ),
     TownFolkFrame(
