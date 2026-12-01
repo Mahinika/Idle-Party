@@ -98,7 +98,7 @@ extension _DungeonPaintLootLinger on _TileRoomPainter {
       );
       canvas.drawRRect(
         RRect.fromRectAndRadius(plate, const Radius.circular(3)),
-        Paint()..color = const Color(0xE6100C08),
+        Paint()..color = GameTheme.lootNamePlate,
       );
       _label.paint(
         canvas,

@@ -28,6 +28,9 @@ abstract final class GameTheme {
   static const Color rarityRare = Color(0xFF5090E0);
   static const Color rarityLegendary = Color(0xFFFF8C40);
 
+  /// Dark plate behind an epic or legendary name on the ground.
+  static const Color lootNamePlate = Color(0xE6100C08);
+
   /// Bag equip-chip fills (upgrade / blocked / neutral).
   static const Color equipChipBlocked = Color(0xFF2A241C);
   static const Color equipChipUpgrade = Color(0xFF2A3A1C);
