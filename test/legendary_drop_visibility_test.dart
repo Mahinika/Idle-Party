@@ -12,6 +12,7 @@ import 'package:idle_party/core/game_state.dart';
 import 'package:idle_party/models/enemy.dart';
 import 'package:idle_party/models/loot.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
+import 'package:idle_party/ui/dungeon_bar_layout.dart';
 import 'package:idle_party/ui/dungeon_camera.dart';
 import 'package:idle_party/ui/game_theme.dart';
 import 'package:idle_party/ui/spatial_dungeon_view.dart';
@@ -43,17 +44,40 @@ void main() {
     SpatialCombat.colorblindMode = false;
   });
 
-  test('epic glow paints under the party and the icon paints under bars', () {
+  test('epic glow paints under the party and the name clears the HP bar', () {
     final src = File('lib/ui/dungeon_tile_painter.dart').readAsStringSync();
     final glow = src.indexOf('paintLingeringEpicGround(');
-    final icon = src.indexOf('paintLingeringEpicIcon(');
     final actors = src.indexOf('paintDungeonActors(');
+    final chip = src.indexOf('paintLingeringEpicChip(');
     final floaters = src.indexOf('paintDungeonFloaters(');
     expect(glow, greaterThan(0));
-    expect(icon, greaterThan(glow));
-    expect(actors, greaterThan(icon));
-    expect(floaters, greaterThan(actors));
+    expect(actors, greaterThan(glow));
+    expect(chip, greaterThan(actors));
+    expect(floaters, greaterThan(chip));
+    expect(src.contains('paintLingeringEpicIcon('), isFalse);
     expect(src.contains('paintLingeringEpicLoot('), isFalse);
+    const tile = 22.0;
+    const center = Offset(180, 400);
+    final barTop = DungeonBarLayout.top(
+      centerY: center.dy,
+      tile: tile,
+      scale: DungeonBarLayout.lootClearScale,
+    );
+    final bar = Rect.fromLTWH(
+      center.dx - tile * 0.4,
+      barTop,
+      tile * 0.8,
+      DungeonBarLayout.barHeight(tile),
+    );
+    final name = DungeonBarLayout.lootNameChipRect(
+      centerX: center.dx,
+      centerY: center.dy,
+      tile: tile,
+      width: tile * 2.4,
+      height: tile * 0.7,
+    );
+    expect(name.overlaps(bar), isFalse);
+    expect(name.bottom, lessThanOrEqualTo(bar.top));
   });
 
   test('camera taus and type scale stay put', () {
@@ -63,6 +87,7 @@ void main() {
     expect(AudioAssets.lootIdFor(LootRarity.legendary), 'loot_legendary');
     expect(AudioAssets.lootIdFor(LootRarity.epic), 'loot_epic');
     expect(combatLootLabelArgb(LootRarity.legendary), 0xFFFF8C40);
+    expect(combatLootLabelArgb(LootRarity.epic), 0xFFA335EE);
     SpatialCombat.colorblindMode = true;
     expect(combatLootLabelArgb(LootRarity.legendary), isNot(0xFFFF8C40));
     SpatialCombat.colorblindMode = false;
@@ -244,95 +269,36 @@ void main() {
     );
   });
 
-  testWidgets('portrait shot shows the legendary glow over the death burst', (
+  testWidgets('portrait shot shows a legendary glow around the party', (
     tester,
   ) async {
-    debugHoldFloorBake();
-    addTearDown(debugReleaseFloorBake);
-    await ensureShellGoldenFonts();
-    bindA56View(tester);
-    final director = await fightHitGoldenDirector();
-    var directorLive = true;
-    addTearDown(() {
-      if (directorLive) director.dispose();
-    });
-    final key = GlobalKey();
-    await tester.pumpWidget(
-      MediaQuery(
-        data: shellGoldenMedia,
-        child: MaterialApp(
-          home: RepaintBoundary(
-            key: key,
-            child: SizedBox(
-              width: 360,
-              height: 780,
-              child: SpatialDungeonView(
-                director: director,
-                cameraTopInset: 8,
-                cameraBottomInset: 72,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await waitForFightChrome(tester, director);
-    director.setUiPaused(true);
-    final world = director.spatial!;
-    final hero = world.heroes.firstWhere((actor) => actor.hp > 0);
-    final gear = GameLogic.createEquipment(
-      slot: EquipmentSlot.ring,
+    final shot = await _shootPartyDrop(
+      tester,
       rarity: LootRarity.legendary,
-      battleNumber: 40,
+      golden: 'goldens/legendary_drop_on_ground_a56.png',
+      artifact: 'legendary-drop-on-ground.png',
     );
-    hero.hp = max(1, hero.effectiveMaxHp ~/ 2);
-    world.bursts.clear();
-    world.floaters.add(
-      SpatialFloater(
-        x: hero.x,
-        y: hero.y - 1.05,
-        text: '248',
-        argb: 0xFFFFF6C8,
-        life: 2,
-        initialLife: 2,
-        priority: 3,
-        vy: 0,
-      ),
-    );
-    world.groundLoot
-      ..clear()
-      ..add(
-        GroundLoot(
-          x: hero.x + 0.95,
-          y: hero.y,
-          age: 0.4,
-          banked: true,
-          visualLinger: combatLootPictureSec,
-          drop: LootDrop(
-            name: gear.name,
-            amount: 1,
-            rarity: gear.rarity,
-            equipment: gear,
-          ),
-        ),
-      );
-    director.bumpCombatPaintFrame();
-    await tester.pump();
-    const golden = 'goldens/legendary_drop_on_ground_a56.png';
-    await expectLater(find.byKey(key), matchesGoldenFile(golden));
-    final bytes = File('test/$golden').readAsBytesSync();
-    _saveArtifact('legendary-drop-on-ground.png', bytes);
-    final shot = _decodePng(bytes);
-    expect(shot.width, 360);
-    expect(shot.height, 780);
     expect(
       shot.orange,
-      greaterThan(40),
-      reason: 'legendary name and glow must still read as orange',
+      greaterThan(800),
+      reason: 'legendary pool must read as orange around the party',
     );
-    director.dispose();
-    directorLive = false;
-    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('portrait shot shows an epic glow around the party', (
+    tester,
+  ) async {
+    final shot = await _shootPartyDrop(
+      tester,
+      rarity: LootRarity.epic,
+      golden: 'goldens/legendary_drop_epic_a56.png',
+      artifact: 'legendary-drop-epic.png',
+    );
+    expect(
+      shot.violet,
+      greaterThan(800),
+      reason: 'epic pool must read as purple around the party',
+    );
   });
 
   testWidgets('portrait shot of an away return with unchanged loot', (
@@ -655,10 +621,116 @@ List<String> _jsonKeyPaths(Map<String, dynamic> json) {
   return sorted;
 }
 
+Future<_Shot> _shootPartyDrop(
+  WidgetTester tester, {
+  required LootRarity rarity,
+  required String golden,
+  required String artifact,
+}) async {
+  debugHoldFloorBake();
+  addTearDown(debugReleaseFloorBake);
+  await ensureShellGoldenFonts();
+  bindA56View(tester);
+  final director = await fightHitGoldenDirector();
+  var directorLive = true;
+  addTearDown(() {
+    if (directorLive) director.dispose();
+  });
+  final key = GlobalKey();
+  await tester.pumpWidget(
+    MediaQuery(
+      data: shellGoldenMedia,
+      child: MaterialApp(
+        home: RepaintBoundary(
+          key: key,
+          child: SizedBox(
+            width: 360,
+            height: 780,
+            child: SpatialDungeonView(
+              director: director,
+              cameraTopInset: 8,
+              cameraBottomInset: 72,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await waitForFightChrome(tester, director);
+  director.setUiPaused(true);
+  final world = director.spatial!;
+  var sx = 0.0;
+  var sy = 0.0;
+  var n = 0;
+  SpatialActor? anchor;
+  for (final hero in world.heroes) {
+    if (hero.hp <= 0) continue;
+    hero.hp = max(1, hero.effectiveMaxHp ~/ 2);
+    sx += hero.x;
+    sy += hero.y;
+    n++;
+    anchor ??= hero;
+  }
+  final gear = GameLogic.createEquipment(
+    slot: EquipmentSlot.ring,
+    rarity: rarity,
+    battleNumber: rarity == LootRarity.legendary ? 40 : 20,
+  );
+  world.bursts.clear();
+  world.floaters.add(
+    SpatialFloater(
+      x: anchor!.x,
+      y: anchor.y - 0.35,
+      text: '248',
+      argb: 0xFFFFF6C8,
+      life: 2,
+      initialLife: 2,
+      priority: 1,
+      vy: 0,
+    ),
+  );
+  world.groundLoot
+    ..clear()
+    ..add(
+      GroundLoot(
+        x: sx / n,
+        y: sy / n,
+        age: 0.4,
+        banked: true,
+        visualLinger: combatLootPictureSec,
+        drop: LootDrop(
+          name: gear.name,
+          amount: 1,
+          rarity: gear.rarity,
+          equipment: gear,
+        ),
+      ),
+    );
+  director.bumpCombatPaintFrame();
+  await tester.pump();
+  await expectLater(find.byKey(key), matchesGoldenFile(golden));
+  await tester.pump(const Duration(milliseconds: 100));
+  final bytes = File('test/$golden').readAsBytesSync();
+  _saveArtifact(artifact, bytes);
+  final shot = _decodePng(bytes);
+  expect(shot.width, 360);
+  expect(shot.height, 780);
+  director.dispose();
+  directorLive = false;
+  await tester.pumpWidget(const SizedBox.shrink());
+  return shot;
+}
+
 class _Shot {
-  const _Shot({required this.orange, required this.width, required this.height});
+  const _Shot({
+    required this.orange,
+    required this.violet,
+    required this.width,
+    required this.height,
+  });
 
   final int orange;
+  final int violet;
   final int width;
   final int height;
 }
@@ -694,6 +766,7 @@ _Shot _decodePng(Uint8List data) {
   final row = List<int>.filled(stride, 0);
   var i = 0;
   var orange = 0;
+  var violet = 0;
   for (var y = 0; y < height; y++) {
     final filter = raw[i++];
     for (var x = 0; x < stride; x++) {
@@ -718,12 +791,18 @@ _Shot _decodePng(Uint8List data) {
       final b = row[x * 4 + 2];
       final a = row[x * 4 + 3];
       if (a >= 80 && r > 200 && g >= 100 && g <= 165 && b < 90) orange++;
+      if (a >= 80 && b > 180 && b > g + 40 && r > 120 && g < 190) violet++;
     }
     for (var x = 0; x < stride; x++) {
       prev[x] = row[x];
     }
   }
-  return _Shot(orange: orange, width: width, height: height);
+  return _Shot(
+    orange: orange,
+    violet: violet,
+    width: width,
+    height: height,
+  );
 }
 
 int _paeth(int a, int b, int c) {

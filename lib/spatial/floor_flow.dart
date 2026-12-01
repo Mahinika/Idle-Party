@@ -162,7 +162,8 @@ int combatLootLabelArgb(LootRarity rarity) {
     return SpatialCombat.colorblindMode ? 0xFFFFE2A8 : 0xFFFF8C40;
   }
   if (rarity == LootRarity.epic) {
-    return 0xFFC9A24A;
+    // [GameTheme.tooltipEpic]. Purple, not the gold border.
+    return 0xFFA335EE;
   }
   return SpatialCombat.gearPickupSparkArgb;
 }

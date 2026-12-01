@@ -31,6 +31,10 @@ abstract final class GameTheme {
   /// Dark plate behind an epic or legendary name on the ground.
   static const Color lootNamePlate = Color(0xE6100C08);
 
+  /// Floor pool for an epic drop. Brighter than [tooltipEpic] so it reads
+  /// on sand while the name stays [tooltipEpic].
+  static const Color lootGlowEpic = Color(0xFFCC77FF);
+
   /// Bag equip-chip fills (upgrade / blocked / neutral).
   static const Color equipChipBlocked = Color(0xFF2A241C);
   static const Color equipChipUpgrade = Color(0xFF2A3A1C);

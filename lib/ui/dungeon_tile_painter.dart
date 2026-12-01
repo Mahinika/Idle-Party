@@ -529,12 +529,13 @@ class _TileRoomPainter extends CustomPainter {
       canvas.drawCircle(gc, tile * 0.1, Paint()..color = ring);
     }
 
-    // Glow sits on the floor. The icon is next, still under bodies, bars, and numbers.
+    // Floor light under the party. The name chip is above the HP bars, and
+    // numbers paint last so neither the glow nor the chip covers them.
     paintLingeringEpicGround(canvas, tile, originX, originY);
     paintSpellGlow(canvas, tile, originX, originY);
     paintDungeonProjectiles(canvas, tile, originX, originY);
-    paintLingeringEpicIcon(canvas, tile, originX, originY);
     paintDungeonActors(canvas, tile, originX, originY);
+    paintLingeringEpicChip(canvas, tile, originX, originY);
     paintAmbientParticles(canvas, size);
     paintSpellSparks(canvas, tile, originX, originY);
     paintDungeonFloaters(canvas, size, tile, originX, originY);
