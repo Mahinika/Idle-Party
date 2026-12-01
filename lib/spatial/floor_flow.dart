@@ -162,8 +162,10 @@ int combatLootLabelArgb(LootRarity rarity) {
     return SpatialCombat.colorblindMode ? 0xFFFFE2A8 : 0xFFFF8C40;
   }
   if (rarity == LootRarity.epic) {
-    // [GameTheme.tooltipEpic]. Purple, not the gold border.
-    return 0xFFA335EE;
+    // Lighter than [GameTheme.tooltipEpic] so the chip name clears 4.5:1
+    // on [GameTheme.lootNamePlate]. Same purple in colorblind mode.
+    // The floor pool stays [GameTheme.lootGlowEpic].
+    return 0xFFCC77FF;
   }
   return SpatialCombat.gearPickupSparkArgb;
 }

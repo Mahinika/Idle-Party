@@ -87,9 +87,19 @@ void main() {
     expect(AudioAssets.lootIdFor(LootRarity.legendary), 'loot_legendary');
     expect(AudioAssets.lootIdFor(LootRarity.epic), 'loot_epic');
     expect(combatLootLabelArgb(LootRarity.legendary), 0xFFFF8C40);
-    expect(combatLootLabelArgb(LootRarity.epic), 0xFFA335EE);
+    expect(combatLootLabelArgb(LootRarity.epic), 0xFFCC77FF);
+    final plate = GameTheme.lootNamePlate.withValues(alpha: 1);
+    expect(
+      _chipContrast(const Color(0xFFCC77FF), plate),
+      greaterThanOrEqualTo(4.5),
+    );
     SpatialCombat.colorblindMode = true;
+    addTearDown(() => SpatialCombat.colorblindMode = false);
     expect(combatLootLabelArgb(LootRarity.legendary), isNot(0xFFFF8C40));
+    expect(
+      _chipContrast(Color(combatLootLabelArgb(LootRarity.epic)), plate),
+      greaterThanOrEqualTo(4.5),
+    );
     SpatialCombat.colorblindMode = false;
   });
 
@@ -803,6 +813,18 @@ _Shot _decodePng(Uint8List data) {
     width: width,
     height: height,
   );
+}
+
+double _chipLin(double v) =>
+    v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4).toDouble();
+
+/// WCAG contrast of the epic name against the opaque chip plate.
+double _chipContrast(Color fg, Color bg) {
+  double lum(Color c) =>
+      0.2126 * _chipLin(c.r) + 0.7152 * _chipLin(c.g) + 0.0722 * _chipLin(c.b);
+  final hi = max(lum(fg), lum(bg));
+  final lo = min(lum(fg), lum(bg));
+  return (hi + 0.05) / (lo + 0.05);
 }
 
 int _paeth(int a, int b, int c) {
