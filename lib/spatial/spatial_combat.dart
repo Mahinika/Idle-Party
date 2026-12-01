@@ -25,6 +25,8 @@ import '../models/vfx_quality.dart';
 import '../assets/kenney_assets.dart';
 import '../visual/rig/rig_ability_clips.dart';
 import 'combat_avoidance.dart';
+import '../core/film_capture_gate.dart';
+import '../core/film_runtime.dart';
 import 'combat_floater_layout.dart';
 import 'hideout_stash.dart';
 import 'party_room_mark.dart';
@@ -1476,6 +1478,14 @@ abstract final class SpatialCombat {
     VfxQuality? vfxQuality,
   }) {
     if (suppressHealFloater(text: text, argb: argb)) return;
+    if (filmCaptureActive) {
+      final critMode = FilmRuntime.critMode;
+      if (critMode == 0 && CombatFloaterLayout.isCritText(text)) return;
+      if (critMode == 1 && CombatFloaterLayout.isCritText(text)) {
+        priority = math.max(priority, 3);
+        life = math.max(life, 1.05);
+      }
+    }
     if (compactNumbers) {
       text = _compactFloaterText(text);
     }
@@ -5691,7 +5701,19 @@ abstract final class SpatialCombat {
         );
       }
     }
-    final drops = payout.drops;
+    var drops = payout.drops;
+    if (filmCaptureActive) {
+      final burst = FilmRuntime.takeBurstDrops(
+        battleNumber: state.battleNumber,
+        ascensionLevel: state.ascensionLevel,
+        dungeonId: state.dungeonId,
+        party: state.heroes,
+        roll: LootPipeline.filmForcedGearDrops,
+      );
+      if (burst.isNotEmpty) {
+        drops = [...drops, ...burst];
+      }
+    }
     String? bestGear;
     var bestRarity = -1;
     for (var i = 0; i < drops.length; i++) {

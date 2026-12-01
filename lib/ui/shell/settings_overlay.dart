@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/film_capture_delegate.dart';
 import '../../core/ad_rewarded.dart';
 import '../../core/build_stamp.dart';
 import '../../core/community_links.dart';
@@ -581,6 +582,10 @@ class _SettingsOverlayState extends State<SettingsOverlay>
             value: state.homePanelFull,
             onChanged: director.setHomePanelFull,
           ),
+        ],
+        if (FilmCaptureDelegate.settingsSection(director) case final capture?) ...[
+          const SizedBox(height: 8),
+          capture,
         ],
         if (kDebugMode) ...[
           const SizedBox(height: 8),

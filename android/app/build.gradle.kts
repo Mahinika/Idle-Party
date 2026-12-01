@@ -57,6 +57,18 @@ android {
         jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
+    flavorDimensions += "dist"
+    productFlavors {
+        create("prod") {
+            dimension = "dist"
+        }
+        create("capture") {
+            dimension = "dist"
+            applicationIdSuffix = ".capture"
+            manifestPlaceholders["appLabel"] = "Idle Party Capture"
+        }
+    }
+
     defaultConfig {
         applicationId = if (idleTestPackage) "com.idleparty.app.test" else "com.idleparty.app"
         manifestPlaceholders["appLabel"] = if (idleTestPackage) "Idle Party Test" else "Idle Party"
@@ -92,6 +104,15 @@ android {
         }
     }
 
+    productFlavors.named("capture") {
+        signingConfig = signingConfigs.getByName("debug")
+    }
+    if (hasTestKeystore) {
+        productFlavors.named("capture") {
+            signingConfig = signingConfigs.getByName("test")
+        }
+    }
+
     buildTypes {
         release {
             // Play's R8 recommendation. Flutter embedding keep-rules live in proguard-rules.pro.
@@ -112,6 +133,18 @@ android {
                 hasReleaseKeystore -> signingConfigs.getByName("release")
                 else -> signingConfigs.getByName("debug")
             }
+        }
+    }
+}
+
+// Capture flavor has no Firebase client; never run Google Services on it.
+gradle.taskGraph.whenReady {
+    allTasks.forEach { task ->
+        val name = task.name
+        if (name.contains("Capture", ignoreCase = true) &&
+            (name.contains("GoogleServices", ignoreCase = true) ||
+                name.contains("Crashlytics", ignoreCase = true))) {
+            task.enabled = false
         }
     }
 }
