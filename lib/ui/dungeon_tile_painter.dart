@@ -412,6 +412,8 @@ class _TileRoomPainter extends CustomPainter {
     paintExitFinale(canvas, tile, center);
 
     for (final loot in world.groundLoot) {
+      // Epic pictures paint after death bursts so the glow stays readable.
+      if (combatLootPictureVisible(loot)) continue;
       if (!_inView(loot.x, loot.y)) continue;
       final bob = presentationCalm ? 0.0 : math.sin(loot.age * 9) * 0.12;
       final path = KenneyAssets.lootDropIconFor(loot.drop);
@@ -531,6 +533,7 @@ class _TileRoomPainter extends CustomPainter {
     paintAmbientParticles(canvas, size);
     paintSpellSparks(canvas, tile, originX, originY);
     paintDungeonFloaters(canvas, size, tile, originX, originY);
+    paintLingeringEpicLoot(canvas, tile, originX, originY);
   }
 
   void _paintGroundKind(
