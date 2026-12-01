@@ -152,13 +152,26 @@ void main() {
     }
   });
 
+  test('the smith walks all 6 frames, without a hop', () {
+    final seen = <int>{};
+    for (var ms = 0; ms < 1200; ms += 50) {
+      final smith = townFolkFrames(ms / 4800, moving: true).first;
+      expect(smith.person, 0);
+      expect(smith.bob, 0);
+      seen.add(smith.column);
+    }
+    expect(seen, {1, 2, 3, 4, 5, 6});
+  });
+
   test('folk poses are deterministic and idle when motion is off', () {
     final still = townFolkFrames(0.4, moving: false);
     expect(still.every((f) => f.column == 0 && f.bob == 0), isTrue);
     final a = townFolkFrames(0, moving: true);
     final b = townFolkFrames(0.22, moving: true);
     expect(a.first.u, isNot(closeTo(b.first.u, 0.05)));
-    expect(a.first.column, inInclusiveRange(1, 4));
+    // The smith has a 6-frame walk; the other walkers keep their 4 frames.
+    expect(a.first.column, inInclusiveRange(1, TownFolkSheet.smithWalkFrames));
+    expect(a[1].column, inInclusiveRange(1, 4));
     expect(
       townFolkFrames(0, moving: true).first.u,
       townFolkFrames(0, moving: true).first.u,

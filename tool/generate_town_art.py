@@ -1334,7 +1334,7 @@ python3 tool/generate_town_art.py
 | Ground | Dark saturated lawn, 128×128, seamless tufts. Cobble flower beds stay on path tiles only |
 | Roofs | Individual tiles. Guild slate, houses terracotta, market a folded awning |
 | Windows | Hot amber glass, wood mullions, light stays inside the frame |
-| People | Smith, innkeeper and gardener, all authored rows. Idle + 4 walk frames |
+| People | Smith, innkeeper and gardener, all authored rows. Smith: stand + 6-frame walk; innkeeper and gardener: stand + 4 walk frames |
 | Scale | `FilterQuality.none`. Folk are authored for the 48×56 yard |
 
 ## Files
@@ -1351,7 +1351,7 @@ python3 tool/generate_town_art.py
 | meadow.png / thicket.png / scuff.png | Unique lawn clumps, placed once |
 | worn.png | Doorstep cobbles that thin out into the lawn (`tool/town_street_art.py`) |
 | contact.png | Dark grass under a building |
-| folk.png | 3 people × 5 frames, 96×112 cells (rows from `tool/art_src/town/folk_smith_row.png`, `folk_innkeeper_row.png`, `folk_gardener_row.png`) |
+| folk.png | 3 rows × 7 cells (smith 7, others 5), 96×112 cells (rows from `tool/art_src/town/folk_smith_row.png`, `folk_innkeeper_row.png`, `folk_gardener_row.png`) |
 | well.png | Stone well |
 | forge / market / inn / guild `_t0..t2` | Facades, all authored in `tool/art_src/town/` |
 | vault_shut.png / vault_open.png | Ironbound chest on a plinth |
@@ -1364,16 +1364,23 @@ python3 tool/generate_town_art.py
 
 
 def with_authored_folk(sheet: Image.Image) -> Image.Image:
-    """Every walker row is authored at the innkeeper's density: right-facing idle + 4 walk frames.
+    """Every walker row is authored at the innkeeper's density, right-facing.
 
-    Row 0 smith, row 1 innkeeper, row 2 gardener (`tool/art_src/town/folk_*_row.png`).
+    Row 0 smith: stand + a 6-frame walk (contact, down, passing per side), so
+    the sheet is 7 cells wide. Row 1 innkeeper and row 2 gardener: stand + 4
+    walk frames (`tool/art_src/town/folk_*_row.png`); their extra cells stay
+    empty.
     """
-    out = sheet.convert("RGBA").copy()
-    for index, name in enumerate(("folk_smith_row", "folk_innkeeper_row", "folk_gardener_row")):
+    rows = (
+        ("folk_smith_row", 7),
+        ("folk_innkeeper_row", 5),
+        ("folk_gardener_row", 5),
+    )
+    out = Image.new("RGBA", (FOLK_CELL_W * 7, sheet.height), (0, 0, 0, 0))
+    for index, (name, cells) in enumerate(rows):
         row = Image.open(AUTHORED_DIR / f"{name}.png").convert("RGBA")
-        if row.size != (FOLK_CELL_W * 5, FOLK_CELL_H):
-            raise SystemExit(f"{name}.png must be {FOLK_CELL_W * 5}x{FOLK_CELL_H}")
-        out.paste(Image.new("RGBA", row.size), (0, index * FOLK_CELL_H))
+        if row.size != (FOLK_CELL_W * cells, FOLK_CELL_H):
+            raise SystemExit(f"{name}.png must be {FOLK_CELL_W * cells}x{FOLK_CELL_H}")
         out.paste(row, (0, index * FOLK_CELL_H))
     return out
 
