@@ -1,4 +1,4 @@
-@Tags(['artifact', 'skip:vm-heavy'])
+@Tags(['artifact'])
 @Skip(
   'SpatialDungeonView artifact capture is slow on VM CI; run locally: '
   'flutter test test/visual/lpc_warrior_ingame_capture_test.dart',
