@@ -12,7 +12,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/menu_router.dart';
 import 'package:idle_party/models/hero_spec.dart';
-import 'package:idle_party/ui/hero_doll_sprite.dart';
 import 'package:idle_party/ui/shell/menu_surface.dart';
 import 'package:idle_party/ui/spatial_dungeon_view.dart';
 import 'package:idle_party/visual/lpc/lpc_warrior_flags.dart';
