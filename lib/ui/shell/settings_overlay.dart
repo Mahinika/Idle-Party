@@ -27,6 +27,7 @@ import '../shell/shell_layout.dart';
 import '../redeem_coupon_dialog.dart';
 import 'bag_cleanup_filters.dart';
 import 'dev_gear_lookbook.dart';
+import 'lpc_credits_screen.dart';
 import 'whats_new_overlay.dart';
 
 class SettingsOverlay extends StatefulWidget {
@@ -528,6 +529,14 @@ class _SettingsOverlayState extends State<SettingsOverlay>
           label: 'PATCH NOTES',
           style: GameButtonStyle.grey,
           onPressed: () => WhatsNewOverlay.show(context, director),
+        ),
+        const SizedBox(height: 8),
+        GameButton(
+          label: 'Credits',
+          tip: 'LPC art authors and licences for the warrior paperdoll',
+          primary: true,
+          style: GameButtonStyle.grey,
+          onPressed: () => LpcCreditsScreen.open(context),
         ),
         // Opt-in local log: kept, but last on ACCOUNT so the page leads
         // with save, Play Games and community (polish7 P042).

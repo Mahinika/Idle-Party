@@ -76,6 +76,14 @@ void main() {
 
   tearDown(LpcWarriorPaperdollFlags.resetForTest);
 
+  test('LPC part credits list shipped layers', () {
+    final csv = File('assets/credits/lpc_parts_credits.csv');
+    expect(csv.existsSync(), isTrue);
+    final lines = csv.readAsLinesSync().where((l) => l.trim().isNotEmpty);
+    expect(lines.first, startsWith('part,'));
+    expect(lines.length, greaterThan(10));
+  });
+
   test('LPC credits list every shipped frame with allowed licence', () {
     final csv = File('assets/credits/lpc_credits.csv');
     expect(csv.existsSync(), isTrue);

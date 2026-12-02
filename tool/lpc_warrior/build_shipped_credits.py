@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PROTO = ROOT / "tool/lpc_warrior/prototype"
 FRAMES = ROOT / "assets/custom/char/warrior/lpc/frames"
 OUT = ROOT / "assets/credits/lpc_credits.csv"
+PARTS_OUT = ROOT / "assets/credits/lpc_parts_credits.csv"
 
 ALLOWED = {"OGA-BY 3.0", "CC-BY 4.0", "CC-BY 3.0", "CC0 1.0"}
 
@@ -70,11 +71,13 @@ def parts_for_frame(tier: str, anim: str) -> set[str]:
 def main() -> None:
     part_rows = load_part_credits()
     shipped_rows: list[dict[str, str]] = []
+    union_keys: set[str] = set()
     for png in sorted(FRAMES.glob("*.png")):
         rel = f"assets/custom/char/warrior/lpc/frames/{png.name}"
         stem = png.stem
         tier, anim, _idx = stem.split("_", 2)
         part_keys = parts_for_frame(tier, anim)
+        union_keys |= part_keys
         authors: list[str] = []
         licences: list[str] = []
         urls: list[str] = []
@@ -118,6 +121,28 @@ def main() -> None:
         w.writeheader()
         w.writerows(shipped_rows)
     print(f"Wrote {len(shipped_rows)} rows to {OUT}")
+
+    part_fields = ["part", "credit_key", "authors", "licence", "link"]
+    part_shipped: list[dict[str, str]] = []
+    for key in sorted(union_keys):
+        row = part_rows.get(key)
+        if row is None:
+            continue
+        urls = row["urls"].split()
+        part_shipped.append(
+            {
+                "part": (row["item"] or key).strip(),
+                "credit_key": key,
+                "authors": row["authors"].strip(),
+                "licence": row["licence_chosen"].strip(),
+                "link": urls[0] if urls else "",
+            }
+        )
+    with PARTS_OUT.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=part_fields)
+        w.writeheader()
+        w.writerows(part_shipped)
+    print(f"Wrote {len(part_shipped)} part rows to {PARTS_OUT}")
 
 
 if __name__ == "__main__":

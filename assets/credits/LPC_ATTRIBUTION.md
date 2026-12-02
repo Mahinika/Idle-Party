@@ -10,9 +10,7 @@ owner-approved prototype).
   [Universal LPC Spritesheet Character Generator](https://github.com/liberatedpixelcup/Universal-LPC-Spritesheet-Character-Generator).
 - **Part-level source:** `tool/lpc_warrior/prototype/credits.csv` (ULPC sheet
   definitions; OGA-BY chosen where multi-licensed).
+- **Part list (in-game):** `assets/credits/lpc_parts_credits.csv` — one row per
+  shipped LPC layer; shown in SETTINGS → ACCOUNT → **Credits**.
 - **Rebuild:** copy prototype → `tool/lpc_warrior/import_prototype_frames.sh`,
   then `python3 tool/lpc_warrior/build_shipped_credits.py`.
-
-## TODO
-
-- In-game credits screen (MORE → INFO or SETTINGS) listing LPC authors.
