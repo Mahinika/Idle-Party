@@ -12,6 +12,11 @@ abstract final class LpcWarriorPaperdollFlags {
 
   static bool _debugSession = false;
 
+  static final _LpcWarriorFlagNotifier _notifier = _LpcWarriorFlagNotifier();
+
+  /// Rebuild dolls and merge fight art when the debug toggle changes.
+  static Listenable get listenable => _notifier;
+
   static bool get enabled {
     if (kReleaseMode) return false;
     return compileEnable || _debugSession;
@@ -19,12 +24,24 @@ abstract final class LpcWarriorPaperdollFlags {
 
   static void setDebugSession(bool value) {
     assert(kDebugMode);
+    if (_debugSession == value) return;
     _debugSession = value;
+    _notifier.touch();
   }
 
   @visibleForTesting
-  static void setDebugSessionForTest(bool value) => _debugSession = value;
+  static void setDebugSessionForTest(bool value) {
+    _debugSession = value;
+    _notifier.touch();
+  }
 
   @visibleForTesting
-  static void resetForTest() => _debugSession = false;
+  static void resetForTest() {
+    _debugSession = false;
+    _notifier.touch();
+  }
+}
+
+final class _LpcWarriorFlagNotifier extends ChangeNotifier {
+  void touch() => notifyListeners();
 }

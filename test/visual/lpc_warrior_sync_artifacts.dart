@@ -9,6 +9,7 @@ import 'package:idle_party/visual/character_visual_pose.dart';
 import 'package:idle_party/visual/hero_anim_state.dart';
 import 'package:idle_party/visual/lpc/lpc_warrior_catalog.dart';
 import 'package:idle_party/visual/lpc/lpc_warrior_flags.dart';
+import 'package:idle_party/visual/lpc/lpc_warrior_draw.dart';
 import 'package:idle_party/visual/lpc/lpc_warrior_painter.dart';
 import 'package:idle_party/visual/lpc/lpc_warrior_tier.dart';
 import 'package:idle_party/visual/rig/hero_rig_painter.dart';
@@ -173,10 +174,11 @@ Future<void> generateLpcArtifactsAndVerify() async {
     hub.dispose();
     final hw = hubW * pixelRatio;
     final hh = hubH * pixelRatio;
+    final hubDraw = LpcWarriorDraw.drawSpan(hubDollSpan) * pixelRatio;
     rects['lpc_${slug}_hub_doll'] = tankRect(
       hw / 2,
       hh * 0.38,
-      hubDollSpan * pixelRatio,
+      hubDraw,
     );
 
     final fight = renderFightFrame(hero: hero, images: lpcImages, lpc: true);
@@ -184,10 +186,11 @@ Future<void> generateLpcArtifactsAndVerify() async {
     fight.dispose();
     final fw = fightW * pixelRatio;
     final fh = fightH * pixelRatio;
+    final fightDraw = LpcWarriorDraw.drawSpan(fightSpan) * pixelRatio;
     rects['lpc_${slug}_fight_tank'] = tankRect(
       fw / 2,
       fh * 0.55,
-      fightSpan * pixelRatio,
+      fightDraw,
     );
   }
 
@@ -217,10 +220,11 @@ Future<void> generateLpcArtifactsAndVerify() async {
   off.dispose();
   final fw = fightW * pixelRatio;
   final fh = fightH * pixelRatio;
+  final fightDraw = LpcWarriorDraw.drawSpan(fightSpan) * pixelRatio;
   rects['lpc_flag_off_fight_tank'] = tankRect(
     fw / 2,
     fh * 0.55,
-    fightSpan * pixelRatio,
+    fightDraw,
   );
 
   writeRects(rects);

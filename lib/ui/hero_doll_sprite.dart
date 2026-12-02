@@ -72,10 +72,17 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
     WidgetsBinding.instance.addObserver(this);
     _artEpoch = DecodedImageCache.epoch;
     _reload();
+    LpcWarriorPaperdollFlags.listenable.addListener(_onLpcFlagChanged);
+  }
+
+  void _onLpcFlagChanged() {
+    if (!mounted) return;
+    _reload();
   }
 
   @override
   void dispose() {
+    LpcWarriorPaperdollFlags.listenable.removeListener(_onLpcFlagChanged);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

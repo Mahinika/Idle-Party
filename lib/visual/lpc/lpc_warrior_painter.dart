@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import '../../models/hero.dart';
 import '../body_family.dart';
 import '../character_visual_painter.dart';
+import 'lpc_warrior_draw.dart';
 import '../character_visual_pose.dart';
 import '../hero_anim_state.dart';
 import 'lpc_warrior_anim.dart';
@@ -44,7 +45,7 @@ abstract final class LpcWarriorPainter {
     final image = images[path];
     if (image == null) return false;
 
-    final span = CharacterVisualPainter.pixelSpan(size);
+    final span = LpcWarriorDraw.drawSpan(size);
     final dst = CharacterVisualPainter.alignedRect(center, span);
     final src = ui.Rect.fromLTWH(
       0,
