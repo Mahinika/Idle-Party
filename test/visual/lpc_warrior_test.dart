@@ -76,6 +76,18 @@ void main() {
 
   tearDown(LpcWarriorPaperdollFlags.resetForTest);
 
+  test('LPC frame symlinks dedupe identical pixels', () {
+    final frames = Directory('assets/custom/char/warrior/lpc/frames');
+    final pngs = frames
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.png'))
+        .toList();
+    expect(pngs.length, 129);
+    final links = pngs.where((f) => FileSystemEntity.isLinkSync(f.path)).length;
+    expect(links, 25);
+  });
+
   test('LPC part credits list shipped layers', () {
     final csv = File('assets/credits/lpc_parts_credits.csv');
     expect(csv.existsSync(), isTrue);

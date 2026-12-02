@@ -1,8 +1,10 @@
 """LPC warrior restyle prototype: layer composition (raw)."""
+import os
 from pathlib import Path
 from PIL import Image
 
-SS = Path("/workspace/lpc-src/ulpc/spritesheets")
+_DEFAULT_SS = "/workspace/lpc-src/ulpc/spritesheets"
+SS = Path(os.environ.get("LPC_SPRITESHEETS", _DEFAULT_SS))
 ROW = {"back": 0, "left": 1, "front": 2, "right": 3}
 _cache = {}
 

@@ -12,5 +12,10 @@ owner-approved prototype).
   definitions; OGA-BY chosen where multi-licensed).
 - **Part list (in-game):** `assets/credits/lpc_parts_credits.csv` — one row per
   shipped LPC layer; shown in SETTINGS → ACCOUNT → **Credits**.
+- **Body + head provenance:** male body and human male head sheets match
+  [LPC expanded sit/run/jump (JaidynReiman)](https://opengameart.org/content/lpc-expanded-sit-run-jump-more)
+  and the 2025-03-08 OGA-BY fix zip; see `tool/lpc_warrior/vendor/` (gitignored)
+  for sha256 notes in the PR artifact report.
 - **Rebuild:** copy prototype → `tool/lpc_warrior/import_prototype_frames.sh`,
-  then `python3 tool/lpc_warrior/build_shipped_credits.py`.
+  then `python3 tool/lpc_warrior/build_shipped_credits.py`. Override sheet root with
+  `LPC_SPRITESHEETS=/path/to/ulpc/spritesheets` when running `prototype/build.py`.

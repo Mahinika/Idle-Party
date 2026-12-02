@@ -23,7 +23,16 @@ class LpcCreditPartRow {
 abstract final class LpcPartsCredits {
   static const assetPath = 'assets/credits/lpc_parts_credits.csv';
 
+  static Future<List<LpcCreditPartRow>>? _cache;
+
   static Future<List<LpcCreditPartRow>> load({AssetBundle? bundle}) async {
+    if (bundle == null && _cache != null) return _cache!;
+    final future = _loadUncached(bundle);
+    if (bundle == null) _cache = future;
+    return future;
+  }
+
+  static Future<List<LpcCreditPartRow>> _loadUncached(AssetBundle? bundle) async {
     final raw = await (bundle ?? rootBundle).loadString(assetPath);
     final lines = raw.split('\n');
     if (lines.isEmpty) return const [];
@@ -50,6 +59,11 @@ abstract final class LpcPartsCredits {
     });
     return rows;
   }
+
+  /// Clears the in-memory credits cache between widget tests.
+  static void resetCacheForTest() {
+    _cache = null;
+  }
 }
 
 /// Opens attribution links. Tests may replace this to simulate offline.
@@ -64,6 +78,7 @@ Future<bool> _defaultLpcCreditUrlOpener(Uri uri) async {
 void resetLpcCreditUrlOpenerForTest() {
   lpcCreditUrlOpener = _defaultLpcCreditUrlOpener;
 }
+
 
 /// Minimal RFC-style CSV line parse (no embedded commas in shipped rows).
 List<String> _parseCsvLine(String line) {

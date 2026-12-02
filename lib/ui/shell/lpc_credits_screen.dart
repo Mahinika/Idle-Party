@@ -12,7 +12,9 @@ class LpcCreditsScreen extends StatefulWidget {
   /// Widget / golden tests pass preloaded rows to avoid flaky asset timing.
   final List<LpcCreditPartRow>? rowsForTest;
 
-  static const listKey = ValueKey('lpc_credits_list');
+  /// Present once [lpc_parts_credits.csv] has been parsed (`list_<n>`).
+  static ValueKey<String> loadedListKey(int rowCount) =>
+      ValueKey('lpc_credits_list_$rowCount');
 
   static Future<void> open(
     BuildContext context, {
@@ -69,7 +71,7 @@ class _LpcCreditsScreenState extends State<LpcCreditsScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
-                  'Universal LPC layers in the warrior paperdoll (debug feature).',
+                  'Universal LPC layers shipped with the warrior paperdoll art.',
                   textAlign: TextAlign.center,
                   style: GameTheme.hint(),
                 ),
@@ -92,7 +94,7 @@ class _LpcCreditsScreenState extends State<LpcCreditsScreen> {
                       return const SizedBox.shrink();
                     }
                     return ListView.separated(
-                      key: LpcCreditsScreen.listKey,
+                      key: ValueKey('lpc_credits_list_${data.length}'),
                       padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                       itemCount: data.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 8),
@@ -159,6 +161,7 @@ class _CreditRowState extends State<_CreditRow> {
     final row = widget.row;
     final link = row.link.trim();
     return DecoratedBox(
+      key: ValueKey('lpc_credit_row_${row.creditKey}'),
       decoration: MenuChrome.cardBox(inset: true),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
