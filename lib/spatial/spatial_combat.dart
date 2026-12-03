@@ -698,6 +698,7 @@ class SpatialFloater {
     this.isCrit = false,
     this.styleScale = 1.0,
     this.gutterAmount,
+    this.gutterTargetMaxHp,
   });
 
   double x;
@@ -725,6 +726,9 @@ class SpatialFloater {
 
   /// Raw merged combat value for density rules (pre-initial label).
   int? gutterAmount;
+
+  /// Target max HP at spawn/merge for Fewer cap (matches [spawnFloater] threshold).
+  int? gutterTargetMaxHp;
 }
 
 class SpatialBurst {
@@ -1627,6 +1631,9 @@ abstract final class SpatialCombat {
           if (incomingAmount != null) {
             f.gutterAmount = (f.gutterAmount ?? 0) + incomingAmount;
           }
+          if (targetMaxHp != null) {
+            f.gutterTargetMaxHp = targetMaxHp;
+          }
           final mergeVisible = CombatFloaterLayout.visibleAtNumbersDensity(
             density: combatNumbersDensity,
             text: rawText,
@@ -1770,6 +1777,9 @@ abstract final class SpatialCombat {
         isCrit: isCrit,
         styleScale: styleScale,
         gutterAmount: gutterAmount,
+        gutterTargetMaxHp: placement.isGutter && kind == SpatialFloaterKind.combat
+            ? targetMaxHp
+            : null,
       ),
     );
     assert(() {

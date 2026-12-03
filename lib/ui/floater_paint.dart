@@ -77,7 +77,7 @@ abstract final class FloaterHold {
                 CombatFloaterLayout.isMitigationWord(floater.text) ||
                 CombatFloaterLayout.isAbsorbWord(floater.text),
             isCrit: floater.isCrit,
-            targetMaxHp: null,
+            targetMaxHp: floater.gutterTargetMaxHp,
             combatAmount: floater.gutterAmount,
           )) {
         continue;

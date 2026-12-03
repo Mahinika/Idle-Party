@@ -537,6 +537,61 @@ void stageFightHitProof(GameDirector director, {double combatPace = 1}) {
   director.bumpCombatPaintFrame();
 }
 
+/// High max-HP enemy: `8` is under the 2% Fewer cap, `28` clears it.
+void stageFewerHpCapProof(GameDirector director) {
+  final world = director.spatial;
+  if (world == null) return;
+  SpatialCombat.combatNumbersDensity = director.state.combatNumbersDensity;
+  world.floaters.clear();
+  world.bursts.clear();
+
+  final hero = _spatialHero(world, 'Aegis') ??
+      world.heroes.firstWhere((h) => !h.isPet);
+  SpatialActor? foe;
+  for (final e in world.enemies) {
+    if (!e.dormant) {
+      foe = e;
+      break;
+    }
+  }
+  foe ??= world.enemies.first;
+  foe
+    ..maxHp = 1000
+    ..hp = 800
+    ..x = hero.x + 0.85
+    ..y = hero.y;
+
+  const hold = 4.0;
+  SpatialCombat.spawnFloater(
+    world,
+    x: foe.x,
+    y: foe.y,
+    text: '8',
+    argb: SpatialCombat.floaterDamage,
+    life: hold,
+    priority: 0,
+    onActor: foe,
+    creditActor: hero,
+  );
+  SpatialCombat.spawnFloater(
+    world,
+    x: foe.x,
+    y: foe.y,
+    text: '28',
+    argb: SpatialCombat.floaterDamage,
+    life: hold,
+    priority: 0,
+    onActor: foe,
+    creditActor: hero,
+  );
+
+  for (final f in world.floaters) {
+    f.spawnAt = world.combatElapsed;
+  }
+  director.setUiPaused(true);
+  director.bumpCombatPaintFrame();
+}
+
 /// Sets the docked fight ticker line used in ticker shell goldens.
 void stageFightTickerLine(GameDirector director) {
   director.showToast('Aegis unlocked Charge · Equipped Spark Cloth', life: 30);

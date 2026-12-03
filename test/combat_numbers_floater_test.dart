@@ -9,6 +9,7 @@ import 'package:idle_party/models/combat_numbers_density.dart';
 import 'package:idle_party/spatial/combat_floater_layout.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
 import 'package:idle_party/spatial/tile_map.dart';
+import 'package:idle_party/ui/floater_paint.dart';
 
 void main() {
   tearDown(() {
@@ -47,6 +48,28 @@ void main() {
     expect(_paintVisibleFloaters(worldAll, targetMaxHp: enemy.maxHp), hasLength(1));
     expect(worldAll.floaters.single.text, contains('4'));
     expect(worldAll.floaters.single.text, startsWith('A '));
+  });
+
+  test('FloaterHold.sync hides merge-seed floaters under HP-scaled Fewer cap', () {
+    final hero = _hero(hp: 400);
+    final enemy = _actorEnemy(id: 'brute', hp: 1000);
+    SpatialCombat.combatNumbersDensity = CombatNumbersDensity.fewer;
+    final world = _world(hero, enemy: enemy);
+    SpatialCombat.spawnFloater(
+      world,
+      x: enemy.x,
+      y: enemy.y,
+      text: '15',
+      argb: SpatialCombat.floaterDamage,
+      priority: 0,
+      onActor: enemy,
+      creditActor: hero,
+    );
+    expect(world.floaters, isNotEmpty);
+    expect(world.floaters.single.gutterTargetMaxHp, 1000);
+    FloaterHold.reset();
+    FloaterHold.sync(floaters: world.floaters, frame: 1, show: true);
+    expect(FloaterHold.live, isEmpty);
   });
 
   test('All vs Fewer gutter counts diverge on many small credited hits', () {
@@ -196,7 +219,7 @@ List<SpatialFloater> _paintVisibleFloaters(
           CombatFloaterLayout.isMitigationWord(f.text) ||
           CombatFloaterLayout.isAbsorbWord(f.text),
       isCrit: f.isCrit,
-      targetMaxHp: targetMaxHp,
+      targetMaxHp: f.gutterTargetMaxHp ?? targetMaxHp,
       combatAmount: f.gutterAmount,
     );
   }).toList();

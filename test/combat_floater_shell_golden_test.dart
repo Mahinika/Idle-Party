@@ -162,6 +162,80 @@ void main() {
     await tester.pump(const Duration(milliseconds: 20));
   });
 
+  testWidgets('fight high HP small hits numbers All A56', (tester) async {
+    debugHoldFloorBake();
+    bindA56View(tester);
+    final director = await fightHitGoldenDirector(
+      combatNumbersDensity: CombatNumbersDensity.all,
+    );
+    var directorLive = true;
+    addTearDown(() {
+      if (directorLive) director.dispose();
+    });
+    final router = MenuRouter();
+    addTearDown(router.dispose);
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: shellGoldenScaffold(
+          HomeShell(director: director, router: router, onLeave: () {}),
+        ),
+      ),
+    );
+    await waitForFightChrome(tester, director);
+    stageFewerHpCapProof(director);
+    await pumpGoldenFrames(tester, ms: 120);
+    await settleGoldenImages(tester);
+    SpatialCombat.combatNumbersDensity = director.state.combatNumbersDensity;
+    await expectShellGolden(
+      tester,
+      find.byKey(key),
+      'fight_high_hp_small_numbers_all_a56.png',
+    );
+    director.dispose();
+    directorLive = false;
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 20));
+  });
+
+  testWidgets('fight high HP small hits numbers Fewer A56', (tester) async {
+    debugHoldFloorBake();
+    bindA56View(tester);
+    final director = await fightHitGoldenDirector(
+      combatNumbersDensity: CombatNumbersDensity.fewer,
+    );
+    var directorLive = true;
+    addTearDown(() {
+      if (directorLive) director.dispose();
+    });
+    final router = MenuRouter();
+    addTearDown(router.dispose);
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: shellGoldenScaffold(
+          HomeShell(director: director, router: router, onLeave: () {}),
+        ),
+      ),
+    );
+    await waitForFightChrome(tester, director);
+    stageFewerHpCapProof(director);
+    await pumpGoldenFrames(tester, ms: 120);
+    await settleGoldenImages(tester);
+    SpatialCombat.combatNumbersDensity = director.state.combatNumbersDensity;
+    await expectShellGolden(
+      tester,
+      find.byKey(key),
+      'fight_high_hp_small_numbers_fewer_a56.png',
+    );
+    director.dispose();
+    directorLive = false;
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 20));
+  });
+
   testWidgets('fight 2x combat numbers Fewer A56', (tester) async {
     debugHoldFloorBake();
     bindA56View(tester);
