@@ -41,6 +41,10 @@ import '../visual/owned_gear_assets.dart';
 import '../visual/rig/hero_rig_library.dart';
 import '../visual/rig/hero_rig_painter.dart';
 import '../visual/hero_anim_state.dart';
+import '../visual/lpc/lpc_warrior_body_art.dart';
+import '../visual/lpc/lpc_warrior_catalog.dart';
+import '../visual/lpc/lpc_warrior_flags.dart';
+import '../visual/lpc/lpc_warrior_painter.dart';
 import '../assets/custom_assets.dart';
 import '../assets/kenney_assets.dart';
 import 'decoded_image_cache.dart';
@@ -159,6 +163,7 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
   /// Zone floor/enemy decode finished (partial OK — never block forever).
   bool _zoneArtReady = false;
   int _loadGen = 0;
+  int _lpcArtGen = 0;
   int _artEpoch = 0;
   bool _artReloadQueued = false;
 
@@ -191,6 +196,61 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
     )..value = 1;
     widget.director.setDungeonTilesReady(false);
     _loadImages(widget.director.state.dungeonId);
+    LpcWarriorPaperdollFlags.listenable.addListener(_onLpcFlagChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && LpcWarriorPaperdollFlags.enabled) {
+        unawaited(_mergeLpcFramesIfNeeded());
+      }
+    });
+  }
+
+  void _onLpcFlagChanged() {
+    if (!mounted) return;
+    if (LpcWarriorPaperdollFlags.enabled) {
+      unawaited(_mergeLpcFramesIfNeeded());
+    } else {
+      setState(() {});
+    }
+  }
+
+  /// Loads LPC composite PNGs into [_bodyByPath] when the flag turns on after
+  /// the dungeon already cached rig-only paths.
+  Future<void> _mergeLpcFramesIfNeeded() async {
+    if (!LpcWarriorPaperdollFlags.enabled) return;
+    final heroes = widget.director.state.heroes;
+    if (!LpcWarriorBodyArt.partyNeedsLpc(heroes)) return;
+    final missing = LpcWarriorBodyArt.pathsMissingFrom(
+      _bodyByPath,
+      heroes,
+      idleOnly: true,
+    );
+    if (missing.isEmpty) return;
+
+    final gen = ++_lpcArtGen;
+    Future<ui.Image?> loadSoft(String path, {int targetWidth = 128}) async {
+      try {
+        return await DecodedImageCache.load(path, targetWidth: targetWidth);
+      } catch (e, st) {
+        if (kDebugMode) {
+          debugPrint('LPC frame load failed ($path): $e\n$st');
+        }
+        return null;
+      }
+    }
+
+    final merged = Map<String, ui.Image>.from(_bodyByPath);
+    final added = await LpcWarriorBodyArt.loadMissingInto(
+      merged,
+      heroes,
+      load: loadSoft,
+      idleOnly: true,
+    );
+    if (!mounted || gen != _lpcArtGen || added == 0) return;
+    setState(() {
+      _bodyByPath
+        ..clear()
+        ..addAll(merged);
+    });
   }
 
   @override
@@ -212,6 +272,7 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
 
   @override
   void dispose() {
+    LpcWarriorPaperdollFlags.listenable.removeListener(_onLpcFlagChanged);
     WidgetsBinding.instance.removeObserver(this);
     _floorFade.dispose();
     _pinchCols.dispose();
@@ -684,6 +745,8 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
     final bodyPaths = [
       ...BodyFamilyCatalog.allAssetPaths,
       ...OwnedGearAssets.dollOverlayPaths,
+      if (LpcWarriorPaperdollFlags.enabled)
+        ...LpcWarriorCatalog.pathsForParty(widget.director.state.heroes),
     ];
     final bodyImages = await _loadInSlices(
       gen,

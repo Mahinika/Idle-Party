@@ -1,0 +1,5 @@
+Male body + human male head provenance (PR #159):
+https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+https://opengameart.org/sites/default/files/lpc-2025-03-08-fixed-body-head-assets.zip
+Zip sha256: fed7ee37f5912842c476b24e83d2842565ad05892e5c21b518aee7782af4c25f
+Full zip lives under tool/lpc_warrior/vendor/ (gitignored).

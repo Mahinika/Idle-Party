@@ -20,6 +20,7 @@ import '../models/combat_numbers_density.dart';
 import '../models/vfx_quality.dart';
 import '../spatial/floor_blueprint.dart';
 import '../spatial/spatial_combat.dart';
+import '../visual/lpc/lpc_warrior_flags.dart';
 import 'game_audio.dart';
 import 'ad_boost.dart';
 import 'ad_offer.dart';
@@ -612,6 +613,16 @@ class GameDirector extends ChangeNotifier {
 
   void cycleDebugTimeScale() {
     setDebugTimeScale(_debugTimeScale >= 9.5 ? 1 : 10);
+  }
+
+  void debugSetLpcWarriorPaperdoll(bool enabled) {
+    assert(kDebugMode);
+    LpcWarriorPaperdollFlags.setDebugSession(enabled);
+    showToast(
+      enabled ? 'LPC warrior paperdoll on' : 'LPC warrior paperdoll off',
+      life: 1.4,
+    );
+    notifyListeners();
   }
 
   /// Debug builds: freeze the fight so a phone shot can catch the first frame.

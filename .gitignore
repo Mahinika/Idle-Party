@@ -1,3 +1,6 @@
+# LPC vendor downloads (OGA zips); see tool/lpc_warrior/vendor/SOURCE.txt if present
+tool/lpc_warrior/vendor/
+
 # Miscellaneous
 *.class
 *.log
