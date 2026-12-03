@@ -778,13 +778,11 @@ class _SettingsCycle extends StatelessWidget {
     required this.label,
     required this.hint,
     required this.onCycle,
-    this.minTouchHeight = GameTheme.primaryTouch,
   });
 
   final String label;
   final String hint;
   final VoidCallback onCycle;
-  final double minTouchHeight;
 
   @override
   Widget build(BuildContext context) {
