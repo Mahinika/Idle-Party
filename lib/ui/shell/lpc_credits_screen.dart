@@ -95,7 +95,7 @@ class _LpcCreditsScreenState extends State<LpcCreditsScreen> {
                     }
                     return ListView.separated(
                       key: ValueKey('lpc_credits_list_${data.length}'),
-                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 88),
                       itemCount: data.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 8),
                       itemBuilder: (context, index) =>
@@ -132,13 +132,23 @@ class _CreditRow extends StatefulWidget {
 class _CreditRowState extends State<_CreditRow> {
   bool _showUrlText = false;
 
-  String get _partLabel {
-    final part = widget.row.part;
-    final key = widget.row.creditKey;
-    if (part != 'Armour') return part;
-    final slot = key.split('/').elementAtOrNull(1);
-    if (slot == null || slot.isEmpty) return part;
-    return '$part ($slot)';
+  String get _partLabel => _displayPartTitle(widget.row);
+
+  static String _displayPartTitle(LpcCreditPartRow row) {
+    return switch (row.creditKey) {
+      'arms/armour/plate/male' => 'Arm plate',
+      'torso/armour/plate/male' => 'Chest plate',
+      'legs/armour/plate' => 'Leg plate',
+      'feet/armour/plate' => 'Foot plate',
+      'arms/bracers' => 'Arm bracers',
+      'torso/armour/legion' => 'Legion chest plate',
+      'shoulders/legion' => 'Legion pauldrons',
+      'hat/helmet/legion' => 'Legion helm',
+      'legs/skirts/legion' => 'Legion skirt plate',
+      'feet/sandals' => 'Legion sandals',
+      'torso/armour/leather' => 'Leather chest',
+      _ => row.part,
+    };
   }
 
   Future<void> _openLink() async {

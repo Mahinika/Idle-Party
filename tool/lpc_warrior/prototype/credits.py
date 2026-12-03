@@ -3,7 +3,14 @@ import csv, json, glob, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import lpclib, build
-DEF = Path("/workspace/lpc-src/ulpc/sheet_definitions")
+import os
+
+DEF = Path(
+    os.environ.get(
+        "LPC_SHEET_DEF",
+        "/workspace/lpc-src/ulpc/sheet_definitions",
+    )
+)
 creds = []
 for f in glob.glob(str(DEF / "**/*.json"), recursive=True):
     d = json.load(open(f))

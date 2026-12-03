@@ -1,5 +1,6 @@
 """Palette / outline restyle of LPC layers toward Idle Party hero art."""
 import colorsys
+import os
 from functools import lru_cache
 from pathlib import Path
 from PIL import Image
@@ -132,12 +133,23 @@ def outline_and_light(im):
 
 @lru_cache(maxsize=1)
 def game_palette():
-    B = Path("/workspace/idleparty/heroes-proto/assets/custom/hero_proto/warrior/baked")
     cols = set()
-    for f in B.glob("*/*.png"):
-        for p in Image.open(f).convert("RGBA").get_flattened_data():
-            if p[3]:
-                cols.add(p[:3])
+    baked = Path(
+        os.environ.get(
+            "HERO_PROTO_BAKED",
+            "/workspace/idleparty/heroes-proto/assets/custom/hero_proto/warrior/baked",
+        )
+    )
+    if baked.is_dir():
+        for f in baked.glob("*/*.png"):
+            for p in Image.open(f).convert("RGBA").get_flattened_data():
+                if p[3]:
+                    cols.add(p[:3])
+    if not cols:
+        for ramp in RAMPS.values():
+            for c in ramp:
+                cols.add(c)
+        cols.add(OUTLINE)
     return sorted(cols)
 
 def quantize_to_game(im):

@@ -152,6 +152,37 @@ def main() -> int:
             ia.close()
             ib.close()
 
+    def stitch_row(names: list[str], out_name: str) -> None:
+        imgs = []
+        for n in names:
+            p = ART / n
+            if not p.exists():
+                return
+            imgs.append(Image.open(p).convert('RGBA'))
+        if len(imgs) != len(names):
+            for im in imgs:
+                im.close()
+            return
+        h = max(im.height for im in imgs)
+        w = sum(im.width for im in imgs)
+        sheet = Image.new('RGBA', (w, h), (32, 24, 20, 255))
+        x = 0
+        for im in imgs:
+            sheet.alpha_composite(im, (x, (h - im.height) // 2))
+            x += im.width
+            im.close()
+        sheet.save(ART / out_name)
+        sheet.close()
+
+    stitch_row(
+        ['lpc_none_fight.png', 'lpc_low_fight.png', 'lpc_high_fight.png'],
+        'lpc_fight_none_low_high_row.png',
+    )
+    stitch_row(
+        ['lpc_none_hub.png', 'lpc_low_hub.png', 'lpc_high_hub.png'],
+        'lpc_hub_none_low_high_row.png',
+    )
+
     frames = Path('assets/custom/char/warrior/lpc/frames')
     nbytes = sum(p.stat().st_size for p in frames.glob('*.png'))
     lines.append(f'LPC frames on disk: {nbytes} bytes (~{nbytes / (1024 * 1024):.2f} MiB)')

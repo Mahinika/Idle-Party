@@ -74,6 +74,38 @@ void main() {
     }
   });
 
+  testWidgets('system back closes LPC credits screen', (tester) async {
+    bindA56View(tester);
+    await ensureShellGoldenFonts();
+    await tester.pumpWidget(
+      MediaQuery(
+        data: shellGoldenMedia,
+        child: MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (ctx) => Center(
+                child: TextButton(
+                  onPressed: () => LpcCreditsScreen.open(
+                    ctx,
+                    rowsForTest: kLpcCreditRows,
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await _pumpUntilCreditsLoaded(tester, kShippedPartRows);
+    final popped = await tester.binding.handlePopRoute();
+    expect(popped, isTrue);
+    await tester.pumpAndSettle();
+    expect(find.byType(LpcCreditsScreen), findsNothing);
+  });
+
   testWidgets('LPC credits screen loads rows and BACK pops', (tester) async {
     bindA56View(tester);
     await ensureShellGoldenFonts();
@@ -193,6 +225,34 @@ void main() {
     }
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
+  });
+
+  testWidgets('LPC credits scrolled bottom golden', (tester) async {
+    bindA56View(tester);
+    await ensureShellGoldenFonts();
+    await tester.pumpWidget(
+      MediaQuery(
+        data: shellGoldenMedia,
+        child: MaterialApp(
+          home: LpcCreditsScreen(rowsForTest: kLpcCreditRows),
+        ),
+      ),
+    );
+    await tester.pump();
+    final list = find.byType(Scrollable).first;
+    await tester.drag(list, const Offset(0, -1200));
+    await tester.pump();
+    await pumpGoldenFrames(tester);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('${widgetGoldenRoot}/lpc_credits_screen_bottom.png'),
+    );
+    final artifactDir = Directory('/opt/cursor/artifacts');
+    if (artifactDir.existsSync()) {
+      File('test/goldens/widgets/lpc_credits_screen_bottom.png').copySync(
+        '${artifactDir.path}/lpc_credits_screen_bottom.png',
+      );
+    }
   });
 
   testWidgets('LPC credits failed-link golden', (tester) async {

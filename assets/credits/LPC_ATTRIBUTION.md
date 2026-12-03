@@ -12,6 +12,8 @@ owner-approved prototype).
   definitions; OGA-BY chosen where multi-licensed).
 - **Part list (in-game):** `assets/credits/lpc_parts_credits.csv` — one row per
   shipped LPC layer; shown in SETTINGS → ACCOUNT → **Credits**.
+- **High tier kit:** OGA roman **legion** armour (no bigbeargames plate recolors);
+  rebuilt with `tool/lpc_warrior/rebuild_high_tier.py` + `LPC_SPRITESHEETS` vendor ULPC.
 - **Body + head provenance:** male body and human male head sheets match
   [LPC expanded sit/run/jump (JaidynReiman)](https://opengameart.org/content/lpc-expanded-sit-run-jump-more)
   and the 2025-03-08 OGA-BY fix zip; see `tool/lpc_warrior/vendor/` (gitignored)

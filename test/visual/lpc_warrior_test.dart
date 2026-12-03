@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/models/hero.dart';
@@ -76,6 +77,23 @@ void main() {
 
   tearDown(LpcWarriorPaperdollFlags.resetForTest);
 
+  test('LPC warrior frames ship in AssetManifest', () async {
+    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+    final keys = manifest.listAssets().toSet();
+    final paths = LpcWarriorCatalog.allAssetPaths();
+    expect(paths.length, 129);
+    for (final path in paths) {
+      expect(keys, contains(path), reason: path);
+    }
+    final canon = await rootBundle.load(
+      'assets/custom/char/warrior/lpc/frames/high_block_1.png',
+    );
+    final alias = await rootBundle.load(
+      'assets/custom/char/warrior/lpc/frames/high_block_3.png',
+    );
+    expect(canon.buffer.asUint8List(), alias.buffer.asUint8List());
+  });
+
   test('LPC frame symlinks dedupe identical pixels', () {
     final frames = Directory('assets/custom/char/warrior/lpc/frames');
     final pngs = frames
@@ -86,6 +104,11 @@ void main() {
     expect(pngs.length, 129);
     final links = pngs.where((f) => FileSystemEntity.isLinkSync(f.path)).length;
     expect(links, 25);
+  });
+
+  test('LPC credits omit bigbeargames', () {
+    final csv = File('assets/credits/lpc_credits.csv').readAsStringSync();
+    expect(csv.toLowerCase(), isNot(contains('bigbear')));
   });
 
   test('LPC part credits list shipped layers', () {

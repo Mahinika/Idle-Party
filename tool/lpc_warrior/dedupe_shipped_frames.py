@@ -12,10 +12,11 @@ FRAMES = ROOT / "assets/custom/char/warrior/lpc/frames"
 
 
 def main() -> None:
-    by_hash: dict[str, list[Path]] = {}
+    by_hash: dict[tuple[str, str], list[Path]] = {}
     for path in sorted(FRAMES.glob("*.png")):
+        tier = path.name.split("_", 1)[0]
         h = hashlib.sha256(path.read_bytes()).hexdigest()
-        by_hash.setdefault(h, []).append(path)
+        by_hash.setdefault((h, tier), []).append(path)
 
     groups = [g for g in by_hash.values() if len(g) > 1]
     linked = 0

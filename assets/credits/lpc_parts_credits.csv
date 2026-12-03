@@ -1,23 +1,22 @@
 part,credit_key,authors,licence,link
-Armour,arms/armour/plate/male,Michael Whitlock (bigbeargames); Matthew Krohn (makrohn); Johannes Sjölund (wulax); bluecarrot16; JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
 Bracers,arms/bracers,Matthew Krohn (makrohn); Johannes Sjölund (wulax); JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
 Medium Beard,beards/beard/medium,ElizaWy,OGA-BY 3.0,https://github.com/ElizaWy/LPC/tree/main/Characters/Hair
 Body Color,body/bodies/male,bluecarrot16; JaidynReiman; Benjamin K. Smith (BenCreating); Evert; Eliza Wyatt (ElizaWy); TheraHedwig; MuffinElZangano; Durrani; Johannes Sjölund (wulax); Stephen Challener (Redshrike),OGA-BY 3.0,https://opengameart.org/content/lpc-expanded-sit-run-jump-more
-Armour,feet/armour/plate,Matthew Krohn (makrohn); Johannes Sjölund (wulax),OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
 Basic Boots,feet/boots/basic,JaidynReiman; bluecarrot16; Nila122,OGA-BY 3.0,https://opengameart.org/content/lpc-clothes-and-hair
+Sandals,feet/sandals,Nila122; JaidynReiman; Matthew Krohn (makrohn); Johannes Sjölund (wulax),OGA-BY 3.0,https://opengameart.org/content/lpc-roman-armor
 Basic Shoes,feet/shoes,JaidynReiman; bluecarrot16; Johannes Sjölund (wulax),OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
 Plain,hair/plain,JaidynReiman; Manuel Riecke (MrBeast); Joe White,OGA-BY 3.0,https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
-Barbuta,hat/helmet/barbuta,bluecarrot16,OGA-BY 3.0,https://opengameart.org/content/lpc-helmets
+Legion,hat/helmet/legion,bluecarrot16; Nila122; JaidynReiman; Matthew Krohn (makrohn); Johannes Sjölund (wulax),OGA-BY 3.0,https://opengameart.org/content/lpc-roman-armor
 Nasal helm,hat/helmet/nasal,bluecarrot16,OGA-BY 3.0,https://opengameart.org/content/lpc-helmets
 Human Male,head/heads/human/male,JaidynReiman; bluecarrot16; Benjamin K. Smith (BenCreating); Stephen Challener (Redshrike),OGA-BY 3.0,https://opengameart.org/content/lpc-expanded-sit-run-jump-more
-Armour,legs/armour/plate,bluecarrot16; JaidynReiman; Michael Whitlock (bigbeargames); Matthew Krohn (makrohn); Johannes Sjölund (wulax),OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
 Pants,legs/pants/male,bluecarrot16; JaidynReiman; ElizaWy; Matthew Krohn (makrohn); Johannes Sjölund (wulax); Stephen Challener (Redshrike),OGA-BY 3.0,https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles
+Legion skirt,legs/skirts/legion,bluecarrot16; Nila122; JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-roman-armor
 Revised Heater Shield Paint,shield/heater/revised/paint,bluecarrot16; ElizaWy; JaidynReiman,OGA-BY 3.0,https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Shield%2001%20-%20Heater%20Shield
-revised_fess,shield/heater/revised/pattern,bluecarrot16; Sander Frenken (castelonia); ElizaWy; JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-shields
+revised_per_bend,shield/heater/revised/pattern,bluecarrot16; Sander Frenken (castelonia); ElizaWy; JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-shields
 Revised Heater Shield Trim,shield/heater/revised/trim,bluecarrot16; Sander Frenken (castelonia); ElizaWy; JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-shields
 Revised Heater Shield Base,shield/heater/revised/wood,bluecarrot16; Sander Frenken (castelonia); ElizaWy; JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-shields
-Pauldrons,shoulders/pauldrons,Matthew Krohn (makrohn); Johannes Sjölund (wulax); bluecarrot16; JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+Legion,shoulders/legion,Nila122,OGA-BY 3.0,https://opengameart.org/content/lpc-roman-armor
 Leather,torso/armour/leather,Johannes Sjölund (wulax); bluecarrot16; JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
-Plate,torso/armour/plate/male,Napsio (Vitruvian Studio); JaidynReiman; bluecarrot16; Michael Whitlock (bigbeargames); Johannes Sjölund (wulax),OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+Legion,torso/armour/legion,Napsio (Vitruvian Studio); JaidynReiman; bluecarrot16; Nila122,OGA-BY 3.0,https://opengameart.org/content/lpc-roman-armor
 Longsleeve,torso/clothes/longsleeve/longsleeve/male,JaidynReiman; Johannes Sjölund (wulax),OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
 Arming Sword,weapon/sword/arming,ElizaWy; walk and down by JaidynReiman,OGA-BY 3.0,https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Sword%2001%20-%20Arming%20Sword
