@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
 /// Targets the tutorial ring can point at. One id, many widgets: the last
@@ -14,6 +15,7 @@ enum TutorialAnchor {
   menu,
   zone,
   speed,
+  hud,
 }
 
 class TutorialSpots extends ChangeNotifier {
@@ -87,14 +89,50 @@ class _TutorialSpotState extends State<TutorialSpot> {
     TutorialSpots.instance.set(widget.id, rect);
   }
 
+  void _reportRect(Rect rect) {
+    if (!mounted) return;
+    final old = TutorialSpots.instance.of(widget.id);
+    if (old != null &&
+        (old.topLeft - rect.topLeft).distance < 0.5 &&
+        (old.width - rect.width).abs() < 0.5 &&
+        (old.height - rect.height).abs() < 0.5) {
+      return;
+    }
+    TutorialSpots.instance.set(widget.id, rect);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return NotificationListener<SizeChangedLayoutNotification>(
-      onNotification: (_) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _report());
-        return false;
-      },
-      child: SizeChangedLayoutNotifier(child: widget.child),
-    );
+    return _SpotBox(onLaidOut: _reportRect, child: widget.child);
+  }
+}
+
+/// Reports the child's rect after each layout, including a move that does
+/// not change its size (a toast shifting ENTER).
+class _SpotBox extends SingleChildRenderObjectWidget {
+  const _SpotBox({required this.onLaidOut, required super.child});
+
+  final void Function(Rect rect) onLaidOut;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderSpotBox(onLaidOut);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderSpotBox renderObject) {
+    renderObject.onLaidOut = onLaidOut;
+  }
+}
+
+class _RenderSpotBox extends RenderProxyBox {
+  _RenderSpotBox(this.onLaidOut);
+
+  void Function(Rect rect) onLaidOut;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    super.paint(context, offset);
+    if (!hasSize || !attached) return;
+    onLaidOut(localToGlobal(Offset.zero) & size);
   }
 }

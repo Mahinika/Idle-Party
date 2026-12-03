@@ -40,7 +40,16 @@ void main() {
     final watched = TutorialMachine.addFightTime(state, 2000);
     expect(watched.state.tutorialProgress.stepId, TutorialSteps.watchFight);
     expect(watched.walletGold, 0);
-    final done = TutorialMachine.addFightTime(watched.state, 1500);
+    state = watched.state.copyWith(wipeStreakCount: 2);
+    expect(TutorialPresenter.card(state)?.id, TutorialSteps.farmOrPush);
+    final farm = TutorialMachine.noteFarmChoice(state);
+    state = farm.state;
+    expect(farm.walletGold, TutorialRewards.farmOrPush);
+    final farmAgain = TutorialMachine.noteFarmChoice(state);
+    expect(farmAgain.walletGold, 0);
+    expect(farmAgain.state.gold, state.gold);
+
+    final done = TutorialMachine.addFightTime(state, 1500);
     state = done.state;
     expect(state.tutorialProgress.status, TutorialStatus.completed);
     expect(
@@ -56,14 +65,6 @@ void main() {
       ),
       isTrue,
     );
-
-    state = state.copyWith(wipeStreakCount: 2);
-    final farm = TutorialMachine.noteFarmChoice(state);
-    state = farm.state;
-    expect(farm.walletGold, TutorialRewards.farmOrPush);
-    final farmAgain = TutorialMachine.noteFarmChoice(state);
-    expect(farmAgain.walletGold, 0);
-    expect(farmAgain.state.gold, state.gold);
 
     final shop = TutorialMachine.dismissTip(state, TutorialSteps.shopTip);
     state = shop.state;
@@ -90,14 +91,11 @@ void main() {
       ),
       isTrue,
     );
-    expect(
-      earns.map((e) => e.params['step_id']).toSet(),
-      {
-        ...TutorialSteps.all,
-        TutorialSteps.shopTip,
-        TutorialSteps.craftTip,
-      },
-    );
+    expect(earns.map((e) => e.params['step_id']).toSet(), {
+      ...TutorialSteps.all,
+      TutorialSteps.shopTip,
+      TutorialSteps.craftTip,
+    });
     expect(
       [
         ...entered.events,
@@ -111,7 +109,10 @@ void main() {
 
     final replay = TutorialMachine.sync(state);
     expect(replay.state.gold, state.gold);
-    expect(replay.events.where((e) => e.name == 'earn_virtual_currency'), isEmpty);
+    expect(
+      replay.events.where((e) => e.name == 'earn_virtual_currency'),
+      isEmpty,
+    );
     expect(replay.state.lifetimeGoldEarned, 0);
   });
 
@@ -125,7 +126,10 @@ void main() {
     expect(synced.walletGold, 0);
     expect(synced.state.gold, veteran.gold);
     expect(synced.state.lifetimeGoldEarned, veteran.lifetimeGoldEarned);
-    expect(synced.state.tutorialProgress.cohort, TutorialProgress.cohortExisting);
+    expect(
+      synced.state.tutorialProgress.cohort,
+      TutorialProgress.cohortExisting,
+    );
     expect(synced.state.tutorialProgress.status, TutorialStatus.completed);
     expect(
       synced.events.where((e) => e.name == 'earn_virtual_currency'),
@@ -148,7 +152,8 @@ void main() {
   });
 
   test('SKIP forfeits the remaining gold', () {
-    var state = GameLogic.enterDungeon(GameLogic.createInitialState());
+    var state = TutorialMachine.sync(GameLogic.createInitialState()).state;
+    state = GameLogic.enterDungeon(state);
     state = TutorialMachine.sync(state).state;
     expect(state.gold, TutorialRewards.enterCave);
     state = TutorialMachine.skip(state).state;
@@ -223,7 +228,5 @@ GameState _wearDrop(GameState state) {
       ),
     },
   );
-  return state.copyWith(
-    heroRoster: [worn, ...state.heroRoster.skip(1)],
-  );
+  return state.copyWith(heroRoster: [worn, ...state.heroRoster.skip(1)]);
 }

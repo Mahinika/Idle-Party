@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../../core/film_capture_gate.dart';
+import '../../core/flutter_test_env_stub.dart'
+    if (dart.library.io) '../../core/flutter_test_env_io.dart'
+    as test_env;
 import '../../core/game_director.dart';
 import '../../core/menu_router.dart';
 import '../../core/remote_tune.dart';
@@ -22,29 +26,42 @@ abstract final class TutorialLayout {
   static const cardWidth = 248.0;
   static const chromeTop = 72.0;
 
-  static TutorialFrame place({required Size screen, required Rect? hole}) {
+  /// Two body lines plus the SKIP row. Scale 1 stays [cardHeight].
+  static double heightForScale(double textScale) {
+    final scale = textScale < 1 ? 1.0 : textScale;
+    const lineHeight = 1.2;
+    final counter = GameTheme.typeHint * scale * lineHeight;
+    final body = GameTheme.typeBody * scale * lineHeight * 2;
+    final needed = 10 + counter + 4 + body + 8 + GameTheme.primaryTouch;
+    return needed > cardHeight ? needed : cardHeight;
+  }
+
+  static TutorialFrame place({
+    required Size screen,
+    required Rect? hole,
+    List<Rect> keepClear = const [],
+    double height = cardHeight,
+  }) {
     final width = cardWidth.clamp(0, screen.width - 16).toDouble();
     final left = ((screen.width - width) / 2).clamp(8.0, screen.width - width);
     var top = screen.height * 0.34;
     if (hole != null) {
-      top = _cardTop(screen, hole);
+      top = _cardTop(screen, hole, height);
     }
-    final maxTop = (screen.height - cardHeight - 8).clamp(
-      chromeTop,
-      screen.height,
-    );
+    final maxTop = (screen.height - height - 8).clamp(chromeTop, screen.height);
     top = top.clamp(chromeTop, maxTop);
-    var card = Rect.fromLTWH(left.toDouble(), top, width, cardHeight);
-    if (hole != null && card.overlaps(hole)) {
-      final above = hole.top - 12 - cardHeight;
-      final below = hole.bottom + 8;
+    var card = Rect.fromLTWH(left.toDouble(), top, width, height);
+    for (final block in [?hole, ...keepClear]) {
+      if (!card.overlaps(block)) continue;
+      final above = block.top - 12 - height;
+      final below = block.bottom + 8;
       if (above >= chromeTop) {
         top = above;
-      } else if (below + cardHeight <= screen.height - 4) {
+      } else if (below + height <= screen.height - 4) {
         top = below;
       }
       top = top.clamp(chromeTop, maxTop);
-      card = Rect.fromLTWH(left.toDouble(), top, width, cardHeight);
+      card = Rect.fromLTWH(left.toDouble(), top, width, height);
     }
     if (hole == null) {
       return TutorialFrame(
@@ -67,19 +84,19 @@ abstract final class TutorialLayout {
 
   /// A tall arena keeps the card on the chrome under it. A low button
   /// (ENTER, HEROES) keeps the card above the button, in the scene.
-  static double _cardTop(Size screen, Rect hole) {
+  static double _cardTop(Size screen, Rect hole, double height) {
     final tall = hole.height > screen.height * 0.35;
     if (tall) {
       final under = hole.bottom + 8;
-      if (under + cardHeight <= screen.height - 4) return under;
-      return screen.height - cardHeight - 8;
+      if (under + height <= screen.height - 4) return under;
+      return screen.height - height - 8;
     }
     if (hole.center.dy > screen.height * 0.42) {
-      final above = hole.top - 12 - cardHeight;
+      final above = hole.top - 12 - height;
       return above >= chromeTop ? above : chromeTop;
     }
     final below = hole.bottom + 12;
-    if (below + cardHeight < screen.height - 8) return below;
+    if (below + height < screen.height - 8) return below;
     return chromeTop;
   }
 
@@ -209,7 +226,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
   }
 
   void _syncPulse() {
-    if (_reduced(context)) {
+    if (_reduced(context) || test_env.inFlutterTestProcess()) {
       _pulse.stop();
       _pulse.value = 0;
       return;
@@ -275,12 +292,70 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         }
         final reduced = _reduced(context);
         final size = MediaQuery.sizeOf(context);
+        final textScale = MediaQuery.textScalerOf(context).scale(1);
+        final cardHeight = TutorialLayout.heightForScale(textScale);
         final anchor = tutorialAnchorFor(card.id);
         final hole = anchor == null ? null : TutorialSpots.instance.of(anchor);
-        final frame = TutorialLayout.place(screen: size, hole: hole);
-        return _layers(card, frame, reduced, clear: _undimmed(card.id, hole));
+        final hud = TutorialSpots.instance.of(TutorialAnchor.hud);
+        final farmPicker = TutorialSpots.instance.of(TutorialAnchor.speed);
+        // The fight dock (FORGE / CAMP / MARKET) sits under the arena.
+        // A tall card must not lay SKIP on those tabs.
+        final dock = widget.director.state.inDungeon
+            ? Rect.fromLTWH(
+                0,
+                size.height - 120 * (textScale < 1 ? 1 : textScale),
+                size.width,
+                120 * (textScale < 1 ? 1 : textScale),
+              )
+            : null;
+        final keep = <Rect>[?hud, ?farmPicker, ?dock];
+        // The step's target is on another screen. Do not dim or block.
+        // Point at ENTER (town) so the player can walk to it.
+        if (hole == null) {
+          final way = widget.director.state.inDungeon
+              ? null
+              : TutorialSpots.instance.of(TutorialAnchor.enter);
+          final frame = TutorialLayout.place(
+            screen: size,
+            hole: way,
+            keepClear: keep,
+            height: cardHeight,
+          );
+          final hint = way == null || card.id == TutorialSteps.enterCave
+              ? card
+              : TutorialCard(
+                  id: card.id,
+                  text: '${card.text} Tap ENTER.',
+                  counter: card.counter,
+                  skipsTutorial: card.skipsTutorial,
+                );
+          return _layers(hint, frame, reduced, dim: false);
+        }
+        final frame = TutorialLayout.place(
+          screen: size,
+          hole: hole,
+          keepClear: keep,
+          height: cardHeight,
+        );
+        final stepId = card.id;
+        return _layers(card, frame, reduced, holes: () => _liveHoles(stepId));
       },
     );
+  }
+
+  /// Holes read at hit-test time, so a toast that shifts ENTER does not
+  /// leave the dimmer one frame behind the button.
+  List<Rect> _liveHoles(String stepId) {
+    final anchor = tutorialAnchorFor(stepId);
+    final hole = anchor == null ? null : TutorialSpots.instance.of(anchor);
+    final clear = _undimmed(stepId, hole);
+    final pass = TutorialSpots.instance.of(TutorialAnchor.speed);
+    final hud = TutorialSpots.instance.of(TutorialAnchor.hud);
+    return <Rect>[
+      ?clear,
+      if (pass != null && (clear == null || !clear.contains(pass.center))) pass,
+      if (hud != null && (clear == null || !clear.contains(hud.center))) hud,
+    ];
   }
 
   /// Watch / boss steps leave the whole arena bright. The ring stays on
@@ -301,51 +376,28 @@ class _TutorialOverlayState extends State<TutorialOverlay>
     TutorialCard card,
     TutorialFrame frame,
     bool reduced, {
-    Rect? clear,
+    List<Rect> Function()? holes,
+    bool dim = true,
   }) {
-    final hole = clear ?? frame.hole;
-    final ring = frame.hole;
+    final ring = dim ? frame.hole : null;
     return Stack(
       children: [
-        if (hole == null)
-          const Positioned.fill(child: _Barrier())
-        else ...[
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            height: hole.top.clamp(0, double.infinity),
-            child: const _Barrier(),
-          ),
-          Positioned(
-            left: 0,
-            top: hole.top,
-            width: hole.left.clamp(0, double.infinity),
-            height: hole.height,
-            child: const _Barrier(),
-          ),
-          Positioned(
-            left: hole.right,
-            right: 0,
-            top: hole.top,
-            height: hole.height,
-            child: const _Barrier(),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            top: hole.bottom,
-            bottom: 0,
-            child: const _Barrier(),
-          ),
-          if (ring != null)
-            Positioned.fromRect(
-              rect: ring,
-              child: IgnorePointer(
-                child: _Ring(pulse: _pulse, reduced: reduced),
+        if (dim && holes != null)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: _Scrim(
+                key: const ValueKey('tutorial-scrim'),
+                holes: holes,
               ),
             ),
-        ],
+          ),
+        if (ring != null)
+          Positioned.fromRect(
+            rect: ring,
+            child: IgnorePointer(
+              child: _Ring(pulse: _pulse, reduced: reduced),
+            ),
+          ),
         if (frame.arrowFrom != null && frame.arrowTo != null)
           Positioned.fill(
             child: IgnorePointer(
@@ -363,15 +415,59 @@ class _TutorialOverlayState extends State<TutorialOverlay>
   }
 }
 
-class _Barrier extends StatelessWidget {
-  const _Barrier();
+/// Full-screen dimmer. Each hole stays bright and passes taps, including
+/// when the spotlight and the town FARM picker are both open.
+class _Scrim extends LeafRenderObjectWidget {
+  const _Scrim({super.key, required this.holes});
+
+  final List<Rect> Function() holes;
 
   @override
-  Widget build(BuildContext context) {
-    return const ColoredBox(
-      key: ValueKey('tutorial-scrim'),
-      color: GameTheme.scrim,
-    );
+  RenderObject createRenderObject(BuildContext context) => _RenderScrim(holes);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderScrim renderObject) {
+    renderObject.holes = holes;
+  }
+}
+
+class _RenderScrim extends RenderBox {
+  _RenderScrim(this.holes);
+
+  List<Rect> Function() holes;
+
+  @override
+  bool get sizedByParent => true;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
+
+  bool _open(Offset position) {
+    for (final hole in holes()) {
+      if (hole.contains(position)) return true;
+    }
+    return false;
+  }
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (!size.contains(position) || _open(position)) return false;
+    result.add(BoxHitTestEntry(this, position));
+    return true;
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final canvas = context.canvas;
+    final bounds = offset & size;
+    canvas.saveLayer(bounds, Paint());
+    canvas.drawRect(bounds, Paint()..color = GameTheme.scrim);
+    final clear = Paint()..blendMode = BlendMode.clear;
+    for (final hole in holes()) {
+      if (hole.isEmpty) continue;
+      canvas.drawRect(hole.shift(offset), clear);
+    }
+    canvas.restore();
   }
 }
 
@@ -451,44 +547,57 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: GameTheme.stoneDeep,
-        border: Border.all(color: GameTheme.borderLit, width: 2),
-        borderRadius: BorderRadius.circular(GameTheme.radiusSm),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              card.counter,
-              style: GameTheme.hint(color: GameTheme.torchHot),
+    return Stack(
+      children: [
+        const IgnorePointer(child: SizedBox.expand()),
+        IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: GameTheme.stoneDeep,
+              border: Border.all(color: GameTheme.borderLit, width: 2),
+              borderRadius: BorderRadius.circular(GameTheme.radiusSm),
             ),
-            const SizedBox(height: 4),
-            Text(
-              card.text,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: GameTheme.readable(color: GameTheme.parchment),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    card.counter,
+                    style: GameTheme.hint(color: GameTheme.torchHot),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    card.text,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GameTheme.readable(color: GameTheme.parchment),
+                  ),
+                  const Spacer(),
+                  const SizedBox(height: 48),
+                ],
+              ),
             ),
-            const Spacer(),
-            GameButton(
-              key: const ValueKey('tutorial-skip'),
-              label: 'SKIP',
-              primary: true,
-              onPressed: () {
-                if (card.skipsTutorial) {
-                  director.skipTutorial();
-                } else {
-                  director.dismissTutorialTip(card.id);
-                }
-              },
-            ),
-          ],
+          ),
         ),
-      ),
+        Positioned(
+          left: 12,
+          right: 12,
+          bottom: 8,
+          child: GameButton(
+            key: const ValueKey('tutorial-skip'),
+            label: 'SKIP',
+            primary: true,
+            onPressed: () {
+              if (card.skipsTutorial) {
+                director.skipTutorial();
+              } else {
+                director.dismissTutorialTip(card.id);
+              }
+            },
+          ),
+        ),
+      ],
     );
   }
 }

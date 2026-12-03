@@ -29,6 +29,7 @@ import 'home_top_bar.dart';
 import 'town_viewport.dart';
 import 'upgrade_panel.dart';
 import '../tutorial_overlay.dart';
+import '../tutorial_spot.dart';
 
 /// Fight-first shell. Out of the cave the party rests in town.
 class HomeShell extends StatefulWidget {
@@ -205,7 +206,10 @@ class _HomeShellState extends State<HomeShell> {
                 key: _topChromeKey,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  HomeTopBar(director: director, router: router),
+                  TutorialSpot(
+                    id: TutorialAnchor.hud,
+                    child: HomeTopBar(director: director, router: router),
+                  ),
                   _climbRow(state, sheet: sheet),
                 ],
               ),
@@ -321,9 +325,12 @@ class _HomeShellState extends State<HomeShell> {
   /// First fight and first vault claim. One line, and CLAIM while the
   /// party is still in the cave. Camp already has CLAIM VAULT.
   Widget _climbRow(GameState state, {required bool sheet}) {
-    // The tutorial card is the one line while it is up.
-    if (TutorialPresenter.card(state) != null) return const SizedBox.shrink();
     final climb = FirstClimbCoach.line(state, inDungeon: state.inDungeon);
+    // A tutorial card replaces the session tip so the town column still
+    // fits. The first-climb line stays, so "Boss on floor 2." is on screen.
+    if (TutorialPresenter.card(state) != null && climb == null) {
+      return const SizedBox.shrink();
+    }
     // Keep this row mounted while the first climb is on screen. Removing it
     // in the same build that opens HEROES marks the top bar dirty.
     if (sheet && climb == null) return const SizedBox.shrink();

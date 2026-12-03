@@ -27,6 +27,7 @@ import 'economy_service.dart';
 import 'blessing_constellation.dart';
 import 'crash_report.dart';
 import 'game_state.dart';
+import 'tutorial_progress.dart';
 import 'save_needs_update.dart';
 import 'gauntlet_pact.dart';
 import 'gauntlet_trophies.dart';
@@ -952,10 +953,7 @@ class GameLogic {
       return state;
     }
     final day = AdBoost.utcDayKey(clock, state.metaDepth.roi2);
-    final withTicket = grantAdTicket(
-      state,
-      count: AdBoost.adFreeDailyTickets,
-    );
+    final withTicket = grantAdTicket(state, count: AdBoost.adFreeDailyTickets);
     return withTicket.copyWith(
       metaDepth: withTicket.metaDepth.copyWith(adFreeDailyClaimUtc: day),
     );
@@ -2691,6 +2689,8 @@ class GameLogic {
           for (final h in heroes) h.specId.name,
         ],
       ),
+      // Pre-tutorialProgress. Veteran cohort: satisfied steps pay 0.
+      tutorialProgress: TutorialProgress.existingGame,
     );
   }
 
@@ -2845,6 +2845,7 @@ class GameLogic {
     if (ceiling == null) return state;
     return state.copyWith(autoSellMaxPower: ceiling);
   }
+
   static GameState unequipSlot(
     GameState state,
     EquipmentSlot slot, {
@@ -2952,11 +2953,7 @@ class GameLogic {
     final result = GearService.autoEquipBetterGearResult(state);
     final seeded = _seedAutoSellCeilingIfNewSave(result.state);
     if (identical(seeded, result.state)) return result;
-    return (
-      state: seeded,
-      equipped: result.equipped,
-      names: result.names,
-    );
+    return (state: seeded, equipped: result.equipped, names: result.names);
   }
 
   /// Wear ready upgrades when AUTO EQUIP is on. Ranked GR never swaps mid-run.

@@ -21,8 +21,11 @@ abstract final class AppAnalytics {
   /// Test hook — records every [logEvent] (including reserved `first_open`).
   static void Function(String name, Map<String, Object>? params)? debugSink;
 
+  static bool get _sendsRemote =>
+      !debugSkipRemote && !AnalyticsCollection.suppressed;
+
   static Future<void> init() {
-    if (debugSkipRemote) return Future<void>.value();
+    if (!_sendsRemote) return Future<void>.value();
     return impl.init();
   }
 
@@ -46,7 +49,7 @@ abstract final class AppAnalytics {
 
   /// Re-read UMP after SETTINGS → AD PRIVACY.
   static Future<void> syncConsent() {
-    if (debugSkipRemote) return Future<void>.value();
+    if (!_sendsRemote) return Future<void>.value();
     return impl.syncConsent();
   }
 
@@ -55,7 +58,7 @@ abstract final class AppAnalytics {
     required String zoneId,
     required String appVersion,
   }) {
-    if (debugSkipRemote) return;
+    if (!_sendsRemote) return;
     impl.syncCrashContext(zoneId: zoneId, appVersion: appVersion);
   }
 
@@ -63,7 +66,7 @@ abstract final class AppAnalytics {
     String name, [
     Map<String, Object>? params,
   ]) async {
-    if (debugSkipRemote) return;
+    if (!_sendsRemote) return;
     final stepped = OnboardingFunnel.attachStep(name, params);
     final safeName = AnalyticsGuard.eventName(name);
     final safeParams = AnalyticsGuard.params(stepped);
@@ -115,7 +118,7 @@ abstract final class AppAnalytics {
   }
 
   static Future<void> setUserProperty(String name, String value) async {
-    if (debugSkipRemote) return;
+    if (!_sendsRemote) return;
     final safe = AnalyticsGuard.userProperty(name, value);
     if (safe == null) return;
     await impl.setUserProperty(safe.name, safe.value);
@@ -331,11 +334,10 @@ abstract final class AppAnalytics {
   static Future<void> dailyRunComplete({
     required String dungeonId,
     required int floor,
-  }) =>
-      logEvent(AnalyticsEvents.dailyRunComplete, {
-        'dungeon_id': dungeonId,
-        'floor': floor,
-      });
+  }) => logEvent(AnalyticsEvents.dailyRunComplete, {
+    'dungeon_id': dungeonId,
+    'floor': floor,
+  });
 
   /// Seconds this foreground stint lasted. Sent when the app backgrounds.
   static Future<void> sessionLength(int seconds) =>
@@ -348,7 +350,7 @@ abstract final class AppAnalytics {
     String name,
     Map<String, Object> params,
   ) async {
-    if (filmCaptureActive || debugSkipRemote) return;
+    if (filmCaptureActive || !_sendsRemote) return;
     final safeName = AnalyticsGuard.eventName(name);
     final safeParams = AnalyticsGuard.params(params);
     debugSink?.call(safeName ?? name, safeParams);
@@ -384,7 +386,7 @@ abstract final class AppAnalytics {
     String? currency,
     String? placement,
   }) async {
-    if (debugSkipRemote) return;
+    if (!_sendsRemote) return;
     final code = currency?.trim().toUpperCase();
     final params = <String, Object>{
       'ad_format': adFormat,

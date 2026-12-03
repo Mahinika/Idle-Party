@@ -114,13 +114,11 @@ abstract final class TutorialMachine {
     final events = <TutorialEvent>[];
     var wallet = 0;
 
-    if (next.cohort == TutorialProgress.cohortExisting && !next.fastForwarded) {
+    if (!next.fastForwarded) {
       final forwarded = _fastForward(goldState, next, events);
       goldState = forwarded.$1;
       next = forwarded.$2;
       wallet += forwarded.$3;
-    } else if (!next.fastForwarded) {
-      next = next.copyWith(fastForwarded: true);
     }
 
     if (next.status == TutorialStatus.active) {
@@ -194,16 +192,22 @@ abstract final class TutorialMachine {
 
   /// FARM or PUSH tapped while the stuck card is up.
   ///
-  /// The chain does not wait on this step. Gold and the settled flag are
-  /// written together. A second tap pays 0.
+  /// Pays only when that card is on screen during an active tutorial.
+  /// A finished tutorial, a card that was never up, and a second tap pay 0.
+  /// The chain does not wait on this step.
   static TutorialOutcome noteFarmChoice(GameState state) {
     final progress = state.tutorialProgress;
+    if (progress.status != TutorialStatus.active) {
+      return TutorialOutcome.same(state);
+    }
     if (progress.farmOrPushDone ||
-        progress.settledStep(TutorialSteps.farmOrPush) ||
-        progress.status == TutorialStatus.skipped) {
+        progress.settledStep(TutorialSteps.farmOrPush)) {
       return TutorialOutcome.same(state);
     }
     if (!isStuck(state)) return TutorialOutcome.same(state);
+    if (TutorialPresenter.card(state)?.id != TutorialSteps.farmOrPush) {
+      return TutorialOutcome.same(state);
+    }
     final events = <TutorialEvent>[];
     final granted = _grantSide(
       state,
@@ -337,6 +341,13 @@ abstract final class TutorialMachine {
     return historical(stepId, state);
   }
 
+  /// Every step this save already satisfies, not only the prefix.
+  ///
+  /// A veteran who never bought TRAIN still has WEAR and the fist settled
+  /// at 0, so the first TRAIN buy pays 10 and not the later steps as well.
+  /// SHOP and CRAFT that are already open are the same: done, unpaid.
+  /// A brand-new porch has nothing satisfied, so the chain still pays as
+  /// the player does each step.
   static (GameState, TutorialProgress, int) _fastForward(
     GameState state,
     TutorialProgress progress,
@@ -344,17 +355,12 @@ abstract final class TutorialMachine {
   ) {
     var next = progress;
     var goldState = state;
-    var wallet = 0;
-    while (next.status == TutorialStatus.active) {
-      final step = next.stepId;
-      if (!TutorialSteps.chain.contains(step)) {
-        next = next.copyWith(stepId: TutorialSteps.enterCave);
-        break;
-      }
+    for (final step in TutorialSteps.chain) {
+      if (next.settledStep(step)) continue;
       if (!historical(step, goldState.copyWith(tutorialProgress: next))) {
-        break;
+        continue;
       }
-      final granted = _grant(
+      final granted = _grantSide(
         goldState,
         next,
         step,
@@ -364,11 +370,43 @@ abstract final class TutorialMachine {
       );
       goldState = granted.$1;
       next = granted.$2;
-      wallet += granted.$3;
-      if (next.status != TutorialStatus.active) break;
     }
-    next = next.copyWith(fastForwarded: true);
-    return (goldState, next, wallet);
+    if (GameLogic.showDailyChase(goldState)) {
+      for (final tip in [TutorialSteps.shopTip, TutorialSteps.craftTip]) {
+        final seen = tip == TutorialSteps.shopTip
+            ? next.shopTipSeen
+            : next.craftTipSeen;
+        if (seen || next.settledStep(tip)) continue;
+        final granted = _grantSide(
+          goldState,
+          next,
+          tip,
+          amount: 0,
+          auto: true,
+          events: events,
+        );
+        goldState = granted.$1;
+        next = tip == TutorialSteps.shopTip
+            ? granted.$2.copyWith(shopTipSeen: true)
+            : granted.$2.copyWith(craftTipSeen: true);
+      }
+    }
+    String? unmet;
+    for (final step in TutorialSteps.chain) {
+      if (!next.settledStep(step)) {
+        unmet = step;
+        break;
+      }
+    }
+    if (unmet == null) {
+      next = next.copyWith(
+        status: TutorialStatus.completed,
+        fastForwarded: true,
+      );
+    } else {
+      next = next.copyWith(stepId: unmet, fastForwarded: true);
+    }
+    return (goldState, next, 0);
   }
 
   static (GameState, TutorialProgress, int) _completeLive(
@@ -617,7 +655,7 @@ abstract final class TutorialPresenter {
       if (_offerFarm(state)) {
         return _card(TutorialSteps.farmOrPush, skipsTutorial: true);
       }
-      final step = progress.stepId;
+      final step = _chainStep(state);
       if (TutorialSteps.chain.contains(step) && !progress.settledStep(step)) {
         return _card(step, skipsTutorial: true);
       }
@@ -641,6 +679,18 @@ abstract final class TutorialPresenter {
         shown.id == TutorialSteps.beatBoss ||
         shown.id == TutorialSteps.enterCave ||
         shown.id == TutorialSteps.watchFight;
+  }
+
+  /// Before the first sync, show the first step this save has not already
+  /// done. A stored step 1 on a fought save would otherwise cover the town.
+  static String _chainStep(GameState state) {
+    final progress = state.tutorialProgress;
+    if (progress.fastForwarded) return progress.stepId;
+    for (final step in TutorialSteps.chain) {
+      if (progress.settledStep(step)) continue;
+      if (!TutorialMachine.historical(step, state)) return step;
+    }
+    return progress.stepId;
   }
 
   static bool _offerFarm(GameState state) {

@@ -9,12 +9,15 @@ import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/game_state.dart';
 import 'package:idle_party/core/home_layout.dart';
 import 'package:idle_party/core/menu_router.dart';
+import 'package:idle_party/core/tutorial_machine.dart';
 import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/models/vfx_quality.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
 import 'package:idle_party/ui/game_theme.dart';
 import 'package:idle_party/ui/shell/home/home_shell.dart';
+import 'package:idle_party/ui/shell/home/home_top_bar.dart';
 import 'package:idle_party/ui/shell/tutorial_overlay.dart';
+import 'package:idle_party/ui/shell/tutorial_spot.dart';
 
 import 'shell_golden_harness.dart';
 
@@ -44,6 +47,53 @@ void main() {
     _expectSameRect(ring, enter);
     expect(enter.contains(fight), isFalse);
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('each step can be reached from town by a normal tap', (
+    tester,
+  ) async {
+    for (final id in [...TutorialSteps.chain, TutorialSteps.farmOrPush]) {
+      final director = _director(
+        _step(id, stuck: id == TutorialSteps.farmOrPush),
+      );
+      final router = MenuRouter();
+      var open = true;
+      addTearDown(() {
+        if (!open) return;
+        director.dispose();
+        router.dispose();
+      });
+      await director.boot();
+      await _pump(tester, director, router);
+      final card = TutorialPresenter.card(director.state);
+      expect(card, isNotNull, reason: id);
+      final anchor = tutorialAnchorFor(card!.id);
+      final onScreen =
+          anchor != null && TutorialSpots.instance.of(anchor) != null;
+      if (!onScreen) {
+        expect(
+          find.byKey(const ValueKey('tutorial-scrim')),
+          findsNothing,
+          reason: id,
+        );
+        expect(find.textContaining('Tap ENTER.'), findsWidgets, reason: id);
+        await tester.tap(find.byKey(const ValueKey('tutorial-enter')));
+        await tester.pump();
+        expect(director.state.inDungeon, isTrue, reason: id);
+      } else if (id == TutorialSteps.wearGear) {
+        await tester.tap(find.text('HEROES'));
+        await tester.pump();
+        expect(router.route, MenuRoute.gear, reason: id);
+      } else {
+        await tester.tap(find.byKey(const ValueKey('tutorial-enter')));
+        await tester.pump();
+        expect(director.state.inDungeon, isTrue, reason: id);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      director.dispose();
+      router.dispose();
+      open = false;
+    }
   });
 
   testWidgets('an open sheet is not covered by the tutorial scrim', (
@@ -135,12 +185,30 @@ void main() {
       final arena = tester.getRect(
         find.byKey(const ValueKey('tutorial-fight-arena')),
       );
-      for (final scrim
-          in find.byKey(const ValueKey('tutorial-scrim')).evaluate()) {
-        final box = scrim.renderObject! as RenderBox;
-        final rect = box.localToGlobal(Offset.zero) & box.size;
-        expect(rect.contains(arena.center), isFalse, reason: id);
-      }
+      final scrim = tester.renderObject<RenderBox>(
+        find.byKey(const ValueKey('tutorial-scrim')),
+      );
+      final center = scrim.globalToLocal(arena.center);
+      expect(
+        scrim.hitTest(BoxHitTestResult(), position: center),
+        isFalse,
+        reason: id,
+      );
+      final hud = tester.getRect(find.byType(HomeTopBar));
+      expect(
+        scrim.hitTest(
+          BoxHitTestResult(),
+          position: scrim.globalToLocal(hud.center),
+        ),
+        isFalse,
+        reason: '$id hud',
+      );
+      final nav = Offset(12, scrim.size.height - 8);
+      expect(
+        scrim.hitTest(BoxHitTestResult(), position: nav),
+        isTrue,
+        reason: id,
+      );
       await tester.pumpWidget(const SizedBox.shrink());
     }
   });
@@ -155,12 +223,25 @@ void main() {
     final arenaFrame = TutorialLayout.place(screen: screen, hole: arena);
     expect(arenaFrame.hole, arena);
     expect(arenaFrame.card.overlaps(arena), isFalse);
+    final picker = const Rect.fromLTWH(16, 560, 328, 72);
+    final withPicker = TutorialLayout.place(
+      screen: screen,
+      hole: enter,
+      keepClear: [picker],
+    );
+    expect(withPicker.card.overlaps(enter), isFalse);
+    expect(withPicker.card.overlaps(picker), isFalse);
   });
 
   testWidgets('portrait shots of each step, the shop tip, and a 1.15 save', (
     tester,
   ) async {
     await _shotStep(tester, _town(), 'tutorial-step-1-fresh.png');
+    await _shotStep(
+      tester,
+      _step(TutorialSteps.watchFight),
+      'tutorial-hint-town.png',
+    );
     await _shotStep(
       tester,
       _pinnedExisting(),
@@ -291,12 +372,19 @@ Future<void> _shotStep(
     director.debugAttachSpatial(SpatialCombat.build(state));
   }
   final router = MenuRouter();
-  addTearDown(director.dispose);
-  addTearDown(router.dispose);
-  await _pump(tester, director, router);
-  if (state.inDungeon) await _waitForFloor(tester, director);
-  expect(find.byKey(const ValueKey('tutorial-skip')), findsOneWidget);
-  await _shot(tester, name);
+  try {
+    await director.boot();
+    await _pump(tester, director, router);
+    if (state.inDungeon) await _waitForFloor(tester, director);
+    await settleGoldenImages(tester);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('tutorial-skip')), findsOneWidget);
+    await _shot(tester, name);
+  } finally {
+    await tester.pumpWidget(const SizedBox.shrink());
+    director.dispose();
+    router.dispose();
+  }
 }
 
 Future<void> _waitForFloor(WidgetTester tester, GameDirector director) async {
