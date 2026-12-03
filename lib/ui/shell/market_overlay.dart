@@ -359,8 +359,16 @@ class _MarketOverlayState extends State<MarketOverlay> {
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Column(
                 children: [
+                  const GameIcon.asset(
+                    UiIcon.shop,
+                    size: 36,
+                    color: GameTheme.parchmentDim,
+                  ),
+                  const SizedBox(height: 8),
                   Text(
-                    _upgradesOnly ? 'No upgrades in stock.' : 'No listings.',
+                    _upgradesOnly
+                        ? 'No upgrades in stock.'
+                        : 'The market is empty.',
                     textAlign: TextAlign.center,
                     style: GameTheme.readable(color: GameTheme.parchmentDim),
                   ),
@@ -391,11 +399,13 @@ class _MarketOverlayState extends State<MarketOverlay> {
           else
             for (final listing in listings)
               _listingCard(state, director, listing),
-          ShellLayout.gap(8),
-          ShellLayout.hint(
-            'Tap a listing to buy · this-run gear only',
-            maxLines: 2,
-          ),
+          if (listings.isNotEmpty) ...[
+            ShellLayout.gap(8),
+            ShellLayout.hint(
+              'Tap a listing to buy · this-run gear only',
+              maxLines: 2,
+            ),
+          ],
         ],
       ),
     );
@@ -478,9 +488,11 @@ class _MarketOverlayState extends State<MarketOverlay> {
               label: price,
               primary: showUpgradeBadge,
               onPressed: canBuy ? buy : null,
-              caption: canBuy
-                  ? null
-                  : 'Need ${formatGold(listing.priceGold - state.gold)} more',
+              caption: PowerUpgradePriceChip.needMoreCaption(
+                cost: listing.priceGold,
+                have: state.gold,
+                format: formatGold,
+              ),
             ),
           ),
         ),

@@ -12,20 +12,16 @@ import 'home_catalog.dart';
 
 /// MENU grid. List cards match sheet rows ([ShellLayout.card]).
 class HomeMenuGrid extends StatelessWidget {
-  const HomeMenuGrid({
-    super.key,
-    required this.director,
-    required this.router,
-  });
+  const HomeMenuGrid({super.key, required this.director, required this.router});
 
   final GameDirector director;
   final MenuRouter router;
 
   /// Width / height of one half-row tile.
-  static const double tileAspect = 3.2;
+  static const double tileAspect = 2.4;
 
   /// Shortest row: a 44 dp tap target plus the card padding and rim.
-  static const double minRowHeight = GameTheme.minTouch + 14;
+  static const double minRowHeight = GameTheme.minTouch + 28;
 
   /// Row of an odd last tile that spans the full width.
   static const Key lastWideKey = ValueKey('home_menu_grid_last_wide');
@@ -39,20 +35,19 @@ class HomeMenuGrid extends StatelessWidget {
     final entries = HomeCatalog.of(
       HomePlace.menuGrid,
       town: RemoteTune.townSquareActive(state.inDungeon),
-    )
-        .where((e) => e.visible(state, director))
-        .toList();
+    ).where((e) => e.visible(state, director)).toList();
     Widget cell(int i) => ShellLayout.card(
-          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-          child: RailButton(
-            entry: entries[i],
-            state: state,
-            director: director,
-            router: router,
-            compact: true,
-            listCard: true,
-          ),
-        );
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+      child: RailButton(
+        entry: entries[i],
+        state: state,
+        director: director,
+        router: router,
+        compact: true,
+        stacked: true,
+        listCard: true,
+      ),
+    );
     // The sheet header carries the MENU title (audit F078). Tiles go in pairs;
     // an odd last tile spans the full row instead of leaving a hole (F079).
     return ListView(

@@ -92,9 +92,10 @@ class FightFieldControls extends StatelessWidget {
   /// row) and SPLIT (the upgrade list under the fight). Arrow only; it
   /// points where the upgrade panel moves (Robert).
   static const panelToggleFaceKey = ValueKey('fight-seam-panel-toggle');
-  static const String expandUpgradesLabel = 'LIST — show upgrade list';
-  static const String bigFightLabel = 'BIG — show big fight view';
-  static String panelToggleFaceText({required bool full}) => full ? 'LIST' : 'BIG';
+  static const String expandUpgradesLabel = 'UPGRADES — show upgrade list';
+  static const String bigFightLabel = 'FIGHT — show big fight view';
+  static String panelToggleFaceText({required bool full}) =>
+      full ? 'UPGRADES' : 'FIGHT';
   static String panelToggleLabel({required bool full}) =>
       full ? expandUpgradesLabel : bigFightLabel;
 
@@ -259,12 +260,9 @@ class FightFieldControls extends StatelessWidget {
                       ),
                     ),
                   ),
-                // At large text FARM/PUSH (or Repeat/Next) takes the gap
-                // instead, so "Repeat" is not cut to "Repe…".
-                if (osScale <= 1.2)
-                  const Spacer()
-                else
-                  const SizedBox(width: 6),
+                // Keep a flexible gap so UPGRADES can sit at full width
+                // without pushing the row past 360 at 1.45.
+                const Spacer(),
                 _seamTap(
                   label: 'LEAVE',
                   onTap: onLeave,
@@ -297,19 +295,21 @@ class FightFieldControls extends StatelessWidget {
                           director.dismissTip('fight_layout');
                         }
                       },
-                      child: SizedBox(
-                        width: GameTheme.minTouch,
-                        height: GameTheme.chunkyFace,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: GameTheme.minTouch,
+                          minHeight: GameTheme.chunkyFace,
+                        ),
                         child: ChunkyFace(
                           key: FightFieldControls.panelToggleFaceKey,
                           tone: ChunkyTone.stone,
                           minWidth: 0,
                           minHeight: GameTheme.chunkyFace,
-                          padding: EdgeInsets.zero,
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
                           child: Text(
                             FightFieldControls.panelToggleFaceText(full: full),
                             maxLines: 1,
-                            overflow: TextOverflow.clip,
+                            overflow: TextOverflow.ellipsis,
                             style: GameTheme.readable(
                               color: GameTheme.torchHot,
                             ).copyWith(fontSize: 11, height: 1),

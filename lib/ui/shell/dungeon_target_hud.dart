@@ -9,6 +9,20 @@ import '../game_theme.dart';
 import '../menu_chrome.dart';
 import 'shell_common.dart';
 
+/// One title case for every enemy name on the target strip (F9).
+String _displayEnemyName(String name) {
+  final raw = name.trim();
+  if (raw.isEmpty) return raw;
+  final words = raw.split(RegExp(r'\s+'));
+  return words
+      .map((w) {
+        if (w.isEmpty) return w;
+        final lower = w.toLowerCase();
+        return lower[0].toUpperCase() + lower.substring(1);
+      })
+      .join(' ');
+}
+
 /// Reserved height for the fight target strip under the top HUD row.
 double targetStripHeight(TextScaler scaler) {
   final raw = scaler.scale(1);
@@ -254,17 +268,14 @@ class TargetCornerHud extends StatelessWidget {
         : enemy == null
         ? (awaitingExit ? 'CLEAR' : '—')
         : swarmPack && foeCount > 1
-        ? '${enemy.name} ×$foeCount$bombBit'
-        : '${enemy.name.toUpperCase()}$bombBit';
-    final hpLabel = wiped || enemy == null
+        ? '${_displayEnemyName(enemy.name)} ×$foeCount$bombBit'
+        : '${_displayEnemyName(enemy.name)}$bombBit';
+    final hpRaw = wiped || enemy == null
         ? ''
-        : swarmPack
-        ? (SpatialCombat.compactNumbers
-              ? SpatialCombat.compactCount(enemy.hp)
-              : '${enemy.hp}')
-        : (SpatialCombat.compactNumbers
-              ? SpatialCombat.compactCount(enemy.hp)
-              : '${enemy.hp}');
+        : SpatialCombat.compactNumbers
+        ? SpatialCombat.compactCount(enemy.hp)
+        : '${enemy.hp}';
+    final hpLabel = hpRaw.isEmpty ? '' : 'HP $hpRaw';
 
     final title = Tooltip(
       message: roleTag == null ? nameLine : '$roleTag · $nameLine',

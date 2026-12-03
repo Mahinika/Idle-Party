@@ -42,16 +42,16 @@ void main() {
     );
     await expectLater(
       find.byKey(key),
-      matchesGoldenFile(
-        'goldens/widgets/playtest_target_swarm_411_scale1.png',
-      ),
+      matchesGoldenFile('goldens/widgets/playtest_target_swarm_411_scale1.png'),
     );
     director.dispose();
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 400));
   });
 
-  testWidgets('target strip golden elite at 360x640 scale 1.45', (tester) async {
+  testWidgets('target strip golden elite at 360x640 scale 1.45', (
+    tester,
+  ) async {
     final key = GlobalKey();
     final director = await _pumpTargetStripGolden(
       tester,
@@ -63,7 +63,7 @@ void main() {
       archetype: EnemyArchetype.brute,
     );
     final title = tester.widget<Text>(find.byKey(TargetCornerHud.titleKey));
-    expect(title.data, 'SOUL SPITTER');
+    expect(title.data, 'Soul Spitter');
     expect(title.data, isNot(contains('…')));
     expect(find.text('ELITE'), findsOneWidget);
     await expectLater(
@@ -89,7 +89,7 @@ void main() {
       archetype: EnemyArchetype.brute,
     );
     final title = tester.widget<Text>(find.byKey(TargetCornerHud.titleKey));
-    expect(title.data, 'EARTH KRAKEN');
+    expect(title.data, 'Earth Kraken');
     expect(title.data, isNot(contains('…')));
     expect(find.text('BOSS'), findsOneWidget);
     await expectLater(
@@ -104,8 +104,7 @@ void main() {
   });
 
   testWidgets('long gear toast wraps at 360 and 411', (tester) async {
-    const msg =
-        'Equipped: Aegis Amulet of the Gorilla (+2) · combo ready';
+    const msg = 'Equipped: Aegis Amulet of the Gorilla (+2) · combo ready';
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -228,9 +227,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       if (find.byKey(TargetCornerHud.titleKey).evaluate().isNotEmpty) break;
     }
-  await pumpGoldenFrames(tester, ms: 200);
+    await pumpGoldenFrames(tester, ms: 200);
     final title = tester.widget<Text>(find.byKey(TargetCornerHud.titleKey));
-    expect(title.data, 'ELITE RAID SLIME');
+    expect(title.data, 'Elite Raid Slime');
     expect(title.data, isNot(contains('…')));
     await expectLater(
       find.byKey(key),
@@ -266,10 +265,7 @@ Future<GameDirector> _pumpTargetStripGolden(
   await tester.pumpWidget(
     MaterialApp(
       home: MediaQuery(
-        data: MediaQueryData(
-          size: size,
-          textScaler: TextScaler.linear(scale),
-        ),
+        data: MediaQueryData(size: size, textScaler: TextScaler.linear(scale)),
         child: Scaffold(
           backgroundColor: GameTheme.stoneDeep,
           body: RepaintBoundary(

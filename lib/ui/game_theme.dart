@@ -289,6 +289,8 @@ abstract final class GameTheme {
   static const Color navKey = Color(0xFF6A4420);
   static const Color navMore = Color(0xFF334050);
   static const Color navLeave = Color(0xFF8A3830);
+  static const Color townLawnDusk = Color(0x593C2D57);
+  static const Color townDollShadow = Color(0x66000000);
 
   /// Clearance above bottom nav for floating combat HUD.
   static const double hudAboveNav = clusterGap + 6;

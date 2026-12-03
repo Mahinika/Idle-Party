@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+
 import '../core/ability_mastery.dart';
 import '../core/audio_assets.dart';
 import '../core/blessing_constellation.dart';
@@ -695,6 +697,7 @@ class SpatialFloater {
     this.spawnAt = 0,
     this.initialLife = 0.55,
     this.isCrit = false,
+    this.pillStackOffset = 0,
   });
 
   double x;
@@ -716,6 +719,10 @@ class SpatialFloater {
   double spawnAt;
   double initialLife;
   bool isCrit;
+
+  /// Vertical offset (tiles) above the follow anchor for unit pills. Kept when
+  /// [_tickFloaters] tracks the anchor so stacked pills stay separated.
+  double pillStackOffset;
 }
 
 class SpatialBurst {
@@ -1396,13 +1403,14 @@ abstract final class SpatialCombat {
         target: target,
       );
       var isCrit = f.isCrit;
-      if (placement.isGutter &&
+      if ((placement.isGutter ||
+              placement == CombatFloaterPlacement.unitPill) &&
           CombatFloaterLayout.isHostileNumber(f.text) &&
           (f.priority >= 2 || CombatFloaterLayout.isCritText(f.text))) {
         isCrit = true;
       }
       final partyIncoming =
-          placement.isLeftGutter &&
+          target == CombatFloaterTarget.party &&
           CombatFloaterLayout.isHostileNumber(f.text) &&
           !CombatFloaterLayout.isBeneficialNumber(f.text, f.argb, floaterHeal);
       if (partyIncoming && !isCrit && f.argb == floaterDamage) {
@@ -1446,10 +1454,17 @@ abstract final class SpatialCombat {
           f.initialLife = f.life;
         }
       } else if (placement == CombatFloaterPlacement.unitPill) {
-        f.y = anchorY + 0.35;
+        f.y = anchorY - 0.45;
         f.vx = 0;
         f.vy = 0;
-        f.life = math.min(f.life, 0.42);
+        f.text = CombatFloaterLayout.formatLaneLabel(
+          placement: placement,
+          text: f.text,
+          sourceInitial: f.sourceInitial,
+          isCrit: isCrit,
+          partyIncoming: partyIncoming,
+        );
+        f.life = math.max(f.life, 0.8);
         f.initialLife = f.life;
       } else if (placement == CombatFloaterPlacement.payoff) {
         f.y = anchorY - 0.35;
@@ -1533,13 +1548,16 @@ abstract final class SpatialCombat {
       floaterHeal,
     );
     final partyIncoming =
-        placement.isLeftGutter && hostileNumber && !healNumber;
+        target == CombatFloaterTarget.party && hostileNumber && !healNumber;
     if (partyIncoming &&
         priority < 2 &&
         !CombatFloaterLayout.isCritText(text) &&
         (argb == floaterDamage || argb == floaterPartyDamage)) {
       argb = floaterPartyDamage;
       if (priority < 1) priority = 1;
+    }
+    if (creditActor != null && hostileNumber && !partyIncoming) {
+      argb = CombatFloaterLayout.heroTintArgb(creditActor.name);
     }
     final isCrit =
         hostileNumber &&
@@ -1571,7 +1589,8 @@ abstract final class SpatialCombat {
       }
     }
 
-    if (mergeKey != null && placement.isGutter) {
+    if (mergeKey != null &&
+        (placement.isGutter || placement == CombatFloaterPlacement.unitPill)) {
       final window = CombatFloaterLayout.mergeWindowForPace(_combatPace(world));
       for (final f in world.floaters) {
         if (f.mergeKey != mergeKey || f.placement != placement) continue;
@@ -1641,6 +1660,8 @@ abstract final class SpatialCombat {
           ? CombatFloaterLayout.laneLeftX
           : CombatFloaterLayout.laneRightX;
       wy = 0;
+    }
+    if (placement.isGutter || placement == CombatFloaterPlacement.unitPill) {
       text = CombatFloaterLayout.formatLaneLabel(
         placement: placement,
         text: text,
@@ -1648,10 +1669,11 @@ abstract final class SpatialCombat {
         isCrit: isCrit,
         partyIncoming: partyIncoming,
       );
-    } else if (placement == CombatFloaterPlacement.unitPill) {
+    }
+    if (placement == CombatFloaterPlacement.unitPill) {
       wx = anchorX;
-      wy = anchorY + 0.35;
-      pillLife = math.min(life, 0.42);
+      wy = anchorY - 0.45;
+      pillLife = math.max(life, 0.8);
     } else if (placement == CombatFloaterPlacement.payoff) {
       wx = anchorX;
       wy = anchorY - 0.35;
@@ -1685,6 +1707,9 @@ abstract final class SpatialCombat {
         isCrit: isCrit,
       ),
     );
+    if (placement == CombatFloaterPlacement.unitPill) {
+      _stackUnitPills(world);
+    }
     assert(() {
       if (placement.isGutter) {
         assert(
@@ -1749,6 +1774,43 @@ abstract final class SpatialCombat {
     final sp = cut.lastIndexOf(' ');
     if (sp >= 6) return '${cut.substring(0, sp)}…';
     return '$cut…';
+  }
+
+  /// Nudge overlapping actor-anchored floaters apart (F4).
+  static void _stackUnitPills(SpatialWorld world) {
+    const minSep = 0.42;
+    final pills = [
+      for (final f in world.floaters)
+        if (f.placement == CombatFloaterPlacement.unitPill) f,
+    ];
+    pills.sort((a, b) => a.y.compareTo(b.y));
+    for (var n = 0; n < 4; n++) {
+      var moved = false;
+      for (var i = 0; i < pills.length; i++) {
+        for (var j = i + 1; j < pills.length; j++) {
+          final a = pills[i];
+          final b = pills[j];
+          final dx = a.x - b.x;
+          final dy = a.y - b.y;
+          if (dx * dx + dy * dy >= minSep * minSep) continue;
+          b.y = a.y - minSep;
+          moved = true;
+        }
+      }
+      if (!moved) break;
+    }
+    _syncUnitPillStackOffsets(world);
+  }
+
+  static void _syncUnitPillStackOffsets(SpatialWorld world) {
+    for (final f in world.floaters) {
+      if (f.placement != CombatFloaterPlacement.unitPill) continue;
+      final id = f.followActorId;
+      if (id == null) continue;
+      final anchor = _actorById(world, id);
+      if (anchor == null) continue;
+      f.pillStackOffset = f.y - (anchor.y + 0.35);
+    }
   }
 
   static void _trimFloaters(SpatialWorld world) {
@@ -2435,6 +2497,11 @@ abstract final class SpatialCombat {
     return (state: state, gold: gold);
   }
 
+  @visibleForTesting
+  static void testTickFloaters(SpatialWorld world, double dt) {
+    _tickFloaters(world, dt);
+  }
+
   static void _tickFloaters(SpatialWorld world, double dt) {
     for (final f in world.floaters) {
       f.life -= dt;
@@ -2445,7 +2512,7 @@ abstract final class SpatialCombat {
         if (anchor != null) {
           f.x = anchor.x;
           if (f.placement == CombatFloaterPlacement.unitPill) {
-            f.y = anchor.y + 0.35;
+            f.y = anchor.y + 0.35 + f.pillStackOffset;
           }
         }
       }

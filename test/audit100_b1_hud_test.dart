@@ -134,22 +134,23 @@ void main() {
   });
 
   testWidgets('a new save has no AL 0 or 0 essence pill', (tester) async {
-    await pumpBar(
-      tester,
-      state: seeded(gold: 0, essence: 0, al: 0, bosses: 0),
-    );
+    await pumpBar(tester, state: seeded(gold: 0, essence: 0, al: 0, bosses: 0));
     expect(find.text('AL 0'), findsNothing);
     expect(find.byType(HudPill), findsOneWidget);
-    expect(HomeTopBar.showsMetaPills(seeded(essence: 0, al: 0, bosses: 1)),
-        isTrue);
+    expect(
+      HomeTopBar.showsMetaPills(seeded(essence: 0, al: 0, bosses: 1)),
+      isTrue,
+    );
   });
 
   testWidgets('speed is a cave control; town has none', (tester) async {
     await pumpBar(tester, state: seeded(dungeon: false));
+    expect(find.text('PACE'), findsNothing);
     expect(find.text('1×'), findsNothing);
     expect(find.bySemanticsLabel(RegExp('^SPEED')), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     await pumpBar(tester, state: seeded());
+    expect(find.text('PACE'), findsOneWidget);
     expect(find.text('1×'), findsOneWidget);
     expect(find.text('▸'), findsNothing);
   });

@@ -49,8 +49,10 @@ class ShopDock extends StatefulWidget {
   static String goldenTestPriceLabel = '';
 
   @visibleForTesting
-  static String rowTag(ShopCatalogItem item, {bool cinderPouchDoubled = false}) =>
-      _ShopRow.tag(item, cinderPouchDoubled: cinderPouchDoubled);
+  static String rowTag(
+    ShopCatalogItem item, {
+    bool cinderPouchDoubled = false,
+  }) => _ShopRow.tag(item, cinderPouchDoubled: cinderPouchDoubled);
 
   final GameDirector director;
 
@@ -252,8 +254,7 @@ class _ShopDockState extends State<ShopDock> {
     VoidCallback? onToggleAllPacks,
   }) {
     final state = widget.director.state;
-    final navClear =
-        HomeNavBar.fightOverhang(context) + GameTheme.primaryTouch;
+    final navClear = HomeNavBar.fightOverhang(context) + GameTheme.primaryTouch;
     return ListView(
       padding: ShellLayout.listPadding.copyWith(
         bottom: ShellLayout.listPadding.bottom + navClear,
@@ -467,9 +468,8 @@ class _ShopRow extends StatelessWidget {
       ShopOfferKind.longAway => '16h cave · 24h chest · once',
       ShopOfferKind.supporterQol =>
         '+${item.bagSlots} bag · +${item.boostHours}h · once',
-      ShopOfferKind.cinders => cinderPouchDoubled
-          ? '8 Cinders'
-          : 'First buy ×2 (16)',
+      ShopOfferKind.cinders =>
+        cinderPouchDoubled ? '8 Cinders' : 'First buy ×2 (16)',
       ShopOfferKind.seasonPass => 'month pass · once',
       ShopOfferKind.permScroll =>
         item.permMask == AdBoost.permAll
@@ -489,7 +489,10 @@ class _ShopRow extends StatelessWidget {
         backgroundColor: GameTheme.sheet,
         title: Text(title, style: GameTheme.section(color: GameTheme.torchHot)),
         content: SingleChildScrollView(
-          child: Text(body, style: GameTheme.hint(color: GameTheme.parchmentDim)),
+          child: Text(
+            body,
+            style: GameTheme.hint(color: GameTheme.parchmentDim),
+          ),
         ),
         actions: [
           GameButton(
@@ -530,8 +533,7 @@ class _ShopRow extends StatelessWidget {
     final semanticsLabel = owned
         ? '$cardTitle · owned'
         : '$cardTitle · $priceLabel · $detailBody';
-    final useShelfBullets =
-        !compact && item.shelfBullets.isNotEmpty && !owned;
+    final useShelfBullets = !compact && item.shelfBullets.isNotEmpty && !owned;
     return Semantics(
       button: canBuy || owned,
       label: semanticsLabel,
@@ -568,7 +570,9 @@ class _ShopRow extends StatelessWidget {
                           priceLabel,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GameTheme.section(color: GameTheme.parchmentDim),
+                          style: GameTheme.section(
+                            color: GameTheme.parchmentDim,
+                          ),
                         ),
                     ],
                   ),
@@ -579,25 +583,24 @@ class _ShopRow extends StatelessWidget {
                     style: GameButtonStyle.ghost,
                     expanded: false,
                     dense: true,
-                    onPressed: () => _showPackDetails(context, cardTitle, detailBody),
+                    onPressed: () =>
+                        _showPackDetails(context, cardTitle, detailBody),
                   ),
               ],
             ),
             const SizedBox(height: 2),
-            if (useShelfBullets)
-              ...[
-                for (final line in item.shelfBullets)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 2),
-                    child: Text(
-                      '• $line',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: GameTheme.hint(color: GameTheme.parchmentDim),
-                    ),
+            if (useShelfBullets) ...[
+              for (final line in item.shelfBullets)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: Text(
+                    '• $line',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GameTheme.hint(color: GameTheme.parchmentDim),
                   ),
-              ]
-            else ...[
+                ),
+            ] else ...[
               Text(
                 tag(item, cinderPouchDoubled: cinderPouchDoubled),
                 maxLines: 2,
@@ -616,7 +619,7 @@ class _ShopRow extends StatelessWidget {
             if (featuredPrimary && canBuy)
               GameButton(
                 label: buyLabel,
-                style: GameButtonStyle.brown,
+                style: GameButtonStyle.go,
                 primary: true,
                 onPressed: onBuy,
               )

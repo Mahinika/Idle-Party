@@ -2,6 +2,7 @@ import 'ad_boost.dart';
 import 'ashen_crown.dart';
 import 'game_logic.dart';
 import 'game_state.dart';
+
 /// In-game guide copy for MENU → INFO.
 abstract final class GameGuides {
   /// Early topics before the first boss (plain chrome).

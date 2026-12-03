@@ -287,9 +287,18 @@ class ZonePathMap extends StatelessWidget {
         if (boxW < 8 || !boxW.isFinite) return const SizedBox.shrink();
         final rawH = constraints.maxHeight;
         final fullH = boxW / mapAspect;
-        if (fillWidthWhenShort &&
-            rawH.isFinite &&
-            containRect(Size(boxW, rawH)).width < boxW * shortFillRatio) {
+        final boxH = rawH.isFinite ? rawH : fullH;
+        final contained = containRect(Size(boxW, boxH));
+        // Short screens (360x640): contain-fit would shrink the board
+        // into a thumbnail. Fill the width and scroll (existing rule).
+        final tooNarrow =
+            fillWidthWhenShort && contained.width < boxW * shortFillRatio - 0.5;
+        if (tooNarrow && rawH.isFinite && fullH > rawH + 0.5) {
+          final board = SizedBox(
+            width: boxW,
+            height: fullH,
+            child: _board(context, Size(boxW, fullH)),
+          );
           final i = dungeons.indexWhere((d) => d.id == selectedId);
           final cy = i < 0 || i >= markerNorm.length
               ? fullH / 2
@@ -297,21 +306,32 @@ class ZonePathMap extends StatelessWidget {
           return _OpenAt(
             key: scrollKey,
             offset: (cy - rawH / 2).clamp(0.0, math.max(0.0, fullH - rawH)),
-            child: SizedBox(
-              width: boxW,
-              height: fullH,
-              child: _board(context, Size(boxW, fullH)),
+            child: board,
+          );
+        }
+        // Whole board visible. Theme leftover bars instead of black (E3).
+        final board = SizedBox(
+          width: contained.width,
+          height: contained.height,
+          child: _board(context, Size(contained.width, contained.height)),
+        );
+        final leftover =
+            rawH.isFinite &&
+            (contained.width + 0.5 < boxW || contained.height + 0.5 < rawH);
+        if (leftover) {
+          return ColoredBox(
+            color: GameTheme.stoneDeep,
+            child: Center(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(color: GameTheme.buyGreyEdge, width: 2),
+                ),
+                child: board,
+              ),
             ),
           );
         }
-        final innerH = !rawH.isFinite ? fullH : math.max(rawH, minBoardHeight);
-        final board = _board(context, Size(boxW, innerH));
-        if (rawH.isFinite && rawH + 0.5 < innerH) {
-          return SingleChildScrollView(
-            child: SizedBox(width: boxW, height: innerH, child: board),
-          );
-        }
-        return SizedBox(width: boxW, height: innerH, child: board);
+        return board;
       },
     );
   }

@@ -15,7 +15,7 @@ import 'audit100_harness.dart';
 import 'shell_golden_harness.dart';
 
 /// FARM strength (1× / 2× / 4×) moved out of the FORGE panel: picked with
-/// the KEY dial before ENTER, shown as "FARM n×" at the fight seam.
+/// the KEY dial before ENTER, shown as "PACKS n×" at the fight seam.
 void main() {
   setUpAll(() async => ensureShellGoldenFonts());
 
@@ -158,7 +158,7 @@ void main() {
     expect(find.byKey(FarmStrengthPicker.pickerKey), findsNothing);
   });
 
-  a100TestHome('seam shows FARM n× in FARM and opens the picker', (t) async {
+  a100TestHome('seam shows PACKS n× in FARM and opens the picker', (t) async {
     final (d, _) = await a100Pump(
       t,
       a56,
@@ -173,7 +173,7 @@ void main() {
     await a100Settle(t);
     final chip = find.byKey(FightFieldControls.farmChipKey);
     expect(chip, findsOneWidget);
-    expect(find.text('FARM 2×'), findsOneWidget);
+    expect(find.text('PACKS 2×'), findsOneWidget);
     final tap = find.ancestor(of: chip, matching: find.byType(InkWell));
     expect(
       t.getSize(tap.first).height,
@@ -188,7 +188,7 @@ void main() {
     expect(FarmIntensity.effectiveMult(d.state), 4);
     Navigator.of(t.element(find.byKey(FarmStrengthPicker.pickerKey))).pop();
     await a100Settle(t);
-    expect(find.text('FARM 4×'), findsOneWidget);
+    expect(find.text('PACKS 4×'), findsOneWidget);
     // PUSH: no FARM strength, no chip.
     d.setDungeonMode(DungeonMode.push);
     await a100Settle(t);
@@ -207,6 +207,6 @@ void main() {
     d.setDungeonMode(DungeonMode.farm);
     await a100Settle(t);
     expect(t.takeException(), isNull);
-    a100ExpectWhole(t, find.text('FARM 1×'));
+    a100ExpectWhole(t, find.text('PACKS 1×'));
   });
 }
