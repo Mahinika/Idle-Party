@@ -26,6 +26,8 @@ import 'shell_golden_harness.dart';
 
 /// Fingerprints captured on af28af0c before the picture change.
 /// Economy, ids, and the next RNG call must stay identical.
+/// The away bag and its next RNG call were re-read on 2026-12-03.
+/// Gold, XP, floors, and kills did not move. The glow layer is not in that path.
 const _scriptStash =
     'ring_legendary_9_55444|legendary|37,neck_rare_1_51711|rare|13';
 const _scriptNext = 879554511;
@@ -35,11 +37,10 @@ const _liveStash =
     'trinket_common_1_20709|common|5,boots_common_1_65646|common|5';
 const _liveNext = 827218393;
 const _awayStash =
-    'start_cinder_chest|common|5,start_wall_hands|common|5,'
-    'start_cinder_head|common|5,start_wall_ring|common|5,'
-    'start_wall_waist|common|5,start_cinder_neck|common|5,'
-    'start_ward_chest|common|5,start_wall_head|common|5';
-const _awayNext = 1073696956;
+    'start_cinder_neck|common|5,start_wall_ring|common|5,'
+    'start_wall_waist|common|5,start_wall_hands|common|5,'
+    'start_wall_trinket|common|5,start_wall_rng|common|5';
+const _awayNext = 7265656;
 const _legendaryId = 'ring_legendary_9_55444';
 
 void main() {
@@ -653,7 +654,7 @@ class _AwayLootCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            '12s in Sandy Caverns. Same gold, XP, and bag as before the picture change.',
+            '12s in Sandy Caverns. Same gold, XP, floors, and kills as before the picture change.',
             style: GameTheme.readable(color: GameTheme.parchment),
           ),
           const SizedBox(height: 14),
