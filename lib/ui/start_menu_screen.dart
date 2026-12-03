@@ -251,7 +251,7 @@ class _StartMenuScreenState extends State<StartMenuScreen>
                                 if (widget.canContinue) ...[
                                   GameButton(
                                     label: 'CONTINUE',
-                                    style: GameButtonStyle.brown,
+                                    style: GameButtonStyle.go,
                                     primary: true,
                                     onPressed: _inputUnlocked
                                         ? () => _choose(widget.onContinue)
@@ -298,7 +298,7 @@ class _StartMenuScreenState extends State<StartMenuScreen>
                                 ] else if (widget.onPlay != null) ...[
                                   GameButton(
                                     label: 'PLAY',
-                                    style: GameButtonStyle.brown,
+                                    style: GameButtonStyle.go,
                                     primary: true,
                                     onPressed: _inputUnlocked && !_finishing
                                         ? () {
@@ -318,20 +318,27 @@ class _StartMenuScreenState extends State<StartMenuScreen>
                                     ),
                                   ],
                                   const SizedBox(height: 6),
-                                  MenuChrome.textLink(
-                                    label: _showRestore
-                                        ? 'Hide save options'
-                                        : 'Have a save?',
-                                    onPressed: _inputUnlocked
-                                        ? () => setState(
-                                            () => _showRestore = !_showRestore,
-                                          )
-                                        : null,
+                                  // On a dark plate, not on the campfire
+                                  // art (1.16 O2).
+                                  Center(
+                                    child: _ArtPlate(
+                                      child: MenuChrome.textLink(
+                                        label: _showRestore
+                                            ? 'Hide save options'
+                                            : 'Have a save?',
+                                        onPressed: _inputUnlocked
+                                            ? () => setState(
+                                                () => _showRestore =
+                                                    !_showRestore,
+                                              )
+                                            : null,
+                                      ),
+                                    ),
                                   ),
                                 ] else
                                   GameButton(
                                     label: 'NEW GAME',
-                                    style: GameButtonStyle.brown,
+                                    style: GameButtonStyle.go,
                                     primary: true,
                                     onPressed: _inputUnlocked
                                         ? _pressNewGame
@@ -389,16 +396,18 @@ class _StartMenuScreenState extends State<StartMenuScreen>
                                   ),
                                 ],
                                 const SizedBox(height: 6),
-                                Text(
-                                  kReleaseMode
-                                      ? MetaSystems.currentVersion
-                                      : BuildStamp.versionLabel(
-                                          MetaSystems.currentVersion,
-                                        ),
-                                  textAlign: TextAlign.center,
-                                  style: GameTheme.hint(
-                                    color: GameTheme.parchmentDim.withValues(
-                                      alpha: 0.7,
+                                Center(
+                                  child: _ArtPlate(
+                                    child: Text(
+                                      kReleaseMode
+                                          ? MetaSystems.currentVersion
+                                          : BuildStamp.versionLabel(
+                                              MetaSystems.currentVersion,
+                                            ),
+                                      textAlign: TextAlign.center,
+                                      style: GameTheme.hint(
+                                        color: GameTheme.parchmentDim,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -631,6 +640,27 @@ class _SaveSlotRow extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Small dark plate so a link or label reads over the cave art.
+class _ArtPlate extends StatelessWidget {
+  const _ArtPlate({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: GameTheme.ink.withValues(alpha: 0.78),
+        borderRadius: BorderRadius.circular(GameTheme.radiusSm),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+        child: child,
       ),
     );
   }

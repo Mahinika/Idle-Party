@@ -406,74 +406,6 @@ def _flower(pix: Pix, x: int, y: int, kind: int) -> None:
 MORTAR = (58, 49, 40)  # #3a3128 path mortar
 
 
-def _mortar(pix: Pix) -> None:
-    for y in range(pix.h):
-        for x in range(pix.w):
-            pix.put(x, y, MORTAR)
-
-
-def _bloom_bed(pix: Pix, x: int, y: int, kinds: tuple[tuple[int, int], ...]) -> None:
-    """A small grass bed, then a few blooms. One cluster, not a sprinkle."""
-    for dy in range(-7, 9):
-        for dx in range(-12, 13):
-            if (dx * dx) / 130 + (dy * dy) / 42 > 1:
-                continue
-            pix.put(x + dx, y + dy, GRASS[4] if dy < 2 else GRASS[3])
-    for dx, kind in kinds:
-        _flower(pix, x + dx, y, kind)
-
-
-def path() -> Image.Image:
-    """One cobble street. Two courses, flower beds only at the ends."""
-    pix = Pix(360, 36)
-    _mortar(pix)
-    course = (
-        (4, 3, 30, 15, 0), (36, 4, 26, 14, 1), (64, 2, 32, 16, 2),
-        (98, 4, 28, 14, 0), (128, 3, 32, 15, 1), (162, 2, 30, 16, 2),
-        (194, 4, 32, 14, 0), (228, 3, 30, 15, 1), (260, 2, 30, 16, 2),
-        (292, 4, 30, 14, 0), (324, 3, 32, 15, 1),
-        (16, 18, 28, 15, 2), (46, 19, 32, 14, 0), (80, 18, 26, 15, 1),
-        (108, 17, 32, 16, 2), (142, 19, 28, 14, 0), (172, 18, 32, 15, 1),
-        (206, 17, 30, 16, 2), (238, 19, 28, 14, 0), (268, 18, 32, 15, 1),
-        (302, 17, 26, 16, 2), (330, 18, 26, 14, 0),
-    )
-    for x, y, bw, bh, kind in course:
-        _cobble(pix, x, y, bw, bh, kind)
-    _bloom_bed(pix, 26, 16, ((-4, 0), (4, 1)))
-    _bloom_bed(pix, 334, 16, ((-4, 4), (4, 3)))
-    return pix.image()
-
-
-def path_alt() -> Image.Image:
-    """Second street, same size and the same joint as [path].
-
-    Two stones in the right half are cracked. The column where the
-    viewport switches tiles is mortar on both pictures, and the outer
-    columns match, so the pair does not add a seam.
-    """
-    src = path()
-    pix = Pix(src.width, src.height)
-    px = src.convert("RGBA").load()
-    for y in range(src.height):
-        for x in range(src.width):
-            pix.px[y * pix.w + x] = px[x, y]
-    # Cracks sit in the half the viewport shows from this tile.
-    for x, y, bw, bh in ((214, 5, 16, 10), (252, 17, 18, 9), (296, 6, 14, 8)):
-        for yy in range(y, y + bh):
-            for xx in range(x, x + bw):
-                if (xx + yy) % 3 == 0:
-                    pix.put(xx, yy, MORTAR)
-                elif (xx * 2 + yy) % 5 == 0:
-                    pix.put(xx, yy, STONE[1])
-                elif (xx + yy) % 7 == 0:
-                    pix.put(xx, yy, DIRT[2])
-    # The viewport switches tiles on column 178. Leave that column, and
-    # the outer edges, identical to path() so the join is not a new seam.
-    _copy_columns(pix, src, range(172, 186))
-    _match_outer_columns(pix, src)
-    return pix.image()
-
-
 def _copy_columns(pix: Pix, src: Image.Image, cols: range) -> None:
     px = src.convert("RGBA").load()
     for y in range(pix.h):
@@ -490,17 +422,27 @@ def _match_outer_columns(pix: Pix, src: Image.Image, n: int = 6) -> None:
 
 
 def assert_path_seam(img: Image.Image) -> None:
-    """Left column and right column stay in the same mortar family."""
-    px = img.convert("RGB").load()
+    """The tile wraps in x: the last column meets column 0 no harder than
+    the hardest column pair inside the tile, so a repeat adds no line. A
+    straight joint down both edges (the old "mortar at both ends" tile)
+    fails this, because it doubles the joint at every repeat."""
+    px = img.convert("RGBA").load()
     w, h = img.size
-    total = 0.0
-    for y in range(h):
-        a = px[0, y]
-        b = px[w - 1, y]
-        total += (abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])) / 3
-    mean = total / h
-    if mean > 18:
-        raise SystemExit(f"path tile horizontal seam is {mean:.1f}")
+
+    def gap(a: int, b: int) -> float:
+        total = 0.0
+        for y in range(h):
+            p, q = px[a, y], px[b, y]
+            total += sum(abs(p[k] - q[k]) for k in range(4)) / 4
+        return total / h
+
+    interior = max(gap(x, x + 1) for x in range(w - 1))
+    seam = gap(w - 1, 0)
+    edge_joint = sum(
+        1 for y in range(h) if max(px[0, y][:3]) < 48 and max(px[w - 1, y][:3]) < 48
+    )
+    if seam > interior or edge_joint > h * 0.6:
+        raise SystemExit(f"path tile wrap seam {seam:.1f} vs interior {interior:.1f}")
 
 
 def assert_same_joint(a: Image.Image, b: Image.Image, x: int = 178) -> None:
@@ -509,82 +451,6 @@ def assert_same_joint(a: Image.Image, b: Image.Image, x: int = 178) -> None:
     for y in range(a.height):
         if pa[x, y] != pb[x, y] or pa[x + 1, y] != pb[x + 1, y]:
             raise SystemExit(f"street joint differs at y={y}")
-
-
-def approach() -> Image.Image:
-    """A cobble spur. Top and bottom are the same mortar, so a repeat has no seam.
-
-    Pitch 24, stone 16, so the 8px joint inside the tile matches the joint
-    across y=0.
-    """
-    w, h = 36, 192
-    pix = Pix(w, h)
-    _mortar(pix)
-    y = 4
-    i = 0
-    while y + 16 <= h - 4:
-        kind = i % 3
-        bw = (26, 22, 28)[kind]
-        x = (w - bw) // 2 + (1 if i % 2 == 0 else -1)
-        _cobble(pix, x, y, bw, 16, kind)
-        y += 24
-        i += 1
-    return pix.image()
-
-
-def _cobble(pix: Pix, x: int, y: int, w: int, h: int, kind: int) -> None:
-    """One stone on mortar. Gaps between cobbles stay #3a3128."""
-    ramp = (STONE, STONE_GREY, STONE)[kind % 3]
-    if kind % 3 == 2:
-        ramp = (
-            (98, 78, 58),
-            (128, 102, 78),
-            (158, 128, 102),
-            (188, 158, 128),
-            (218, 188, 158),
-            (238, 210, 182),
-        )
-    for yy in range(h):
-        for xx in range(w):
-            pix.put(x + xx, y + yy, MORTAR)
-    if w < 4 or h < 4:
-        return
-    for yy in range(1, h - 1):
-        for xx in range(1, w - 1):
-            tone = 2 + ((xx * 5 + yy * 7 + kind * 3) % 3)
-            if (xx * 11 + yy * 13) % 17 == 0:
-                tone = max(1, tone - 1)
-            if (xx * 7 + yy * 5) % 23 == 0:
-                tone = min(5, tone + 1)
-            if yy == 1:
-                tone = min(5, tone + 1)
-            elif yy == h - 2:
-                tone = max(0, tone - 2)
-            elif xx == w - 2:
-                tone = max(0, tone - 1)
-            pix.put(x + xx, y + yy, ramp[tone])
-    if (kind + x) % 2 == 0:
-        pix.put(x + 1, y + 1, MORTAR)
-        pix.put(x + w - 2, y + h - 2, MORTAR)
-    if w > 10 and (kind + y) % 3 == 0:
-        pix.put(x + 2, y + h - 2, MOSS[2])
-        pix.put(x + w - 3, y + 2, MOSS[1])
-
-
-def worn() -> Image.Image:
-    """A short cobble step in front of a door. Same stones as the street."""
-    pix = Pix(72, 28)
-    _mortar(pix)
-    stones = (
-        (2, 4, 18, 14, 0),
-        (22, 6, 16, 13, 1),
-        (40, 4, 18, 15, 2),
-        (58, 7, 12, 12, 0),
-    )
-    for x, y, w, h, kind in stones:
-        _cobble(pix, x, y, w, h, kind)
-    _bloom_bed(pix, 18, 10, ((0, 1),))
-    return pix.image()
 
 
 def _soil(pix: Pix, cx: int, cy: int, rx: int = 22, ry: int = 7) -> None:
@@ -1324,33 +1190,6 @@ def _basket(pix: Pix, x: int, y: int) -> None:
     pix.put(x + 6, y - 3, GRASS[6])
 
 
-def yard_props() -> Image.Image:
-    """Barrel, crate, and laundry line. One row atlas, logical halves doubled."""
-    pix = Pix(120, 40)
-    # Barrel
-    _shade_rect(pix, 2, 8, 10, 14, LEATHER)
-    pix.rect(1, 10, 12, 2, LEATHER[4])
-    pix.rect(1, 18, 12, 2, LEATHER[0])
-    pix.put(4, 12, IRON[4])
-    # Crate
-    crate_timber = [(48, 32, 18), (78, 52, 28), (112, 76, 40), (148, 104, 56)]
-    _shade_rect(pix, 22, 10, 14, 12, crate_timber)
-    for row in range(3):
-        pix.rect(24, 12 + row * 3, 10, 2, crate_timber[2 if row % 2 else 3])
-    pix.put(26, 14, crate_timber[0])
-    # Laundry
-    pix.rect(44, 6, 2, 20, crate_timber[1])
-    pix.rect(78, 6, 2, 20, crate_timber[1])
-    pix.rect(46, 8, 32, 1, CREAM[4])
-    pix.rect(46, 12, 32, 1, CREAM[3])
-    pix.rect(46, 16, 28, 1, ROSE[3])
-    pix.rect(50, 10, 6, 6, CREAM[5])
-    pix.rect(60, 11, 8, 5, ROSE[4])
-    pix.rect(70, 9, 6, 7, WOOL[4])
-    doubled = _up2(pix)
-    return doubled.image()
-
-
 def folk() -> Image.Image:
     sheet = Pix(CELL_W * FRAMES, CELL_H * PEOPLE)
     for person in range(PEOPLE):
@@ -1366,8 +1205,10 @@ def write_ground_and_streets(folder: str) -> None:
     out = Path(folder)
     grass = ground()
     assert_ground(grass)
-    street = path()
-    alt = path_alt()
+    from town_street_art import cozy_path, cozy_path_alt
+
+    street = cozy_path()
+    alt = cozy_path_alt()
     assert_path_seam(street)
     assert_path_seam(alt)
     assert_same_joint(street, alt)

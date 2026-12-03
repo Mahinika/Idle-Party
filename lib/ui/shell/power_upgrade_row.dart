@@ -105,7 +105,12 @@ class PowerUpgradeRow extends StatelessWidget {
                                 ? GameTheme.readable
                                 : GameTheme
                                       .section)(color: GameTheme.parchment),
-                            maxLines: titleLines,
+                            // Large text wraps the name instead of
+                            // "Life Well (Stamin…" (1.16 C2).
+                            maxLines:
+                                MediaQuery.textScalerOf(context).scale(10) > 12
+                                ? (titleLines < 2 ? 2 : titleLines)
+                                : titleLines,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -307,10 +312,13 @@ class PowerUpgradePriceChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          // Two lines at large text: "15 essence" wraps instead of
+          // cutting to "15 ess…" (1.16 C2).
           Text(
             label,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
             style: GameTheme.readable(
               color: !enabled
                   ? GameTheme.buyGreyText
@@ -322,7 +330,7 @@ class PowerUpgradePriceChip extends StatelessWidget {
           if (captionLine != null)
             Text(
               captionLine,
-              maxLines: 2,
+              maxLines: 3,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: GameTheme.readable(color: GameTheme.torchHot),

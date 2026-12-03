@@ -310,6 +310,49 @@ class TownSceneLayout {
         );
       }
     }
+    // Plantings keep off the tap faces (hit box less 6 px), like every decor
+    // sprite: one that reaches into a face slides sideways to its nearer
+    // edge if that stays on screen. The viewport drops any that still do
+    // not fit (townDecorFits).
+    final faces = [
+      for (final hit in [guild, vault, ...front]) hit.deflate(6),
+    ];
+    for (var i = 0; i < plantings.length; i++) {
+      var r = plantings[i].rect;
+      for (final face in faces) {
+        if (!r.overlaps(face)) continue;
+        final toLeft = r.shift(Offset(face.left - r.right, 0));
+        final toRight = r.shift(Offset(face.right - r.left, 0));
+        final leftOk = toLeft.left >= 0;
+        final rightOk = toRight.right <= w;
+        final leftCost = (r.right - face.left).abs();
+        final rightCost = (face.right - r.left).abs();
+        if (leftOk && (!rightOk || leftCost <= rightCost)) {
+          r = toLeft;
+        } else if (rightOk) {
+          r = toRight;
+        }
+      }
+      if (r != plantings[i].rect) {
+        plantings[i] = TownPlanting(r, plantings[i].asset);
+      }
+    }
+    // Bushes and beds never sit on the cobbles: one that overlaps a street
+    // moves to the kerb on the side its centre is on, so the street reads
+    // clear from edge to edge.
+    for (var i = 0; i < plantings.length; i++) {
+      var r = plantings[i].rect;
+      for (final street in streets) {
+        final cobbles = street.deflate(2);
+        if (!r.overlaps(cobbles)) continue;
+        r = r.center.dy <= street.center.dy
+            ? r.shift(Offset(0, cobbles.top - r.bottom))
+            : r.shift(Offset(0, cobbles.bottom - r.top));
+      }
+      if (r != plantings[i].rect) {
+        plantings[i] = TownPlanting(r, plantings[i].asset);
+      }
+    }
     final thresholds = <Rect>[
       for (final building in front)
         Rect.fromLTWH(building.center.dx - 28, building.bottom + 1, 56, 22),

@@ -70,10 +70,10 @@ jobs:
           ADMOB_REWARDED_UNIT_ID: ${{ secrets.ADMOB_REWARDED_UNIT_ID }}
         run: |
           if [ -n "$ADMOB_REWARDED_UNIT_ID" ]; then
-            flutter build apk --release \
+            flutter build apk --release --flavor prod \
               --dart-define=ADMOB_REWARDED_UNIT_ID="$ADMOB_REWARDED_UNIT_ID"
           else
-            flutter build apk --release
+            flutter build apk --release --flavor prod
           fi
 
       - name: Build release App Bundle
@@ -81,32 +81,32 @@ jobs:
           ADMOB_REWARDED_UNIT_ID: ${{ secrets.ADMOB_REWARDED_UNIT_ID }}
         run: |
           if [ -n "$ADMOB_REWARDED_UNIT_ID" ]; then
-            flutter build appbundle --release \
+            flutter build appbundle --release --flavor prod \
               --dart-define=ADMOB_REWARDED_UNIT_ID="$ADMOB_REWARDED_UNIT_ID"
           else
-            flutter build appbundle --release
+            flutter build appbundle --release --flavor prod
           fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: idle-party-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/app-prod-release.apk
 
       - name: Upload AAB artifact
-        if: hashFiles('build/app/outputs/bundle/release/app-release.aab') != ''
+        if: hashFiles('build/app/outputs/bundle/prodRelease/app-prod-release.aab') != ''
         uses: actions/upload-artifact@v4
         with:
           name: idle-party-aab
-          path: build/app/outputs/bundle/release/app-release.aab
+          path: build/app/outputs/bundle/prodRelease/app-prod-release.aab
 
       - name: Attach APK and AAB to GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            build/app/outputs/flutter-apk/app-release.apk
-            build/app/outputs/bundle/release/app-release.aab
+            build/app/outputs/flutter-apk/app-prod-release.apk
+            build/app/outputs/bundle/prodRelease/app-prod-release.aab
           fail_on_unmatched_files: false
           generate_release_notes: true
         env:

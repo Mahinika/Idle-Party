@@ -338,7 +338,7 @@ class MenuRouter extends ChangeNotifier {
 
     },
 
-    MenuRoute.shop => 'Ad-free, Long Away, and Cinder packs',
+    MenuRoute.shop => 'Ad-free and Cinder packs',
 
     MenuRoute.essence => switch (_essencePanel) {
 

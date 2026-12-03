@@ -25,6 +25,8 @@ import '../models/vfx_quality.dart';
 import '../assets/kenney_assets.dart';
 import '../visual/rig/rig_ability_clips.dart';
 import 'combat_avoidance.dart';
+import '../core/film_capture_gate.dart';
+import '../core/film_runtime.dart';
 import 'combat_floater_layout.dart';
 import 'hideout_stash.dart';
 import 'party_room_mark.dart';
@@ -1156,6 +1158,117 @@ class SpatialStepResult {
 }
 
 abstract final class SpatialCombat {
+  /// Path steps from the party entry to the nearest member of the first
+  /// awake pack, at most. Further packs are slid toward the entry.
+  static const int firstPackMaxSteps = 4;
+
+  /// Slides the first awake pack (non-boss, [firstCombat] chamber) along the
+  /// walk path toward [entry] until its nearest member is within
+  /// [firstPackMaxSteps] path steps. Pack shape is kept where the floor
+  /// allows; cells stay spawnable, reachable and off the party spawn.
+  static void pullFirstPackCloser({
+    required TileMap map,
+    required List<SpatialActor> enemies,
+    required (int, int) entry,
+    required int firstCombat,
+    Set<int> openGateIds = const <int>{},
+  }) {
+    final pack = [
+      for (final e in enemies)
+        if (e.chamberIndex == firstCombat &&
+            e.role != EnemyRole.boss &&
+            !e.dormant)
+          e,
+    ];
+    if (pack.isEmpty) return;
+    final cols = map.cols;
+    final rows = map.rows;
+    final dist = List<int>.filled(cols * rows, -1);
+    final parent = List<int>.filled(cols * rows, -1);
+    final queue = <int>[];
+    if (!map.inBounds(entry.$1, entry.$2)) return;
+    final start = entry.$2 * cols + entry.$1;
+    dist[start] = 0;
+    queue.add(start);
+    for (var qi = 0; qi < queue.length; qi++) {
+      final cur = queue[qi];
+      final cx = cur % cols;
+      final cy = cur ~/ cols;
+      for (final (dx, dy) in const [(1, 0), (-1, 0), (0, 1), (0, -1)]) {
+        final nx = cx + dx;
+        final ny = cy + dy;
+        if (!map.inBounds(nx, ny) ||
+            !map.isWalkable(nx, ny, openGateIds: openGateIds)) {
+          continue;
+        }
+        final ni = ny * cols + nx;
+        if (dist[ni] >= 0) continue;
+        dist[ni] = dist[cur] + 1;
+        parent[ni] = cur;
+        queue.add(ni);
+      }
+    }
+    int stepsTo(SpatialActor e) {
+      final x = e.x.floor();
+      final y = e.y.floor();
+      if (!map.inBounds(x, y)) return -1;
+      return dist[y * cols + x];
+    }
+
+    SpatialActor? lead;
+    var leadSteps = 1 << 30;
+    for (final e in pack) {
+      final d = stepsTo(e);
+      if (d < 0) return; // Behind a closed gate or off the walk: leave it.
+      if (d < leadSteps) {
+        leadSteps = d;
+        lead = e;
+      }
+    }
+    if (lead == null || leadSteps <= firstPackMaxSteps) return;
+    var cell = lead.y.floor() * cols + lead.x.floor();
+    while (dist[cell] > firstPackMaxSteps && parent[cell] >= 0) {
+      cell = parent[cell];
+    }
+    final shiftX = cell % cols - lead.x.floor();
+    final shiftY = cell ~/ cols - lead.y.floor();
+    final spawnCells = map.spawnPoints;
+    final used = <int>{
+      for (final e in enemies)
+        if (!pack.contains(e)) e.y.floor() * cols + e.x.floor(),
+    };
+    bool ok(int x, int y) {
+      if (!map.isSpawnable(x, y)) return false;
+      final i = y * cols + x;
+      if (dist[i] < 0 || used.contains(i)) return false;
+      for (final p in spawnCells) {
+        if ((p.$1 - x).abs() <= 2 && (p.$2 - y).abs() <= 2) return false;
+      }
+      return true;
+    }
+
+    for (final e in pack) {
+      final wantX = e.x.floor() + shiftX;
+      final wantY = e.y.floor() + shiftY;
+      (int, int)? pick;
+      for (var r = 0; r <= 6 && pick == null; r++) {
+        for (var dy = -r; dy <= r && pick == null; dy++) {
+          for (var dx = -r; dx <= r; dx++) {
+            if (dx.abs() != r && dy.abs() != r) continue;
+            if (ok(wantX + dx, wantY + dy)) {
+              pick = (wantX + dx, wantY + dy);
+              break;
+            }
+          }
+        }
+      }
+      if (pick == null) continue; // No room: this member keeps its cell.
+      used.add(pick.$2 * cols + pick.$1);
+      e.x = pick.$1 + 0.5;
+      e.y = pick.$2 + 0.5;
+    }
+  }
+
   static int get cols => 30;
   static int get rows => 22;
 
@@ -1373,6 +1486,14 @@ abstract final class SpatialCombat {
     VfxQuality? vfxQuality,
   }) {
     if (suppressHealFloater(text: text, argb: argb)) return;
+    if (filmCaptureActive) {
+      final critMode = FilmRuntime.critMode;
+      if (critMode == 0 && CombatFloaterLayout.isCritText(text)) return;
+      if (critMode == 1 && CombatFloaterLayout.isCritText(text)) {
+        priority = math.max(priority, 3);
+        life = math.max(life, 1.05);
+      }
+    }
     if (compactNumbers) {
       text = _compactFloaterText(text);
     }
@@ -2463,6 +2584,7 @@ abstract final class SpatialCombat {
     double threatScale = 1.0,
     bool? afkAssist,
     bool roleCover = false,
+    bool pullFirstPack = false,
   }) {
     final room = state.currentRoom;
     final anomaly = GauntletAnomalies.forFloor(
@@ -2731,6 +2853,23 @@ abstract final class SpatialCombat {
           ),
         );
       }
+    }
+
+    // 1.16 (Robert-approved): the first awake pack starts a short walk from
+    // the party, so a fight opens with an enemy on screen. Position only:
+    // same enemies, stats, chamber and wake rules. Live fights only: the
+    // offline sim keeps its old layout, so away results do not move.
+    if (pullFirstPack) {
+      pullFirstPackCloser(
+        map: map,
+        enemies: enemies,
+        entry: entrySpawn,
+        firstCombat: firstCombat,
+        openGateIds: {
+          for (final gate in map.gates)
+            if (gate.opensAfterChamber <= 0) gate.id,
+        },
+      );
     }
 
     // Goblin Hideout: chests are stolen stashes — ambush guards wake nearby.
@@ -5605,7 +5744,19 @@ abstract final class SpatialCombat {
         );
       }
     }
-    final drops = payout.drops;
+    var drops = payout.drops;
+    if (filmCaptureActive) {
+      final burst = FilmRuntime.takeBurstDrops(
+        battleNumber: state.battleNumber,
+        ascensionLevel: state.ascensionLevel,
+        dungeonId: state.dungeonId,
+        party: state.heroes,
+        roll: LootPipeline.filmForcedGearDrops,
+      );
+      if (burst.isNotEmpty) {
+        drops = [...drops, ...burst];
+      }
+    }
     String? bestGear;
     var bestRarity = -1;
     for (var i = 0; i < drops.length; i++) {

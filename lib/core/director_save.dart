@@ -25,6 +25,10 @@ extension GameDirectorSave on GameDirector {
     // Title-screen placeholder and boot-failure empty state must not overwrite
     // a real save (hub idle used to write after 25s).
     if (!_hasExistingSave) return;
+    if (filmCaptureSuppressSave) {
+      _saveChain = _saveChain.then((_) async => false);
+      return;
+    }
     if (_durableSaveBlocked) {
       _saveChain = _saveChain.then((_) async => false);
       return;
@@ -80,8 +84,10 @@ extension GameDirectorSave on GameDirector {
           score: GameLogic.partyPowerScore(snapshot),
           partyName: snapshot.partyName,
         );
-        PlayGamesBridge.scheduleCloudUpload(snapshot);
-        unawaited(PlayGamesBridge.flushPendingScores());
+        if (!filmCaptureActive) {
+          PlayGamesBridge.scheduleCloudUpload(snapshot);
+          unawaited(PlayGamesBridge.flushPendingScores());
+        }
         return true;
       } catch (e, st) {
         DebugPlayLog.event('save', 'write failed: $e');
@@ -984,7 +990,7 @@ extension GameDirectorSave on GameDirector {
               });
             }
             if (!deferCombatLoop) {
-              showToast('Floor combat restarted (positions reset)', life: 3.2);
+              showToast('Back in the fight', life: 2.4);
             }
           } else {
             _spatialTimer?.cancel();
@@ -1251,7 +1257,9 @@ extension GameDirectorSave on GameDirector {
     final snapshot = _stampCloudClock(_state);
     _state = snapshot;
     if (!await _storage.save(snapshot)) return false;
-    PlayGamesBridge.scheduleCloudUpload(snapshot);
+    if (!filmCaptureActive) {
+      PlayGamesBridge.scheduleCloudUpload(snapshot);
+    }
     _saveSlots = await _storage.listSlots();
     _syncHubIdleTimer();
     _directorNotify();
@@ -1464,7 +1472,9 @@ extension GameDirectorSave on GameDirector {
         _safeRecoverySlots = const [];
         _pendingRecoveryNewGame = false;
       }
-      PlayGamesBridge.scheduleCloudUpload(snapshot);
+      if (!filmCaptureActive) {
+        PlayGamesBridge.scheduleCloudUpload(snapshot);
+      }
       _saveSlots = await _storage.listSlots();
       _directorNotify();
       if (_state.homeLayout == HomeLayout.home) {

@@ -995,7 +995,7 @@ class DungeonTopHud extends StatelessWidget {
                     child: Text(
                       plain
                           ? 'Too weak · buy power or better gear'
-                          : 'Underleveled · ~$softcap lvl or gear',
+                          : 'Underleveled · about $softcap lvl or gear',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,

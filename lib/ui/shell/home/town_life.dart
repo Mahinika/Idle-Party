@@ -19,6 +19,11 @@ abstract final class TownFolkSheet {
   /// Same yard scale as [_PartyRow] on this viewport.
   static double yardHeightForPartyDoll(double partyDoll) => partyDoll * 56 / 40;
   static const frames = 5;
+
+  /// The smith's row has its own 6-frame walk (contact, down, passing per
+  /// side) after the stand cell; the sheet is 7 cells wide.
+  static const smithWalkFrames = 6;
+  static const smithStep = Duration(milliseconds: 100);
   static const people = 3;
   static const loop = Duration(milliseconds: 4800);
   static const step = Duration(milliseconds: 140);
@@ -66,6 +71,21 @@ int _walkColumn(double t) {
 
 int _hop(int column) => column.isEven ? 2 : 0;
 
+/// Smith walk span along the yard (fractions of the lane travel). His
+/// planted foot moves 24 source px per step (3 frames of 100 ms), about
+/// 18 logical px/s at A56, and 0.13 of the lane per half loop matches that,
+/// so his feet do not skate.
+const _smithFrom = 0.04;
+const _smithSpan = 0.13;
+
+int _smithColumn(double t) {
+  final wrapped = t - t.floorToDouble();
+  final step = math.max(1, TownFolkSheet.smithStep.inMilliseconds);
+  return 1 +
+      ((wrapped * TownFolkSheet.loop.inMilliseconds) ~/ step) %
+          TownFolkSheet.smithWalkFrames;
+}
+
 List<TownFolkFrame> townFolkFrames(double t, {required bool moving}) {
   if (!moving) {
     return const [
@@ -96,16 +116,18 @@ List<TownFolkFrame> townFolkFrames(double t, {required bool moving}) {
     ];
   }
   final loopMs = TownFolkSheet.loop.inMilliseconds;
-  final lead = _walkColumn(t);
   final follow = _walkColumn(t + 0.18);
   final idleBob = ((t * loopMs) ~/ 420) % 2 == 0 ? 0 : 2;
   return [
+    // The smith paces the CRAFT end of the street at a walking pace that
+    // matches his stride, so his feet do not skate. His 6-frame walk carries
+    // its own 1 px dip in the art, so he gets no extra hop.
     TownFolkFrame(
       person: 0,
-      u: _ping(t),
-      column: lead,
+      u: _smithFrom + _smithSpan * _ping(t),
+      column: _smithColumn(t),
       flip: (t - t.floorToDouble()) >= 0.5,
-      bob: _hop(lead),
+      bob: 0,
       lift: 0.82,
     ),
     TownFolkFrame(

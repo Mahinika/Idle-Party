@@ -10,7 +10,9 @@ abstract final class FightFrameBudget {
     required int lastSimMs,
   }) {
     if (debugScale <= 1 && lastSimMs > 22) return 1;
-    final raw = (debugScale * pace).round() + catchUp;
+    final raw = debugScale < 1
+        ? 1 + catchUp
+        : (debugScale * pace).round() + catchUp;
     if (raw < 1) return 1;
     if (raw > 20) return 20;
     return raw;

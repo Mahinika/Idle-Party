@@ -273,7 +273,7 @@ void main() {
     );
     expect(
       WispGift.wipeNextLanternLine(state, now: now),
-      contains('Next gold lantern in ~5 min'),
+      contains('Next gold lantern in about 5 min'),
     );
     expect(
       WispGift.wipeNextLanternLine(state, now: now),

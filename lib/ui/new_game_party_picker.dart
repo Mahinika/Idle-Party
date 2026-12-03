@@ -356,7 +356,11 @@ class _NewGamePartyPickerState extends State<NewGamePartyPicker> {
               const SizedBox(height: 6),
               Text(
                 _tab == _PartyEditTab.classTab
-                    ? '${_roleForSlot(_activeSlot).name.toUpperCase()} slot — pick a starter spec'
+                    ? switch (_roleForSlot(_activeSlot)) {
+                        PartyRoleBucket.tank => 'Pick your tank',
+                        PartyRoleBucket.healer => 'Pick your healer',
+                        PartyRoleBucket.dps => 'Pick your damage dealer',
+                      }
                     : 'Race for $_activeKitLabel · ${_looks[_activeSlot].label}',
                 textAlign: TextAlign.center,
                 style: GameTheme.hint(color: GameTheme.parchmentDim),
@@ -379,107 +383,99 @@ class _NewGamePartyPickerState extends State<NewGamePartyPicker> {
                           child: RepaintBoundary(
                             key: const Key('party-picker-race-panel'),
                             child: Column(
-                            children: [
-                              Row(
-                                children: [
-                                  for (final sex in HeroSex.values)
-                                    Expanded(
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 4,
-                                        ),
-                                        child: GameButton(
-                                          label: sex.name.toUpperCase(),
-                                          dense: true,
-                                          style: _sexes[_activeSlot] == sex
-                                              ? GameButtonStyle.brown
-                                              : GameButtonStyle.grey,
-                                          onPressed: () => setState(
-                                            () => _sexes[_activeSlot] = sex,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              Expanded(
-                                child: HeroLookRow(
-                                  value: _looks[_activeSlot],
-                                  compact: true,
-                                  title: 'RACE',
-                                  columns: 4,
-                                  hint: HeroRace.pickerSummary,
-                                  dollFor: (race) => _previewHero(
-                                    _slots[_activeSlot] ??
-                                        HeroSpecs.starterUnlocked.first,
-                                    race,
-                                  ),
-                                  onChanged: (race) => setState(
-                                    () => _looks[_activeSlot] = race,
-                                  ),
-                                ),
-                              ),
-                            ],
-                            ),
-                          ),
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                              // Wraps instead of cutting "ARCANI…" at
-                              // 1.45 with no scroll hint (polish7 P010).
-                              child: Wrap(
-                                  key: NewGamePartyPicker.classTabsKey,
-                                  spacing: 6,
-                                  runSpacing: 6,
+                              children: [
+                                Row(
                                   children: [
-                                    for (final classId in classTabs)
-                                      Padding(
-                                        padding: EdgeInsets.zero,
-                                        child: GameButton(
-                                          label: HeroSpecs.classLabel(
-                                            classId,
-                                          ).toUpperCase(),
-                                          expanded: false,
-                                          dense: true,
-                                          style: _filter == classId
-                                              ? GameButtonStyle.brown
-                                              : GameButtonStyle.grey,
-                                          onPressed: () =>
-                                              setState(() => _filter = classId),
+                                    for (final sex in HeroSex.values)
+                                      Expanded(
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 4,
+                                          ),
+                                          child: GameButton(
+                                            label: sex.name.toUpperCase(),
+                                            dense: true,
+                                            style: _sexes[_activeSlot] == sex
+                                                ? GameButtonStyle.brown
+                                                : GameButtonStyle.grey,
+                                            onPressed: () => setState(
+                                              () => _sexes[_activeSlot] = sex,
+                                            ),
+                                          ),
                                         ),
                                       ),
                                   ],
                                 ),
-                            ),
-                            Expanded(
-                              child: ListView(
-                                padding: const EdgeInsets.all(8),
-                                children: [
-                                  for (final specId in starterSpecs)
-                                    _SpecPickRow(
-                                      def: HeroSpecs.def(specId),
-                                      versus: HeroSpecs.def(
-                                        _slots[_activeSlot] ??
-                                            HeroSpecId.protection,
-                                      ),
-                                      taken: _slots.contains(specId),
-                                      preview: _previewHero(
-                                        specId,
-                                        _looks[_activeSlot],
-                                      ),
-                                      onTap: () => _pick(specId),
+                                const SizedBox(height: 8),
+                                Expanded(
+                                  child: HeroLookRow(
+                                    value: _looks[_activeSlot],
+                                    compact: true,
+                                    title: 'RACE',
+                                    columns: 4,
+                                    hint: HeroRace.pickerSummary,
+                                    dollFor: (race) => _previewHero(
+                                      _slots[_activeSlot] ??
+                                          HeroSpecs.starterUnlocked.first,
+                                      race,
                                     ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    'More specializations unlock as you grow.',
-                                    textAlign: TextAlign.center,
-                                    style: GameTheme.hint(color: GameTheme.parchmentDim),
+                                    onChanged: (race) => setState(
+                                      () => _looks[_activeSlot] = race,
+                                    ),
                                   ),
-                                ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      // Class chips scroll with the spec list, so a short
+                      // phone at 1.45 cannot overflow the panel (1.16 O4).
+                      : ListView(
+                          padding: const EdgeInsets.all(8),
+                          children: [
+                            Wrap(
+                              key: NewGamePartyPicker.classTabsKey,
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                for (final classId in classTabs)
+                                  Padding(
+                                    padding: EdgeInsets.zero,
+                                    child: GameButton(
+                                      label: HeroSpecs.classLabel(
+                                        classId,
+                                      ).toUpperCase(),
+                                      expanded: false,
+                                      dense: true,
+                                      style: _filter == classId
+                                          ? GameButtonStyle.brown
+                                          : GameButtonStyle.grey,
+                                      onPressed: () =>
+                                          setState(() => _filter = classId),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            for (final specId in starterSpecs)
+                              _SpecPickRow(
+                                def: HeroSpecs.def(specId),
+                                versus: HeroSpecs.def(
+                                  _slots[_activeSlot] ?? HeroSpecId.protection,
+                                ),
+                                taken: _slots.contains(specId),
+                                preview: _previewHero(
+                                  specId,
+                                  _looks[_activeSlot],
+                                ),
+                                onTap: () => _pick(specId),
+                              ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'More specializations unlock as you grow.',
+                              textAlign: TextAlign.center,
+                              style: GameTheme.hint(
+                                color: GameTheme.parchmentDim,
                               ),
                             ),
                           ],
@@ -556,7 +552,7 @@ class _SlotCard extends StatelessWidget {
     final slotLabel = def == null
         ? '$role slot ${index + 1}, empty'
         : '${PartyHero.shownNameFor(hero?.name ?? def.defaultName)}, '
-            '${def.displaySpecName}, ${look.shortLabel}';
+              '${def.displaySpecName}, ${look.shortLabel}';
     final semantics = selected ? '$slotLabel, selected' : slotLabel;
     return WebClickScope(
       label: semantics,
@@ -581,7 +577,8 @@ class _SlotCard extends StatelessWidget {
                     Opacity(
                       opacity: dimmed ? 0.38 : 1,
                       child: HeroDollSprite(
-                        hero: hero ??
+                        hero:
+                            hero ??
                             PartyHero.starting(
                               name: 'Open',
                               specId: HeroSpecId.protection,
@@ -677,7 +674,9 @@ class _SpecPickRow extends StatelessWidget {
               onTap: taken ? null : onTap,
               borderRadius: BorderRadius.circular(GameTheme.radiusSm),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: GameTheme.minTouch),
+                constraints: const BoxConstraints(
+                  minHeight: GameTheme.minTouch,
+                ),
                 child: DecoratedBox(
                   decoration: MenuChrome.listCard(),
                   child: Padding(
@@ -721,7 +720,9 @@ class _SpecPickRow extends StatelessWidget {
                                 def.versusLine(versus),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: GameTheme.hint(color: GameTheme.torchHot),
+                                style: GameTheme.hint(
+                                  color: GameTheme.torchHot,
+                                ),
                               ),
                             ],
                           ),

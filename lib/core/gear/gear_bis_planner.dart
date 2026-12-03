@@ -333,6 +333,23 @@ abstract final class GearBiSPlanner {
     return 'Score ${_formatDelta(total)} better';
   }
 
+  /// Batched AUTO EQUIP line: one toast for several quick wears (1.16 J4).
+  static String batchedWornLine(int count, int lift) {
+    if (count <= 0) return '';
+    final head = count == 1 ? 'Equipped 1 item' : 'Equipped $count items';
+    if (lift <= 0) return head;
+    return '$head · Score ${_formatDelta(lift)} better';
+  }
+
+  /// Planned score lift as a number (same plan as [plannedUpgradeSummary]).
+  static int plannedUpgradeTotal(GameState state) {
+    var total = 0;
+    for (final step in planBiSAssignments(state)) {
+      if (step.delta > 0) total += step.delta;
+    }
+    return total;
+  }
+
   static String _formatDelta(int value) {
     if (value > 0) return '+$value';
     if (value < 0) return '$value';

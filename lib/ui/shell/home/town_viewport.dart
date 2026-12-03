@@ -617,7 +617,7 @@ class _TownSquare extends StatelessWidget {
             align: Alignment.bottomCenter,
           ),
         for (final planting in layout.plantings)
-          if (!_coversLabel(planting.rect, labels))
+          if (townPlantingShown(planting.rect, layout, size, tier))
             _sprite(
               planting.rect,
               _plantingAsset(planting.asset),
@@ -625,7 +625,11 @@ class _TownSquare extends StatelessWidget {
               align: Alignment.bottomCenter,
             ),
         Positioned.fill(
-          child: TownAmbientLayer(layout: layout, size: size),
+          child: TownAmbientLayer(
+            layout: layout,
+            size: size,
+            tier: tier,
+          ),
         ),
         _building(
           layout.guild,
@@ -658,6 +662,14 @@ class _TownSquare extends StatelessWidget {
             locked: TownAccess.showLockedOnSign(
               TownBuilding.frontRow[i].id,
               state,
+            ),
+          ),
+        if (layout.front.isNotEmpty)
+          Positioned.fill(
+            child: TownChimneySmoke(
+              origin: townForgeChimney(layout.front.first, tier),
+              quality: state.vfxQuality,
+              disableAnimations: MediaQuery.disableAnimationsOf(context),
             ),
           ),
         for (final patch in layout.thresholds)
@@ -721,46 +733,64 @@ class _TownSquare extends StatelessWidget {
     return false;
   }
 
-  /// Two cobble courses. The join is the shared mortar column in both tiles.
+  /// Two cobble courses. The join is the shared mortar column in both tiles:
+  /// path.png up to [joint], then path_b.png from its own [joint] column on,
+  /// repeated so the street reaches the far edge of [rect] at any height.
+  /// The tiles wrap in x, so a repeat adds no seam.
   Widget _street(Rect rect) {
     final scale = rect.height / 36.0;
+    final tileW = 360.0 * scale;
     final joint = 180.0 * scale;
     final leftW = math.min(joint, rect.width);
+    final rightW = rect.width - leftW;
+    // path_b tiles needed to cover rightW once shifted left by [joint].
+    final tiles = rightW <= 0 ? 0 : ((rightW + joint) / tileW).ceil();
+    Widget tile(String asset) => Image.asset(
+      asset,
+      width: tileW,
+      height: rect.height,
+      fit: BoxFit.fill,
+      filterQuality: FilterQuality.none,
+      excludeFromSemantics: true,
+    );
     return Positioned.fromRect(
       rect: rect,
       child: IgnorePointer(
         child: ClipRect(
-          child: Row(
+          child: Stack(
             children: [
-              SizedBox(
+              Positioned(
+                left: 0,
+                top: 0,
                 width: leftW,
                 height: rect.height,
                 child: ClipRect(
-                  child: Align(
+                  child: OverflowBox(
                     alignment: Alignment.centerLeft,
-                    child: Image.asset(
-                      CustomAssets.townPath,
-                      height: rect.height,
-                      fit: BoxFit.fitHeight,
-                      filterQuality: FilterQuality.none,
-                      excludeFromSemantics: true,
-                    ),
+                    minWidth: tileW,
+                    maxWidth: tileW,
+                    child: tile(CustomAssets.townPath),
                   ),
                 ),
               ),
-              if (rect.width > leftW + 1)
-                Expanded(
+              if (tiles > 0)
+                Positioned(
+                  left: leftW,
+                  top: 0,
+                  width: rightW,
+                  height: rect.height,
                   child: ClipRect(
-                    child: Align(
+                    child: OverflowBox(
                       alignment: Alignment.centerLeft,
+                      minWidth: tileW * tiles,
+                      maxWidth: tileW * tiles,
                       child: Transform.translate(
                         offset: Offset(-joint, 0),
-                        child: Image.asset(
-                          CustomAssets.townPathAlt,
-                          height: rect.height,
-                          fit: BoxFit.fitHeight,
-                          filterQuality: FilterQuality.none,
-                          excludeFromSemantics: true,
+                        child: Row(
+                          children: [
+                            for (var i = 0; i < tiles; i++)
+                              tile(CustomAssets.townPathAlt),
+                          ],
                         ),
                       ),
                     ),
@@ -849,7 +879,7 @@ class _TownSquare extends StatelessWidget {
       rect: rect,
       child: IgnorePointer(
         child: Opacity(
-          opacity: locked ? 0.55 : 1,
+          opacity: locked ? 0.85 : 1,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -864,14 +894,6 @@ class _TownSquare extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    if (locked) ...[
-                      const GameIcon.glyph(
-                        UiGlyph.lock,
-                        size: 10,
-                        color: GameTheme.parchmentDim,
-                      ),
-                      const SizedBox(width: 2),
-                    ],
                     Flexible(
                       child: Text(
                         label,
@@ -1240,7 +1262,7 @@ class _TownBuildingArtState extends State<_TownBuildingArt> {
     );
     final badgeKey = widget.badgeKey;
     final painted = widget.dimmed ? townLockedDim(image) : image;
-    if (badgeKey == null) return painted;
+    if (badgeKey == null && !widget.dimmed) return painted;
     return LayoutBuilder(
       builder: (context, box) {
         final outer = Offset.zero & box.biggest;
@@ -1258,6 +1280,15 @@ class _TownBuildingArtState extends State<_TownBuildingArt> {
           clipBehavior: Clip.none,
           children: [
             painted,
+            if (badgeKey == null)
+              Positioned(
+                left: left,
+                top: top,
+                width: r,
+                height: r,
+                child: const IgnorePointer(child: _TownLockBadge()),
+              )
+            else
             Positioned(
               left: left,
               top: top,
@@ -1286,6 +1317,29 @@ class _TownBuildingArtState extends State<_TownBuildingArt> {
           ],
         );
       },
+    );
+  }
+}
+
+/// Locked building marker: lock glyph in the same dark ring as the alert.
+class _TownLockBadge extends StatelessWidget {
+  const _TownLockBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: GameTheme.ink.withValues(alpha: 0.82),
+        border: Border.all(color: GameTheme.parchmentDim, width: 2),
+      ),
+      child: const Center(
+        child: GameIcon.glyph(
+          UiGlyph.lock,
+          size: 14,
+          color: GameTheme.parchment,
+        ),
+      ),
     );
   }
 }
@@ -1570,7 +1624,12 @@ class TownPreview extends StatelessWidget {
   }
 }
 
-/// Locked building art on the square: grey, a little darker, at 62% opacity.
+/// Locked building art on the square: full colour, lightly dimmed.
+///
+/// 1.16 polish: the old grey 62% ghost made a fresh town look dead (four of
+/// five buildings are locked on day one). The art keeps its own colours,
+/// loses ~25% saturation and ~18% brightness, and stays opaque. The lock
+/// badge in [_TownBuildingArt] says "locked", not the colour.
 ///
 /// A colour matrix works per pixel and keeps alpha, so the clear padding
 /// around the art stays clear. The old `ColorFilter.mode(buyGreyText,
@@ -1578,15 +1637,15 @@ class TownPreview extends StatelessWidget {
 /// pixels it painted flat `#B3A69C`, which flooded the whole town and HUD.
 @visibleForTesting
 const ColorFilter townLockedDimFilter = ColorFilter.matrix(<double>[
-  0.1913, 0.6437, 0.0650, 0, 0, //
-  0.1913, 0.6437, 0.0650, 0, 0, //
-  0.1913, 0.6437, 0.0650, 0, 0, //
+  0.6586, 0.1466, 0.0148, 0, 0, //
+  0.0436, 0.7616, 0.0148, 0, 0, //
+  0.0436, 0.1466, 0.6298, 0, 0, //
   0, 0, 0, 1, 0, //
 ]);
 
 /// Wraps building art in the locked look. Clear pixels stay clear.
 @visibleForTesting
 Widget townLockedDim(Widget art) => ColorFiltered(
-  colorFilter: townLockedDimFilter,
-  child: Opacity(opacity: 0.62, child: art),
-);
+      colorFilter: townLockedDimFilter,
+      child: art,
+    );

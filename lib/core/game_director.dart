@@ -37,6 +37,9 @@ import 'funnel_analytics.dart';
 import 'game_logic.dart';
 import 'game_state.dart';
 import 'gauntlet_pact.dart';
+import 'film_capture_delegate.dart';
+import 'film_capture_gate.dart';
+import 'film_runtime.dart';
 import 'game_storage.dart';
 import 'save_flush_gate.dart';
 import 'day_clock.dart';
@@ -99,6 +102,7 @@ part 'director_bag.dart';
 part 'director_save.dart';
 part 'director_fight.dart';
 part 'director_platform.dart';
+part 'director_capture_bridge.dart';
 
 enum EquipFromStashResult { equipped, notInStash, cannotEquip }
 
@@ -110,10 +114,13 @@ class GameDirector extends ChangeNotifier {
   }) : _state = initialState ?? GameLogic.createInitialState() {
     _syncDevicePrefs();
     PlayGamesBridge.onUploadCommitted = _noteUploadedLineage;
+    FilmCaptureDelegate.onCreate(this);
   }
 
   factory GameDirector.persistent() {
-    return GameDirector(SharedPreferencesGameStorage());
+    final factory = FilmCaptureDelegate.storageFactory ??
+        () => SharedPreferencesGameStorage();
+    return GameDirector(factory());
   }
 
   factory GameDirector.preview({GameState? initialState}) {
@@ -139,6 +146,12 @@ class GameDirector extends ChangeNotifier {
   /// shop grant commits, so an in-flight offline credit cannot write the
   /// pre-grant party back.
   int _saveEpoch = 0;
+
+  /// Quick AUTO EQUIP wears inside this window share one toast.
+  static const Duration autoEquipBatchWindow = Duration(seconds: 6);
+  DateTime? _autoEquipToastAt;
+  int _autoEquipBatchCount = 0;
+  int _autoEquipBatchLift = 0;
 
   /// A journal still holds a party that is not in the active slot, or a
   /// finished swap could not be read back. Autosave, combat, and purchases
@@ -916,10 +929,29 @@ class GameDirector extends ChangeNotifier {
       return;
     }
     final lift = GearService.plannedAutoEquipLift(_state);
+    final liftTotal = GearService.plannedAutoEquipLiftTotal(_state);
     final result = GameLogic.autoEquipBetterGearResult(_state);
     if (result.equipped <= 0) return;
-    final worn = GearService.wornLineWithLift(result.names, lift);
-    if (worn.isNotEmpty) showToast(worn, life: 2.2);
+    // Several wears close together become one counted toast instead of a
+    // stream of "Equipped: …" lines over the fight (1.16 J4).
+    final now = DateTime.now();
+    final last = _autoEquipToastAt;
+    if (last != null &&
+        now.difference(last) < GameDirector.autoEquipBatchWindow) {
+      _autoEquipBatchCount += result.equipped;
+      _autoEquipBatchLift += liftTotal;
+      showToast(
+        GearService.batchedWornLine(_autoEquipBatchCount, _autoEquipBatchLift),
+        life: 2.6,
+        replace: true,
+      );
+    } else {
+      _autoEquipBatchCount = result.equipped;
+      _autoEquipBatchLift = liftTotal;
+      final worn = GearService.wornLineWithLift(result.names, lift);
+      if (worn.isNotEmpty) showToast(worn, life: 2.2);
+    }
+    _autoEquipToastAt = now;
     _state = result.state;
     final spatial = _spatial;
     if (spatial != null) {
@@ -2802,8 +2834,15 @@ class GameDirector extends ChangeNotifier {
   @visibleForTesting
   Future<void> debugResumeFromBackground() => _resumeFromBackground();
 
+  /// Capture panel / HTTP toggles; no-op when capture gate is off.
+  void refreshCaptureUi() {
+    if (!filmCaptureActive) return;
+    notifyListeners();
+  }
+
   @override
   void dispose() {
+    unawaited(FilmCaptureDelegate.stop());
     _directorClosed = true;
     _spatialTimer?.cancel();
     _spatialTimer = null;

@@ -330,6 +330,12 @@ abstract final class CustomAssets {
   static const String townContact = '$_townRoot/contact.png';
   static const String townFolk = '$_townRoot/folk.png';
   static const String townYardProps = '$_townRoot/yard_props.png';
+
+  /// Street lantern, crates, flower planter, bench. Rects in `TownCozyProps`.
+  static const String townCozyProps = '$_townRoot/cozy_props.png';
+  static const String townDecor = '$_townRoot/decor.png';
+  static const String townDecorBig = '$_townRoot/decor_big.png';
+  static const String townFolkStatic = '$_townRoot/townsfolk.png';
   static const String townAlert = '$_townRoot/alert.png';
   static const String townNameplate = '$_townRoot/nameplate.png';
   static const String townPennants = '$_townRoot/pennants.png';
@@ -364,6 +370,10 @@ abstract final class CustomAssets {
     townContact,
     townFolk,
     townYardProps,
+    townCozyProps,
+    townDecor,
+    townDecorBig,
+    townFolkStatic,
     townAlert,
     townNameplate,
     townPennants,

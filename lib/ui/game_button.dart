@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/game_audio.dart';
 import 'game_icon.dart';
 import 'game_theme.dart';
 import 'web_click_bridge.dart';
@@ -129,6 +130,18 @@ class GameButton extends StatelessWidget {
   /// 48 dp tap. The shared 3 dp pad left the face at 42.
   static const double _primaryFacePad = 2;
 
+  /// Runs the action, then a soft tap click (1.16 J1). The action goes
+  /// first so its own confirm/deny cue wins the shared UI gap in
+  /// [GameAudio.play]; mute and SFX volume still apply there.
+  VoidCallback? get _tapWithSound {
+    final action = onPressed;
+    if (action == null) return null;
+    return () {
+      action();
+      GameAudio.uiTap();
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null;
@@ -158,7 +171,7 @@ class GameButton extends StatelessWidget {
     final button = Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: onPressed,
+        onTap: _tapWithSound,
         borderRadius: radius,
         // The painted face is [_facePad] shorter on each side than the tap
         // area, so the button reads lighter and still meets 44/48 dp.
@@ -227,12 +240,12 @@ class GameButton extends StatelessWidget {
 
     return WebClickScope(
       label: label,
-      onPressed: onPressed,
+      onPressed: _tapWithSound,
       child: Semantics(
         button: true,
         enabled: enabled,
         label: tip == null ? label : '$label. $tip',
-        onTap: onPressed,
+        onTap: _tapWithSound,
         excludeSemantics: true,
         child: tipped,
       ),

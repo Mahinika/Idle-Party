@@ -607,7 +607,7 @@ abstract final class GameGuides {
           'timed Mothveil ladder (no mid-run gear).\n\n'
           '• Kills fill progress; at 100% defeat the Rift Guardian before the par timer.\n'
           '• Clear with ≥25% timer left to unlock +2 tiers; otherwise +1. Fails keep best tier.\n'
-          '• GR20+ keeps ~90s clock; essence + gold pay on clear (Farm Rift is the loot path).\n'
+          '• GR20+ keeps about a 90s clock; essence + gold pay on clear (Farm Rift is the loot path).\n'
           '• Hub RANKS + KEY · BOARDS show Play season boards when opted in.\n'
           '• ENTER on ENDGAME picks tier; leave mid-run pays consolation essence.',
     ),

@@ -201,6 +201,16 @@ abstract final class GameTheme {
 
   /// Hell's Gate only. Blood at 14%, over the square and under the name chips.
   static const Color townHellWash = Color(0x248B3A2A);
+
+  /// Town foundation shadow ink (the sprites' contour colour).
+  static const Color townShadowInk = Color(0xFF201612);
+
+  /// Warm lamp light added onto the lawn under doors and street lamps.
+  static const Color townLampLight = Color(0xFFFFB060);
+
+  /// Forge chimney smoke, lit and shaded side.
+  static const Color townSmokeLit = Color(0xFFCAC4CC);
+  static const Color townSmokeShade = Color(0xFF948C9C);
   static const Color gainGreen = Color(0xFFAFCB8E);
 
   /// Dark rim under red (leave / danger) chunky buttons.

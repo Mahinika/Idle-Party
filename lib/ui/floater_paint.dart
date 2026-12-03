@@ -267,7 +267,10 @@ List<({SpatialFloater floater, Rect rect})> layoutGutterLabelRects({
       lifeFrac: lifeFrac,
     );
     final raw =
-        tile *
+        CombatFloaterLayout.gutterTextTile(
+          tile: tile,
+          viewWidthPx: viewWidthPx,
+        ) *
         0.30 *
         SpatialCombat.floaterReadScale(floater.priority) *
         critScale;
@@ -452,8 +455,14 @@ void paintFloaterLabels({
               : (CombatFloaterLayout.isAbilityOrStatusName(floater.text)
                     ? 2.05
                     : 1.35));
+      final textTile = isGutter
+          ? CombatFloaterLayout.gutterTextTile(
+              tile: tile,
+              viewWidthPx: viewWidthPx,
+            )
+          : tile;
       final size =
-          tile *
+          textTile *
           (speech ? 0.28 : (isPill ? 0.22 : 0.30)) *
           (isPill ? 1.0 : SpatialCombat.floaterReadScale(floater.priority)) *
           critScale;

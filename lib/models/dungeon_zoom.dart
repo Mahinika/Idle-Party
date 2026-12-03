@@ -3,16 +3,17 @@ enum DungeonZoom {
   /// Larger sprites — less of the floor in view.
   close,
 
-  /// Default ~20 tiles wide on phones.
+  /// Default ~16 tiles wide on phones (was 20 before 1.16: heroes read
+  /// bigger; Robert-approved zoom change, camera taus untouched).
   normal,
 
   /// Smaller sprites — more of the floor in view.
   wide;
 
   double get targetCols => switch (this) {
-    DungeonZoom.close => 16,
-    DungeonZoom.normal => 20,
-    DungeonZoom.wide => 24,
+    DungeonZoom.close => 13,
+    DungeonZoom.normal => 16,
+    DungeonZoom.wide => 20,
   };
 
   String get settingsLabel => switch (this) {
