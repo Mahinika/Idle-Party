@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show Rect;
 
 /// Where the fight-view HP bar sits, in pixels.
 ///
@@ -12,6 +13,30 @@ abstract final class DungeonBarLayout {
   ///
   /// A warrior then reads about as large as an elite. Bosses stay larger.
   static const ownedBodyScale = 1.15;
+
+  /// Clears the tallest owned fight body, including the warrior read and a
+  /// strike flash, so a drop name above this bar never crosses it.
+  static const lootClearScale = ownedBodyScale * 1.10 * 1.38 * 1.32;
+
+  /// Name chip for an epic or legendary picture. Its bottom sits a gap
+  /// above the HP bar of a hero standing on the drop.
+  static Rect lootNameChipRect({
+    required double centerX,
+    required double centerY,
+    required double tile,
+    required double width,
+    required double height,
+  }) {
+    final barTop = top(centerY: centerY, tile: tile, scale: lootClearScale);
+    // Extra lift so the chip clears the head, not only the bar track.
+    final bottom = barTop - tile * 0.62;
+    return Rect.fromLTWH(
+      centerX - width / 2,
+      bottom - height,
+      width,
+      height,
+    );
+  }
 
   /// Y of the bar's top edge. [centerY] is the sprite's draw center.
   ///

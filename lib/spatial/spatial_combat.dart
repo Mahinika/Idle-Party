@@ -29,6 +29,7 @@ import '../core/film_capture_gate.dart';
 import '../core/film_runtime.dart';
 import 'combat_floater_layout.dart';
 import 'hideout_stash.dart';
+import 'loot_glow_hold.dart';
 import 'party_room_mark.dart';
 import 'room_beat_callout.dart';
 import 'room_happening.dart';
@@ -641,6 +642,8 @@ class GroundLoot {
     required this.drop,
     this.age = 0,
     this.chestSocket,
+    this.banked = false,
+    this.visualLinger = 0,
   });
 
   double x;
@@ -650,6 +653,12 @@ class GroundLoot {
 
   /// Index into `TileMap.lootChestPoints` when this came from a room chest.
   final int? chestSocket;
+
+  /// The drop is already in the bag. Runtime only: ground loot is not saved.
+  bool banked;
+
+  /// Seconds of on-ground picture left after [banked]. Zero means no picture.
+  double visualLinger;
 
   GroundLootKind get kind {
     if (drop.isEquipment) {
@@ -1317,6 +1326,9 @@ abstract final class SpatialCombat {
   static int get _floaterGold => colorblindMode ? 0xFFE69F00 : 0xFFFFE08A;
   static int get _floaterEssence => colorblindMode ? 0xFF56B4E9 : 0xFF7EC8FF;
   static int get _floaterGear => colorblindMode ? 0xFF0072B2 : 0xFFB8E986;
+
+  /// Green gear spark at the moment a drop's picture ends.
+  static int get gearPickupSparkArgb => _floaterGear;
   static int get floaterHeal => colorblindMode ? 0xFFCC79A7 : 0xFF2EBEA0;
 
   /// Enemy ability tells (MEND / TOTEM) — not a heal amount.
@@ -3860,6 +3872,8 @@ abstract final class SpatialCombat {
     // Cleared: walk to exit. ONE living hero on the stairs clears the floor.
     // (Requiring the full party in a tight cluster soft-locks when someone jams.)
     if (world.awaitingExit) {
+      // Epic pictures keep counting while the party walks to the stairs.
+      combatTickLootPictures(world, state, dt);
       // Ensure every gate is open so the exit path can't soft-lock.
       for (final gate in world.map.gates) {
         world.openGateIds.add(gate.id);
@@ -3958,7 +3972,11 @@ abstract final class SpatialCombat {
             hero.y = pad.$2;
           }
         }
-        nextState = _vacuumGroundLoot(world, nextState);
+        nextState = _vacuumGroundLoot(
+          world,
+          nextState,
+          endPictures: true,
+        );
         final gold = goldFromKills;
         return _stepResult(
           world,
@@ -4877,6 +4895,20 @@ abstract final class SpatialCombat {
     final lootList = world.groundLoot;
     for (var i = 0; i < lootList.length; i++) {
       final loot = lootList[i];
+      if (loot.banked) {
+        loot.age += dt;
+        loot.visualLinger -= dt;
+        if (loot.visualLinger > 0) {
+          lootList[write++] = loot;
+        } else {
+          combatFinishLootPicture(
+            world,
+            loot,
+            reducedVfx: nextState.reducedVfx,
+          );
+        }
+        continue;
+      }
       loot.age += dt;
       final nearHero = world.heroes.any(
         (h) => h.hp > 0 && distPoint(loot.x, loot.y, h.x, h.y) < 2.35,
@@ -4910,6 +4942,17 @@ abstract final class SpatialCombat {
         final resolved = applied.resolved.isEmpty
             ? null
             : applied.resolved.first;
+        final keptInBag =
+            resolved != null &&
+            resolved.outcome == LootOutcome.stashed &&
+            resolved.essenceGained == 0;
+        // Credit is this tick. The picture stays; the spark waits 1.5s.
+        if (keptInBag && combatLootWantsPicture(world, loot)) {
+          combatBeginLootPicture(world, loot);
+          _noteFeelPickup(world);
+          lootList[write++] = loot;
+          continue;
+        }
         final salvaged =
             resolved != null &&
             resolved.outcome == LootOutcome.stashed &&
@@ -5607,8 +5650,11 @@ abstract final class SpatialCombat {
 
   /// Apply any remaining ground loot into state and clear the pile.
   /// Used when exit starts early (AFK) or right before roomCleared.
-  static GameState _vacuumGroundLoot(SpatialWorld world, GameState state) =>
-      combatVacuumGroundLoot(world, state);
+  static GameState _vacuumGroundLoot(
+    SpatialWorld world,
+    GameState state, {
+    bool endPictures = false,
+  }) => combatVacuumGroundLoot(world, state, endPictures: endPictures);
 
   static ({int gold, GameState state}) onEnemyKilled(
     SpatialWorld world,
@@ -5733,6 +5779,7 @@ abstract final class SpatialCombat {
         bestGear = name.isEmpty ? item.name : name;
       }
     }
+    final nameRarity = bestRarity >= LootRarity.epic.index;
     final payoff = <String>[
       if (rewardGold > 0) '+${rewardGold}g',
       if (unit != null && payout.xp > 0) '+${payout.xp} XP',
@@ -5757,9 +5804,11 @@ abstract final class SpatialCombat {
         x: lx,
         y: ly,
         text: bestGear,
-        argb: _floaterGear,
-        life: 0.42,
-        priority: bestRarity >= LootRarity.epic.index ? 3 : 2,
+        argb: nameRarity
+            ? combatLootLabelArgb(LootRarity.values[bestRarity])
+            : _floaterGear,
+        life: nameRarity ? combatLootPictureSec : 0.42,
+        priority: nameRarity ? 3 : 2,
       );
     }
     if (payoff.isNotEmpty) {
