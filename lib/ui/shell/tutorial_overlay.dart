@@ -41,6 +41,7 @@ abstract final class TutorialLayout {
     required Rect? hole,
     List<Rect> keepClear = const [],
     double height = cardHeight,
+    Rect? arena,
   }) {
     final width = cardWidth.clamp(0, screen.width - 16).toDouble();
     final left = ((screen.width - width) / 2).clamp(8.0, screen.width - width);
@@ -63,10 +64,18 @@ abstract final class TutorialLayout {
       top = top.clamp(chromeTop, maxTop);
       card = Rect.fromLTWH(left.toDouble(), top, width, height);
     }
-    if (hole == null) {
+    // Fight buttons win over the cave picture. If the card still sits on
+    // them, lift it even when that overlaps the arena.
+    for (final block in keepClear) {
+      if (!card.overlaps(block)) continue;
+      top = block.top - 12 - height;
+      if (top < 0) top = 0;
+      card = Rect.fromLTWH(left.toDouble(), top, width, height);
+    }
+    if (hole == null || _isArenaHole(screen, hole)) {
       return TutorialFrame(
         card: card,
-        hole: null,
+        hole: hole,
         arrowFrom: null,
         arrowTo: null,
       );
@@ -74,12 +83,50 @@ abstract final class TutorialLayout {
     final from = _edgeToward(card, hole.center);
     final to = _stopBefore(from, hole, gap: 8);
     final clipped = _keepOutOfChrome(from, to);
+    if (arena != null && _arrowCrosses(clipped.$1, clipped.$2, arena)) {
+      return TutorialFrame(
+        card: card,
+        hole: hole,
+        arrowFrom: null,
+        arrowTo: null,
+      );
+    }
     return TutorialFrame(
       card: card,
       hole: hole,
       arrowFrom: clipped.$1,
       arrowTo: clipped.$2,
     );
+  }
+
+  /// The fight picture is the scene, not a point to aim at.
+  static bool _isArenaHole(Size screen, Rect hole) {
+    return hole.height > screen.height * 0.35;
+  }
+
+  /// True when the segment enters the arena, including an end inside it.
+  static bool _arrowCrosses(Offset a, Offset b, Rect arena) {
+    if (arena.contains(a) || arena.contains(b)) return true;
+    final edges = <(Offset, Offset)>[
+      (arena.topLeft, arena.topRight),
+      (arena.topRight, arena.bottomRight),
+      (arena.bottomRight, arena.bottomLeft),
+      (arena.bottomLeft, arena.topLeft),
+    ];
+    for (final edge in edges) {
+      if (_segmentsCross(a, b, edge.$1, edge.$2)) return true;
+    }
+    return false;
+  }
+
+  static bool _segmentsCross(Offset p, Offset q, Offset r, Offset s) {
+    double cross(Offset u, Offset v) => u.dx * v.dy - u.dy * v.dx;
+    final d1 = cross(q - p, r - p);
+    final d2 = cross(q - p, s - p);
+    final d3 = cross(s - r, p - r);
+    final d4 = cross(s - r, q - r);
+    return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) &&
+        ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
   }
 
   /// A tall arena keeps the card on the chrome under it. A low button
@@ -298,6 +345,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         final hole = anchor == null ? null : TutorialSpots.instance.of(anchor);
         final hud = TutorialSpots.instance.of(TutorialAnchor.hud);
         final farmPicker = TutorialSpots.instance.of(TutorialAnchor.speed);
+        final arena = TutorialSpots.instance.of(TutorialAnchor.fight);
         // The fight dock (FORGE / CAMP / MARKET) sits under the arena.
         // A tall card must not lay SKIP on those tabs.
         final dock = widget.director.state.inDungeon
@@ -308,7 +356,13 @@ class _TutorialOverlayState extends State<TutorialOverlay>
                 120 * (textScale < 1 ? 1 : textScale),
               )
             : null;
-        final keep = <Rect>[?hud, ?farmPicker, ?dock];
+        // FARM / PUSH sit on the bottom of the cave. The card stays above
+        // that row so the buttons stay visible and tappable.
+        final farm = TutorialSpots.instance.of(TutorialAnchor.farm);
+        final actionRow = farm == null
+            ? null
+            : Rect.fromLTRB(0, farm.top - 4, size.width, farm.bottom + 4);
+        final keep = <Rect>[?hud, ?farmPicker, ?dock, ?actionRow];
         // The step's target is on another screen. Do not dim or block.
         // Point at ENTER (town) so the player can walk to it.
         if (hole == null) {
@@ -320,6 +374,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             hole: way,
             keepClear: keep,
             height: cardHeight,
+            arena: arena,
           );
           final hint = way == null || card.id == TutorialSteps.enterCave
               ? card
@@ -336,6 +391,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
           hole: hole,
           keepClear: keep,
           height: cardHeight,
+          arena: arena,
         );
         final stepId = card.id;
         return _layers(card, frame, reduced, holes: () => _liveHoles(stepId));
@@ -400,6 +456,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
           ),
         if (frame.arrowFrom != null && frame.arrowTo != null)
           Positioned.fill(
+            key: const ValueKey('tutorial-arrow'),
             child: IgnorePointer(
               child: CustomPaint(
                 painter: _ArrowPainter(frame.arrowFrom!, frame.arrowTo!),
@@ -548,9 +605,12 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Stack(
+      fit: StackFit.expand,
       children: [
-        const IgnorePointer(child: SizedBox.expand()),
-        IgnorePointer(
+        GestureDetector(
+          key: const ValueKey('tutorial-card-body'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () {},
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: GameTheme.stoneDeep,
