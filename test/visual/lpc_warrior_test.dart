@@ -106,10 +106,12 @@ void main() {
     expect(links, 25);
   });
 
-  test('LPC credits omit unverified roman-armor sources', () {
+  test('LPC credits omit bigbeargames', () {
     final parts = File('assets/credits/lpc_parts_credits.csv').readAsStringSync();
     final frames = File('assets/credits/lpc_credits.csv').readAsStringSync();
     for (final csv in [parts, frames]) {
+      expect(csv.toLowerCase(), isNot(contains('bigbear')));
+      expect(csv.toLowerCase(), isNot(contains('napsio')));
       expect(csv.toLowerCase(), isNot(contains('lpc-roman-armor')));
       expect(csv.toLowerCase(), isNot(contains('lpc-expanded-armour')));
     }

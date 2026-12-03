@@ -12,9 +12,10 @@ owner-approved prototype).
   definitions; OGA-BY chosen where multi-licensed).
 - **Part list (in-game):** `assets/credits/lpc_parts_credits.csv` — one row per
   shipped LPC layer; shown in SETTINGS → ACCOUNT → **Credits**.
-- **High tier kit:** OGA-BY **plate + pauldrons + maximus helm + basic boots** (host pages:
-  `lpc-medieval-fantasy-character-sprites`, `lpc-clothes-and-hair`, `lpc-helmets` — not
-  `lpc-roman-armor`). Rebuilt with `tool/lpc_warrior/rebuild_high_tier.py`.
+- **High tier kit:** metal recolor of **leather + pauldrons + maximus helm + basic boots +
+  pants** (host pages with OGA-BY on page: medieval-fantasy, clothes-and-hair, lpc-helmets,
+  lpc-expanded-pants). No ULPC plate sheets (bigbeargames / Napsio). Rebuild:
+  `tool/lpc_warrior/rebuild_high_tier.py`.
 - **Body + head provenance:** male body and human male head sheets match
   [LPC expanded sit/run/jump (JaidynReiman)](https://opengameart.org/content/lpc-expanded-sit-run-jump-more)
   and the 2025-03-08 OGA-BY fix zip; see `tool/lpc_warrior/vendor/` (gitignored)

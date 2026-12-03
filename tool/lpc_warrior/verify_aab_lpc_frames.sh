@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# List LPC frames inside a prod release AAB and PNG-check high-tier paths.
+# List all 129 LPC warrior frames in prod AAB and verify each is a real PNG.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"
@@ -15,9 +15,13 @@ mapfile -t hits < <(find "$tmpdir" -path '*/lpc/frames/*.png' 2>/dev/null | sort
 count="${#hits[@]}"
 echo "LPC frame PNG paths in AAB: $count"
 printf '%s\n' "${hits[@]}"
-test "$count" -ge 129
-for name in high_idle_0.png high_block_1.png high_block_3.png; do
-  f="$(find "$tmpdir" -path "*/$name" | head -1)"
-  test -n "$f"
-  head -c 8 "$f" | grep -q $'\x89PNG\r\n\x1a\n' && echo "OK_PNG $name"
+test "$count" -eq 129
+bad=0
+for f in "${hits[@]}"; do
+  if ! head -c 8 "$f" | grep -q $'\x89PNG\r\n\x1a\n'; then
+    echo "NOT_PNG ${f#"$tmpdir"/}"
+    bad=$((bad + 1))
+  fi
 done
+test "$bad" -eq 0
+echo "All $count LPC frame entries passed PNG magic-byte check"

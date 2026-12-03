@@ -11,9 +11,9 @@ PROTO = ROOT / "tool/lpc_warrior/prototype/credits.csv"
 
 PRIMARY: dict[str, str] = {
     "feet/boots/basic": "https://opengameart.org/content/lpc-clothes-and-hair",
-    "legs/armour/plate": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
-    "legs/armour/plate/male": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
-    "torso/armour/plate/male": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+    "hair/plain": "https://opengameart.org/content/ponytail-and-plain-hairstyles",
+    "legs/pants/male": "https://opengameart.org/content/lpc-expanded-pants",
+    "torso/armour/leather": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
     "shoulders/pauldrons": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
     "shoulders/pauldrons/male": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
     "hat/helmet/maximus": "https://opengameart.org/content/lpc-helmets",
@@ -29,6 +29,7 @@ DROP_URL_FRAGMENTS = (
     "lpc-roman-armor",
     "lpc-clothing-updates",
     "lpc-expanded-armour",
+    "liberated-pixel-cup-lpc-base-assets-sprites-map-tiles",
 )
 
 

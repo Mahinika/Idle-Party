@@ -45,11 +45,11 @@ def items_for(tier, anim, metal_sword="steel"):
         add(120, "hair", f"hair/plain/adult/{a}.png")
         add(130, "metal_dull", f"hat/helmet/nasal/adult/{a}.png")
     elif tier == "high":
-        # OGA-BY on host page: medieval fantasy plate + clothes-and-hair boots + lpc-helmets maximus.
-        add(20, "metal", f"legs/armour/plate/male/{a}.png")
+        # OGA-BY host pages only; no ULPC plate sheets (bigbeargames / Napsio recolors).
+        add(20, "metal", f"legs/pants/male/{a}.png")
         add(15, "leather_dark", f"feet/boots/basic/male/{a}.png")
         add(35, "cloth_light", f"torso/clothes/longsleeve/longsleeve/male/{a}.png")
-        add(60, "metal", f"torso/armour/plate/male/{a}.png")
+        add(60, "metal", f"torso/armour/leather/male/{a}.png")
         add(70, "metal", f"arms/bracers/male/{a}.png")
         add(62, "metal", f"shoulders/pauldrons/male/{a}.png")
         add(130, "metal", f"hat/helmet/maximus/adult/{a}.png")

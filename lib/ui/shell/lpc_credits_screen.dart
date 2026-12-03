@@ -138,9 +138,11 @@ class _CreditRowState extends State<_CreditRow> {
     return switch (row.creditKey) {
       'arms/armour/plate/male' => 'Arm plate',
       'torso/armour/plate/male' => 'Chest plate',
+      'torso/armour/leather' => 'Leather chest',
       'legs/armour/plate' => 'Leg plate',
       'legs/armour/plate/male' => 'Leg plate',
-      'feet/boots/basic' => 'Plate boots',
+      'legs/pants/male' => 'Leg plate',
+      'feet/boots/basic' => 'Basic boots',
       'arms/bracers' => 'Arm bracers',
       'shoulders/pauldrons' => 'Plate pauldrons',
       'shoulders/pauldrons/male' => 'Plate pauldrons',
