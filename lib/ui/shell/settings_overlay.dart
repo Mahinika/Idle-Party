@@ -796,7 +796,7 @@ class _SettingsCycle extends StatelessWidget {
         onTap: onCycle,
         borderRadius: BorderRadius.circular(GameTheme.radiusSm),
         child: Container(
-          constraints: BoxConstraints(minHeight: minTouchHeight),
+          constraints: const BoxConstraints(minHeight: GameTheme.primaryTouch),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: MenuChrome.cardBox(),
           child: Row(
