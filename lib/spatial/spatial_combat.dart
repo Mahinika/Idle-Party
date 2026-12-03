@@ -21,6 +21,7 @@ import '../models/hero_spec.dart';
 import '../models/loot.dart';
 import '../models/spec_mastery.dart';
 import '../models/spell_bolt_style.dart';
+import '../models/combat_numbers_density.dart';
 import '../models/vfx_quality.dart';
 import '../assets/kenney_assets.dart';
 import '../visual/rig/rig_ability_clips.dart';
@@ -695,6 +696,9 @@ class SpatialFloater {
     this.spawnAt = 0,
     this.initialLife = 0.55,
     this.isCrit = false,
+    this.styleScale = 1.0,
+    this.gutterAmount,
+    this.gutterTargetMaxHp,
   });
 
   double x;
@@ -716,6 +720,15 @@ class SpatialFloater {
   double spawnAt;
   double initialLife;
   bool isCrit;
+
+  /// Gutter label scale (e.g. softer sub-threshold hits in Fewer mode).
+  double styleScale;
+
+  /// Raw merged combat value for density rules (pre-initial label).
+  int? gutterAmount;
+
+  /// Target max HP at spawn/merge for Fewer cap (matches [spawnFloater] threshold).
+  int? gutterTargetMaxHp;
 }
 
 class SpatialBurst {
@@ -1277,6 +1290,7 @@ abstract final class SpatialCombat {
   static bool colorblindMode = false;
   static bool hideHealFloaters = false;
   static bool compactNumbers = false;
+  static CombatNumbersDensity combatNumbersDensity = CombatNumbersDensity.all;
   static bool alwaysShowEnemyHp = true;
 
   /// SETTINGS “Hide heal numbers” drops numeric heals only — not tell words.
@@ -1524,7 +1538,8 @@ abstract final class SpatialCombat {
       target: target,
     );
     if (placement.isGutter) {
-      life = math.max(life, CombatFloaterLayout.gutterLaneLifeSec);
+      final pace = _combatPace(world);
+      life = math.max(life, CombatFloaterLayout.gutterLaneLifeSec * pace);
     }
     final hostileNumber = CombatFloaterLayout.isHostileNumber(text);
     final healNumber = CombatFloaterLayout.isBeneficialNumber(
@@ -1557,6 +1572,13 @@ abstract final class SpatialCombat {
     )) {
       if (!mitigationPill) return;
     }
+    final targetMaxHp = targetActor?.effectiveMaxHp;
+    final rawText = text;
+    final incomingAmount = CombatFloaterLayout.parseSpawnAmount(
+      rawText,
+      argb: argb,
+      healArgb: floaterHeal,
+    );
 
     if (mergeKey == null && onActor != null) {
       final creditId = creditActor?.id ?? '';
@@ -1569,6 +1591,14 @@ abstract final class SpatialCombat {
       } else if (mitigationPill) {
         mergeKey = 'mit:${text.trim().toUpperCase()}:${onActor.id}';
       }
+    }
+
+    if (placement.isGutter &&
+        kind == SpatialFloaterKind.combat &&
+        combatNumbersDensity == CombatNumbersDensity.off &&
+        !mitigationPill &&
+        (hostileNumber || healNumber)) {
+      return;
     }
 
     if (mergeKey != null && placement.isGutter) {
@@ -1598,6 +1628,33 @@ abstract final class SpatialCombat {
             f.isCrit = true;
             f.argb = _floaterCrit;
           }
+          if (incomingAmount != null) {
+            f.gutterAmount = (f.gutterAmount ?? 0) + incomingAmount;
+          }
+          if (targetMaxHp != null) {
+            f.gutterTargetMaxHp = targetMaxHp;
+          }
+          final mergeVisible = CombatFloaterLayout.visibleAtNumbersDensity(
+            density: combatNumbersDensity,
+            text: rawText,
+            argb: f.argb,
+            priority: f.priority,
+            healArgb: floaterHeal,
+            mitigationPill: mitigationPill,
+            isCrit: f.isCrit,
+            targetMaxHp: targetMaxHp,
+            combatAmount: f.gutterAmount,
+          );
+          if (!mergeVisible) {
+            return;
+          }
+          f.styleScale = CombatFloaterLayout.fewerStyleScale(
+            density: combatNumbersDensity,
+            priority: f.priority,
+            isCrit: f.isCrit,
+            targetMaxHp: targetMaxHp,
+            combatAmount: f.gutterAmount,
+          );
           return;
         }
       }
@@ -1636,6 +1693,31 @@ abstract final class SpatialCombat {
     var vy = 0.0;
     var pillLife = life;
 
+    int? gutterAmount = incomingAmount;
+    if (placement.isGutter && kind == SpatialFloaterKind.combat) {
+      final show = CombatFloaterLayout.visibleAtNumbersDensity(
+        density: combatNumbersDensity,
+        text: rawText,
+        argb: argb,
+        priority: priority,
+        healArgb: floaterHeal,
+        mitigationPill: mitigationPill,
+        isCrit: isCrit,
+        targetMaxHp: targetMaxHp,
+        combatAmount: gutterAmount,
+      );
+      if (!show) {
+        final mergeSeed =
+            combatNumbersDensity == CombatNumbersDensity.fewer &&
+            mergeKey != null &&
+            incomingAmount != null &&
+            (hostileNumber || healNumber);
+        if (!mergeSeed) {
+          return;
+        }
+      }
+    }
+
     if (placement.isGutter) {
       wx = placement.isLeftGutter
           ? CombatFloaterLayout.laneLeftX
@@ -1643,7 +1725,7 @@ abstract final class SpatialCombat {
       wy = 0;
       text = CombatFloaterLayout.formatLaneLabel(
         placement: placement,
-        text: text,
+        text: rawText,
         sourceInitial: sourceInitial,
         isCrit: isCrit,
         partyIncoming: partyIncoming,
@@ -1662,6 +1744,16 @@ abstract final class SpatialCombat {
     } else if (placement == CombatFloaterPlacement.speech) {
       vy = -0.55;
     }
+
+    final styleScale = placement.isGutter
+        ? CombatFloaterLayout.fewerStyleScale(
+            density: combatNumbersDensity,
+            priority: priority,
+            isCrit: isCrit,
+            targetMaxHp: targetMaxHp,
+            combatAmount: gutterAmount,
+          )
+        : 1.0;
 
     world.floaters.add(
       SpatialFloater(
@@ -1683,6 +1775,11 @@ abstract final class SpatialCombat {
             ? pillLife
             : life,
         isCrit: isCrit,
+        styleScale: styleScale,
+        gutterAmount: gutterAmount,
+        gutterTargetMaxHp: placement.isGutter && kind == SpatialFloaterKind.combat
+            ? targetMaxHp
+            : null,
       ),
     );
     assert(() {
@@ -4126,6 +4223,8 @@ abstract final class SpatialCombat {
               text: '$tickDmg',
               argb: 0xFFFF6030,
               life: 0.4,
+              onActor: enemy,
+              creditActor: caster,
             );
           }
           if (wasAlive && enemy.hp <= 0) {
@@ -4157,6 +4256,8 @@ abstract final class SpatialCombat {
                 text: '$dealt',
                 argb: 0xFFFF5020,
                 life: 0.45,
+                onActor: e,
+                creditActor: caster,
               );
             }
             if (wasAlive && e.hp <= 0) {
@@ -4210,6 +4311,8 @@ abstract final class SpatialCombat {
               text: '$tickDmg',
               argb: 0xFFC05050,
               life: 0.4,
+              onActor: enemy,
+              creditActor: caster,
             );
           }
           if (wasAlive && enemy.hp <= 0) {
@@ -4329,16 +4432,17 @@ abstract final class SpatialCombat {
           if (!reducedVfx) {
             spawnSlash(world, from: enemy, to: target, isCrit: false);
           }
-          spawnFloater(
-            world,
-            x: target.x,
-            y: target.y - 0.25,
-            text: '$dmg',
-            argb: floaterDamage,
-            life: 0.65,
-            onActor: target,
-          );
           if (dmg > 0) {
+            spawnFloater(
+              world,
+              x: target.x,
+              y: target.y - 0.25,
+              text: '$dmg',
+              argb: floaterDamage,
+              life: 0.65,
+              onActor: target,
+              creditActor: enemy,
+            );
             CombatPresence.onPulledAggro(world, target, reducedVfx: reducedVfx);
           }
         }
@@ -5332,6 +5436,8 @@ abstract final class SpatialCombat {
           text: '$petHit',
           argb: _floaterPet,
           life: 0.6,
+          onActor: target,
+          creditActor: pet,
         );
         if (wasAlive && target.hp <= 0) {
           final killed = onEnemyKilled(world, nextState, target, rng);
@@ -5427,6 +5533,7 @@ abstract final class SpatialCombat {
             argb: styleArgb,
             life: 0.75,
             priority: 2,
+            onActor: enemy,
           );
         }
         if (wasAlive && enemy.hp <= 0) {

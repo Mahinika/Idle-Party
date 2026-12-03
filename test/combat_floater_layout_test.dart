@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:idle_party/models/combat_numbers_density.dart';
 import 'package:idle_party/models/vfx_quality.dart';
 import 'package:idle_party/spatial/combat_floater_layout.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
@@ -174,14 +175,45 @@ void main() {
     expect(floater.argb, SpatialCombat.floaterHeal);
   });
 
-  test('merge window tightens at 2x pace', () {
+  test('Fewer uses combatAmount not initial-prefixed gutter text', () {
+    expect(
+      CombatFloaterLayout.visibleAtNumbersDensity(
+        density: CombatNumbersDensity.fewer,
+        text: 'A 4',
+        argb: SpatialCombat.floaterDamage,
+        priority: 0,
+        healArgb: SpatialCombat.floaterHeal,
+        mitigationPill: false,
+        isCrit: false,
+        targetMaxHp: 400,
+        combatAmount: 4,
+      ),
+      isFalse,
+    );
+    expect(
+      CombatFloaterLayout.visibleAtNumbersDensity(
+        density: CombatNumbersDensity.fewer,
+        text: 'A 4',
+        argb: SpatialCombat.floaterDamage,
+        priority: 0,
+        healArgb: SpatialCombat.floaterHeal,
+        mitigationPill: false,
+        isCrit: false,
+        targetMaxHp: 400,
+        combatAmount: null,
+      ),
+      isTrue,
+    );
+  });
+
+  test('merge window stays 0.4s wall-clock at 2x pace', () {
     expect(
       CombatFloaterLayout.mergeWindowForPace(1),
       CombatFloaterLayout.mergeWindowSec,
     );
     expect(
       CombatFloaterLayout.mergeWindowForPace(2),
-      CombatFloaterLayout.mergeWindowSec / 2,
+      CombatFloaterLayout.mergeWindowSec * 2,
     );
   });
 

@@ -24,6 +24,7 @@ class HeldFloater {
     required this.x,
     required this.y,
     required this.spawnOrder,
+    this.styleScale = 1.0,
   });
 
   final int born;
@@ -38,6 +39,7 @@ class HeldFloater {
   final int spawnOrder;
   double x;
   double y;
+  double styleScale;
 }
 
 /// Syncs world floaters into a short-lived paint hold.
@@ -62,6 +64,24 @@ abstract final class FloaterHold {
     }
     final seen = <int>{};
     for (final floater in floaters) {
+      if (floater.placement.isGutter &&
+          floater.kind == SpatialFloaterKind.combat &&
+          floater.gutterAmount != null &&
+          !CombatFloaterLayout.visibleAtNumbersDensity(
+            density: SpatialCombat.combatNumbersDensity,
+            text: floater.text,
+            argb: floater.argb,
+            priority: floater.priority,
+            healArgb: SpatialCombat.floaterHeal,
+            mitigationPill:
+                CombatFloaterLayout.isMitigationWord(floater.text) ||
+                CombatFloaterLayout.isAbsorbWord(floater.text),
+            isCrit: floater.isCrit,
+            targetMaxHp: floater.gutterTargetMaxHp,
+            combatAmount: floater.gutterAmount,
+          )) {
+        continue;
+      }
       final id = identityHashCode(floater);
       seen.add(id);
       final held = live[id];
@@ -79,12 +99,14 @@ abstract final class FloaterHold {
           spawnOrder: _spawnSeq++,
           x: floater.x,
           y: floater.y,
+          styleScale: floater.styleScale,
         );
       } else {
         held.x = floater.x;
         held.y = floater.y;
         held.text = floater.text;
         held.argb = floater.argb;
+        held.styleScale = floater.styleScale;
       }
     }
     live.removeWhere((id, held) {
@@ -267,7 +289,8 @@ List<({SpatialFloater floater, Rect rect})> layoutGutterLabelRects({
         ) *
         0.30 *
         SpatialCombat.floaterReadScale(floater.priority) *
-        critScale;
+        critScale *
+        floater.styleScale;
     final size = raw < GameTheme.hudPixel ? GameTheme.hudPixel : raw;
     final tp = TextPainter(
       text: TextSpan(
@@ -450,7 +473,8 @@ void paintFloaterLabels({
           textTile *
           (speech ? 0.28 : (isPill ? 0.22 : 0.30)) *
           (isPill ? 1.0 : SpatialCombat.floaterReadScale(floater.priority)) *
-          critScale;
+          critScale *
+          floater.styleScale;
       final snapped = (alpha * 10).round() / 10.0;
       final color = Color(floater.argb).withValues(alpha: snapped);
       final outline = GameTheme.lootInkShadow.withValues(alpha: snapped * 0.9);

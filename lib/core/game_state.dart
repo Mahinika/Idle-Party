@@ -13,6 +13,7 @@ import '../models/market_listing.dart';
 import '../models/meta_depth.dart';
 import '../models/mission.dart';
 import '../models/pet.dart';
+import '../models/combat_numbers_density.dart';
 import '../models/vfx_quality.dart';
 import 'ad_boost.dart';
 import 'home_layout.dart';
@@ -168,6 +169,7 @@ class GameState {
     this.homePanelFull = true,
     this.hideHealFloaters = false,
     this.compactCombatNumbers = false,
+    this.combatNumbersDensity = CombatNumbersDensity.fewer,
     this.alwaysShowEnemyHp = false,
     this.uiTextScale = 1.0,
     this.dungeonZoom = DungeonZoom.normal,
@@ -534,6 +536,9 @@ class GameState {
 
   /// Show combat numbers as K/M when large.
   final bool compactCombatNumbers;
+
+  /// Gutter combat number density (all / fewer / off). Survives Ascend.
+  final CombatNumbersDensity combatNumbersDensity;
 
   /// Draw enemy HP bars even at full health.
   final bool alwaysShowEnemyHp;
@@ -1252,6 +1257,7 @@ class GameState {
     bool? homePanelFull,
     bool? hideHealFloaters,
     bool? compactCombatNumbers,
+    CombatNumbersDensity? combatNumbersDensity,
     bool? alwaysShowEnemyHp,
     double? uiTextScale,
     DungeonZoom? dungeonZoom,
@@ -1411,6 +1417,8 @@ class GameState {
       homePanelFull: homePanelFull ?? this.homePanelFull,
       hideHealFloaters: hideHealFloaters ?? this.hideHealFloaters,
       compactCombatNumbers: compactCombatNumbers ?? this.compactCombatNumbers,
+      combatNumbersDensity:
+          combatNumbersDensity ?? this.combatNumbersDensity,
       alwaysShowEnemyHp: alwaysShowEnemyHp ?? this.alwaysShowEnemyHp,
       uiTextScale: uiTextScale ?? this.uiTextScale,
       dungeonZoom: dungeonZoom ?? this.dungeonZoom,
@@ -1600,6 +1608,7 @@ class GameState {
     'homePanelFull': homePanelFull,
     'hideHealFloaters': hideHealFloaters,
     'compactCombatNumbers': compactCombatNumbers,
+    'combatNumbersDensity': combatNumbersDensity.name,
     'alwaysShowEnemyHp': alwaysShowEnemyHp,
     'uiTextScale': uiTextScale,
     'dungeonZoom': dungeonZoom.name,
@@ -1942,6 +1951,9 @@ class GameState {
           GameState.defaultHomePanelFullFromJson(json),
       hideHealFloaters: (json['hideHealFloaters'] as bool?) ?? false,
       compactCombatNumbers: (json['compactCombatNumbers'] as bool?) ?? false,
+      combatNumbersDensity: CombatNumbersDensity.fromJson(
+        json['combatNumbersDensity'],
+      ),
       alwaysShowEnemyHp: (json['alwaysShowEnemyHp'] as bool?) ?? false,
       uiTextScale: ((json['uiTextScale'] as num?)?.toDouble() ?? 1.0).clamp(
         kUiTextScaleMin,

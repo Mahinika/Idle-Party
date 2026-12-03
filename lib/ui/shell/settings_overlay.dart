@@ -351,6 +351,12 @@ class _SettingsOverlayState extends State<SettingsOverlay>
         ),
         const SizedBox(height: 8),
         _SettingsCycle(
+          label: state.combatNumbersDensity.settingsLabel,
+          hint: state.combatNumbersDensity.settingsHint,
+          onCycle: director.cycleCombatNumbersDensity,
+        ),
+        const SizedBox(height: 8),
+        _SettingsCycle(
           label: state.combatPace >= 2 ? 'Fight speed 2×' : 'Fight speed 1×',
           hint:
               'How fast the cave plays. Gold while you are away does not change.',
@@ -404,8 +410,9 @@ class _SettingsOverlayState extends State<SettingsOverlay>
         GameButton(
           label: 'RESET DISPLAY DEFAULTS',
           tip:
-              'Text 100% · Zoom Normal · Full VFX · colorblind off · '
-              'heal numbers on. Also resets SOUND: Music Low · sound on · haptics on',
+              'Text 100% · Zoom Normal · Full VFX · combat numbers Fewer · '
+              'colorblind off · heal numbers on. '
+              'Also resets SOUND: Music Low · sound on · haptics on',
           style: GameButtonStyle.grey,
           onPressed: _resetDisplayDefaults,
         ),
@@ -787,7 +794,7 @@ class _SettingsCycle extends StatelessWidget {
         onTap: onCycle,
         borderRadius: BorderRadius.circular(GameTheme.radiusSm),
         child: Container(
-          constraints: const BoxConstraints(minHeight: GameTheme.minTouch),
+          constraints: const BoxConstraints(minHeight: GameTheme.primaryTouch),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: MenuChrome.cardBox(),
           child: Row(
