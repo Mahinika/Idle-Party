@@ -111,9 +111,9 @@ Future<void> main() async {
     }
     final sw = Stopwatch()..start();
     final facit = await _run(
-      'py',
+      _pythonExe,
       <String>[
-        '-3',
+        ..._pythonPrefix,
         'tool/check_paper_doll_facit.py',
         '--fast',
         '--no-lock',
@@ -125,7 +125,7 @@ Future<void> main() async {
         'followup_message':
             'Stop-hook: facit --fast took ${sw.elapsed.inSeconds}s, '
             'so it is not a stop-hook gate. Run '
-            '`py -3 tool/check_paper_doll_facit.py --no-lock` once before '
+            '`$_pythonLabel tool/check_paper_doll_facit.py --no-lock` once before '
             'you call the gear done.',
       });
       return;
@@ -134,7 +134,7 @@ Future<void> main() async {
       _emit(<String, dynamic>{
         'followup_message':
             'Stop-hook: paper-doll facit failed. Fix the art and re-run '
-            '`py -3 tool/check_paper_doll_facit.py --fast --no-lock`.\n\n'
+            '`$_pythonLabel tool/check_paper_doll_facit.py --fast --no-lock`.\n\n'
             '${_trim(facit.combined)}',
       });
       return;
@@ -306,6 +306,14 @@ bool _touchesChase(String dirtyText) {
   }
   return false;
 }
+
+String get _pythonExe => Platform.isWindows ? 'py' : 'python3';
+
+List<String> get _pythonPrefix =>
+    Platform.isWindows ? const <String>['-3'] : const <String>[];
+
+/// Owner-facing one-liner (Windows py launcher vs Linux python3).
+String get _pythonLabel => Platform.isWindows ? 'py -3' : 'python3';
 
 Map<String, String> _processEnv() {
   final env = Map<String, String>.from(Platform.environment);

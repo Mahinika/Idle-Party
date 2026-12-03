@@ -549,19 +549,34 @@ extension _DungeonPaintActors on _TileRoomPainter {
               partyIndex: idx,
               owned: true,
             );
-            final drew = HeroRigPainter.paintOwned(
-              canvas,
-              c,
-              tile * scale,
-              body: bodyImg,
-              images: bodyByPath,
-              pose: ownedPose,
-              alpha: paintAlpha,
-              heroId: hero.id,
-              spreadFrames: true,
-              frameToken: visualFrame,
-              allowStillDoll: false,
-            );
+            var drew = false;
+            if (LpcWarriorPaperdollFlags.enabled &&
+                BodyFamilyCatalog.familyFor(partyHero) == BodyFamily.warrior) {
+              drew = LpcWarriorPainter.paint(
+                canvas,
+                c,
+                tile * scale,
+                pose: ownedPose,
+                images: bodyByPath,
+                hero: partyHero,
+                alpha: paintAlpha,
+              );
+            }
+            if (!drew) {
+              drew = HeroRigPainter.paintOwned(
+                canvas,
+                c,
+                tile * scale,
+                body: bodyImg,
+                images: bodyByPath,
+                pose: ownedPose,
+                alpha: paintAlpha,
+                heroId: hero.id,
+                spreadFrames: true,
+                frameToken: visualFrame,
+                allowStillDoll: false,
+              );
+            }
             if (!drew) {
               final standIn =
                   heroesBySpec[partyHero.specId] ??

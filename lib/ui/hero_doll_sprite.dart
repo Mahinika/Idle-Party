@@ -7,6 +7,10 @@ import '../assets/custom_assets.dart';
 import '../models/hero.dart';
 import '../visual/body_family.dart';
 import '../visual/rig/hero_rig_library.dart';
+import '../visual/lpc/lpc_warrior_catalog.dart';
+import '../visual/lpc/lpc_warrior_flags.dart';
+import '../visual/lpc/lpc_warrior_painter.dart';
+import '../visual/lpc/lpc_warrior_tier.dart';
 import '../visual/rig/hero_rig_painter.dart';
 import '../visual/owned_gear_assets.dart';
 import '../visual/character_visual_pose.dart';
@@ -68,10 +72,17 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
     WidgetsBinding.instance.addObserver(this);
     _artEpoch = DecodedImageCache.epoch;
     _reload();
+    LpcWarriorPaperdollFlags.listenable.addListener(_onLpcFlagChanged);
+  }
+
+  void _onLpcFlagChanged() {
+    if (!mounted) return;
+    _reload();
   }
 
   @override
   void dispose() {
+    LpcWarriorPaperdollFlags.listenable.removeListener(_onLpcFlagChanged);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -175,10 +186,15 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
     // FilterQuality.none made GEAR dolls softer than the dungeon.
     const decodeW = 128;
 
+    final isLpcWarrior = LpcWarriorPaperdollFlags.enabled &&
+        BodyFamilyCatalog.familyFor(widget.hero) == BodyFamily.warrior;
+
     ui.Image? body;
     final overlays = <String, ui.Image>{};
     try {
-      body = await DecodedImageCache.load(bodyPath, targetWidth: decodeW);
+      if (!isLpcWarrior) {
+        body = await DecodedImageCache.load(bodyPath, targetWidth: decodeW);
+      }
       await HeroRigLibrary.load(BodyFamilyCatalog.familyFor(widget.hero));
       final pose = CharacterVisualPose.resolve(
         hero: widget.hero,
@@ -187,9 +203,15 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
         owned: true,
       );
       final paths = <String>{
-        if (pose.bodyTintAsset != null) pose.bodyTintAsset!,
-        for (final layer in pose.layers)
-          if (layer.ownedAsset != null) layer.ownedAsset!,
+        if (isLpcWarrior)
+          ...LpcWarriorCatalog.pathsForIdleTier(
+            LpcWarriorGearTierResolver.forHero(widget.hero),
+          )
+        else ...[
+          if (pose.bodyTintAsset != null) pose.bodyTintAsset!,
+          for (final layer in pose.layers)
+            if (layer.ownedAsset != null) layer.ownedAsset!,
+        ],
       };
       for (final path in paths) {
         try {
@@ -226,12 +248,22 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
     }
 
     if (!mounted || gen != _loadGen) return;
-    // Stay on the class picture until the skeleton is cut. Painting the
-    // body early showed the still doll for several seconds.
-    try {
-      await HeroRigPainter.warmHero(widget.hero);
-    } catch (e, st) {
-      if (kDebugMode) debugPrint('HeroDollSprite rig warm failed: $e\n$st');
+    if (isLpcWarrior) {
+      final tier = LpcWarriorGearTierResolver.forHero(widget.hero);
+      final idlePath = LpcWarriorCatalog.framePath(
+        tier: tier,
+        stem: 'idle',
+        frameIndex: 0,
+      );
+      body = overlays[idlePath];
+    } else {
+      // Stay on the class picture until the skeleton is cut. Painting the
+      // body early showed the still doll for several seconds.
+      try {
+        await HeroRigPainter.warmHero(widget.hero);
+      } catch (e, st) {
+        if (kDebugMode) debugPrint('HeroDollSprite rig warm failed: $e\n$st');
+      }
     }
     if (!mounted || gen != _loadGen) return;
     setState(() {
@@ -354,12 +386,30 @@ class _OwnedDollPainter extends CustomPainter {
       owned: true,
     );
     final images = Map<String, ui.Image>.of(overlays);
-    final idle = pose.bodyIdleAsset;
-    if (idle != null) images[idle] = body;
+    final isLpcWarrior = LpcWarriorPaperdollFlags.enabled &&
+        BodyFamilyCatalog.familyFor(hero) == BodyFamily.warrior;
+    if (!isLpcWarrior) {
+      final idle = pose.bodyIdleAsset;
+      if (idle != null) images[idle] = body;
+    }
+    final center = Offset(size.width / 2, size.height / 2);
+    final span = size.shortestSide;
+    if (isLpcWarrior &&
+        LpcWarriorPainter.paint(
+          canvas,
+          center,
+          span,
+          pose: pose,
+          images: images,
+          hero: hero,
+        )) {
+      return;
+    }
+    if (isLpcWarrior) return;
     HeroRigPainter.paintOwned(
       canvas,
-      Offset(size.width / 2, size.height / 2),
-      size.shortestSide,
+      center,
+      span,
       body: body,
       images: images,
       pose: pose,

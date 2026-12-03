@@ -11,6 +11,7 @@ import '../../core/community_links.dart';
 import '../../core/meta_systems.dart';
 import '../../core/game_audio.dart';
 import '../../core/game_director.dart';
+import '../../visual/lpc/lpc_warrior_flags.dart';
 import '../../core/game_logic.dart';
 import '../../core/local_reminders.dart';
 import '../../core/game_state.dart';
@@ -26,6 +27,7 @@ import '../shell/shell_layout.dart';
 import '../redeem_coupon_dialog.dart';
 import 'bag_cleanup_filters.dart';
 import 'dev_gear_lookbook.dart';
+import 'lpc_credits_screen.dart';
 import 'whats_new_overlay.dart';
 
 class SettingsOverlay extends StatefulWidget {
@@ -528,6 +530,14 @@ class _SettingsOverlayState extends State<SettingsOverlay>
           style: GameButtonStyle.grey,
           onPressed: () => WhatsNewOverlay.show(context, director),
         ),
+        const SizedBox(height: 8),
+        GameButton(
+          label: 'CREDITS',
+          tip: 'Authors and licences for shipped warrior LPC art',
+          primary: true,
+          style: GameButtonStyle.grey,
+          onPressed: () => LpcCreditsScreen.open(context),
+        ),
         // Opt-in local log: kept, but last on ACCOUNT so the page leads
         // with save, Play Games and community (polish7 P042).
         const SizedBox(height: 16),
@@ -588,6 +598,12 @@ class _SettingsOverlayState extends State<SettingsOverlay>
           capture,
         ],
         if (kDebugMode) ...[
+          const SizedBox(height: 8),
+          _SettingsToggle(
+            label: 'DEV: LPC WARRIOR PAPERDOLL',
+            value: LpcWarriorPaperdollFlags.enabled,
+            onChanged: director.debugSetLpcWarriorPaperdoll,
+          ),
           const SizedBox(height: 8),
           GameButton(
             label: 'DEV: FAKE PLAY UPDATE',

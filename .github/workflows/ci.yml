@@ -102,7 +102,7 @@ jobs:
       - name: Test
         # Long Monte-Carlo sims are tagged `sim` and run in sim-nightly.yml.
         # The live-light balance gate is untagged and still blocks merges.
-        run: flutter test --exclude-tags sim
+        run: flutter test --exclude-tags sim,artifact
 
   # Compiles the Play snapshot channel. Does not assemble or upload an APK.
   compile-kotlin:
@@ -216,3 +216,6 @@ jobs:
 
       - name: Verify release AAB has no capture fingerprints
         run: bash tool/ci/check_release_no_capture.sh
+
+      - name: Verify LPC warrior frames ship in release AAB
+        run: bash tool/lpc_warrior/verify_aab_lpc_frames.sh
