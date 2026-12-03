@@ -17,6 +17,7 @@ import '../../spatial_dungeon_view.dart';
 import '../../web_click_bridge.dart';
 import '../dungeon_party_hud.dart';
 import 'fight_seam_rails.dart';
+import '../tutorial_spot.dart';
 
 /// The party row and the SCROLLS / QUESTS / VAULT rail under the
 /// fight. FARM / PUSH, the fist, and LEAVE sit on the field itself
@@ -219,7 +220,9 @@ class FightFieldControls extends StatelessWidget {
                     child: IgnorePointer(
                       key: const ValueKey('fight-mode-wipe-lock'),
                       ignoring: wiped,
-                      child: MenuChrome.segmented(
+                      child: TutorialSpot(
+                    id: TutorialAnchor.farm,
+                    child: MenuChrome.segmented(
                         dense: true,
                         labels: [farmLabel, pushLabel],
                         selectedIndex: state.dungeonMode == DungeonMode.farm
@@ -236,11 +239,14 @@ class FightFieldControls extends StatelessWidget {
                         },
                       ),
                     ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 6),
                 if (world != null)
-                  Semantics(
+                  TutorialSpot(
+                    id: TutorialAnchor.godHand,
+                    child: Semantics(
                     button: true,
                     label: plain
                         ? 'Long-press the fight, or tap the fist'
@@ -258,6 +264,7 @@ class FightFieldControls extends StatelessWidget {
                         onTap: director.godHandAtFocus,
                       ),
                     ),
+                  ),
                   ),
                 // At large text FARM/PUSH (or Repeat/Next) takes the gap
                 // instead, so "Repeat" is not cut to "Repe…".

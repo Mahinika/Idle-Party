@@ -12,6 +12,7 @@ import '../../../core/hub_chase.dart';
 import '../../../core/menu_alerts.dart';
 import '../../../core/menu_router.dart';
 import '../../../core/remote_tune.dart';
+import '../../../core/tutorial_machine.dart';
 import '../../first_session_tips.dart';
 import '../../game_icon.dart';
 import '../../game_theme.dart';
@@ -27,6 +28,8 @@ import 'nav_clearance.dart';
 import 'home_top_bar.dart';
 import 'town_viewport.dart';
 import 'upgrade_panel.dart';
+import '../tutorial_overlay.dart';
+import '../tutorial_spot.dart';
 
 /// Fight-first shell. Out of the cave the party rests in town.
 class HomeShell extends StatefulWidget {
@@ -193,7 +196,10 @@ class _HomeShellState extends State<HomeShell> {
     if (showPanel) _ackFarmPushSeamTip(state);
     return Material(
       color: GameTheme.stoneDeep,
-      child: Column(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Column(
         children: [
           Column(
             key: _topChromeKey,
@@ -232,11 +238,14 @@ class _HomeShellState extends State<HomeShell> {
                                   router: router,
                                 ),
                               )
-                            : FightViewport(
-                                director: director,
-                                router: router,
-                                onLeave: widget.onLeave,
-                                controls: showPanel,
+                            : TutorialSpot(
+                                id: TutorialAnchor.fight,
+                                child: FightViewport(
+                                  director: director,
+                                  router: router,
+                                  onLeave: widget.onLeave,
+                                  controls: showPanel,
+                                ),
                               ),
                       ),
                     ),
@@ -299,6 +308,9 @@ class _HomeShellState extends State<HomeShell> {
                   },
           ),
         ],
+          ),
+          TutorialOverlay(director: director, router: router),
+        ],
       ),
     );
   }
@@ -306,6 +318,8 @@ class _HomeShellState extends State<HomeShell> {
   /// First fight and first vault claim. One line, and CLAIM while the
   /// party is still in the cave. Camp already has CLAIM VAULT.
   Widget _climbRow(GameState state, {required bool sheet}) {
+    // The tutorial card is the one line while it is up.
+    if (TutorialPresenter.card(state) != null) return const SizedBox.shrink();
     final climb = FirstClimbCoach.line(state, inDungeon: state.inDungeon);
     // Keep this row mounted while the first climb is on screen. Removing it
     // in the same build that opens HEROES marks the top bar dirty.

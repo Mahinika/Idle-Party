@@ -1,0 +1,674 @@
+import 'game_logic.dart';
+import 'game_state.dart';
+import 'menu_alerts.dart';
+import 'remote_tune.dart';
+import 'tutorial_progress.dart';
+
+/// Per-step gold added straight to the wallet.
+///
+/// Robert approved option A on 2026-12-03: 5 gold a step, 10 for TRAIN,
+/// 5 for the SHOP tip and 5 for the CRAFT tip. Ten occasions, 55 gold.
+abstract final class TutorialRewards {
+  static const int step = 5;
+  static const int enterCave = step;
+  static const int watchFight = step;
+  static const int reachBoss = step;
+  static const int beatBoss = step;
+  static const int trainPower = 10;
+  static const int wearGear = step;
+  static const int farmOrPush = step;
+  static const int godHand = step;
+  static const int shopTip = step;
+  static const int craftTip = step;
+
+  /// 7 steps at 5, TRAIN at 10, and two tips at 5.
+  static const int total = step * 7 + trainPower + shopTip + craftTip;
+
+  static int table(String stepId) {
+    return switch (stepId) {
+      TutorialSteps.enterCave => enterCave,
+      TutorialSteps.watchFight => watchFight,
+      TutorialSteps.reachBoss => reachBoss,
+      TutorialSteps.beatBoss => beatBoss,
+      TutorialSteps.trainPower => trainPower,
+      TutorialSteps.wearGear => wearGear,
+      TutorialSteps.farmOrPush => farmOrPush,
+      TutorialSteps.godHand => godHand,
+      TutorialSteps.shopTip => shopTip,
+      TutorialSteps.craftTip => craftTip,
+      _ => 0,
+    };
+  }
+}
+
+/// How long the party must be fighting before [TutorialSteps.watchFight]
+/// completes on its own.
+const Duration tutorialWatchFight = Duration(milliseconds: 3500);
+
+class TutorialEvent {
+  const TutorialEvent(this.name, this.params);
+
+  final String name;
+  final Map<String, Object> params;
+}
+
+class TutorialOutcome {
+  const TutorialOutcome(this.state, this.events, {this.walletGold = 0});
+
+  final GameState state;
+  final List<TutorialEvent> events;
+
+  /// Gold added to the wallet in this outcome. Never lifetime combat gold.
+  final int walletGold;
+
+  static TutorialOutcome same(GameState state) =>
+      TutorialOutcome(state, const []);
+}
+
+/// One analytics payload shared by every tutorial event.
+abstract final class TutorialAnalyticsParams {
+  static Map<String, Object> base({
+    required String stepId,
+    required String cohort,
+    int? rewardAmount,
+    bool? auto,
+    String? tipId,
+  }) {
+    return <String, Object>{
+      'step_id': stepId,
+      'step_index': TutorialSteps.indexOf(stepId),
+      'cohort': cohort == TutorialProgress.cohortNew
+          ? TutorialProgress.cohortNew
+          : TutorialProgress.cohortExisting,
+      'reward_amount': ?rewardAmount,
+      'auto': ?auto,
+      'tip_id': ?tipId,
+    };
+  }
+}
+
+/// Pure tutorial rules. Credit and progress land on one [GameState].
+abstract final class TutorialMachine {
+  static const watchFightMs = 3500;
+
+  /// Wallet only. Does not call [GameLogic.creditCombatGold] and does not
+  /// touch [GameState.lifetimeGoldEarned], so `first_reward` and the
+  /// early-tab checks stay tied to combat gold.
+  static GameState creditWallet(GameState state, int amount) {
+    if (amount <= 0) return state;
+    return state.copyWith(gold: state.gold + amount);
+  }
+
+  static TutorialOutcome sync(GameState state) {
+    if (!RemoteTune.tutorialEnabled) return TutorialOutcome.same(state);
+    final progress = state.tutorialProgress;
+    if (progress.status == TutorialStatus.skipped) {
+      return TutorialOutcome.same(state);
+    }
+    if (progress.status == TutorialStatus.completed) {
+      return TutorialOutcome.same(state);
+    }
+
+    var next = progress;
+    var goldState = state;
+    final events = <TutorialEvent>[];
+    var wallet = 0;
+
+    if (next.cohort == TutorialProgress.cohortExisting &&
+        !next.fastForwarded) {
+      final forwarded = _fastForward(goldState, next, events);
+      goldState = forwarded.$1;
+      next = forwarded.$2;
+      wallet += forwarded.$3;
+    } else if (!next.fastForwarded) {
+      next = next.copyWith(fastForwarded: true);
+    }
+
+    if (next.status == TutorialStatus.active) {
+      final lived = _completeLive(goldState, next, events);
+      goldState = lived.$1;
+      next = lived.$2;
+      wallet += lived.$3;
+    }
+    final waived = _waiveFarmIfAlreadyLearned(goldState, next, events);
+    goldState = waived.$1;
+    next = waived.$2;
+
+    if (!next.started) {
+      next = next.copyWith(started: true);
+      events.insert(
+        0,
+        TutorialEvent(
+          'tutorial_start',
+          TutorialAnalyticsParams.base(
+            stepId: _startStep(next),
+            cohort: next.cohort,
+          ),
+        ),
+      );
+    }
+
+    if (next.status == TutorialStatus.completed &&
+        progress.status != TutorialStatus.completed) {
+      events.add(
+        TutorialEvent(
+          'tutorial_complete',
+          TutorialAnalyticsParams.base(
+            stepId: TutorialSteps.godHand,
+            cohort: next.cohort,
+          ),
+        ),
+      );
+    }
+
+    if (_sameProgress(goldState.tutorialProgress, next) &&
+        goldState.gold == state.gold &&
+        events.isEmpty) {
+      return TutorialOutcome.same(state);
+    }
+    return TutorialOutcome(
+      goldState.copyWith(tutorialProgress: next),
+      events,
+      walletGold: wallet,
+    );
+  }
+
+  /// Fight time only. Background time must not be passed in.
+  static TutorialOutcome addFightTime(GameState state, int dtMs) {
+    if (dtMs <= 0 || !RemoteTune.tutorialEnabled) {
+      return TutorialOutcome.same(state);
+    }
+    final progress = state.tutorialProgress;
+    if (!progress.isActive || progress.stepId != TutorialSteps.watchFight) {
+      return TutorialOutcome.same(state);
+    }
+    if (progress.settledStep(TutorialSteps.watchFight)) {
+      return TutorialOutcome.same(state);
+    }
+    final stamped = state.copyWith(
+      tutorialProgress: progress.copyWith(
+        watchFightMs: progress.watchFightMs + dtMs,
+      ),
+    );
+    return sync(stamped);
+  }
+
+  /// FARM or PUSH tapped while the stuck card is up.
+  ///
+  /// The chain does not wait on this step. Gold and the settled flag are
+  /// written together. A second tap pays 0.
+  static TutorialOutcome noteFarmChoice(GameState state) {
+    final progress = state.tutorialProgress;
+    if (progress.farmOrPushDone ||
+        progress.settledStep(TutorialSteps.farmOrPush) ||
+        progress.status == TutorialStatus.skipped) {
+      return TutorialOutcome.same(state);
+    }
+    if (!isStuck(state)) return TutorialOutcome.same(state);
+    final events = <TutorialEvent>[];
+    final granted = _grantSide(
+      state,
+      progress,
+      TutorialSteps.farmOrPush,
+      amount: TutorialRewards.table(TutorialSteps.farmOrPush),
+      auto: false,
+      events: events,
+    );
+    final next = granted.$2.copyWith(farmOrPushDone: true);
+    return TutorialOutcome(
+      granted.$1.copyWith(tutorialProgress: next),
+      events,
+      walletGold: granted.$3,
+    );
+  }
+
+  static TutorialOutcome skip(GameState state) {
+    final progress = state.tutorialProgress;
+    if (progress.status == TutorialStatus.skipped ||
+        progress.status == TutorialStatus.completed) {
+      return TutorialOutcome.same(state);
+    }
+    final from = progress.stepId;
+    final settled = <String>{
+      ...progress.settled,
+      ...TutorialSteps.all,
+      TutorialSteps.shopTip,
+      TutorialSteps.craftTip,
+    };
+    final next = progress.copyWith(
+      status: TutorialStatus.skipped,
+      fastForwarded: true,
+      started: true,
+      shopTipSeen: true,
+      craftTipSeen: true,
+      settled: settled.toList(),
+      farmOrPushDone: true,
+    );
+    return TutorialOutcome(
+      state.copyWith(tutorialProgress: next),
+      [
+        TutorialEvent(
+          'tutorial_skip',
+          TutorialAnalyticsParams.base(
+            stepId: TutorialSteps.isKnown(from)
+                ? from
+                : TutorialSteps.enterCave,
+            cohort: next.cohort,
+            rewardAmount: 0,
+          ),
+        ),
+      ],
+    );
+  }
+
+  static TutorialOutcome noteImpression(GameState state, String id) {
+    if (!RemoteTune.tutorialEnabled) return TutorialOutcome.same(state);
+    if (!TutorialSteps.isKnownTipOrStep(id)) return TutorialOutcome.same(state);
+    final progress = state.tutorialProgress;
+    if (progress.shown.contains(id)) return TutorialOutcome.same(state);
+    final next = progress.copyWith(shown: [...progress.shown, id]);
+    final tip = id == TutorialSteps.shopTip || id == TutorialSteps.craftTip;
+    final name = tip ? 'tutorial_tip_shown' : 'tutorial_step_shown';
+    return TutorialOutcome(
+      state.copyWith(tutorialProgress: next),
+      [
+        TutorialEvent(
+          name,
+          TutorialAnalyticsParams.base(
+            stepId: tip ? progress.stepId : id,
+            cohort: progress.cohort,
+            tipId: tip ? id : null,
+          ),
+        ),
+      ],
+    );
+  }
+
+  static TutorialOutcome dismissTip(GameState state, String tipId) {
+    if (tipId != TutorialSteps.shopTip && tipId != TutorialSteps.craftTip) {
+      return TutorialOutcome.same(state);
+    }
+    final progress = state.tutorialProgress;
+    final seen = tipId == TutorialSteps.shopTip
+        ? progress.shopTipSeen
+        : progress.craftTipSeen;
+    if (seen || progress.settledStep(tipId)) {
+      return TutorialOutcome.same(state);
+    }
+    final events = <TutorialEvent>[];
+    final amount = progress.status == TutorialStatus.skipped
+        ? 0
+        : TutorialRewards.table(tipId);
+    final granted = _grantSide(
+      state,
+      progress,
+      tipId,
+      amount: amount,
+      auto: false,
+      events: events,
+    );
+    final next = tipId == TutorialSteps.shopTip
+        ? granted.$2.copyWith(shopTipSeen: true)
+        : granted.$2.copyWith(craftTipSeen: true);
+    return TutorialOutcome(
+      granted.$1.copyWith(tutorialProgress: next),
+      events,
+      walletGold: granted.$3,
+    );
+  }
+
+  static bool isStuck(GameState state) => state.wipeStreakCount >= 2;
+
+  static bool historical(String stepId, GameState state) {
+    final progress = state.tutorialProgress;
+    return switch (stepId) {
+      TutorialSteps.enterCave => _entered(state),
+      TutorialSteps.watchFight =>
+        progress.watchFightMs >= watchFightMs || _foughtBefore(state),
+      TutorialSteps.reachBoss => _reachedBoss(state),
+      TutorialSteps.beatBoss => _beatBoss(state),
+      TutorialSteps.trainPower => GameLogic.hasForgePurchases(state),
+      TutorialSteps.wearGear => _wearsDrop(state),
+      TutorialSteps.farmOrPush =>
+        progress.farmOrPushDone ||
+            state.seenTips.contains('farm_push_mode_ack'),
+      TutorialSteps.godHand =>
+        state.metaDepth.godHandSmashCount > 0 || state.godHandLevel > 0,
+      _ => false,
+    };
+  }
+
+  /// Live chain. Watch-the-fight waits out the timer even after a fast clear.
+  static bool live(String stepId, GameState state) {
+    if (stepId == TutorialSteps.watchFight) {
+      return state.tutorialProgress.watchFightMs >= watchFightMs;
+    }
+    return historical(stepId, state);
+  }
+
+  static (GameState, TutorialProgress, int) _fastForward(
+    GameState state,
+    TutorialProgress progress,
+    List<TutorialEvent> events,
+  ) {
+    var next = progress;
+    var goldState = state;
+    var wallet = 0;
+    while (next.status == TutorialStatus.active) {
+      final step = next.stepId;
+      if (!TutorialSteps.chain.contains(step)) {
+        next = next.copyWith(stepId: TutorialSteps.enterCave);
+        break;
+      }
+      if (!historical(step, goldState.copyWith(tutorialProgress: next))) {
+        break;
+      }
+      final granted = _grant(
+        goldState,
+        next,
+        step,
+        amount: 0,
+        auto: true,
+        events: events,
+      );
+      goldState = granted.$1;
+      next = granted.$2;
+      wallet += granted.$3;
+      if (next.status != TutorialStatus.active) break;
+    }
+    next = next.copyWith(fastForwarded: true);
+    return (goldState, next, wallet);
+  }
+
+  static (GameState, TutorialProgress, int) _completeLive(
+    GameState state,
+    TutorialProgress progress,
+    List<TutorialEvent> events,
+  ) {
+    var next = progress;
+    var goldState = state;
+    var wallet = 0;
+    var guard = 0;
+    while (next.status == TutorialStatus.active && guard < TutorialSteps.chain.length) {
+      guard++;
+      final step = next.stepId;
+      if (!TutorialSteps.chain.contains(step)) break;
+      if (next.settledStep(step)) {
+        final advanced = _advance(next, step);
+        next = advanced;
+        continue;
+      }
+      if (!live(step, goldState.copyWith(tutorialProgress: next))) break;
+      final amount = next.settledStep(step) ? 0 : TutorialRewards.table(step);
+      final granted = _grant(
+        goldState,
+        next,
+        step,
+        amount: amount,
+        auto: step == TutorialSteps.watchFight,
+        events: events,
+      );
+      goldState = granted.$1;
+      next = granted.$2;
+      wallet += granted.$3;
+    }
+    return (goldState, next, wallet);
+  }
+
+  /// One step: wallet gold and the settled flag on the same state.
+  /// Already-settled steps and a non-positive amount add nothing.
+  static (GameState, TutorialProgress, int) _grant(
+    GameState state,
+    TutorialProgress progress,
+    String step, {
+    required int amount,
+    required bool auto,
+    required List<TutorialEvent> events,
+  }) {
+    final already = progress.settledStep(step);
+    final grant = already ? 0 : (amount < 0 ? 0 : amount);
+    final paid = Map<String, int>.from(progress.paid);
+    if (!already) paid[step] = grant;
+    final settled = <String>[
+      for (final id in progress.settled) id,
+      if (!already) step,
+    ];
+    var next = progress.copyWith(settled: settled, paid: paid);
+    final following = TutorialSteps.nextInChain(step);
+    if (following == null) {
+      next = next.copyWith(status: TutorialStatus.completed);
+    } else {
+      next = next.copyWith(stepId: following);
+    }
+    var goldState = state;
+    if (grant > 0) {
+      goldState = creditWallet(state, grant);
+    }
+    events.add(
+      TutorialEvent(
+        'tutorial_step_complete',
+        TutorialAnalyticsParams.base(
+          stepId: step,
+          cohort: progress.cohort,
+          rewardAmount: grant,
+          auto: auto,
+        ),
+      ),
+    );
+    _noteEarn(events, step, grant);
+    return (goldState, next, grant);
+  }
+
+  /// Already learned FARM/PUSH before this card (an old save). Pay 0.
+  static (GameState, TutorialProgress) _waiveFarmIfAlreadyLearned(
+    GameState state,
+    TutorialProgress progress,
+    List<TutorialEvent> events,
+  ) {
+    if (progress.settledStep(TutorialSteps.farmOrPush) ||
+        progress.farmOrPushDone) {
+      return (state, progress);
+    }
+    if (!state.seenTips.contains('farm_push_mode_ack')) {
+      return (state, progress);
+    }
+    final granted = _grantSide(
+      state,
+      progress,
+      TutorialSteps.farmOrPush,
+      amount: 0,
+      auto: true,
+      events: events,
+    );
+    return (
+      granted.$1,
+      granted.$2.copyWith(farmOrPushDone: true),
+    );
+  }
+
+  /// Side step: settle and credit without moving the chain.
+  static (GameState, TutorialProgress, int) _grantSide(
+    GameState state,
+    TutorialProgress progress,
+    String step, {
+    required int amount,
+    required bool auto,
+    required List<TutorialEvent> events,
+  }) {
+    if (progress.settledStep(step)) return (state, progress, 0);
+    final grant = amount < 0 ? 0 : amount;
+    final paid = Map<String, int>.from(progress.paid)..[step] = grant;
+    final next = progress.copyWith(
+      settled: [...progress.settled, step],
+      paid: paid,
+    );
+    final goldState = grant > 0 ? creditWallet(state, grant) : state;
+    events.add(
+      TutorialEvent(
+        'tutorial_step_complete',
+        TutorialAnalyticsParams.base(
+          stepId: step,
+          cohort: progress.cohort,
+          rewardAmount: grant,
+          auto: auto,
+        ),
+      ),
+    );
+    _noteEarn(events, step, grant);
+    return (goldState, next, grant);
+  }
+
+  /// One unsampled earn per paid occasion. Zero grants emit nothing.
+  static void _noteEarn(List<TutorialEvent> events, String step, int grant) {
+    if (grant <= 0) return;
+    events.add(
+      TutorialEvent('earn_virtual_currency', <String, Object>{
+        'virtual_currency_name': 'gold',
+        'value': grant,
+        'source': 'tutorial',
+        'step_id': step,
+      }),
+    );
+  }
+
+  static TutorialProgress _advance(TutorialProgress progress, String step) {
+    final following = TutorialSteps.nextInChain(step);
+    if (following == null) {
+      return progress.copyWith(status: TutorialStatus.completed);
+    }
+    return progress.copyWith(stepId: following);
+  }
+
+  static String _startStep(TutorialProgress progress) {
+    if (progress.status == TutorialStatus.completed) return TutorialSteps.godHand;
+    if (TutorialSteps.isKnown(progress.stepId)) return progress.stepId;
+    return TutorialSteps.enterCave;
+  }
+
+  static bool _entered(GameState state) =>
+      state.inDungeon ||
+      state.highestFloorCleared >= 1 ||
+      state.metaDepth.lifetimeFloorClears >= 1 ||
+      state.bossVictories > 0 ||
+      state.ascensionLevel > 0;
+
+  static bool _foughtBefore(GameState state) =>
+      state.highestFloorCleared >= 1 ||
+      state.metaDepth.lifetimeFloorClears >= 1 ||
+      state.bossVictories > 0 ||
+      state.ascensionLevel > 0;
+
+  static bool _reachedBoss(GameState state) =>
+      state.bossVictories > 0 ||
+      state.ascensionLevel > 0 ||
+      state.highestFloorCleared >= GameLogic.firstBossFloor ||
+      (state.inDungeon &&
+          state.currentRoom.floorNumber >= GameLogic.firstBossFloor);
+
+  static bool _beatBoss(GameState state) =>
+      state.bossVictories > 0 || state.ascensionLevel > 0;
+
+  static bool _wearsDrop(GameState state) {
+    for (final hero in state.heroRoster) {
+      for (final item in hero.equipped.values) {
+        if (!item.id.startsWith('start_')) return true;
+      }
+    }
+    return false;
+  }
+
+  static bool _sameProgress(TutorialProgress a, TutorialProgress b) => a == b;
+}
+
+/// What the overlay should say. Farm and the shop/craft tips are not links
+/// in the 8-step chain.
+class TutorialCard {
+  const TutorialCard({
+    required this.id,
+    required this.text,
+    required this.counter,
+    required this.skipsTutorial,
+  });
+
+  final String id;
+  final String text;
+  final String counter;
+
+  /// Step SKIP ends the tutorial and forfeits unpaid steps.
+  /// A tip SKIP only dismisses that tip.
+  final bool skipsTutorial;
+
+  bool get isTip =>
+      id == TutorialSteps.shopTip || id == TutorialSteps.craftTip;
+}
+
+abstract final class TutorialPresenter {
+  static const copy = <String, String>{
+    TutorialSteps.enterCave: 'Tap ENTER.',
+    TutorialSteps.watchFight: 'Watch the fight.',
+    TutorialSteps.reachBoss: 'Boss on floor 2.',
+    TutorialSteps.beatBoss: 'Beat this boss.',
+    TutorialSteps.trainPower: 'Buy a TRAIN power.',
+    TutorialSteps.wearGear: 'Wear better gear.',
+    TutorialSteps.farmOrPush: 'Stuck? Tap FARM or PUSH.',
+    TutorialSteps.godHand: 'Tap the fist.',
+    TutorialSteps.shopTip: 'SHOP is open.',
+    TutorialSteps.craftTip: 'CRAFT is under MENU.',
+  };
+
+  static TutorialCard? card(GameState state) {
+    if (!RemoteTune.tutorialEnabled) return null;
+    final progress = state.tutorialProgress;
+    if (progress.status == TutorialStatus.active) {
+      if (_offerFarm(state)) {
+        return _card(TutorialSteps.farmOrPush, skipsTutorial: true);
+      }
+      final step = progress.stepId;
+      if (TutorialSteps.chain.contains(step) && !progress.settledStep(step)) {
+        return _card(step, skipsTutorial: true);
+      }
+    }
+    if (progress.status == TutorialStatus.skipped) return null;
+    if (!progress.shopTipSeen && MenuTabs.showShop(state)) {
+      return _card(TutorialSteps.shopTip, skipsTutorial: false);
+    }
+    if (!progress.craftTipSeen && MenuTabs.showCraft(state)) {
+      return _card(TutorialSteps.craftTip, skipsTutorial: false);
+    }
+    return null;
+  }
+
+  /// Reach-boss and beat-boss share the screen with [FirstClimbCoach].
+  /// The tutorial card is the one line while it is up.
+  static bool hidesClimbCoach(GameState state) {
+    final shown = card(state);
+    if (shown == null) return false;
+    return shown.id == TutorialSteps.reachBoss ||
+        shown.id == TutorialSteps.beatBoss ||
+        shown.id == TutorialSteps.enterCave ||
+        shown.id == TutorialSteps.watchFight;
+  }
+
+  static bool _offerFarm(GameState state) {
+    final progress = state.tutorialProgress;
+    if (progress.farmOrPushDone ||
+        progress.settledStep(TutorialSteps.farmOrPush) ||
+        progress.status == TutorialStatus.skipped ||
+        state.seenTips.contains('farm_push_mode_ack')) {
+      return false;
+    }
+    return TutorialMachine.isStuck(state);
+  }
+
+  static TutorialCard _card(String id, {required bool skipsTutorial}) {
+    final number = TutorialSteps.indexOf(id);
+    return TutorialCard(
+      id: id,
+      text: copy[id] ?? '',
+      counter: id == TutorialSteps.shopTip || id == TutorialSteps.craftTip
+          ? 'TIP'
+          : '$number/8',
+      skipsTutorial: skipsTutorial,
+    );
+  }
+}

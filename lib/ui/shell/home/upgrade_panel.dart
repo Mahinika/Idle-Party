@@ -15,6 +15,7 @@ import '../market_overlay.dart';
 import '../sanctuary_overlay.dart';
 import '../shell_layout.dart';
 import 'nav_clearance.dart';
+import '../tutorial_spot.dart';
 
 enum HomeGoldPanel { forge, camp, market }
 
@@ -306,6 +307,12 @@ class _UpgradePanelState extends State<UpgradePanel> {
   Widget _tab(_Panel p) {
     final selected = _mode == p;
     final label = _tabLabels[p.index];
+    final face = _tabFace(p, selected, label);
+    if (p != _Panel.forge) return face;
+    return TutorialSpot(id: TutorialAnchor.train, child: face);
+  }
+
+  Widget _tabFace(_Panel p, bool selected, String label) {
     void select() => setState(() => _mode = p);
     final ink = selected ? GameTheme.torchHot : GameTheme.parchmentDim;
     return WebClickScope(

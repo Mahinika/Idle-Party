@@ -1,11 +1,14 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
+
 import 'analytics_events.dart';
 import 'analytics_guard.dart';
 import 'app_analytics_stub.dart'
     if (dart.library.io) 'app_analytics_io.dart'
     as impl;
 import 'debug_play_log.dart';
+import 'film_capture_gate.dart';
 import 'onboarding_funnel.dart';
 
 /// Soft Firebase Analytics facade. No-op on web / tests / missing config.
@@ -338,7 +341,25 @@ abstract final class AppAnalytics {
   static Future<void> sessionLength(int seconds) =>
       logEvent('session_length', {'seconds': seconds});
 
+  /// Tutorial events, including `earn_virtual_currency` with source
+  /// `tutorial`. Not sampled. Debug and capture builds do not send them
+  /// to Firebase. Does not attach install-funnel `first_*` params.
+  static Future<void> logTutorial(
+    String name,
+    Map<String, Object> params,
+  ) async {
+    if (filmCaptureActive || debugSkipRemote) return;
+    final safeName = AnalyticsGuard.eventName(name);
+    final safeParams = AnalyticsGuard.params(params);
+    debugSink?.call(safeName ?? name, safeParams);
+    if (kDebugMode || safeName == null || AnalyticsGuard.isReserved(safeName)) {
+      return;
+    }
+    await impl.logEvent(safeName, safeParams);
+  }
+
   /// GA4 game economy — 1-in-10 sample to stay under event limits.
+  /// Values of 0 are dropped. Tutorial gold does not use this path.
   static Future<void> logVirtualCurrency({
     required bool earn,
     required String name,

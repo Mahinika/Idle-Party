@@ -59,6 +59,7 @@ extension GameDirectorCombatLoop on GameDirector {
       final before = _state;
       _spatial = result.world;
       _state = result.state;
+      _noteTutorialFightDt(dtMs);
       // Keystone timer (idle-friendly; also advanced in offline catch-up).
       if (_state.keystoneRunActive) {
         _state = GameLogic.advanceKeystoneTimer(_state, dtMs);
@@ -558,6 +559,15 @@ extension GameDirectorCombatLoop on GameDirector {
     }
 
     tickWatch.stop();
+    _drainTutorialClock();
+    final tutorialBefore = _state;
+    final tutorialOutcome = TutorialMachine.sync(_state);
+    if (!identical(tutorialOutcome.state, tutorialBefore) ||
+        tutorialOutcome.events.isNotEmpty) {
+      _state = tutorialOutcome.state;
+      _emitTutorial(tutorialOutcome);
+      unawaited(_persistFlush());
+    }
     _lastCombatTickMs = tickWatch.elapsedMilliseconds;
     _noteFightBudget(_lastCombatTickMs);
     _logFightBudget(steps);

@@ -16,6 +16,8 @@ import '../../../core/menu_alerts.dart';
 import '../../../core/menu_router.dart';
 import '../../../core/return_week.dart';
 import '../../../core/town_access.dart';
+import '../../../core/tutorial_machine.dart';
+import '../../../core/tutorial_progress.dart';
 import '../../../models/dungeon_def.dart';
 import '../../../models/hero.dart';
 import '../../../models/town_building.dart';
@@ -29,6 +31,7 @@ import '../../hub/hub_powerups.dart';
 import '../../first_session_tips.dart';
 import '../../game_icon.dart';
 import '../../game_theme.dart';
+import '../tutorial_spot.dart';
 import '../../hero_doll_sprite.dart';
 import '../../kenney_button.dart';
 import '../../menu_chrome.dart';
@@ -255,6 +258,11 @@ class _TownViewportState extends State<TownViewport> {
     );
   }
 
+  Widget _enterSpot(bool on, Widget child) {
+    if (!on) return child;
+    return TutorialSpot(id: TutorialAnchor.enter, child: child);
+  }
+
   Widget _chrome(BuildContext context) {
     final state = director.state;
     final chase = HubChase.forState(state);
@@ -326,7 +334,9 @@ class _TownViewportState extends State<TownViewport> {
               children: [
                 // Town tier and cave on one line, so the town scene keeps
                 // more height above the card (Robert, "Fixa resten" item 5).
-                Row(
+                TutorialSpot(
+                  id: TutorialAnchor.zone,
+                  child: Row(
                   key: townHeaderKey,
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -358,6 +368,7 @@ class _TownViewportState extends State<TownViewport> {
                     ),
                   ],
                 ),
+                ),
                 const SizedBox(height: 4),
                 if (tomorrow != null) ...[
                   Text(
@@ -373,7 +384,10 @@ class _TownViewportState extends State<TownViewport> {
                 // when this button enters a normal cave, a floor is cleared
                 // and no KEY is dialled (a KEY run has no FARM strength).
                 if (showTownFarmPicker(state, plan)) ...[
-                  FarmStrengthPicker(director: director, compact: true),
+                  TutorialSpot(
+                    id: TutorialAnchor.speed,
+                    child: FarmStrengthPicker(director: director, compact: true),
+                  ),
                   const SizedBox(height: 6),
                 ],
                 IgnorePointer(
@@ -384,9 +398,13 @@ class _TownViewportState extends State<TownViewport> {
                     children: [
                       // The coach says "Tap ENTER." — pulse the button it means
                       // (audit F093).
-                      CoachPulse(
+                      _enterSpot(
+                        label == 'ENTER',
+                        CoachPulse(
                         key: TownEnterCoach.pulseKey,
-                        active: TownEnterCoach.active(state),
+                        active: TownEnterCoach.active(state) &&
+                            TutorialPresenter.card(state)?.id !=
+                                TutorialSteps.enterCave,
                         child: WebClickScope(
                           label: label,
                           onPressed: held
@@ -420,12 +438,15 @@ class _TownViewportState extends State<TownViewport> {
                           ),
                         ),
                       ),
+                      ),
                       if (showSecondaryEnter) ...[
                         const SizedBox(height: 6),
                         Row(
                           children: [
                             Expanded(
-                              child: GameButton(
+                              child: _enterSpot(
+                                label != 'ENTER',
+                                GameButton(
                                 label: enterLabel,
                                 style: GameButtonStyle.brown,
                                 primary: true,
@@ -439,6 +460,7 @@ class _TownViewportState extends State<TownViewport> {
                                     director.enterDungeon(dungeonId: id);
                                   },
                                 ),
+                              ),
                               ),
                             ),
                             if (showAscendBesideEnter) ...[

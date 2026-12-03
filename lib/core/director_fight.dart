@@ -578,7 +578,9 @@ extension GameDirectorFight on GameDirector {
       'god_hand',
       'kills${result.kills}',
     );
+    _activateTutorial();
     _directorNotify();
+    unawaited(_persistFlush());
   }
 
   /// Welcome Back in a failed push: farm the floor they can clear.
@@ -642,6 +644,7 @@ extension GameDirectorFight on GameDirector {
       ),
     );
     _syncMeasurementContext();
+    _activateTutorial();
     _directorNotify();
     unawaited(_persistFlush());
     _syncSituationMusic();
@@ -719,7 +722,10 @@ extension GameDirectorFight on GameDirector {
 
   void setDungeonMode(DungeonMode mode) {
     final before = _state.dungeonMode;
-    _applyUpgrade(GameLogic.setDungeonMode(_state, mode));
+    final next = GameLogic.setDungeonMode(_state, mode);
+    final farm = TutorialMachine.noteFarmChoice(next);
+    _emitTutorial(farm);
+    _applyUpgrade(farm.state);
     if (_state.dungeonMode != before) {
       GameAudio.uiTab();
       showToast(

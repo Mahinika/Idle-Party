@@ -18,6 +18,7 @@ import '../dungeon_top_hud.dart';
 import '../../chunky_face.dart';
 import '../../game_icon.dart';
 import '../../game_theme.dart';
+import '../tutorial_spot.dart';
 import '../../hub/hub_header.dart';
 import '../../menu_chrome.dart';
 import '../../web_click_bridge.dart';
@@ -239,7 +240,9 @@ class HomeTopBar extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(width: 4),
-                _tap(
+                TutorialSpot(
+                  id: TutorialAnchor.menu,
+                  child: _tap(
                   label: menuDot ? 'MENU, ready' : 'MENU',
                   onTap: () => router.toggle(MenuRoute.more),
                   child: _withDot(
@@ -289,6 +292,7 @@ class HomeTopBar extends StatelessWidget {
                         : GameIcon.asset(UiIcon.menu, size: 20),
                     ),
                   ),
+                ),
                 ),
               ],
             ),

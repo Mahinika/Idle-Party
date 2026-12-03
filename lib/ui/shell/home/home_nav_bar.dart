@@ -9,6 +9,7 @@ import '../../chunky_face.dart';
 import '../../game_icon.dart';
 import '../../game_theme.dart';
 import '../../web_click_bridge.dart';
+import '../tutorial_spot.dart';
 
 /// HEROES · ESSENCE · FIGHT · MAP · SHOP. The open tab shows icon_close_tab.
 class HomeNavBar extends StatelessWidget {
@@ -223,7 +224,7 @@ class HomeNavBar extends StatelessWidget {
   Widget _tab(MenuRoute route, String label, String icon, {String? count}) {
     final selected = router.route == route;
     final alert = !selected && _alert(route);
-    return _button(
+    final button = _button(
       label: selected ? 'Close $label' : label,
       semantics: count == null
           ? tabSemantics(label, selected: selected)
@@ -285,6 +286,13 @@ class HomeNavBar extends StatelessWidget {
         ],
       ),
     );
+    final anchor = switch (route) {
+      MenuRoute.gear => TutorialAnchor.heroes,
+      MenuRoute.shop => TutorialAnchor.shop,
+      _ => null,
+    };
+    if (anchor == null) return button;
+    return TutorialSpot(id: anchor, child: button);
   }
 
   bool _alert(MenuRoute route) {
