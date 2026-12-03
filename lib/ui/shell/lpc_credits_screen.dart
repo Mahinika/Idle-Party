@@ -147,7 +147,6 @@ class _CreditRowState extends State<_CreditRow> {
       'shoulders/pauldrons' => 'Plate pauldrons',
       'shoulders/pauldrons/male' => 'Plate pauldrons',
       'hat/helmet/maximus' => 'Maximus helm',
-      'torso/armour/leather' => 'Leather chest',
       _ => row.part,
     };
   }
