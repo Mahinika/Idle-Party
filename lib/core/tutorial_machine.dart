@@ -114,8 +114,7 @@ abstract final class TutorialMachine {
     final events = <TutorialEvent>[];
     var wallet = 0;
 
-    if (next.cohort == TutorialProgress.cohortExisting &&
-        !next.fastForwarded) {
+    if (next.cohort == TutorialProgress.cohortExisting && !next.fastForwarded) {
       final forwarded = _fastForward(goldState, next, events);
       goldState = forwarded.$1;
       next = forwarded.$2;
@@ -244,21 +243,16 @@ abstract final class TutorialMachine {
       settled: settled.toList(),
       farmOrPushDone: true,
     );
-    return TutorialOutcome(
-      state.copyWith(tutorialProgress: next),
-      [
-        TutorialEvent(
-          'tutorial_skip',
-          TutorialAnalyticsParams.base(
-            stepId: TutorialSteps.isKnown(from)
-                ? from
-                : TutorialSteps.enterCave,
-            cohort: next.cohort,
-            rewardAmount: 0,
-          ),
+    return TutorialOutcome(state.copyWith(tutorialProgress: next), [
+      TutorialEvent(
+        'tutorial_skip',
+        TutorialAnalyticsParams.base(
+          stepId: TutorialSteps.isKnown(from) ? from : TutorialSteps.enterCave,
+          cohort: next.cohort,
+          rewardAmount: 0,
         ),
-      ],
-    );
+      ),
+    ]);
   }
 
   static TutorialOutcome noteImpression(GameState state, String id) {
@@ -269,19 +263,16 @@ abstract final class TutorialMachine {
     final next = progress.copyWith(shown: [...progress.shown, id]);
     final tip = id == TutorialSteps.shopTip || id == TutorialSteps.craftTip;
     final name = tip ? 'tutorial_tip_shown' : 'tutorial_step_shown';
-    return TutorialOutcome(
-      state.copyWith(tutorialProgress: next),
-      [
-        TutorialEvent(
-          name,
-          TutorialAnalyticsParams.base(
-            stepId: tip ? progress.stepId : id,
-            cohort: progress.cohort,
-            tipId: tip ? id : null,
-          ),
+    return TutorialOutcome(state.copyWith(tutorialProgress: next), [
+      TutorialEvent(
+        name,
+        TutorialAnalyticsParams.base(
+          stepId: tip ? progress.stepId : id,
+          cohort: progress.cohort,
+          tipId: tip ? id : null,
         ),
-      ],
-    );
+      ),
+    ]);
   }
 
   static TutorialOutcome dismissTip(GameState state, String tipId) {
@@ -389,7 +380,8 @@ abstract final class TutorialMachine {
     var goldState = state;
     var wallet = 0;
     var guard = 0;
-    while (next.status == TutorialStatus.active && guard < TutorialSteps.chain.length) {
+    while (next.status == TutorialStatus.active &&
+        guard < TutorialSteps.chain.length) {
       guard++;
       final step = next.stepId;
       if (!TutorialSteps.chain.contains(step)) break;
@@ -480,10 +472,7 @@ abstract final class TutorialMachine {
       auto: true,
       events: events,
     );
-    return (
-      granted.$1,
-      granted.$2.copyWith(farmOrPushDone: true),
-    );
+    return (granted.$1, granted.$2.copyWith(farmOrPushDone: true));
   }
 
   /// Side step: settle and credit without moving the chain.
@@ -540,23 +529,29 @@ abstract final class TutorialMachine {
   }
 
   static String _startStep(TutorialProgress progress) {
-    if (progress.status == TutorialStatus.completed) return TutorialSteps.godHand;
+    if (progress.status == TutorialStatus.completed) {
+      return TutorialSteps.godHand;
+    }
     if (TutorialSteps.isKnown(progress.stepId)) return progress.stepId;
     return TutorialSteps.enterCave;
   }
 
   static bool _entered(GameState state) =>
-      state.inDungeon ||
-      state.highestFloorCleared >= 1 ||
-      state.metaDepth.lifetimeFloorClears >= 1 ||
-      state.bossVictories > 0 ||
-      state.ascensionLevel > 0;
+      state.inDungeon || _foughtBefore(state);
 
-  static bool _foughtBefore(GameState state) =>
-      state.highestFloorCleared >= 1 ||
-      state.metaDepth.lifetimeFloorClears >= 1 ||
-      state.bossVictories > 0 ||
-      state.ascensionLevel > 0;
+  /// A save that already fought skips Tap ENTER and Watch the fight.
+  /// Floor progress, a boss kill, or a hero above level 1 (combat XP)
+  /// all count. A brand-new party is still level 1 with no clears.
+  static bool _foughtBefore(GameState state) {
+    if (state.highestFloorCleared >= 1) return true;
+    if (state.metaDepth.lifetimeFloorClears >= 1) return true;
+    if (state.metaDepth.lifetimeBossKills > 0) return true;
+    if (state.bossVictories > 0 || state.ascensionLevel > 0) return true;
+    for (final hero in state.heroRoster) {
+      if (hero.level > 1 || hero.xp > 0) return true;
+    }
+    return false;
+  }
 
   static bool _reachedBoss(GameState state) =>
       state.bossVictories > 0 ||
@@ -598,8 +593,7 @@ class TutorialCard {
   /// A tip SKIP only dismisses that tip.
   final bool skipsTutorial;
 
-  bool get isTip =>
-      id == TutorialSteps.shopTip || id == TutorialSteps.craftTip;
+  bool get isTip => id == TutorialSteps.shopTip || id == TutorialSteps.craftTip;
 }
 
 abstract final class TutorialPresenter {

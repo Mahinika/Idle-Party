@@ -25,34 +25,62 @@ abstract final class TutorialLayout {
   static TutorialFrame place({required Size screen, required Rect? hole}) {
     final width = cardWidth.clamp(0, screen.width - 16).toDouble();
     final left = ((screen.width - width) / 2).clamp(8.0, screen.width - width);
-    var top = screen.height * 0.38;
+    var top = screen.height * 0.34;
     if (hole != null) {
-      final below = hole.bottom + 12;
-      final above = hole.top - 12 - cardHeight;
-      if (hole.center.dy < screen.height * 0.55 &&
-          below + cardHeight < screen.height - 8) {
-        top = below;
-      } else if (above >= chromeTop) {
-        top = above;
-      } else {
-        top = chromeTop;
-      }
+      top = _cardTop(screen, hole);
     }
-    final maxTop = (screen.height - cardHeight - 8).clamp(chromeTop, screen.height);
+    final maxTop = (screen.height - cardHeight - 8).clamp(
+      chromeTop,
+      screen.height,
+    );
     top = top.clamp(chromeTop, maxTop);
-    final card = Rect.fromLTWH(left.toDouble(), top, width, cardHeight);
+    var card = Rect.fromLTWH(left.toDouble(), top, width, cardHeight);
+    if (hole != null && card.overlaps(hole)) {
+      final above = hole.top - 12 - cardHeight;
+      final below = hole.bottom + 8;
+      if (above >= chromeTop) {
+        top = above;
+      } else if (below + cardHeight <= screen.height - 4) {
+        top = below;
+      }
+      top = top.clamp(chromeTop, maxTop);
+      card = Rect.fromLTWH(left.toDouble(), top, width, cardHeight);
+    }
     if (hole == null) {
-      return TutorialFrame(card: card, hole: null, arrowFrom: null, arrowTo: null);
+      return TutorialFrame(
+        card: card,
+        hole: null,
+        arrowFrom: null,
+        arrowTo: null,
+      );
     }
     final from = _edgeToward(card, hole.center);
-    final to = _stopBefore(from, hole.inflate(4), gap: 8);
+    final to = _stopBefore(from, hole, gap: 8);
     final clipped = _keepOutOfChrome(from, to);
     return TutorialFrame(
       card: card,
-      hole: hole.inflate(6),
+      hole: hole,
       arrowFrom: clipped.$1,
       arrowTo: clipped.$2,
     );
+  }
+
+  /// A tall arena keeps the card on the chrome under it. A low button
+  /// (ENTER, HEROES) keeps the card above the button, in the scene.
+  static double _cardTop(Size screen, Rect hole) {
+    final tall = hole.height > screen.height * 0.35;
+    if (tall) {
+      final under = hole.bottom + 8;
+      if (under + cardHeight <= screen.height - 4) return under;
+      return screen.height - cardHeight - 8;
+    }
+    if (hole.center.dy > screen.height * 0.42) {
+      final above = hole.top - 12 - cardHeight;
+      return above >= chromeTop ? above : chromeTop;
+    }
+    final below = hole.bottom + 12;
+    if (below + cardHeight < screen.height - 8) return below;
+    return chromeTop;
   }
 
   static Offset _edgeToward(Rect card, Offset target) {
@@ -243,13 +271,33 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         final anchor = tutorialAnchorFor(card.id);
         final hole = anchor == null ? null : TutorialSpots.instance.of(anchor);
         final frame = TutorialLayout.place(screen: size, hole: hole);
-        return _layers(card, frame, reduced);
+        return _layers(card, frame, reduced, clear: _undimmed(card.id, hole));
       },
     );
   }
 
-  Widget _layers(TutorialCard card, TutorialFrame frame, bool reduced) {
-    final hole = frame.hole;
+  /// Watch / boss steps leave the whole arena bright. The ring stays on
+  /// the spotlight. Everything outside [clear] is the scrim.
+  Rect? _undimmed(String stepId, Rect? spotlight) {
+    final arena =
+        stepId == TutorialSteps.watchFight ||
+        stepId == TutorialSteps.reachBoss ||
+        stepId == TutorialSteps.beatBoss;
+    if (!arena) return spotlight;
+    final fight = TutorialSpots.instance.of(TutorialAnchor.fight);
+    if (fight == null) return spotlight;
+    if (spotlight == null) return fight;
+    return spotlight.expandToInclude(fight);
+  }
+
+  Widget _layers(
+    TutorialCard card,
+    TutorialFrame frame,
+    bool reduced, {
+    Rect? clear,
+  }) {
+    final hole = clear ?? frame.hole;
+    final ring = frame.hole;
     return Stack(
       children: [
         if (hole == null)
@@ -283,15 +331,13 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             bottom: 0,
             child: const _Barrier(),
           ),
-          Positioned.fromRect(
-            rect: hole,
-            child: IgnorePointer(
-              child: _Ring(
-                pulse: _pulse,
-                reduced: reduced,
+          if (ring != null)
+            Positioned.fromRect(
+              rect: ring,
+              child: IgnorePointer(
+                child: _Ring(pulse: _pulse, reduced: reduced),
               ),
             ),
-          ),
         ],
         if (frame.arrowFrom != null && frame.arrowTo != null)
           Positioned.fill(
@@ -315,7 +361,10 @@ class _Barrier extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ColoredBox(color: GameTheme.scrim);
+    return const ColoredBox(
+      key: ValueKey('tutorial-scrim'),
+      color: GameTheme.scrim,
+    );
   }
 }
 

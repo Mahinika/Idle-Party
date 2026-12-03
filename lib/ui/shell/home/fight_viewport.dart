@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/game_director.dart';
 import '../../../core/menu_router.dart';
 import '../../is2_shell.dart';
+import '../tutorial_spot.dart';
 import 'fight_seam.dart';
 import 'home_fight_tools.dart';
 
@@ -28,13 +29,19 @@ class FightViewport extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Is2Shell(
-          director: director,
-          router: router,
-          pulse: 0.5,
-          onLeaveDungeon: onLeave,
-          homeChrome: true,
-          extraBottomInset: controls ? FightFieldControls.cameraReserve : 0,
+        TutorialSpot(
+          id: TutorialAnchor.fight,
+          child: KeyedSubtree(
+            key: const ValueKey('tutorial-fight-arena'),
+            child: Is2Shell(
+              director: director,
+              router: router,
+              pulse: 0.5,
+              onLeaveDungeon: onLeave,
+              homeChrome: true,
+              extraBottomInset: controls ? FightFieldControls.cameraReserve : 0,
+            ),
+          ),
         ),
         HomeFightTools(
           director: director,

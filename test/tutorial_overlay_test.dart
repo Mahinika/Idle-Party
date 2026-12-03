@@ -14,10 +14,13 @@ import 'package:idle_party/models/vfx_quality.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
 import 'package:idle_party/ui/game_theme.dart';
 import 'package:idle_party/ui/shell/home/home_shell.dart';
-import 'package:idle_party/ui/shell/home/town_viewport.dart';
+import 'package:idle_party/ui/shell/tutorial_overlay.dart';
+
+import 'shell_golden_harness.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(ensureShellGoldenFonts);
 
   testWidgets('SKIP is at least 48 dp and step 1 rings ENTER only', (
     tester,
@@ -34,9 +37,12 @@ void main() {
     expect(find.text('Tap ENTER.'), findsWidgets);
 
     final fight = tester.getCenter(find.text('FIGHT'));
-    final enter = tester.getRect(find.byKey(TownEnterCoach.pulseKey));
-    expect(enter.inflate(8).contains(fight), isFalse);
-    expect(find.byKey(const ValueKey('tutorial-ring-pulse')), findsOneWidget);
+    final enter = tester.getRect(find.byKey(const ValueKey('tutorial-enter')));
+    final ring = tester.getRect(
+      find.byKey(const ValueKey('tutorial-ring-pulse')),
+    );
+    _expectSameRect(ring, enter);
+    expect(enter.contains(fight), isFalse);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -52,6 +58,87 @@ void main() {
     expect(find.byKey(const ValueKey('tutorial-ring-pulse')), findsNothing);
     await _shot(tester, 'tutorial-reduced-motion.png');
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('step 1 ring is the ENTER button while SCROLLS is on screen', (
+    tester,
+  ) async {
+    final director = _director(_scrollsBanner());
+    final router = MenuRouter();
+    addTearDown(director.dispose);
+    addTearDown(router.dispose);
+    await _pump(tester, director, router);
+    expect(find.text('Free ticket in SCROLLS'), findsOneWidget);
+    expect(find.text('Tap ENTER.'), findsWidgets);
+    final enter = tester.getRect(find.byKey(const ValueKey('tutorial-enter')));
+    final ring = tester.getRect(
+      find.byKey(const ValueKey('tutorial-ring-pulse')),
+    );
+    _expectSameRect(ring, enter);
+    final banner = tester.getRect(find.text('Free ticket in SCROLLS'));
+    expect(ring.contains(banner.center), isFalse);
+    expect(ring.overlaps(banner), isFalse);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('wear gear ring is the HEROES face and does not cut FIGHT', (
+    tester,
+  ) async {
+    final director = _director(_step(TutorialSteps.wearGear));
+    final router = MenuRouter();
+    addTearDown(director.dispose);
+    addTearDown(router.dispose);
+    await _pump(tester, director, router);
+    final face = tester.getRect(
+      find.byKey(const ValueKey('tutorial-heroes-face')),
+    );
+    final ring = tester.getRect(
+      find.byKey(const ValueKey('tutorial-ring-pulse')),
+    );
+    _expectSameRect(ring, face);
+    final fight = tester.getCenter(find.text('FIGHT'));
+    expect(ring.contains(fight), isFalse);
+    expect(face.contains(fight), isFalse);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('watch, reach, and beat leave the arena undimmed', (
+    tester,
+  ) async {
+    for (final id in [
+      TutorialSteps.watchFight,
+      TutorialSteps.reachBoss,
+      TutorialSteps.beatBoss,
+    ]) {
+      final director = _director(_step(id, inDungeon: true));
+      director.debugAttachSpatial(SpatialCombat.build(director.state));
+      final router = MenuRouter();
+      addTearDown(director.dispose);
+      addTearDown(router.dispose);
+      await _pump(tester, director, router);
+      final arena = tester.getRect(
+        find.byKey(const ValueKey('tutorial-fight-arena')),
+      );
+      for (final scrim
+          in find.byKey(const ValueKey('tutorial-scrim')).evaluate()) {
+        final box = scrim.renderObject! as RenderBox;
+        final rect = box.localToGlobal(Offset.zero) & box.size;
+        expect(rect.contains(arena.center), isFalse, reason: id);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
+  test('the card does not cover ENTER or a tall arena', () {
+    const screen = Size(360, 780);
+    final enter = const Rect.fromLTWH(16, 640, 328, 48);
+    final enterFrame = TutorialLayout.place(screen: screen, hole: enter);
+    expect(enterFrame.hole, enter);
+    expect(enterFrame.card.overlaps(enter), isFalse);
+    final arena = const Rect.fromLTWH(0, 72, 360, 520);
+    final arenaFrame = TutorialLayout.place(screen: screen, hole: arena);
+    expect(arenaFrame.hole, arena);
+    expect(arenaFrame.card.overlaps(arena), isFalse);
   });
 
   testWidgets('portrait shots of each step, the shop tip, and a 1.15 save', (
@@ -123,14 +210,13 @@ GameState _town() {
   );
 }
 
-/// A 1.15-shaped save (no tutorial field) with the boss already beaten, so
-/// ESSENCE, SHOP, and MAP stay on screen. Pinned to step 1 for the shot.
-/// Live play fast-forwards to the first step that is not already done.
+/// A 1.15-shaped porch save: level 1, no floor, no boss. Step 1 is the
+/// first unmet step. A level 5 save that has fought is the fixture test,
+/// and it does not open on Tap ENTER.
 GameState _pinnedExisting() {
   final beaten = GameLogic.createInitialState().copyWith(
     homeLayout: HomeLayout.home,
     homePanelFull: true,
-    bossVictories: 1,
   );
   final json = beaten.toJson();
   json.remove(TutorialProgress.tutorialProgressKey);
@@ -139,12 +225,25 @@ GameState _pinnedExisting() {
     for (final tip in tips ?? const <String>[])
       if (!tip.startsWith(TutorialProgress.ledgerPrefix)) tip,
   ];
-  final loaded = GameLogic.stateFromJson(json);
-  return loaded.copyWith(
-    tutorialProgress: loaded.tutorialProgress.copyWith(
+  return GameLogic.stateFromJson(json);
+}
+
+/// Boss already beaten, so the SCROLLS row is on the town card, but the
+/// card is still step 1. The ring has to be ENTER, not that row.
+GameState _scrollsBanner() {
+  final bossed = GameLogic.createInitialState().copyWith(
+    homeLayout: HomeLayout.home,
+    homePanelFull: true,
+    bossVictories: 1,
+    highestFloorCleared: 2,
+  );
+  return bossed.copyWith(
+    metaDepth: bossed.metaDepth.copyWith(awayFightTipSeen: true),
+    tutorialProgress: bossed.tutorialProgress.copyWith(
       stepId: TutorialSteps.enterCave,
       fastForwarded: true,
       started: true,
+      status: TutorialStatus.active,
     ),
   );
 }
@@ -162,7 +261,8 @@ GameState _step(String id, {bool inDungeon = false, bool stuck = false}) {
   );
 }
 
-GameDirector _director(GameState state) => GameDirector.preview(initialState: state);
+GameDirector _director(GameState state) =>
+    GameDirector.preview(initialState: state);
 
 Future<void> _shotStep(
   WidgetTester tester,
@@ -171,15 +271,31 @@ Future<void> _shotStep(
   bool attachFight = false,
 }) async {
   final director = _director(state);
-  if (attachFight) {
+  if (attachFight || state.inDungeon) {
     director.debugAttachSpatial(SpatialCombat.build(state));
   }
   final router = MenuRouter();
   addTearDown(director.dispose);
   addTearDown(router.dispose);
   await _pump(tester, director, router);
+  if (state.inDungeon) await _waitForFloor(tester, director);
   expect(find.byKey(const ValueKey('tutorial-skip')), findsOneWidget);
   await _shot(tester, name);
+}
+
+Future<void> _waitForFloor(WidgetTester tester, GameDirector director) async {
+  await waitForFightChrome(tester, director);
+  if (!director.dungeonTilesReady) {
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      if (director.dungeonTilesReady) break;
+    }
+  }
+  await settleGoldenImages(tester);
+  expect(find.text('Loading floor…'), findsNothing);
 }
 
 Future<void> _pump(
@@ -218,4 +334,11 @@ Future<void> _shot(WidgetTester tester, String name) async {
     expect(image.width, 360);
     expect(image.height, 780);
   });
+}
+
+void _expectSameRect(Rect ring, Rect target) {
+  expect((ring.left - target.left).abs(), lessThan(1));
+  expect((ring.top - target.top).abs(), lessThan(1));
+  expect((ring.width - target.width).abs(), lessThan(1));
+  expect((ring.height - target.height).abs(), lessThan(1));
 }

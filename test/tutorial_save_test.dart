@@ -25,7 +25,10 @@ void main() {
   test('corrupt, unknown version, and unknown step id do not throw', () {
     final base = GameLogic.createInitialState().toJson();
     base[TutorialProgress.tutorialProgressKey] = 'nope';
-    expect(GameLogic.stateFromJson(base).tutorialProgress.stepId, TutorialSteps.enterCave);
+    expect(
+      GameLogic.stateFromJson(base).tutorialProgress.stepId,
+      TutorialSteps.enterCave,
+    );
 
     base[TutorialProgress.tutorialProgressKey] = {
       'v': 99,
@@ -42,37 +45,55 @@ void main() {
     expect(odd.tutorialProgress.paid.containsKey('bogus'), isFalse);
   });
 
-  test('progress round-trips and a 1.15 drop of the field keeps the ledger', () {
-    var state = GameLogic.enterDungeon(GameLogic.createInitialState());
-    state = TutorialMachine.sync(state).state;
-    final paid = state.gold;
-    final again = GameLogic.stateFromJson(state.toJson());
-    expect(again.tutorialProgress, state.tutorialProgress);
-    expect(again.gold, paid);
+  test(
+    'progress round-trips and a 1.15 drop of the field keeps the ledger',
+    () {
+      var state = GameLogic.enterDungeon(GameLogic.createInitialState());
+      state = TutorialMachine.sync(state).state;
+      final paid = state.gold;
+      final again = GameLogic.stateFromJson(state.toJson());
+      expect(again.tutorialProgress, state.tutorialProgress);
+      expect(again.gold, paid);
 
-    final downgraded = state.toJson();
-    downgraded.remove(TutorialProgress.tutorialProgressKey);
-    final restored = GameLogic.stateFromJson(downgraded);
-    expect(restored.tutorialProgress.paid[TutorialSteps.enterCave], paid);
-    expect(restored.tutorialProgress.settledStep(TutorialSteps.enterCave), isTrue);
-    expect(
-      restored.seenTips.any((tip) => tip.startsWith(TutorialProgress.ledgerPrefix)),
-      isFalse,
-    );
-    final replay = TutorialMachine.sync(restored);
-    expect(replay.state.gold, restored.gold);
-    expect(replay.events.where((e) => e.name == 'earn_virtual_currency'), isEmpty);
-  });
+      final downgraded = state.toJson();
+      downgraded.remove(TutorialProgress.tutorialProgressKey);
+      final restored = GameLogic.stateFromJson(downgraded);
+      expect(restored.tutorialProgress.paid[TutorialSteps.enterCave], paid);
+      expect(
+        restored.tutorialProgress.settledStep(TutorialSteps.enterCave),
+        isTrue,
+      );
+      expect(
+        restored.seenTips.any(
+          (tip) => tip.startsWith(TutorialProgress.ledgerPrefix),
+        ),
+        isFalse,
+      );
+      final replay = TutorialMachine.sync(restored);
+      expect(replay.state.gold, restored.gold);
+      expect(
+        replay.events.where((e) => e.name == 'earn_virtual_currency'),
+        isEmpty,
+      );
+    },
+  );
 
-  test('a kill before the migrated save writes the same result next launch', () {
-    final original = GameLogic.createInitialState().toJson();
-    original.remove(TutorialProgress.tutorialProgressKey);
-    final first = TutorialMachine.sync(GameLogic.stateFromJson(original)).state;
-    final second = TutorialMachine.sync(GameLogic.stateFromJson(original)).state;
-    expect(second.gold, first.gold);
-    expect(second.tutorialProgress, first.tutorialProgress);
-    expect(second.lifetimeGoldEarned, first.lifetimeGoldEarned);
-  });
+  test(
+    'a kill before the migrated save writes the same result next launch',
+    () {
+      final original = GameLogic.createInitialState().toJson();
+      original.remove(TutorialProgress.tutorialProgressKey);
+      final first = TutorialMachine.sync(
+        GameLogic.stateFromJson(original),
+      ).state;
+      final second = TutorialMachine.sync(
+        GameLogic.stateFromJson(original),
+      ).state;
+      expect(second.gold, first.gold);
+      expect(second.tutorialProgress, first.tutorialProgress);
+      expect(second.lifetimeGoldEarned, first.lifetimeGoldEarned);
+    },
+  );
 
   test('ascend keeps tutorial progress and a second slot stays separate', () {
     var state = GameLogic.createInitialState().copyWith(bossVictories: 2);
@@ -84,9 +105,49 @@ void main() {
 
     final other = GameLogic.createInitialState();
     expect(other.tutorialProgress.cohort, TutorialProgress.cohortNew);
-    expect(other.toJson()[TutorialProgress.tutorialProgressKey], isNot(
-      state.toJson()[TutorialProgress.tutorialProgressKey],
-    ));
+    expect(
+      other.toJson()[TutorialProgress.tutorialProgressKey],
+      isNot(state.toJson()[TutorialProgress.tutorialProgressKey]),
+    );
+  });
+
+  test('a level 5 1.15 save that has fought starts later and pays 0', () {
+    final raw = File('test/fixtures/save_115_level5.json').readAsStringSync();
+    final json = jsonDecode(raw) as Map<String, dynamic>;
+    expect(json['version'], 4);
+    expect(json.containsKey(TutorialProgress.tutorialProgressKey), isFalse);
+    expect(
+      (json['seenTips'] as List?)?.any(
+        (tip) => tip.toString().startsWith(TutorialProgress.ledgerPrefix),
+      ),
+      isNot(true),
+    );
+    final loaded = GameLogic.stateFromJson(json);
+    expect(loaded.tutorialProgress.cohort, TutorialProgress.cohortExisting);
+    expect(loaded.heroRoster.every((hero) => hero.level >= 5), isTrue);
+    expect(loaded.highestFloorCleared, greaterThanOrEqualTo(1));
+    expect(loaded.metaDepth.lifetimeFloorClears, greaterThanOrEqualTo(1));
+    final gold = loaded.gold;
+    final lifetime = loaded.lifetimeGoldEarned;
+    final synced = TutorialMachine.sync(loaded);
+    expect(synced.state.tutorialProgress.stepId, TutorialSteps.reachBoss);
+    expect(
+      synced.state.tutorialProgress.settledStep(TutorialSteps.enterCave),
+      isTrue,
+    );
+    expect(
+      synced.state.tutorialProgress.settledStep(TutorialSteps.watchFight),
+      isTrue,
+    );
+    expect(synced.state.tutorialProgress.paid[TutorialSteps.enterCave], 0);
+    expect(synced.state.tutorialProgress.paid[TutorialSteps.watchFight], 0);
+    expect(synced.walletGold, 0);
+    expect(synced.state.gold, gold);
+    expect(synced.state.lifetimeGoldEarned, lifetime);
+    expect(
+      synced.events.where((event) => event.name == 'earn_virtual_currency'),
+      isEmpty,
+    );
   });
 
   test('a v1 fixture still loads', () {
