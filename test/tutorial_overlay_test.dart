@@ -233,6 +233,116 @@ void main() {
     expect(withPicker.card.overlaps(picker), isFalse);
   });
 
+  test('no arrow when the target is absent or the hole is the arena', () {
+    const screen = Size(360, 780);
+    final absent = TutorialLayout.place(screen: screen, hole: null);
+    expect(absent.arrowFrom, isNull);
+    expect(absent.arrowTo, isNull);
+    final arena = const Rect.fromLTWH(0, 72, 360, 520);
+    final arenaFrame = TutorialLayout.place(screen: screen, hole: arena);
+    expect(arenaFrame.arrowFrom, isNull);
+    expect(arenaFrame.arrowTo, isNull);
+    final inside = const Rect.fromLTWH(160, 200, 40, 40);
+    final crossed = TutorialLayout.place(
+      screen: screen,
+      hole: inside,
+      arena: arena,
+    );
+    expect(crossed.arrowFrom, isNull);
+    expect(crossed.arrowTo, isNull);
+    final enter = const Rect.fromLTWH(16, 640, 328, 48);
+    final enterFrame = TutorialLayout.place(screen: screen, hole: enter);
+    expect(enterFrame.arrowFrom, isNotNull);
+    expect(enterFrame.arrowTo, isNotNull);
+  });
+
+  testWidgets('card text does not trigger PUSH and steps 2-5 keep it hittable', (
+    tester,
+  ) async {
+    const steps = <String>[
+      TutorialSteps.watchFight,
+      TutorialSteps.reachBoss,
+      TutorialSteps.beatBoss,
+      TutorialSteps.trainPower,
+    ];
+    for (final scale in [1.0, GameTheme.typeScaleMax]) {
+      for (final id in steps) {
+        final director = _director(_step(id, inDungeon: true));
+        director.debugAttachSpatial(SpatialCombat.build(director.state));
+        final router = MenuRouter();
+        var open = true;
+        addTearDown(() {
+          if (!open) return;
+          director.dispose();
+          router.dispose();
+        });
+        final gold = director.state.gold;
+        final mode = director.state.dungeonMode;
+        await director.boot();
+        await _pump(tester, director, router, textScale: scale);
+        await _waitForFloor(tester, director);
+        expect(find.text('PUSH'), findsWidgets, reason: '$id $scale');
+        final push = tester.getRect(find.text('PUSH').first);
+        final card = tester.getRect(
+          find.byKey(const ValueKey('tutorial-card-body')),
+        );
+        expect(card.overlaps(push), isFalse, reason: '$id $scale card');
+        final farm = TutorialSpots.instance.of(TutorialAnchor.farm);
+        expect(farm, isNotNull, reason: '$id $scale farm');
+        expect(card.overlaps(farm!), isFalse, reason: '$id $scale farm');
+        expect(push.bottom, lessThanOrEqualTo(780), reason: '$id $scale');
+        final hits = tester.hitTestOnBinding(farm.center);
+        expect(hits.path, isNotEmpty, reason: '$id $scale hittable');
+        final cardBox = tester.renderObject(
+          find.byKey(const ValueKey('tutorial-card-body')),
+        );
+        expect(
+          hits.path.any((hit) => hit.target == cardBox),
+          isFalse,
+          reason: '$id $scale pass-through',
+        );
+        await tester.tapAt(card.topLeft + const Offset(24, 28));
+        await tester.pump();
+        expect(director.state.gold, gold, reason: '$id $scale gold');
+        expect(director.state.dungeonMode, mode, reason: '$id $scale mode');
+        expect(
+          director.state.seenTips.contains('farm_push_mode_ack'),
+          isFalse,
+          reason: '$id $scale ack',
+        );
+        if (id != TutorialSteps.trainPower) {
+          expect(
+            find.byKey(const ValueKey('tutorial-arrow')),
+            findsNothing,
+            reason: '$id $scale arrow',
+          );
+        }
+        await tester.pumpWidget(const SizedBox.shrink());
+        director.dispose();
+        router.dispose();
+        open = false;
+      }
+    }
+  });
+
+  testWidgets('no arrow when the cave step has no on-screen target', (
+    tester,
+  ) async {
+    final director = _director(
+      _step(TutorialSteps.enterCave, inDungeon: true),
+    );
+    director.debugAttachSpatial(SpatialCombat.build(director.state));
+    final router = MenuRouter();
+    await director.boot();
+    await _pump(tester, director, router);
+    await _waitForFloor(tester, director);
+    expect(find.byKey(const ValueKey('tutorial-arrow')), findsNothing);
+    expect(find.byKey(const ValueKey('tutorial-card-body')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    director.dispose();
+    router.dispose();
+  });
+
   testWidgets('portrait shots of each step, the shop tip, and a 1.15 save', (
     tester,
   ) async {
@@ -405,12 +515,15 @@ Future<void> _waitForFloor(WidgetTester tester, GameDirector director) async {
 Future<void> _pump(
   WidgetTester tester,
   GameDirector director,
-  MenuRouter router,
-) async {
+  MenuRouter router, {
+  double textScale = 1,
+}) async {
   tester.view.physicalSize = const Size(360, 780);
   tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(
     MaterialApp(
       home: RepaintBoundary(
