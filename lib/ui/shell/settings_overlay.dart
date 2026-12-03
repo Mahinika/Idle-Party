@@ -19,6 +19,7 @@ import '../../core/nav_copy.dart';
 import '../../models/dungeon_zoom.dart';
 import '../game_icon.dart';
 import '../game_theme.dart';
+import 'tutorial_overlay.dart';
 import '../kenney_button.dart';
 import '../menu_chrome.dart';
 import '../meta/play_games_section.dart';
@@ -619,6 +620,19 @@ class _SettingsOverlayState extends State<SettingsOverlay>
             label: 'DEV: LPC WARRIOR PAPERDOLL',
             value: LpcWarriorPaperdollFlags.enabled,
             onChanged: director.debugSetLpcWarriorPaperdoll,
+          ),
+          const SizedBox(height: 8),
+          ListenableBuilder(
+            listenable: TutorialGate.forceOff,
+            builder: (context, _) => GameButton(
+              label: TutorialGate.forceOff.value
+                  ? 'DEV: TUTORIAL OFF'
+                  : 'DEV: TUTORIAL ON',
+              style: GameButtonStyle.grey,
+              onPressed: () {
+                TutorialGate.forceOff.value = !TutorialGate.forceOff.value;
+              },
+            ),
           ),
           const SizedBox(height: 8),
           GameButton(

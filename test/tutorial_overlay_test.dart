@@ -1,0 +1,448 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:idle_party/core/game_director.dart';
+import 'package:idle_party/core/game_logic.dart';
+import 'package:idle_party/core/game_state.dart';
+import 'package:idle_party/core/home_layout.dart';
+import 'package:idle_party/core/menu_router.dart';
+import 'package:idle_party/core/tutorial_machine.dart';
+import 'package:idle_party/core/tutorial_progress.dart';
+import 'package:idle_party/models/vfx_quality.dart';
+import 'package:idle_party/spatial/spatial_combat.dart';
+import 'package:idle_party/ui/game_theme.dart';
+import 'package:idle_party/ui/shell/home/home_shell.dart';
+import 'package:idle_party/ui/shell/home/home_top_bar.dart';
+import 'package:idle_party/ui/shell/tutorial_overlay.dart';
+import 'package:idle_party/ui/shell/tutorial_spot.dart';
+
+import 'shell_golden_harness.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(ensureShellGoldenFonts);
+
+  testWidgets('SKIP is at least 48 dp and step 1 rings ENTER only', (
+    tester,
+  ) async {
+    final director = _director(_town());
+    final router = MenuRouter();
+    addTearDown(director.dispose);
+    addTearDown(router.dispose);
+    await _pump(tester, director, router);
+    final skip = tester.getSize(find.byKey(const ValueKey('tutorial-skip')));
+    expect(skip.height, greaterThanOrEqualTo(GameTheme.primaryTouch));
+    expect(skip.width, greaterThanOrEqualTo(GameTheme.primaryTouch));
+    expect(find.text('1/8'), findsOneWidget);
+    expect(find.text('Tap ENTER.'), findsWidgets);
+
+    final fight = tester.getCenter(find.text('FIGHT'));
+    final enter = tester.getRect(find.byKey(const ValueKey('tutorial-enter')));
+    final ring = tester.getRect(
+      find.byKey(const ValueKey('tutorial-ring-pulse')),
+    );
+    _expectSameRect(ring, enter);
+    expect(enter.contains(fight), isFalse);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('each step can be reached from town by a normal tap', (
+    tester,
+  ) async {
+    for (final id in [...TutorialSteps.chain, TutorialSteps.farmOrPush]) {
+      final director = _director(
+        _step(id, stuck: id == TutorialSteps.farmOrPush),
+      );
+      final router = MenuRouter();
+      var open = true;
+      addTearDown(() {
+        if (!open) return;
+        director.dispose();
+        router.dispose();
+      });
+      await director.boot();
+      await _pump(tester, director, router);
+      final card = TutorialPresenter.card(director.state);
+      expect(card, isNotNull, reason: id);
+      final anchor = tutorialAnchorFor(card!.id);
+      final onScreen =
+          anchor != null && TutorialSpots.instance.of(anchor) != null;
+      if (!onScreen) {
+        expect(
+          find.byKey(const ValueKey('tutorial-scrim')),
+          findsNothing,
+          reason: id,
+        );
+        expect(find.textContaining('Tap ENTER.'), findsWidgets, reason: id);
+        await tester.tap(find.byKey(const ValueKey('tutorial-enter')));
+        await tester.pump();
+        expect(director.state.inDungeon, isTrue, reason: id);
+      } else if (id == TutorialSteps.wearGear) {
+        await tester.tap(find.text('HEROES'));
+        await tester.pump();
+        expect(router.route, MenuRoute.gear, reason: id);
+      } else {
+        await tester.tap(find.byKey(const ValueKey('tutorial-enter')));
+        await tester.pump();
+        expect(director.state.inDungeon, isTrue, reason: id);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      director.dispose();
+      router.dispose();
+      open = false;
+    }
+  });
+
+  testWidgets('an open sheet is not covered by the tutorial scrim', (
+    tester,
+  ) async {
+    final director = _director(_town());
+    final router = MenuRouter();
+    addTearDown(director.dispose);
+    addTearDown(router.dispose);
+    await _pump(tester, director, router);
+    expect(find.byKey(const ValueKey('tutorial-scrim')), findsWidgets);
+    router.open(MenuRoute.key);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('tutorial-scrim')), findsNothing);
+    expect(find.byKey(const ValueKey('tutorial-skip')), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('reduced motion uses a static ring', (tester) async {
+    final director = _director(
+      _town().copyWith(vfxQuality: VfxQuality.minimal),
+    );
+    final router = MenuRouter();
+    addTearDown(director.dispose);
+    addTearDown(router.dispose);
+    await _pump(tester, director, router);
+    expect(find.byKey(const ValueKey('tutorial-ring-static')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tutorial-ring-pulse')), findsNothing);
+    await _shot(tester, 'tutorial-reduced-motion.png');
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('step 1 ring is the ENTER button while SCROLLS is on screen', (
+    tester,
+  ) async {
+    final director = _director(_scrollsBanner());
+    final router = MenuRouter();
+    addTearDown(director.dispose);
+    addTearDown(router.dispose);
+    await _pump(tester, director, router);
+    expect(find.text('Free ticket in SCROLLS'), findsOneWidget);
+    expect(find.text('Tap ENTER.'), findsWidgets);
+    final enter = tester.getRect(find.byKey(const ValueKey('tutorial-enter')));
+    final ring = tester.getRect(
+      find.byKey(const ValueKey('tutorial-ring-pulse')),
+    );
+    _expectSameRect(ring, enter);
+    final banner = tester.getRect(find.text('Free ticket in SCROLLS'));
+    expect(ring.contains(banner.center), isFalse);
+    expect(ring.overlaps(banner), isFalse);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('wear gear ring is the HEROES face and does not cut FIGHT', (
+    tester,
+  ) async {
+    final director = _director(_step(TutorialSteps.wearGear));
+    final router = MenuRouter();
+    addTearDown(director.dispose);
+    addTearDown(router.dispose);
+    await _pump(tester, director, router);
+    final face = tester.getRect(
+      find.byKey(const ValueKey('tutorial-heroes-face')),
+    );
+    final ring = tester.getRect(
+      find.byKey(const ValueKey('tutorial-ring-pulse')),
+    );
+    _expectSameRect(ring, face);
+    final fight = tester.getCenter(find.text('FIGHT'));
+    expect(ring.contains(fight), isFalse);
+    expect(face.contains(fight), isFalse);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('watch, reach, and beat leave the arena undimmed', (
+    tester,
+  ) async {
+    for (final id in [
+      TutorialSteps.watchFight,
+      TutorialSteps.reachBoss,
+      TutorialSteps.beatBoss,
+    ]) {
+      final director = _director(_step(id, inDungeon: true));
+      director.debugAttachSpatial(SpatialCombat.build(director.state));
+      final router = MenuRouter();
+      addTearDown(director.dispose);
+      addTearDown(router.dispose);
+      await _pump(tester, director, router);
+      final arena = tester.getRect(
+        find.byKey(const ValueKey('tutorial-fight-arena')),
+      );
+      final scrim = tester.renderObject<RenderBox>(
+        find.byKey(const ValueKey('tutorial-scrim')),
+      );
+      final center = scrim.globalToLocal(arena.center);
+      expect(
+        scrim.hitTest(BoxHitTestResult(), position: center),
+        isFalse,
+        reason: id,
+      );
+      final hud = tester.getRect(find.byType(HomeTopBar));
+      expect(
+        scrim.hitTest(
+          BoxHitTestResult(),
+          position: scrim.globalToLocal(hud.center),
+        ),
+        isFalse,
+        reason: '$id hud',
+      );
+      final nav = Offset(12, scrim.size.height - 8);
+      expect(
+        scrim.hitTest(BoxHitTestResult(), position: nav),
+        isTrue,
+        reason: id,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
+  test('the card does not cover ENTER or a tall arena', () {
+    const screen = Size(360, 780);
+    final enter = const Rect.fromLTWH(16, 640, 328, 48);
+    final enterFrame = TutorialLayout.place(screen: screen, hole: enter);
+    expect(enterFrame.hole, enter);
+    expect(enterFrame.card.overlaps(enter), isFalse);
+    final arena = const Rect.fromLTWH(0, 72, 360, 520);
+    final arenaFrame = TutorialLayout.place(screen: screen, hole: arena);
+    expect(arenaFrame.hole, arena);
+    expect(arenaFrame.card.overlaps(arena), isFalse);
+    final picker = const Rect.fromLTWH(16, 560, 328, 72);
+    final withPicker = TutorialLayout.place(
+      screen: screen,
+      hole: enter,
+      keepClear: [picker],
+    );
+    expect(withPicker.card.overlaps(enter), isFalse);
+    expect(withPicker.card.overlaps(picker), isFalse);
+  });
+
+  testWidgets('portrait shots of each step, the shop tip, and a 1.15 save', (
+    tester,
+  ) async {
+    await _shotStep(tester, _town(), 'tutorial-step-1-fresh.png');
+    await _shotStep(
+      tester,
+      _step(TutorialSteps.watchFight),
+      'tutorial-hint-town.png',
+    );
+    await _shotStep(
+      tester,
+      _pinnedExisting(),
+      'tutorial-step-1-existing-115.png',
+    );
+    await _shotStep(
+      tester,
+      _step(TutorialSteps.watchFight, inDungeon: true),
+      'tutorial-step-2.png',
+    );
+    await _shotStep(
+      tester,
+      _step(TutorialSteps.reachBoss, inDungeon: true),
+      'tutorial-step-3.png',
+    );
+    await _shotStep(
+      tester,
+      _step(TutorialSteps.beatBoss, inDungeon: true),
+      'tutorial-step-4.png',
+    );
+    await _shotStep(
+      tester,
+      _step(TutorialSteps.trainPower, inDungeon: true),
+      'tutorial-step-5.png',
+    );
+    await _shotStep(
+      tester,
+      _step(TutorialSteps.wearGear),
+      'tutorial-step-6.png',
+    );
+    await _shotStep(
+      tester,
+      _step(TutorialSteps.farmOrPush, inDungeon: true, stuck: true),
+      'tutorial-step-7.png',
+    );
+    await _shotStep(
+      tester,
+      _step(TutorialSteps.godHand, inDungeon: true),
+      'tutorial-step-8.png',
+      attachFight: true,
+    );
+    final shop = _town().copyWith(
+      bossVictories: 1,
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        status: TutorialStatus.completed,
+        stepId: TutorialSteps.godHand,
+        fastForwarded: true,
+        started: true,
+        shopTipSeen: false,
+        craftTipSeen: true,
+      ),
+    );
+    await _shotStep(tester, shop, 'tutorial-shop-tip.png');
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+}
+
+GameState _town() {
+  return GameLogic.createInitialState().copyWith(
+    homeLayout: HomeLayout.home,
+    homePanelFull: true,
+    tutorialProgress: TutorialProgress.newGame,
+  );
+}
+
+/// A 1.15-shaped porch save: level 1, no floor, no boss. Step 1 is the
+/// first unmet step. A level 5 save that has fought is the fixture test,
+/// and it does not open on Tap ENTER.
+GameState _pinnedExisting() {
+  final beaten = GameLogic.createInitialState().copyWith(
+    homeLayout: HomeLayout.home,
+    homePanelFull: true,
+  );
+  final json = beaten.toJson();
+  json.remove(TutorialProgress.tutorialProgressKey);
+  final tips = (json['seenTips'] as List?)?.map((e) => e.toString()).toList();
+  json['seenTips'] = [
+    for (final tip in tips ?? const <String>[])
+      if (!tip.startsWith(TutorialProgress.ledgerPrefix)) tip,
+  ];
+  return GameLogic.stateFromJson(json);
+}
+
+/// Boss already beaten, so the SCROLLS row is on the town card, but the
+/// card is still step 1. The ring has to be ENTER, not that row.
+GameState _scrollsBanner() {
+  final bossed = GameLogic.createInitialState().copyWith(
+    homeLayout: HomeLayout.home,
+    homePanelFull: true,
+    bossVictories: 1,
+    highestFloorCleared: 2,
+  );
+  return bossed.copyWith(
+    metaDepth: bossed.metaDepth.copyWith(awayFightTipSeen: true),
+    tutorialProgress: bossed.tutorialProgress.copyWith(
+      stepId: TutorialSteps.enterCave,
+      fastForwarded: true,
+      started: true,
+      status: TutorialStatus.active,
+    ),
+  );
+}
+
+GameState _step(String id, {bool inDungeon = false, bool stuck = false}) {
+  return _town().copyWith(
+    inDungeon: inDungeon,
+    wipeStreakCount: stuck ? 2 : 0,
+    tutorialProgress: TutorialProgress.newGame.copyWith(
+      stepId: id,
+      fastForwarded: true,
+      started: true,
+      status: TutorialStatus.active,
+    ),
+  );
+}
+
+GameDirector _director(GameState state) =>
+    GameDirector.preview(initialState: state);
+
+Future<void> _shotStep(
+  WidgetTester tester,
+  GameState state,
+  String name, {
+  bool attachFight = false,
+}) async {
+  final director = _director(state);
+  if (attachFight || state.inDungeon) {
+    director.debugAttachSpatial(SpatialCombat.build(state));
+  }
+  final router = MenuRouter();
+  try {
+    await director.boot();
+    await _pump(tester, director, router);
+    if (state.inDungeon) await _waitForFloor(tester, director);
+    await settleGoldenImages(tester);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('tutorial-skip')), findsOneWidget);
+    await _shot(tester, name);
+  } finally {
+    await tester.pumpWidget(const SizedBox.shrink());
+    director.dispose();
+    router.dispose();
+  }
+}
+
+Future<void> _waitForFloor(WidgetTester tester, GameDirector director) async {
+  await waitForFightChrome(tester, director);
+  if (!director.dungeonTilesReady) {
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      if (director.dungeonTilesReady) break;
+    }
+  }
+  await settleGoldenImages(tester);
+  expect(find.text('Loading floor…'), findsNothing);
+}
+
+Future<void> _pump(
+  WidgetTester tester,
+  GameDirector director,
+  MenuRouter router,
+) async {
+  tester.view.physicalSize = const Size(360, 780);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.pumpWidget(
+    MaterialApp(
+      home: RepaintBoundary(
+        key: const ValueKey('tutorial-shot'),
+        child: HomeShell(director: director, router: router, onLeave: () {}),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 50));
+  expect(tester.takeException(), isNull);
+}
+
+Future<void> _shot(WidgetTester tester, String name) async {
+  final boundary = tester.renderObject<RenderRepaintBoundary>(
+    find.byKey(const ValueKey('tutorial-shot')),
+  );
+  await tester.runAsync(() async {
+    final image = await boundary.toImage(pixelRatio: 1);
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    expect(bytes, isNotNull);
+    final file = File('/opt/cursor/artifacts/$name');
+    file.parent.createSync(recursive: true);
+    file.writeAsBytesSync(bytes!.buffer.asUint8List());
+    expect(image.width, 360);
+    expect(image.height, 780);
+  });
+}
+
+void _expectSameRect(Rect ring, Rect target) {
+  expect((ring.left - target.left).abs(), lessThan(1));
+  expect((ring.top - target.top).abs(), lessThan(1));
+  expect((ring.width - target.width).abs(), lessThan(1));
+  expect((ring.height - target.height).abs(), lessThan(1));
+}

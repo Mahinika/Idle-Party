@@ -156,6 +156,7 @@ extension GameDirectorSave on GameDirector {
 
   /// False when this write did not land.
   Future<bool> _persistFlush() {
+    _foldTutorialForSave();
     _persist();
     return _saveChain;
   }
@@ -1002,6 +1003,7 @@ extension GameDirectorSave on GameDirector {
           if (_durableSaveBlocked) {
             // Leave the loaded bytes alone. Play stays behind the recovery gate.
           } else if (_hasExistingSave) {
+            _activateTutorial();
             OnboardingFunnel.backfillSilently();
             _notePlaySession();
             _noteAppColdStart();
@@ -1251,6 +1253,7 @@ extension GameDirectorSave on GameDirector {
     _hasExistingSave = true;
     final caught = await _catchUpSaved(adopted);
     await _installCaughtUp(caught);
+    _activateTutorial();
     _notePlaySession();
     _noteAppColdStart();
     _noteFunnelSession(newInstall: false);
@@ -1435,6 +1438,7 @@ extension GameDirectorSave on GameDirector {
       _syncHubIdleTimer();
       _directorNotify();
       DebugPlayLog.event('new_game', DebugPlayLog.bootDetail(_state));
+      _activateTutorial();
       final snapshot = _stampCloudClock(_state);
       _state = snapshot;
       try {

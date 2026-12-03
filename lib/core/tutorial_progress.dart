@@ -1,0 +1,394 @@
+/// Guided-tutorial save. One object per save slot.
+///
+/// JSON key is [tutorialProgressKey]. Old saves omit it and load as an
+/// active existing-player tutorial on step 1. A 1.15.0 build drops unknown
+/// keys on save; [ledgerPrefix] inside `seenTips` (a field that build
+/// already writes) keeps the same progress so the next upgrade does not
+/// reset the tutorial or pay a step twice.
+class TutorialProgress {
+  const TutorialProgress({
+    this.version = formatVersion,
+    this.status = TutorialStatus.active,
+    this.stepId = TutorialSteps.enterCave,
+    this.cohort = cohortNew,
+    this.shopTipSeen = false,
+    this.craftTipSeen = false,
+    this.watchFightMs = 0,
+    this.fastForwarded = false,
+    this.started = false,
+    this.farmOrPushDone = false,
+    this.settled = const <String>[],
+    this.shown = const <String>[],
+    this.paid = const <String, int>{},
+  });
+
+  /// Brand-new game. Cohort `new`, still on step 1.
+  static const newGame = TutorialProgress();
+
+  /// Save written before this field existed. Active, not yet fast-forwarded.
+  static const existingGame = TutorialProgress(cohort: cohortExisting);
+
+  static const int formatVersion = 1;
+  static const String tutorialProgressKey = 'tutorialProgress';
+  static const String ledgerPrefix = 'tutorial.ledger:';
+  static const String cohortNew = 'new';
+  static const String cohortExisting = 'existing';
+
+  final int version;
+  final TutorialStatus status;
+  final String stepId;
+  final String cohort;
+  final bool shopTipSeen;
+  final bool craftTipSeen;
+  final int watchFightMs;
+  final bool fastForwarded;
+  final bool started;
+  final bool farmOrPushDone;
+
+  /// Steps that will never grant gold again (completed, waived, or skipped).
+  final List<String> settled;
+
+  /// Cards already shown, so `tutorial_step_shown` fires once.
+  final List<String> shown;
+
+  /// Gold actually added to the wallet for that step. Historical steps store 0.
+  final Map<String, int> paid;
+
+  bool get isActive => status == TutorialStatus.active;
+
+  bool settledStep(String id) => settled.contains(id);
+
+  int paidFor(String id) => paid[id] ?? 0;
+
+  TutorialProgress copyWith({
+    int? version,
+    TutorialStatus? status,
+    String? stepId,
+    String? cohort,
+    bool? shopTipSeen,
+    bool? craftTipSeen,
+    int? watchFightMs,
+    bool? fastForwarded,
+    bool? started,
+    bool? farmOrPushDone,
+    List<String>? settled,
+    List<String>? shown,
+    Map<String, int>? paid,
+  }) {
+    return TutorialProgress(
+      version: version ?? this.version,
+      status: status ?? this.status,
+      stepId: stepId ?? this.stepId,
+      cohort: cohort ?? this.cohort,
+      shopTipSeen: shopTipSeen ?? this.shopTipSeen,
+      craftTipSeen: craftTipSeen ?? this.craftTipSeen,
+      watchFightMs: watchFightMs ?? this.watchFightMs,
+      fastForwarded: fastForwarded ?? this.fastForwarded,
+      started: started ?? this.started,
+      farmOrPushDone: farmOrPushDone ?? this.farmOrPushDone,
+      settled: settled ?? this.settled,
+      shown: shown ?? this.shown,
+      paid: paid ?? this.paid,
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'v': version,
+    'status': status.name,
+    'stepId': stepId,
+    'cohort': cohort,
+    'shopTipSeen': shopTipSeen,
+    'craftTipSeen': craftTipSeen,
+    'watchFightMs': watchFightMs,
+    'fastForwarded': fastForwarded,
+    'started': started,
+    'farmOrPushDone': farmOrPushDone,
+    'settled': settled,
+    'shown': shown,
+    'paid': paid,
+  };
+
+  /// Corrupt blobs, unknown step ids, and unknown versions do not throw.
+  /// A future version still keeps paid amounts we can read so a step is
+  /// not granted twice.
+  factory TutorialProgress.fromJson(Object? raw, {required String cohortIfMissing}) {
+    if (raw is! Map) return _fresh(cohortIfMissing);
+    try {
+      final map = Map<String, dynamic>.from(raw);
+      final version = _int(map['v'], formatVersion);
+      final status = TutorialStatus.parse(map['status']);
+      final stepRaw = map['stepId'];
+      final stepId = stepRaw is String && TutorialSteps.isKnown(stepRaw)
+          ? stepRaw
+          : TutorialSteps.enterCave;
+      final cohortRaw = map['cohort'];
+      final cohort = cohortRaw == TutorialProgress.cohortNew ||
+              cohortRaw == TutorialProgress.cohortExisting
+          ? cohortRaw as String
+          : cohortIfMissing;
+      return TutorialProgress(
+        version: version <= 0 ? formatVersion : version,
+        status: status,
+        stepId: stepId,
+        cohort: cohort,
+        shopTipSeen: map['shopTipSeen'] == true,
+        craftTipSeen: map['craftTipSeen'] == true,
+        watchFightMs: _int(map['watchFightMs'], 0).clamp(0, 3600000),
+        fastForwarded: map['fastForwarded'] == true,
+        started: map['started'] == true,
+        farmOrPushDone: map['farmOrPushDone'] == true,
+        settled: _ids(map['settled']),
+        shown: _ids(map['shown']),
+        paid: _paid(map['paid']),
+      );
+    } catch (_) {
+      return _fresh(cohortIfMissing);
+    }
+  }
+
+  /// Field missing: ledger in `seenTips` wins, otherwise a fresh existing run.
+  static TutorialProgress decodeSave({
+    required Object? field,
+    required List<String> seenTips,
+    required bool fieldPresent,
+  }) {
+    if (fieldPresent) {
+      return TutorialProgress.fromJson(field, cohortIfMissing: cohortExisting);
+    }
+    final restored = TutorialProgress.fromLedger(seenTips);
+    return restored ?? existingGame;
+  }
+
+  static TutorialProgress? fromLedger(List<String> seenTips) {
+    for (final tip in seenTips) {
+      if (!tip.startsWith(ledgerPrefix)) continue;
+      final parsed = _parseLedger(tip.substring(ledgerPrefix.length));
+      if (parsed != null) return parsed;
+    }
+    return null;
+  }
+
+  String toLedger() {
+    final settledIds = settled.where(TutorialSteps.isPayable).join(',');
+    final shownIds = shown.where(TutorialSteps.isKnownTipOrStep).join(',');
+    final paidBits = <String>[
+      for (final entry in paid.entries)
+        if (TutorialSteps.isPayable(entry.key)) '${entry.key}:${entry.value}',
+    ].join(',');
+    return '$ledgerPrefix$version|${status.name}|$stepId|$cohort|'
+        '${shopTipSeen ? 1 : 0}|${craftTipSeen ? 1 : 0}|$watchFightMs|'
+        '${fastForwarded ? 1 : 0}|${started ? 1 : 0}|${farmOrPushDone ? 1 : 0}|'
+        '$settledIds|$shownIds|$paidBits';
+  }
+
+  static TutorialProgress? _parseLedger(String body) {
+    final parts = body.split('|');
+    if (parts.length < 11) return null;
+    try {
+      final version = int.parse(parts[0]);
+      if (version <= 0) return null;
+      final status = TutorialStatus.parse(parts[1]);
+      final stepId = TutorialSteps.isKnown(parts[2])
+          ? parts[2]
+          : TutorialSteps.enterCave;
+      final cohort = parts[3] == cohortNew || parts[3] == cohortExisting
+          ? parts[3]
+          : cohortExisting;
+      return TutorialProgress(
+        version: version,
+        status: status,
+        stepId: stepId,
+        cohort: cohort,
+        shopTipSeen: parts[4] == '1',
+        craftTipSeen: parts[5] == '1',
+        watchFightMs: int.parse(parts[6]).clamp(0, 3600000),
+        fastForwarded: parts[7] == '1',
+        started: parts[8] == '1',
+        farmOrPushDone: parts[9] == '1',
+        settled: _csvIds(parts[10], tips: true),
+        shown: parts.length > 11 ? _csvIds(parts[11], tips: true) : const [],
+        paid: parts.length > 12 ? _csvPaid(parts[12]) : const {},
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static TutorialProgress _fresh(String cohort) => cohort == cohortNew
+      ? newGame
+      : existingGame;
+
+  static int _int(Object? raw, int fallback) {
+    if (raw is int) return raw;
+    if (raw is num) return raw.toInt();
+    return fallback;
+  }
+
+  static List<String> _ids(Object? raw) {
+    if (raw is! List) return const [];
+    return <String>[
+      for (final item in raw)
+        if (item is String && TutorialSteps.isPayable(item)) item,
+    ];
+  }
+
+  static List<String> _csvIds(String raw, {bool tips = false}) {
+    if (raw.isEmpty) return const [];
+    return <String>[
+      for (final item in raw.split(','))
+        if (tips
+            ? TutorialSteps.isKnownTipOrStep(item)
+            : TutorialSteps.isKnown(item))
+          item,
+    ];
+  }
+
+  static Map<String, int> _paid(Object? raw) {
+    if (raw is! Map) return const {};
+    final out = <String, int>{};
+    raw.forEach((key, value) {
+      if (key is! String || !TutorialSteps.isPayable(key)) return;
+      final amount = value is num ? value.toInt() : null;
+      if (amount == null || amount < 0) return;
+      out[key] = amount;
+    });
+    return out;
+  }
+
+  static Map<String, int> _csvPaid(String raw) {
+    if (raw.isEmpty) return const {};
+    final out = <String, int>{};
+    for (final bit in raw.split(',')) {
+      final pair = bit.split(':');
+      if (pair.length != 2 || !TutorialSteps.isPayable(pair[0])) continue;
+      final amount = int.tryParse(pair[1]);
+      if (amount == null || amount < 0) continue;
+      out[pair[0]] = amount;
+    }
+    return out;
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (other is! TutorialProgress) return false;
+    return version == other.version &&
+        status == other.status &&
+        stepId == other.stepId &&
+        cohort == other.cohort &&
+        shopTipSeen == other.shopTipSeen &&
+        craftTipSeen == other.craftTipSeen &&
+        watchFightMs == other.watchFightMs &&
+        fastForwarded == other.fastForwarded &&
+        started == other.started &&
+        farmOrPushDone == other.farmOrPushDone &&
+        _sameList(settled, other.settled) &&
+        _sameList(shown, other.shown) &&
+        _samePaid(paid, other.paid);
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    version,
+    status,
+    stepId,
+    cohort,
+    shopTipSeen,
+    craftTipSeen,
+    watchFightMs,
+    fastForwarded,
+    started,
+    farmOrPushDone,
+    Object.hashAll(settled),
+    Object.hashAll(shown),
+    Object.hashAll(paid.entries),
+  );
+
+  static bool _sameList(List<String> a, List<String> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  static bool _samePaid(Map<String, int> a, Map<String, int> b) {
+    if (a.length != b.length) return false;
+    for (final entry in a.entries) {
+      if (b[entry.key] != entry.value) return false;
+    }
+    return true;
+  }
+}
+
+enum TutorialStatus {
+  active,
+  completed,
+  skipped;
+
+  static TutorialStatus parse(Object? raw) {
+    if (raw is TutorialStatus) return raw;
+    if (raw is! String) return TutorialStatus.active;
+    for (final status in TutorialStatus.values) {
+      if (status.name == raw) return status;
+    }
+    return TutorialStatus.active;
+  }
+}
+
+/// Stable ids. Do not rename: they are save values and analytics params.
+abstract final class TutorialSteps {
+  static const enterCave = 'enter_cave';
+  static const watchFight = 'watch_fight';
+  static const reachBoss = 'reach_boss';
+  static const beatBoss = 'beat_boss';
+  static const trainPower = 'train_power';
+  static const wearGear = 'wear_gear';
+  static const farmOrPush = 'farm_or_push';
+  static const godHand = 'god_hand';
+  static const shopTip = 'shop';
+  static const craftTip = 'craft';
+
+  /// Main chain. [farmOrPush] is not in this list: it shows only when the
+  /// party is stuck, and the chain still walks on to God Hand.
+  static const chain = <String>[
+    enterCave,
+    watchFight,
+    reachBoss,
+    beatBoss,
+    trainPower,
+    wearGear,
+    godHand,
+  ];
+
+  static const all = <String>[
+    enterCave,
+    watchFight,
+    reachBoss,
+    beatBoss,
+    trainPower,
+    wearGear,
+    farmOrPush,
+    godHand,
+  ];
+
+  static bool isKnown(String id) => all.contains(id);
+
+  static bool isKnownTipOrStep(String id) =>
+      isKnown(id) || id == shopTip || id == craftTip;
+
+  /// Steps and the two tips. Paid and settled lists keep both.
+  static bool isPayable(String id) => isKnownTipOrStep(id);
+
+  static int indexOf(String id) {
+    if (id == shopTip) return 9;
+    if (id == craftTip) return 10;
+    final at = all.indexOf(id);
+    return at < 0 ? 1 : at + 1;
+  }
+
+  static String? nextInChain(String id) {
+    final at = chain.indexOf(id);
+    if (at < 0 || at + 1 >= chain.length) return null;
+    return chain[at + 1];
+  }
+}

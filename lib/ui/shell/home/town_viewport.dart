@@ -16,6 +16,8 @@ import '../../../core/menu_alerts.dart';
 import '../../../core/menu_router.dart';
 import '../../../core/return_week.dart';
 import '../../../core/town_access.dart';
+import '../../../core/tutorial_machine.dart';
+import '../../../core/tutorial_progress.dart';
 import '../../../models/dungeon_def.dart';
 import '../../../models/hero.dart';
 import '../../../models/town_building.dart';
@@ -29,6 +31,7 @@ import '../../hub/hub_powerups.dart';
 import '../../first_session_tips.dart';
 import '../../game_icon.dart';
 import '../../game_theme.dart';
+import '../tutorial_spot.dart';
 import '../../hero_doll_sprite.dart';
 import '../../kenney_button.dart';
 import '../../menu_chrome.dart';
@@ -255,6 +258,11 @@ class _TownViewportState extends State<TownViewport> {
     );
   }
 
+  Widget _enterSpot(bool on, Widget child) {
+    if (!on) return child;
+    return TutorialSpot(id: TutorialAnchor.enter, child: child);
+  }
+
   Widget _chrome(BuildContext context) {
     final state = director.state;
     final chase = HubChase.forState(state);
@@ -330,7 +338,9 @@ class _TownViewportState extends State<TownViewport> {
                 // Town tier and cave on one line, so the town scene keeps
                 // more height above the card (Robert, "Fixa resten" item 5).
                 if (!TownEnterCoach.active(state))
-                  Row(
+                  TutorialSpot(
+                    id: TutorialAnchor.zone,
+                    child: Row(
                     key: townHeaderKey,
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -362,6 +372,7 @@ class _TownViewportState extends State<TownViewport> {
                       ),
                     ],
                   ),
+                ),
                 const SizedBox(height: 4),
                 if (tomorrow != null) ...[
                   Text(
@@ -377,7 +388,13 @@ class _TownViewportState extends State<TownViewport> {
                 // when this button enters a normal cave, a floor is cleared
                 // and no KEY is dialled (a KEY run has no FARM strength).
                 if (showTownFarmPicker(state, plan)) ...[
-                  FarmStrengthPicker(director: director, compact: true),
+                  TutorialSpot(
+                    id: TutorialAnchor.speed,
+                    child: FarmStrengthPicker(
+                      director: director,
+                      compact: true,
+                    ),
+                  ),
                   const SizedBox(height: 6),
                 ],
                 IgnorePointer(
@@ -390,7 +407,10 @@ class _TownViewportState extends State<TownViewport> {
                       // (audit F093).
                       CoachPulse(
                         key: TownEnterCoach.pulseKey,
-                        active: TownEnterCoach.active(state),
+                        active:
+                            TownEnterCoach.active(state) &&
+                            TutorialPresenter.card(state)?.id !=
+                                TutorialSteps.enterCave,
                         child: WebClickScope(
                           label: label,
                           onPressed: held
@@ -405,22 +425,28 @@ class _TownViewportState extends State<TownViewport> {
                                     director.enterDungeon(dungeonId: id);
                                   },
                                 ),
-                          child: GameButton(
-                            label: label,
-                            style: GameButtonStyle.go,
-                            primary: true,
-                            onPressed: held
-                                ? null
-                                : () => runChasePlan(
-                                    context: context,
-                                    director: director,
-                                    router: router,
-                                    plan: plan,
-                                    onEnterDungeon: (id) {
-                                      router.close();
-                                      director.enterDungeon(dungeonId: id);
-                                    },
-                                  ),
+                          child: _enterSpot(
+                            label == 'ENTER',
+                            GameButton(
+                              key: label == 'ENTER'
+                                  ? const ValueKey('tutorial-enter')
+                                  : null,
+                              label: label,
+                              style: GameButtonStyle.go,
+                              primary: true,
+                              onPressed: held
+                                  ? null
+                                  : () => runChasePlan(
+                                      context: context,
+                                      director: director,
+                                      router: router,
+                                      plan: plan,
+                                      onEnterDungeon: (id) {
+                                        router.close();
+                                        director.enterDungeon(dungeonId: id);
+                                      },
+                                    ),
+                            ),
                           ),
                         ),
                       ),
@@ -429,19 +455,25 @@ class _TownViewportState extends State<TownViewport> {
                         Row(
                           children: [
                             Expanded(
-                              child: GameButton(
-                                label: enterLabel,
-                                style: GameButtonStyle.brown,
-                                primary: true,
-                                onPressed: () => runChasePlan(
-                                  context: context,
-                                  director: director,
-                                  router: router,
-                                  plan: enterPlan,
-                                  onEnterDungeon: (id) {
-                                    router.close();
-                                    director.enterDungeon(dungeonId: id);
-                                  },
+                              child: _enterSpot(
+                                label != 'ENTER',
+                                GameButton(
+                                  key: label != 'ENTER'
+                                      ? const ValueKey('tutorial-enter')
+                                      : null,
+                                  label: enterLabel,
+                                  style: GameButtonStyle.brown,
+                                  primary: true,
+                                  onPressed: () => runChasePlan(
+                                    context: context,
+                                    director: director,
+                                    router: router,
+                                    plan: enterPlan,
+                                    onEnterDungeon: (id) {
+                                      router.close();
+                                      director.enterDungeon(dungeonId: id);
+                                    },
+                                  ),
                                 ),
                               ),
                             ),
@@ -625,11 +657,7 @@ class _TownSquare extends StatelessWidget {
               align: Alignment.bottomCenter,
             ),
         Positioned.fill(
-          child: TownAmbientLayer(
-            layout: layout,
-            size: size,
-            tier: tier,
-          ),
+          child: TownAmbientLayer(layout: layout, size: size, tier: tier),
         ),
         _building(
           layout.guild,
@@ -1289,31 +1317,31 @@ class _TownBuildingArtState extends State<_TownBuildingArt> {
                 child: const IgnorePointer(child: _TownLockBadge()),
               )
             else
-            Positioned(
-              left: left,
-              top: top,
-              width: r,
-              height: r,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: GameTheme.ink.withValues(alpha: 0.78),
-                    border: Border.all(color: GameTheme.torchHot, width: 2),
-                  ),
-                  child: Center(
-                    child: Image.asset(
-                      CustomAssets.townAlert,
-                      key: badgeKey,
-                      width: _TownBuildingArt.alert,
-                      height: _TownBuildingArt.alert,
-                      filterQuality: FilterQuality.none,
-                      excludeFromSemantics: true,
+              Positioned(
+                left: left,
+                top: top,
+                width: r,
+                height: r,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: GameTheme.ink.withValues(alpha: 0.78),
+                      border: Border.all(color: GameTheme.torchHot, width: 2),
+                    ),
+                    child: Center(
+                      child: Image.asset(
+                        CustomAssets.townAlert,
+                        key: badgeKey,
+                        width: _TownBuildingArt.alert,
+                        height: _TownBuildingArt.alert,
+                        filterQuality: FilterQuality.none,
+                        excludeFromSemantics: true,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
           ],
         );
       },
@@ -1645,7 +1673,5 @@ const ColorFilter townLockedDimFilter = ColorFilter.matrix(<double>[
 
 /// Wraps building art in the locked look. Clear pixels stay clear.
 @visibleForTesting
-Widget townLockedDim(Widget art) => ColorFiltered(
-      colorFilter: townLockedDimFilter,
-      child: art,
-    );
+Widget townLockedDim(Widget art) =>
+    ColorFiltered(colorFilter: townLockedDimFilter, child: art);

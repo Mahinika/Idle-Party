@@ -50,6 +50,7 @@ Future<void> _refresh() async {
       welcomeBackFirstReturnShort:
           rc.getBool(RemoteTune.keyWelcomeBackFirstReturnShort),
       townEnabled: rc.getBool(RemoteTune.keyTownEnabled),
+      tutorialEnabled: rc.getBool(RemoteTune.keyTutorialEnabled),
       guaranteedFirstBoss: rc.getBool(RemoteTune.keyGuaranteedFirstBoss),
       vipPassListed: rc.getBool(RemoteTune.keyVipPassListed),
       liveEventId: rc.getString(RemoteTune.keyLiveEventId),
