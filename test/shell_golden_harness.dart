@@ -9,6 +9,7 @@ import 'package:idle_party/core/home_layout.dart';
 import 'package:idle_party/core/meta_systems.dart';
 import 'package:idle_party/core/game_state.dart';
 import 'package:idle_party/models/hero_spec.dart';
+import 'package:idle_party/models/combat_numbers_density.dart';
 import 'package:idle_party/models/vfx_quality.dart';
 import 'package:idle_party/spatial/combat_floater_layout.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
@@ -344,6 +345,8 @@ Future<GameDirector> fightGoldenDirector() async {
 /// Welcome Back stays on its own golden.
 Future<GameDirector> fightHitGoldenDirector({
   VfxQuality vfx = VfxQuality.full,
+  CombatNumbersDensity combatNumbersDensity = CombatNumbersDensity.fewer,
+  int combatPace = 1,
 }) async {
   return withShellGoldenWeek(() async {
     final prior = GameLogic.random;
@@ -361,6 +364,8 @@ Future<GameDirector> fightHitGoldenDirector({
             homeLayout: HomeLayout.home,
             homePanelFull: true,
             vfxQuality: vfx,
+            combatNumbersDensity: combatNumbersDensity,
+            combatPace: combatPace,
             seenChangelogVersion: MetaSystems.currentVersion,
             metaDepth: base.metaDepth.copyWith(reviewPrompted: true),
             seenTips: const [

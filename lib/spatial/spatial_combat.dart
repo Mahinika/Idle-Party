@@ -697,6 +697,7 @@ class SpatialFloater {
     this.initialLife = 0.55,
     this.isCrit = false,
     this.styleScale = 1.0,
+    this.gutterAmount,
   });
 
   double x;
@@ -721,6 +722,9 @@ class SpatialFloater {
 
   /// Gutter label scale (e.g. softer sub-threshold hits in Fewer mode).
   double styleScale;
+
+  /// Raw merged combat value for density rules (pre-initial label).
+  int? gutterAmount;
 }
 
 class SpatialBurst {
@@ -1530,7 +1534,8 @@ abstract final class SpatialCombat {
       target: target,
     );
     if (placement.isGutter) {
-      life = math.max(life, CombatFloaterLayout.gutterLaneLifeSec);
+      final pace = _combatPace(world);
+      life = math.max(life, CombatFloaterLayout.gutterLaneLifeSec * pace);
     }
     final hostileNumber = CombatFloaterLayout.isHostileNumber(text);
     final healNumber = CombatFloaterLayout.isBeneficialNumber(
@@ -1563,9 +1568,13 @@ abstract final class SpatialCombat {
     )) {
       if (!mitigationPill) return;
     }
-    final targetMaxHp = targetActor != null
-        ? targetActor.effectiveMaxHp
-        : null;
+    final targetMaxHp = targetActor?.effectiveMaxHp;
+    final rawText = text;
+    final incomingAmount = CombatFloaterLayout.parseSpawnAmount(
+      rawText,
+      argb: argb,
+      healArgb: floaterHeal,
+    );
 
     if (mergeKey == null && onActor != null) {
       final creditId = creditActor?.id ?? '';
@@ -1615,27 +1624,29 @@ abstract final class SpatialCombat {
             f.isCrit = true;
             f.argb = _floaterCrit;
           }
-          if (!CombatFloaterLayout.visibleAtNumbersDensity(
+          if (incomingAmount != null) {
+            f.gutterAmount = (f.gutterAmount ?? 0) + incomingAmount;
+          }
+          final mergeVisible = CombatFloaterLayout.visibleAtNumbersDensity(
             density: combatNumbersDensity,
-            text: f.text,
+            text: rawText,
             argb: f.argb,
             priority: f.priority,
             healArgb: floaterHeal,
             mitigationPill: mitigationPill,
             isCrit: f.isCrit,
             targetMaxHp: targetMaxHp,
-          )) {
-            world.floaters.remove(f);
+            combatAmount: f.gutterAmount,
+          );
+          if (!mergeVisible) {
             return;
           }
           f.styleScale = CombatFloaterLayout.fewerStyleScale(
             density: combatNumbersDensity,
-            text: f.text,
-            argb: f.argb,
-            healArgb: floaterHeal,
             priority: f.priority,
             isCrit: f.isCrit,
             targetMaxHp: targetMaxHp,
+            combatAmount: f.gutterAmount,
           );
           return;
         }
@@ -1675,6 +1686,31 @@ abstract final class SpatialCombat {
     var vy = 0.0;
     var pillLife = life;
 
+    int? gutterAmount = incomingAmount;
+    if (placement.isGutter && kind == SpatialFloaterKind.combat) {
+      final show = CombatFloaterLayout.visibleAtNumbersDensity(
+        density: combatNumbersDensity,
+        text: rawText,
+        argb: argb,
+        priority: priority,
+        healArgb: floaterHeal,
+        mitigationPill: mitigationPill,
+        isCrit: isCrit,
+        targetMaxHp: targetMaxHp,
+        combatAmount: gutterAmount,
+      );
+      if (!show) {
+        final mergeSeed =
+            combatNumbersDensity == CombatNumbersDensity.fewer &&
+            mergeKey != null &&
+            incomingAmount != null &&
+            (hostileNumber || healNumber);
+        if (!mergeSeed) {
+          return;
+        }
+      }
+    }
+
     if (placement.isGutter) {
       wx = placement.isLeftGutter
           ? CombatFloaterLayout.laneLeftX
@@ -1682,30 +1718,11 @@ abstract final class SpatialCombat {
       wy = 0;
       text = CombatFloaterLayout.formatLaneLabel(
         placement: placement,
-        text: text,
+        text: rawText,
         sourceInitial: sourceInitial,
         isCrit: isCrit,
         partyIncoming: partyIncoming,
       );
-      if (kind == SpatialFloaterKind.combat) {
-        final mergeableLane =
-            mergeKey != null && (hostileNumber || healNumber);
-        final show = CombatFloaterLayout.visibleAtNumbersDensity(
-          density: combatNumbersDensity,
-          text: text,
-          argb: argb,
-          priority: priority,
-          healArgb: floaterHeal,
-          mitigationPill: mitigationPill,
-          isCrit: isCrit,
-          targetMaxHp: targetMaxHp,
-        );
-        if (!show &&
-            !(combatNumbersDensity == CombatNumbersDensity.fewer &&
-                mergeableLane)) {
-          return;
-        }
-      }
     } else if (placement == CombatFloaterPlacement.unitPill) {
       wx = anchorX;
       wy = anchorY + 0.35;
@@ -1724,12 +1741,10 @@ abstract final class SpatialCombat {
     final styleScale = placement.isGutter
         ? CombatFloaterLayout.fewerStyleScale(
             density: combatNumbersDensity,
-            text: text,
-            argb: argb,
-            healArgb: floaterHeal,
             priority: priority,
             isCrit: isCrit,
             targetMaxHp: targetMaxHp,
+            combatAmount: gutterAmount,
           )
         : 1.0;
 
@@ -1754,6 +1769,7 @@ abstract final class SpatialCombat {
             : life,
         isCrit: isCrit,
         styleScale: styleScale,
+        gutterAmount: gutterAmount,
       ),
     );
     assert(() {

@@ -362,14 +362,26 @@ abstract final class CombatFloaterLayout {
   static double mergeWindowForPace(double combatPace) =>
       mergeWindowSec * (combatPace >= 2 ? 2.0 : 1.0);
 
-  static int? _numericCombatAmount(String text, int argb, int healArgb) {
+  /// Parses the combat value from spawn text **before** gutter initials are added.
+  static int? parseSpawnAmount(
+    String text, {
+    required int argb,
+    required int healArgb,
+  }) {
     if (isBeneficialNumber(text, argb, healArgb)) {
       return _sumHeal(text);
     }
     if (isHostileNumber(text)) {
       return _sumHostile(text);
     }
-    return null;
+    final t = text.trim();
+    final crit = RegExp(r'^CRIT\s+(\d+)$', caseSensitive: false).firstMatch(t);
+    if (crit != null) return int.tryParse(crit.group(1)!);
+    final signed = RegExp(r'^-(\d+)$').firstMatch(t);
+    if (signed != null) return int.tryParse(signed.group(1)!);
+    final bare = int.tryParse(t);
+    if (bare != null) return bare.abs();
+    return _sumHostile(t);
   }
 
   static int _fewerCap({required int? targetMaxHp}) {
@@ -387,6 +399,7 @@ abstract final class CombatFloaterLayout {
     required bool mitigationPill,
     required bool isCrit,
     required int? targetMaxHp,
+    required int? combatAmount,
   }) {
     if (mitigationPill) return true;
     if (isPartyRewardOrEvent(text, priority) ||
@@ -399,28 +412,24 @@ abstract final class CombatFloaterLayout {
       return false;
     }
     if (isCrit || priority >= 2) return true;
-    final amount = _numericCombatAmount(text, argb, healArgb);
-    if (amount == null) return true;
-    return amount > _fewerCap(targetMaxHp: targetMaxHp);
+    if (combatAmount == null) return true;
+    return combatAmount > _fewerCap(targetMaxHp: targetMaxHp);
   }
 
   /// Paint scale for gutter numbers that barely cleared the fewer cap.
   static double fewerStyleScale({
     required CombatNumbersDensity density,
-    required String text,
-    required int argb,
-    required int healArgb,
     required int priority,
     required bool isCrit,
     required int? targetMaxHp,
+    required int? combatAmount,
   }) {
     if (density != CombatNumbersDensity.fewer || isCrit || priority >= 2) {
       return 1.0;
     }
-    final amount = _numericCombatAmount(text, argb, healArgb);
-    if (amount == null) return 1.0;
+    if (combatAmount == null) return 1.0;
     final cap = _fewerCap(targetMaxHp: targetMaxHp);
-    if (amount > cap) return 1.0;
+    if (combatAmount > cap) return 1.0;
     return 0.82;
   }
 

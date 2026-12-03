@@ -778,11 +778,13 @@ class _SettingsCycle extends StatelessWidget {
     required this.label,
     required this.hint,
     required this.onCycle,
+    this.minTouchHeight = GameTheme.primaryTouch,
   });
 
   final String label;
   final String hint;
   final VoidCallback onCycle;
+  final double minTouchHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -794,7 +796,7 @@ class _SettingsCycle extends StatelessWidget {
         onTap: onCycle,
         borderRadius: BorderRadius.circular(GameTheme.radiusSm),
         child: Container(
-          constraints: const BoxConstraints(minHeight: GameTheme.minTouch),
+          constraints: BoxConstraints(minHeight: minTouchHeight),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: MenuChrome.cardBox(),
           child: Row(

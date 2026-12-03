@@ -64,6 +64,24 @@ abstract final class FloaterHold {
     }
     final seen = <int>{};
     for (final floater in floaters) {
+      if (floater.placement.isGutter &&
+          floater.kind == SpatialFloaterKind.combat &&
+          floater.gutterAmount != null &&
+          !CombatFloaterLayout.visibleAtNumbersDensity(
+            density: SpatialCombat.combatNumbersDensity,
+            text: floater.text,
+            argb: floater.argb,
+            priority: floater.priority,
+            healArgb: SpatialCombat.floaterHeal,
+            mitigationPill:
+                CombatFloaterLayout.isMitigationWord(floater.text) ||
+                CombatFloaterLayout.isAbsorbWord(floater.text),
+            isCrit: floater.isCrit,
+            targetMaxHp: null,
+            combatAmount: floater.gutterAmount,
+          )) {
+        continue;
+      }
       final id = identityHashCode(floater);
       seen.add(id);
       final held = live[id];

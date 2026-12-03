@@ -8,7 +8,7 @@ checks that this file changed.
 
 ## [Unreleased]
 
-- Fight: DoT, pet, and AOE gutter numbers merge on the credited target (same 0.4s wall-clock merge window at 1× and 2×). Gutter combat numbers linger about 1.2s. DISPLAY adds **Combat numbers: All / Fewer / Off** (separate from VFX); default **Fewer** on new saves, legacy saves stay **All**. Fewer hides tiny lone ticks; Off keeps DODGE / BLOCK / PARRY. Enemy melee no longer paints `0` after a dodge.
+- Fight: DoT, pet, and AOE gutter numbers merge on the credited target (0.4s merge window in sim time — widens with 2× fight speed so tick merges do not collapse under frame throttling). Gutter lane life targets ~1.2s on screen at 1× by scaling sim life with fight speed. DISPLAY adds **Combat numbers: All / Fewer / Off** (separate from VFX); default **Fewer** on new saves, legacy saves stay **All**. Fewer uses raw damage amounts (not initial-prefixed labels) to hide tiny ticks; Off keeps DODGE / BLOCK / PARRY. Enemy melee no longer paints `0` after a dodge.
 
 - Town: the smith's legs are redrawn from scratch as a 6-frame walk (contact, down, passing with the knee lifted and the foot off the ground, then the same for the other leg). The trousers and boots change silhouette every frame, the far leg is drawn darker, the legs swap front and back, and the arms swing opposite the legs. His head, torso, palette and standing pose are unchanged. `folk.png` is now 7 cells wide (only the smith uses cells 5-6). He steps every 100 ms with no code bob (the art dips 1 source px on the down frames) and paces at about 18 logical px/s so his planted foot does not skate. The innkeeper and gardener are unchanged. The three town walk goldens are regenerated.
 

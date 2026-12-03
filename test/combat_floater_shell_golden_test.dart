@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/menu_router.dart';
+import 'package:idle_party/models/combat_numbers_density.dart';
 import 'package:idle_party/models/vfx_quality.dart';
 import 'package:idle_party/spatial/combat_floater_layout.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
@@ -94,7 +95,7 @@ void main() {
   testWidgets('fight hit golden full VFX 2x pace A56', (tester) async {
     debugHoldFloorBake();
     bindA56View(tester);
-    final director = await fightHitGoldenDirector();
+    final director = await fightHitGoldenDirector(combatPace: 2);
     var directorLive = true;
     addTearDown(() {
       if (directorLive) director.dispose();
@@ -116,6 +117,80 @@ void main() {
     await settleGoldenImages(tester);
     expect(tester.takeException(), isNull);
     await expectShellGolden(tester, find.byKey(key), 'fight_hit_2x_a56.png');
+    director.dispose();
+    directorLive = false;
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 20));
+  });
+
+  testWidgets('fight 2x combat numbers All A56', (tester) async {
+    debugHoldFloorBake();
+    bindA56View(tester);
+    final director = await fightHitGoldenDirector(
+      combatPace: 2,
+      combatNumbersDensity: CombatNumbersDensity.all,
+    );
+    var directorLive = true;
+    addTearDown(() {
+      if (directorLive) director.dispose();
+    });
+    final router = MenuRouter();
+    addTearDown(router.dispose);
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: shellGoldenScaffold(
+          HomeShell(director: director, router: router, onLeave: () {}),
+        ),
+      ),
+    );
+    await waitForFightChrome(tester, director);
+    stageFightHitProof(director, combatPace: 2);
+    await pumpGoldenFrames(tester, ms: 120);
+    await settleGoldenImages(tester);
+    await expectShellGolden(
+      tester,
+      find.byKey(key),
+      'fight_hit_2x_numbers_all_a56.png',
+    );
+    director.dispose();
+    directorLive = false;
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 20));
+  });
+
+  testWidgets('fight 2x combat numbers Fewer A56', (tester) async {
+    debugHoldFloorBake();
+    bindA56View(tester);
+    final director = await fightHitGoldenDirector(
+      combatPace: 2,
+      combatNumbersDensity: CombatNumbersDensity.fewer,
+    );
+    var directorLive = true;
+    addTearDown(() {
+      if (directorLive) director.dispose();
+    });
+    final router = MenuRouter();
+    addTearDown(router.dispose);
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: shellGoldenScaffold(
+          HomeShell(director: director, router: router, onLeave: () {}),
+        ),
+      ),
+    );
+    await waitForFightChrome(tester, director);
+    stageFightHitProof(director, combatPace: 2);
+    await pumpGoldenFrames(tester, ms: 120);
+    await settleGoldenImages(tester);
+    await expectShellGolden(
+      tester,
+      find.byKey(key),
+      'fight_hit_2x_numbers_fewer_a56.png',
+    );
     director.dispose();
     directorLive = false;
     await tester.pumpWidget(const SizedBox.shrink());
