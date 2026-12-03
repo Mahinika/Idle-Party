@@ -573,6 +573,8 @@ void stageFewerHpCapProof(GameDirector director) {
     onActor: foe,
     creditActor: hero,
   );
+  // Past the merge window so 8 and 28 stay separate and Fewer can hide 8.
+  world.combatElapsed += CombatFloaterLayout.mergeWindowSec + 0.01;
   SpatialCombat.spawnFloater(
     world,
     x: foe.x,

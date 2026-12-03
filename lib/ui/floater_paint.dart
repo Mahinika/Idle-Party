@@ -669,7 +669,10 @@ TextPainter layoutUnitPillLabelPainter({
   final critScale = CombatFloaterLayout.critScale(isCrit: isCrit, lifeFrac: 1);
   final rawSize = tile * 0.22 * critScale;
   final size = rawSize < GameTheme.hudPixel ? GameTheme.hudPixel : rawSize;
-  final maxW = CombatFloaterLayout.unitPillLabelMaxWidth(tile: tile, text: text);
+  final maxW = CombatFloaterLayout.unitPillLabelMaxWidth(
+    tile: tile,
+    text: text,
+  );
   final painter = FloaterLabelCache.pair(
     text: text,
     size: size,

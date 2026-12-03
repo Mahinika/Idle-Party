@@ -31,7 +31,10 @@ void main() {
       onActor: enemy,
       creditActor: hero,
     );
-    expect(_paintVisibleFloaters(worldFewer, targetMaxHp: enemy.maxHp), isEmpty);
+    expect(
+      _paintVisibleFloaters(worldFewer, targetMaxHp: enemy.maxHp),
+      isEmpty,
+    );
 
     SpatialCombat.combatNumbersDensity = CombatNumbersDensity.all;
     final worldAll = _world(hero, enemy: enemy);
@@ -45,32 +48,39 @@ void main() {
       onActor: enemy,
       creditActor: hero,
     );
-    expect(_paintVisibleFloaters(worldAll, targetMaxHp: enemy.maxHp), hasLength(1));
+    expect(
+      _paintVisibleFloaters(worldAll, targetMaxHp: enemy.maxHp),
+      hasLength(1),
+    );
+    expect(worldAll.floaters.single.placement, CombatFloaterPlacement.unitPill);
     expect(worldAll.floaters.single.text, contains('4'));
-    expect(worldAll.floaters.single.text, startsWith('A '));
+    expect(worldAll.floaters.single.text, isNot(contains('A ')));
   });
 
-  test('FloaterHold.sync hides merge-seed floaters under HP-scaled Fewer cap', () {
-    final hero = _hero(hp: 400);
-    final enemy = _actorEnemy(id: 'brute', hp: 1000);
-    SpatialCombat.combatNumbersDensity = CombatNumbersDensity.fewer;
-    final world = _world(hero, enemy: enemy);
-    SpatialCombat.spawnFloater(
-      world,
-      x: enemy.x,
-      y: enemy.y,
-      text: '15',
-      argb: SpatialCombat.floaterDamage,
-      priority: 0,
-      onActor: enemy,
-      creditActor: hero,
-    );
-    expect(world.floaters, isNotEmpty);
-    expect(world.floaters.single.gutterTargetMaxHp, 1000);
-    FloaterHold.reset();
-    FloaterHold.sync(floaters: world.floaters, frame: 1, show: true);
-    expect(FloaterHold.live, isEmpty);
-  });
+  test(
+    'FloaterHold.sync hides merge-seed floaters under HP-scaled Fewer cap',
+    () {
+      final hero = _hero(hp: 400);
+      final enemy = _actorEnemy(id: 'brute', hp: 1000);
+      SpatialCombat.combatNumbersDensity = CombatNumbersDensity.fewer;
+      final world = _world(hero, enemy: enemy);
+      SpatialCombat.spawnFloater(
+        world,
+        x: enemy.x,
+        y: enemy.y,
+        text: '15',
+        argb: SpatialCombat.floaterDamage,
+        priority: 0,
+        onActor: enemy,
+        creditActor: hero,
+      );
+      expect(world.floaters, isNotEmpty);
+      expect(world.floaters.single.gutterTargetMaxHp, 1000);
+      FloaterHold.reset();
+      FloaterHold.sync(floaters: world.floaters, frame: 1, show: true);
+      expect(FloaterHold.live, isEmpty);
+    },
+  );
 
   test('All vs Fewer gutter counts diverge on many small credited hits', () {
     final hero = _hero(hp: 400);
@@ -109,12 +119,11 @@ void main() {
     SpatialCombat.step(world, state, dt: 0.22);
     SpatialCombat.step(world, state.copyWith(inDungeon: true), dt: 0.22);
 
-    final gutters = world.floaters
-        .where((f) => f.placement.isGutter && f.mergeKey != null)
-        .toList();
-    expect(gutters, hasLength(1));
-    expect(gutters.single.gutterAmount, isNotNull);
-    expect(gutters.single.gutterAmount!, greaterThanOrEqualTo(2));
+    final merged = world.floaters.where((f) => f.mergeKey != null).toList();
+    expect(merged, hasLength(1));
+    expect(merged.single.placement, CombatFloaterPlacement.unitPill);
+    expect(merged.single.gutterAmount, isNotNull);
+    expect(merged.single.gutterAmount!, greaterThanOrEqualTo(2));
   });
 
   test('dodge never leaves a zero party gutter number', () {
@@ -161,7 +170,10 @@ void main() {
     SpatialCombat.combatNumbersDensity = CombatNumbersDensity.off;
     final hero = _hero(hp: 400);
     hero.dodgePercent = 100;
-    final world = _world(hero, enemy: _actorEnemy(id: 'none', hp: 1, x: 20, y: 20));
+    final world = _world(
+      hero,
+      enemy: _actorEnemy(id: 'none', hp: 1, x: 20, y: 20),
+    );
     combatApplyHeroIncomingDamage(
       world,
       hero,
@@ -208,7 +220,9 @@ List<SpatialFloater> _paintVisibleFloaters(
   int? targetMaxHp,
 }) {
   return world.floaters.where((f) {
-    if (!f.placement.isGutter) return true;
+    final densityGoverned =
+        f.placement.isGutter || f.placement == CombatFloaterPlacement.unitPill;
+    if (!densityGoverned) return true;
     return CombatFloaterLayout.visibleAtNumbersDensity(
       density: SpatialCombat.combatNumbersDensity,
       text: f.text,

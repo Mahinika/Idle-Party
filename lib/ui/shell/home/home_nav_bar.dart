@@ -349,7 +349,8 @@ class HomeNavBar extends StatelessWidget {
           excluding: selected,
           child: Text(
             label,
-            maxLines: 2,
+            maxLines: 1,
+            softWrap: false,
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
             style: GameTheme.body(

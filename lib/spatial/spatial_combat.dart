@@ -1812,8 +1812,7 @@ abstract final class SpatialCombat {
         isCrit: isCrit,
         styleScale: styleScale,
         gutterAmount: gutterAmount,
-        gutterTargetMaxHp:
-            densityGoverned && kind == SpatialFloaterKind.combat
+        gutterTargetMaxHp: densityGoverned && kind == SpatialFloaterKind.combat
             ? targetMaxHp
             : null,
       ),
@@ -4138,11 +4137,7 @@ abstract final class SpatialCombat {
             hero.y = pad.$2;
           }
         }
-        nextState = _vacuumGroundLoot(
-          world,
-          nextState,
-          endPictures: true,
-        );
+        nextState = _vacuumGroundLoot(world, nextState, endPictures: true);
         final gold = goldFromKills;
         return _stepResult(
           world,

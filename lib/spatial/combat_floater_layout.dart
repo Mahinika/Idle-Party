@@ -285,8 +285,7 @@ abstract final class CombatFloaterLayout {
     }
     // Unit pills tint by hero and keep no letter prefix (F5). Gutter
     // labels still carry the source initial.
-    final initial =
-        placement.isGutter && sourceInitial.trim().isNotEmpty
+    final initial = placement.isGutter && sourceInitial.trim().isNotEmpty
         ? '${sourceInitial.trim()} '
         : '';
     if (partyIncoming && isHostileNumber(raw)) {

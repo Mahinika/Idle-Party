@@ -610,7 +610,8 @@ class _SettingsOverlayState extends State<SettingsOverlay>
             onChanged: director.setHomePanelFull,
           ),
         ],
-        if (FilmCaptureDelegate.settingsSection(director) case final capture?) ...[
+        if (FilmCaptureDelegate.settingsSection(director)
+            case final capture?) ...[
           const SizedBox(height: 8),
           capture,
         ],

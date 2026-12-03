@@ -222,24 +222,24 @@ class FightFieldControls extends StatelessWidget {
                       key: const ValueKey('fight-mode-wipe-lock'),
                       ignoring: wiped,
                       child: TutorialSpot(
-                    id: TutorialAnchor.farm,
-                    child: MenuChrome.segmented(
-                        dense: true,
-                        labels: [farmLabel, pushLabel],
-                        selectedIndex: state.dungeonMode == DungeonMode.farm
-                            ? 0
-                            : 1,
-                        onSelect: (i) {
-                          if (wiped) return;
-                          _setFightMode(
-                            context,
-                            director,
-                            i == 0 ? DungeonMode.farm : DungeonMode.push,
-                            plain,
-                          );
-                        },
+                        id: TutorialAnchor.farm,
+                        child: MenuChrome.segmented(
+                          dense: true,
+                          labels: [farmLabel, pushLabel],
+                          selectedIndex: state.dungeonMode == DungeonMode.farm
+                              ? 0
+                              : 1,
+                          onSelect: (i) {
+                            if (wiped) return;
+                            _setFightMode(
+                              context,
+                              director,
+                              i == 0 ? DungeonMode.farm : DungeonMode.push,
+                              plain,
+                            );
+                          },
+                        ),
                       ),
-                    ),
                     ),
                   ),
                 ),
@@ -248,25 +248,25 @@ class FightFieldControls extends StatelessWidget {
                   TutorialSpot(
                     id: TutorialAnchor.godHand,
                     child: Semantics(
-                    button: true,
-                    label: plain
-                        ? 'Long-press the fight, or tap the fist'
-                        : 'God Hand — long-press the fight or tap the fist',
-                    child: SizedBox(
-                      width: GameTheme.minTouch,
-                      height: GameTheme.minTouch,
-                      child: GodHandRing(
-                        cooldown: world.godHandCooldown,
-                        maxCooldown: state.godHandCooldownSeconds,
-                        dense: true,
-                        readyLabel: plain
-                            ? 'Long-press the fight, or tap the fist'
-                            : null,
-                        onTap: director.godHandAtFocus,
+                      button: true,
+                      label: plain
+                          ? 'Long-press the fight, or tap the fist'
+                          : 'God Hand — long-press the fight or tap the fist',
+                      child: SizedBox(
+                        width: GameTheme.minTouch,
+                        height: GameTheme.minTouch,
+                        child: GodHandRing(
+                          cooldown: world.godHandCooldown,
+                          maxCooldown: state.godHandCooldownSeconds,
+                          dense: true,
+                          readyLabel: plain
+                              ? 'Long-press the fight, or tap the fist'
+                              : null,
+                          onTap: director.godHandAtFocus,
+                        ),
                       ),
                     ),
                   ),
-                ),
                 // Spacer keeps UPGRADES at full width on a 360-wide row.
                 // Above 1.2 text scale the mode control takes that gap so
                 // "Repeat" is not cut.

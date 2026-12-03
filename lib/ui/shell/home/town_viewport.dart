@@ -341,38 +341,40 @@ class _TownViewportState extends State<TownViewport> {
                   TutorialSpot(
                     id: TutorialAnchor.zone,
                     child: Row(
-                    key: townHeaderKey,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          townProgressLine(ascensionLevel: al, cave: cave),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GameTheme.hint(),
+                      key: townHeaderKey,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            townProgressLine(ascensionLevel: al, cave: cave),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GameTheme.hint(),
+                          ),
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Text(
-                          '—',
-                          style: GameTheme.hint(color: GameTheme.parchmentDim),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: Text(
+                            '—',
+                            style: GameTheme.hint(
+                              color: GameTheme.parchmentDim,
+                            ),
+                          ),
                         ),
-                      ),
-                      Flexible(
-                        flex: 2,
-                        child: Text(
-                          cave,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GameTheme.section(),
+                        Flexible(
+                          flex: 2,
+                          child: Text(
+                            cave,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GameTheme.section(),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
                 const SizedBox(height: 4),
                 if (tomorrow != null) ...[
                   Text(
