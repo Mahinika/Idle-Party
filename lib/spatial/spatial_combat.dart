@@ -1820,7 +1820,6 @@ abstract final class SpatialCombat {
       y: floater.y,
       text: floater.text,
       isCrit: floater.isCrit,
-      styleScale: floater.styleScale,
     );
   }
 

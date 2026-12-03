@@ -388,7 +388,6 @@ void main() {
               y: pill.y,
               text: pill.text,
               isCrit: pill.isCrit,
-              styleScale: pill.styleScale,
               textScale: scale,
             ),
         ];
