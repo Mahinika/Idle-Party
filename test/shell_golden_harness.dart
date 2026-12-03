@@ -382,6 +382,7 @@ Future<GameDirector> fightHitGoldenDirector({
         ),
       );
       await _bootFightQuiet(director);
+      SpatialCombat.combatNumbersDensity = combatNumbersDensity;
       director.enterDungeon();
       return director;
     } finally {
@@ -401,6 +402,7 @@ SpatialActor? _spatialHero(SpatialWorld world, String name) {
 void stageFightHitProof(GameDirector director, {double combatPace = 1}) {
   final world = director.spatial;
   if (world == null) return;
+  SpatialCombat.combatNumbersDensity = director.state.combatNumbersDensity;
   world.combatPace = combatPace;
   if (combatPace >= 2 && director.state.combatPace < 2) {
     director.debugSetCombatPace(2);

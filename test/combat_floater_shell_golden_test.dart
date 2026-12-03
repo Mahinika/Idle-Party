@@ -26,6 +26,7 @@ void main() {
     debugResetFloaterCaches();
     SpatialCombat.hideHealFloaters = false;
     SpatialCombat.compactNumbers = false;
+    SpatialCombat.combatNumbersDensity = CombatNumbersDensity.all;
   });
 
   testWidgets('fight hit golden minimal VFX A56', (tester) async {
@@ -149,6 +150,7 @@ void main() {
     stageFightHitProof(director, combatPace: 2);
     await pumpGoldenFrames(tester, ms: 120);
     await settleGoldenImages(tester);
+    SpatialCombat.combatNumbersDensity = director.state.combatNumbersDensity;
     await expectShellGolden(
       tester,
       find.byKey(key),
@@ -186,6 +188,7 @@ void main() {
     stageFightHitProof(director, combatPace: 2);
     await pumpGoldenFrames(tester, ms: 120);
     await settleGoldenImages(tester);
+    SpatialCombat.combatNumbersDensity = director.state.combatNumbersDensity;
     await expectShellGolden(
       tester,
       find.byKey(key),

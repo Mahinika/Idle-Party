@@ -1,3 +1,4 @@
+@Tags(['combat-numbers-static'])
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,10 @@ import 'package:idle_party/spatial/spatial_combat.dart';
 import 'package:idle_party/spatial/tile_map.dart';
 
 void main() {
+  tearDown(() {
+    SpatialCombat.combatNumbersDensity = CombatNumbersDensity.all;
+  });
+
   test('Fewer hides credited single-digit hits that All still shows', () {
     final hero = _hero(hp: 400);
     final enemy = _actorEnemy(id: 'gnoll', hp: 400);
