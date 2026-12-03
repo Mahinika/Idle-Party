@@ -2853,6 +2853,14 @@ class GameDirector extends ChangeNotifier {
     _isLoading = false;
   }
 
+  /// Build the live fight for [debugHoldSave] without starting the clock.
+  @visibleForTesting
+  void debugRebuildFight() {
+    _isLoading = false;
+    if (!_state.inDungeon) return;
+    _rebuildSpatial();
+  }
+
   @visibleForTesting
   Future<void> debugResumeFromBackground() => _resumeFromBackground();
 

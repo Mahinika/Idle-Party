@@ -15,6 +15,7 @@ import '../../../core/remote_tune.dart';
 import '../../first_session_tips.dart';
 import '../../game_icon.dart';
 import '../../game_theme.dart';
+import '../../loot_glow_layer.dart';
 import '../../web_click_bridge.dart';
 import '../menu_surface.dart';
 import 'director_select.dart';
@@ -281,6 +282,7 @@ class _HomeShellState extends State<HomeShell> {
                 if (sheet) _sheet(),
                 const IgnorePointer(child: SizedBox.shrink()),
                 HomePromptHost(director: director, router: router),
+                const LootGlowLayer(),
               ],
             ),
           ),
