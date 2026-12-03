@@ -5,6 +5,7 @@ import 'package:idle_party/models/vfx_quality.dart';
 import 'package:idle_party/spatial/combat_floater_layout.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
 import 'package:idle_party/ui/floater_paint.dart';
+import 'package:idle_party/ui/game_theme.dart';
 import 'package:idle_party/ui/shell/home/fight_seam.dart';
 import 'package:idle_party/ui/shell/home/home_shell.dart';
 import 'package:idle_party/ui/spatial_dungeon_view.dart';
@@ -85,6 +86,42 @@ void main() {
     expect(find.text('WELCOME BACK'), findsNothing);
     expect(tester.takeException(), isNull);
     await expectShellGolden(tester, find.byKey(key), 'fight_hit_a56.png');
+    director.dispose();
+    directorLive = false;
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 20));
+  });
+
+  testWidgets('fight hit golden full VFX A56 text 1.45', (tester) async {
+    debugHoldFloorBake();
+    bindA56View(tester);
+    final director = await fightHitGoldenDirector();
+    var directorLive = true;
+    addTearDown(() {
+      if (directorLive) director.dispose();
+    });
+    final router = MenuRouter();
+    addTearDown(router.dispose);
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: shellGoldenScaffoldAtTextScale(
+          GameTheme.typeScaleMax,
+          HomeShell(director: director, router: router, onLeave: () {}),
+        ),
+      ),
+    );
+    await waitForFightChrome(tester, director);
+    stageFightHitProof(director);
+    await pumpGoldenFrames(tester, ms: 120);
+    await settleGoldenImages(tester);
+    expect(tester.takeException(), isNull);
+    await expectShellGolden(
+      tester,
+      find.byKey(key),
+      'fight_hit_text145_a56.png',
+    );
     director.dispose();
     directorLive = false;
     await tester.pumpWidget(const SizedBox.shrink());

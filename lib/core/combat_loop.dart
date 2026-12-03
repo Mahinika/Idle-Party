@@ -163,10 +163,6 @@ extension GameDirectorCombatLoop on GameDirector {
               vfx: _state.vfxQuality,
               steps: steps,
             )) {
-          _spatial!.hitStopSec = math.max(
-            _spatial!.hitStopSec,
-            CombatHitStop.critSeconds,
-          );
           for (final e in _spatial!.enemies) {
             if (e.hitFlash > 0) {
               e.hitFlash = math.max(e.hitFlash, 0.32);

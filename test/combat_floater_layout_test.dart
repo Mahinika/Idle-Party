@@ -4,8 +4,11 @@ import 'package:idle_party/spatial/combat_floater_layout.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
 import 'package:idle_party/spatial/tile_map.dart';
 import 'package:idle_party/ui/floater_paint.dart';
+import 'package:idle_party/ui/game_theme.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('classifies mitigation, heals, and hostile numbers onto the actor', () {
     expect(
       CombatFloaterLayout.classify(
@@ -304,6 +307,71 @@ void main() {
     );
     expect(inset, reserve + CombatFloaterLayout.gutterHudGapPx);
     expect(inset, greaterThan(reserve));
+  });
+
+  test('unit pill labels never ellipsize at 1.0 and 1.45 text scale', () {
+    const baseTile = 18.0;
+    const labels = [
+      'CRIT 9999',
+      'CRIT -12345',
+      'DODGE',
+      'BLOCK',
+      'PARRY',
+    ];
+    for (final scale in [1.0, GameTheme.typeScaleMax]) {
+      final tile = baseTile * scale;
+      for (final label in labels) {
+        final formatted = CombatFloaterLayout.formatLaneLabel(
+          placement: CombatFloaterPlacement.unitPill,
+          text: label,
+          sourceInitial: 'A',
+          isCrit: label.contains('CRIT'),
+        );
+        final painter = layoutUnitPillLabelPainter(
+          text: formatted,
+          tile: tile,
+          isCrit: label.contains('CRIT'),
+        );
+        expect(painter.text!.toPlainText(), isNot(contains('…')));
+        expect(painter.didExceedMaxLines, isFalse);
+      }
+    }
+  });
+
+  test('stacked unit pills on one hero stay separated after many ticks', () {
+    final hero = _actor('Aegis', SpatialTeam.hero);
+    final enemy = _actor('Gnoll', SpatialTeam.enemy);
+    final world = _world(hero: hero, enemy: enemy);
+    SpatialCombat.spawnFloater(
+      world,
+      x: hero.x,
+      y: hero.y,
+      text: 'DODGE',
+      argb: 0xFFE8E0FF,
+      priority: 2,
+      onActor: hero,
+    );
+    SpatialCombat.spawnFloater(
+      world,
+      x: hero.x,
+      y: hero.y,
+      text: '12',
+      argb: SpatialCombat.floaterDamage,
+      priority: 1,
+      onActor: hero,
+      creditActor: enemy,
+    );
+    expect(world.floaters.length, 2);
+    const minSep = 0.35;
+    for (var tick = 0; tick < 8; tick++) {
+      SpatialCombat.testTickFloaters(world, 0.05);
+      final pills = world.floaters
+          .where((f) => f.placement == CombatFloaterPlacement.unitPill)
+          .toList();
+      expect(pills.length, 2);
+      pills.sort((a, b) => a.y.compareTo(b.y));
+      expect((pills[1].y - pills[0].y).abs(), greaterThanOrEqualTo(minSep));
+    }
   });
 }
 

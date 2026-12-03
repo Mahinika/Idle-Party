@@ -264,8 +264,9 @@ abstract final class GameAudio {
       _downMusic ??= await soloud.loadAsset(AudioAssets.downMusic);
       _sfxReady = true;
     } catch (e, st) {
-      if (kDebugMode)
+      if (kDebugMode) {
         debugPrint('GameAudio.warmRemainingAssets failed: $e\n$st');
+      }
       if (loading.isNotEmpty) {
         AudioFailureReport.loadFailed(loading, e, st);
       }
@@ -311,8 +312,9 @@ abstract final class GameAudio {
         try {
           await SoLoud.instance.disposeSource(source);
         } catch (e, st) {
-          if (kDebugMode)
+          if (kDebugMode) {
             debugPrint('GameAudio drop stale source failed: $path: $e\n$st');
+          }
         }
         return null;
       }
@@ -992,8 +994,9 @@ abstract final class GameAudio {
       try {
         await SoLoud.instance.disposeSource(source);
       } catch (e, st) {
-        if (kDebugMode)
+        if (kDebugMode) {
           debugPrint('GameAudio ambience dispose failed: $e\n$st');
+        }
       }
     }
   }

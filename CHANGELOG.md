@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- QA: unit-pill combat labels no longer ellipsize at 1.45 text; stacked pills keep vertical separation when following the anchor; crit hit-stop is visual-only (white flash, no combat clock freeze).
+
 - Polish 1.16 batch 2: primary CTAs use the green go face; fight pace is labelled PACE and FARM strength PACKS; LIST/BIG is UPGRADES/FIGHT; combat numbers and DODGE/BLOCK/PARRY sit on the actor with hero tints, crit punch, and collision stacking; first-pack target copy uses Floor / HP / DPS and one name case; town folk no longer overlap, party dolls have shadows and a short idle bob, the lawn tints to the night sky, and the VAULT plate stays on screen; empty market, settings padding, map letterbox, MENU tiles, sheet headers, and hero chips at large text; upgrade taps rise in pitch, gold coins fly into the HUD chip, and crits get a 1–2 frame hit-stop plus a white flash (reduced motion respected). Copy-only shop/endgame/toast/friend-invite wording. No economy, camera-tau, typeScaleMax, or save-format change.
 - Town: the smith's legs are redrawn from scratch as a 6-frame walk (contact, down, passing with the knee lifted and the foot off the ground, then the same for the other leg). The trousers and boots change silhouette every frame, the far leg is drawn darker, the legs swap front and back, and the arms swing opposite the legs. His head, torso, palette and standing pose are unchanged. `folk.png` is now 7 cells wide (only the smith uses cells 5-6). He steps every 100 ms with no code bob (the art dips 1 source px on the down frames) and paces at about 18 logical px/s so his planted foot does not skate. The innkeeper and gardener are unchanged. The three town walk goldens are regenerated.
 

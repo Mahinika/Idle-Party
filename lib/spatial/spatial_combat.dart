@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+
 import '../core/ability_mastery.dart';
 import '../core/audio_assets.dart';
 import '../core/blessing_constellation.dart';
@@ -695,6 +697,7 @@ class SpatialFloater {
     this.spawnAt = 0,
     this.initialLife = 0.55,
     this.isCrit = false,
+    this.pillStackOffset = 0,
   });
 
   double x;
@@ -716,6 +719,10 @@ class SpatialFloater {
   double spawnAt;
   double initialLife;
   bool isCrit;
+
+  /// Vertical offset (tiles) above the follow anchor for unit pills. Kept when
+  /// [_tickFloaters] tracks the anchor so stacked pills stay separated.
+  double pillStackOffset;
 }
 
 class SpatialBurst {
@@ -1792,6 +1799,18 @@ abstract final class SpatialCombat {
       }
       if (!moved) break;
     }
+    _syncUnitPillStackOffsets(world);
+  }
+
+  static void _syncUnitPillStackOffsets(SpatialWorld world) {
+    for (final f in world.floaters) {
+      if (f.placement != CombatFloaterPlacement.unitPill) continue;
+      final id = f.followActorId;
+      if (id == null) continue;
+      final anchor = _actorById(world, id);
+      if (anchor == null) continue;
+      f.pillStackOffset = f.y - (anchor.y + 0.35);
+    }
   }
 
   static void _trimFloaters(SpatialWorld world) {
@@ -2478,6 +2497,11 @@ abstract final class SpatialCombat {
     return (state: state, gold: gold);
   }
 
+  @visibleForTesting
+  static void testTickFloaters(SpatialWorld world, double dt) {
+    _tickFloaters(world, dt);
+  }
+
   static void _tickFloaters(SpatialWorld world, double dt) {
     for (final f in world.floaters) {
       f.life -= dt;
@@ -2488,7 +2512,7 @@ abstract final class SpatialCombat {
         if (anchor != null) {
           f.x = anchor.x;
           if (f.placement == CombatFloaterPlacement.unitPill) {
-            f.y = anchor.y + 0.35;
+            f.y = anchor.y + 0.35 + f.pillStackOffset;
           }
         }
       }

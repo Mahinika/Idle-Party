@@ -66,6 +66,17 @@ abstract final class CombatFloaterLayout {
   /// Tile cap for gutter label width. Tall enough for "B CRIT 42".
   static const double gutterLaneMaxWidthTiles = 6.0;
 
+  /// Actor pill layout width. Pills must not ellipsize at [GameTheme.hudPixel]
+  /// and text scale 1.45 — wide enough for long "CRIT …" labels.
+  static double unitPillLabelMaxWidth({
+    required double tile,
+    required String text,
+  }) {
+    if (isMitigationWord(text)) return tile * 2.65;
+    if (isAbilityOrStatusName(text)) return tile * 2.05;
+    return tile * gutterLaneMaxWidthTiles;
+  }
+
   /// Extra pixels between stacked gutter rows, on top of glyph height.
   static const double gutterLaneRowGapPx = 3;
 
