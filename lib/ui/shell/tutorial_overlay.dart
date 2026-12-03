@@ -257,6 +257,13 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             !RemoteTune.tutorialEnabled) {
           return const SizedBox.shrink();
         }
+        // A sheet sits under this overlay. Leave it clear so KEY, HEROES,
+        // and the rest can be tapped. The card returns when the sheet closes.
+        final route = widget.router.route;
+        final sheet =
+            route != MenuRoute.none &&
+            !(widget.director.state.inDungeon && route == MenuRoute.gold);
+        if (sheet) return const SizedBox.shrink();
         final card = TutorialPresenter.card(widget.director.state);
         if (card == null) return const SizedBox.shrink();
         if (_impressed != card.id) {

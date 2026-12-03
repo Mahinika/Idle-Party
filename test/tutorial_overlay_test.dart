@@ -46,6 +46,22 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('an open sheet is not covered by the tutorial scrim', (
+    tester,
+  ) async {
+    final director = _director(_town());
+    final router = MenuRouter();
+    addTearDown(director.dispose);
+    addTearDown(router.dispose);
+    await _pump(tester, director, router);
+    expect(find.byKey(const ValueKey('tutorial-scrim')), findsWidgets);
+    router.open(MenuRoute.key);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('tutorial-scrim')), findsNothing);
+    expect(find.byKey(const ValueKey('tutorial-skip')), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('reduced motion uses a static ring', (tester) async {
     final director = _director(
       _town().copyWith(vfxQuality: VfxQuality.minimal),
