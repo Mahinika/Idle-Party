@@ -170,13 +170,38 @@ int combatLootLabelArgb(LootRarity rarity) {
   return SpatialCombat.gearPickupSparkArgb;
 }
 
+String combatLootPictureLabel(GroundLoot loot) {
+  final item = loot.drop.equipment;
+  final text = item == null
+      ? loot.drop.name
+      : (item.combatPopLabel.isEmpty ? item.name : item.combatPopLabel);
+  return text;
+}
+
+void _adoptLootGlow(
+  GroundLoot loot, {
+  required double remain,
+  required bool carried,
+}) {
+  final label = combatLootPictureLabel(loot);
+  LootGlowHold.adopt(
+    key: loot.drop.equipment?.id ?? label,
+    rarityIndex: loot.drop.rarity.index,
+    label: label,
+    worldX: loot.x,
+    worldY: loot.y,
+    remain: remain,
+    carried: carried,
+  );
+}
+
 void combatBeginLootPicture(SpatialWorld world, GroundLoot loot) {
   loot.banked = true;
   loot.visualLinger = combatLootPictureSec;
-  final item = loot.drop.equipment;
-  final label = item == null
-      ? loot.drop.name
-      : (item.combatPopLabel.isEmpty ? item.name : item.combatPopLabel);
+  if (!world.afkAssist) {
+    _adoptLootGlow(loot, remain: combatLootPictureSec, carried: false);
+  }
+  final label = combatLootPictureLabel(loot);
   if (label.isEmpty) return;
   final argb = combatLootLabelArgb(loot.drop.rarity);
   for (final floater in world.floaters) {
@@ -203,6 +228,9 @@ void combatFinishLootPicture(
   GroundLoot loot, {
   required bool reducedVfx,
 }) {
+  if (!world.afkAssist && loot.visualLinger > 0.02) {
+    _adoptLootGlow(loot, remain: loot.visualLinger, carried: true);
+  }
   loot.visualLinger = 0;
   if (reducedVfx) return;
   SpatialCombat.spawnSpark(
@@ -301,16 +329,20 @@ GameState combatVacuumGroundLoot(
     }
     for (var i = 0; i < batch.length; i++) {
       final loot = batch[i];
-      final resolved = i < granted.resolved.length
-          ? granted.resolved[i]
-          : null;
+      final resolved = i < granted.resolved.length ? granted.resolved[i] : null;
       final kept =
           resolved != null &&
           resolved.outcome == LootOutcome.stashed &&
           resolved.essenceGained == 0;
-      if (!endPictures && kept && combatLootWantsPicture(world, loot)) {
-        combatBeginLootPicture(world, loot);
-        keep.add(loot);
+      if (kept && combatLootWantsPicture(world, loot)) {
+        if (!endPictures) {
+          combatBeginLootPicture(world, loot);
+          keep.add(loot);
+        } else {
+          // The floor is leaving. The grant already happened. The glow
+          // still runs its own full 1.5s on the carry layer.
+          _adoptLootGlow(loot, remain: combatLootPictureSec, carried: true);
+        }
       }
     }
   }

@@ -29,6 +29,7 @@ import '../core/film_capture_gate.dart';
 import '../core/film_runtime.dart';
 import 'combat_floater_layout.dart';
 import 'hideout_stash.dart';
+import 'loot_glow_hold.dart';
 import 'party_room_mark.dart';
 import 'room_beat_callout.dart';
 import 'room_happening.dart';

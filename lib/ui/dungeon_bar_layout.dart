@@ -28,7 +28,8 @@ abstract final class DungeonBarLayout {
     required double height,
   }) {
     final barTop = top(centerY: centerY, tile: tile, scale: lootClearScale);
-    final bottom = barTop - tile * 0.12;
+    // Extra lift so the chip clears the head, not only the bar track.
+    final bottom = barTop - tile * 0.62;
     return Rect.fromLTWH(
       centerX - width / 2,
       bottom - height,

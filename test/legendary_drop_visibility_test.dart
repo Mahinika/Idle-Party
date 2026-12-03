@@ -7,11 +7,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/audio_assets.dart';
 import 'package:idle_party/core/equipment_factory.dart';
 import 'package:idle_party/core/game_director.dart';
+import 'package:idle_party/core/home_layout.dart';
 import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/game_state.dart';
 import 'package:idle_party/models/enemy.dart';
 import 'package:idle_party/models/loot.dart';
+import 'package:idle_party/models/dungeon_mode.dart';
+import 'package:idle_party/models/dungeon_room.dart';
+import 'package:idle_party/spatial/loot_glow_hold.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
+import 'package:idle_party/ui/loot_glow_layer.dart';
 import 'package:idle_party/ui/dungeon_bar_layout.dart';
 import 'package:idle_party/ui/dungeon_camera.dart';
 import 'package:idle_party/ui/game_theme.dart';
@@ -78,6 +83,7 @@ void main() {
     );
     expect(name.overlaps(bar), isFalse);
     expect(name.bottom, lessThanOrEqualTo(bar.top));
+    expect(bar.top - name.bottom, greaterThanOrEqualTo(tile * 0.5));
   });
 
   test('camera taus and type scale stay put', () {
@@ -104,15 +110,19 @@ void main() {
   });
 
   test('save keys match the af28af0c fixture', () {
-    final fixture = File('test/fixtures/save_keys_af28af0c.txt')
-        .readAsStringSync()
-        .trim()
-        .split('\n');
-    final initial = GameLogic.createInitialState(now: DateTime.utc(2026, 12, 1));
+    final fixture = File(
+      'test/fixtures/save_keys_af28af0c.txt',
+    ).readAsStringSync().trim().split('\n');
+    final initial = GameLogic.createInitialState(
+      now: DateTime.utc(2026, 12, 1),
+    );
     expect(_jsonKeyPaths(initial.toJson()), fixture);
     final scripted = _scriptLegendaryDeath();
     final credited = scripted.step.state.toJson();
-    expect(credited.keys.toList()..sort(), initial.toJson().keys.toList()..sort());
+    expect(
+      credited.keys.toList()..sort(),
+      initial.toJson().keys.toList()..sort(),
+    );
     final paths = _jsonKeyPaths(credited);
     expect(paths, containsAll(fixture));
     for (final path in paths) {
@@ -150,39 +160,46 @@ void main() {
     expect(away.next, _awayNext);
   }, timeout: const Timeout(Duration(minutes: 2)));
 
-  test('legendary stays visible after pickup credit and is already in the bag', () {
-    // Credit uses the same near-hero / vacuum conditions as main. On a boss
-    // that pickup is the step the boss dies, because melee range is 2.2 and
-    // vacuum range is 2.35. The picture starts only after that credit. On
-    // af28af0c the loot is gone before the step returns.
-    final scripted = _scriptLegendaryDeath();
-    final step = scripted.step;
-    final pictured = step.world.groundLoot.where(
-      (loot) => loot.drop.equipment?.id == _legendaryId,
-    );
-    expect(pictured, hasLength(1));
-    expect(pictured.single.banked, isTrue);
-    expect(pictured.single.visualLinger, combatLootPictureSec);
-    expect(_countId(step.state, _legendaryId), 1);
-    expect(step.world.floaters.any((floater) => floater.text == 'BOSS DOWN'), isTrue);
-    expect(
-      step.world.floaters.any(
-        (floater) => floater.text.contains('g') && floater.text.contains('XP'),
-      ),
-      isTrue,
-    );
-    expect(
-      step.world.floaters.any(
-        (floater) => floater.text == 'Ring' && floater.argb == 0xFFFF8C40,
-      ),
-      isTrue,
-    );
-    expect(
-      _gearSparkNear(step.world, scripted.lootX, scripted.lootY),
-      isFalse,
-    );
-    expect(step.lootPickups, greaterThan(0));
-  });
+  test(
+    'legendary stays visible after pickup credit and is already in the bag',
+    () {
+      // Credit uses the same near-hero / vacuum conditions as main. On a boss
+      // that pickup is the step the boss dies, because melee range is 2.2 and
+      // vacuum range is 2.35. The picture starts only after that credit. On
+      // af28af0c the loot is gone before the step returns.
+      final scripted = _scriptLegendaryDeath();
+      final step = scripted.step;
+      final pictured = step.world.groundLoot.where(
+        (loot) => loot.drop.equipment?.id == _legendaryId,
+      );
+      expect(pictured, hasLength(1));
+      expect(pictured.single.banked, isTrue);
+      expect(pictured.single.visualLinger, combatLootPictureSec);
+      expect(_countId(step.state, _legendaryId), 1);
+      expect(
+        step.world.floaters.any((floater) => floater.text == 'BOSS DOWN'),
+        isTrue,
+      );
+      expect(
+        step.world.floaters.any(
+          (floater) =>
+              floater.text.contains('g') && floater.text.contains('XP'),
+        ),
+        isTrue,
+      );
+      expect(
+        step.world.floaters.any(
+          (floater) => floater.text == 'Ring' && floater.argb == 0xFFFF8C40,
+        ),
+        isTrue,
+      );
+      expect(
+        _gearSparkNear(step.world, scripted.lootX, scripted.lootY),
+        isFalse,
+      );
+      expect(step.lootPickups, greaterThan(0));
+    },
+  );
 
   test('epic uses the same picture and uncommon still vacuums', () {
     final epic = _scriptGearDeath(LootRarity.epic);
@@ -311,6 +328,222 @@ void main() {
     );
   });
 
+  test('glow layer does not change gold or loot credit', () {
+    String sig(bool record) {
+      LootGlowHold.record = record;
+      LootGlowHold.clear();
+      final scripted = _scriptLegendaryDeath();
+      final world = scripted.step.world;
+      world.awaitingExit = true;
+      final exit = world.map.exitPoint;
+      for (final hero in world.heroes) {
+        if (hero.hp <= 0) continue;
+        hero.x = exit.$1 + 0.5;
+        hero.y = exit.$2 + 0.5;
+      }
+      final cleared = SpatialCombat.step(world, scripted.step.state, dt: 0.05);
+      expect(cleared.roomCleared, isTrue);
+      final done = GameLogic.completeCurrentRoom(
+        cleared.state,
+        goldGain: 0,
+        skipLootRoll: true,
+      );
+      return '${done.gold}|${_countId(done, _legendaryId)}|${_stashSig(done)}';
+    }
+
+    addTearDown(() {
+      LootGlowHold.record = true;
+      LootGlowHold.clear();
+    });
+    final without = sig(false);
+    final withLayer = sig(true);
+    expect(withLayer, without);
+  });
+
+  test('a drop added as the floor ends glows its own full 1.5s', () {
+    addTearDown(LootGlowHold.clear);
+    LootGlowHold.record = true;
+    LootGlowHold.clear();
+    final scripted = _scriptLegendaryDeath();
+    final world = scripted.step.world;
+    final epic = GameLogic.createEquipment(
+      slot: EquipmentSlot.ring,
+      rarity: LootRarity.epic,
+      battleNumber: 4,
+    );
+    final exit = world.map.exitPoint;
+    for (final hero in world.heroes) {
+      if (hero.hp <= 0) continue;
+      hero
+        ..x = exit.$1 + 0.5
+        ..y = exit.$2 + 0.5;
+    }
+    world.groundLoot.add(
+      GroundLoot(
+        x: exit.$1 + 1.7,
+        y: exit.$2 + 0.5,
+        drop: LootDrop(
+          name: 'g1',
+          amount: 1,
+          rarity: epic.rarity,
+          equipment: epic,
+        ),
+      ),
+    );
+    final step = SpatialCombat.step(world, scripted.step.state, dt: 0.05);
+    expect(step.roomCleared, isTrue);
+    final late = LootGlowHold.pictures.where(
+      (picture) => picture.key == epic.id,
+    );
+    expect(late, hasLength(1));
+    expect(late.single.carried, isTrue);
+    expect(late.single.remain, combatLootPictureSec);
+    final ring = LootGlowHold.pictures.where(
+      (picture) => picture.key == _legendaryId,
+    );
+    expect(ring, hasLength(1));
+    expect(ring.single.carried, isTrue);
+    expect(ring.single.remain, greaterThan(1.4));
+    expect(_countId(step.state, epic.id), 1);
+    expect(_countId(step.state, _legendaryId), 1);
+  });
+
+  testWidgets(
+    'legendary glow is still up 24 frames after the town transition',
+    (tester) async {
+      debugHoldFloorBake();
+      addTearDown(debugReleaseFloorBake);
+      addTearDown(() {
+        LootGlowHold.record = true;
+        LootGlowHold.clear();
+      });
+      LootGlowHold.record = true;
+      LootGlowHold.clear();
+      await ensureShellGoldenFonts();
+      bindA56View(tester);
+      final director = _bossTownDirector();
+      var closed = false;
+      addTearDown(() {
+        if (!closed) director.dispose();
+      });
+      final world = director.spatial!;
+      for (final enemy in world.enemies) {
+        enemy.hp = 0;
+      }
+      final exit = world.map.exitPoint;
+      final exitX = exit.$1 + 0.5;
+      final exitY = exit.$2 + 0.5;
+      for (final hero in world.heroes) {
+        if (hero.hp <= 0) continue;
+        hero
+          ..x = exitX
+          ..y = exitY;
+      }
+      final legendary = GameLogic.createEquipment(
+        slot: EquipmentSlot.ring,
+        rarity: LootRarity.legendary,
+        battleNumber: 40,
+      );
+      final epic = GameLogic.createEquipment(
+        slot: EquipmentSlot.ring,
+        rarity: LootRarity.epic,
+        battleNumber: 20,
+      );
+      world.groundLoot
+        ..clear()
+        ..add(
+          GroundLoot(
+            x: exitX,
+            y: exitY,
+            age: 0.2,
+            banked: true,
+            visualLinger: combatLootPictureSec,
+            drop: LootDrop(
+              name: legendary.name,
+              amount: 1,
+              rarity: legendary.rarity,
+              equipment: legendary,
+            ),
+          ),
+        )
+        ..add(
+          GroundLoot(
+            x: exitX + 2.2,
+            y: exitY,
+            drop: LootDrop(
+              name: 'g1',
+              amount: 1,
+              rarity: epic.rarity,
+              equipment: epic,
+            ),
+          ),
+        );
+      final key = GlobalKey();
+      await tester.pumpWidget(
+        MediaQuery(
+          data: shellGoldenMedia,
+          child: MaterialApp(
+            home: RepaintBoundary(
+              key: key,
+              child: SizedBox(
+                width: 360,
+                height: 780,
+                child: _TownGlowHarness(director: director),
+              ),
+            ),
+          ),
+        ),
+      );
+      await waitForFightChrome(tester, director);
+      director.bumpCombatPaintFrame();
+      await tester.pump();
+      const beforeGolden = 'goldens/legendary_drop_town_before_a56.png';
+      await expectLater(find.byKey(key), matchesGoldenFile(beforeGolden));
+      final beforeBytes = File('test/$beforeGolden').readAsBytesSync();
+      _saveArtifact('legendary-drop-town-before.png', beforeBytes);
+
+      director.spatialTick();
+      director.spatialTick();
+      expect(
+        director.state.inDungeon,
+        isFalse,
+        reason: 'boss push returns to town',
+      );
+      // 24 frames is past the ~14-frame cut on 4984f3b9, and past the 0.38s
+      // a late drop used to get before the floor layer was torn down.
+      for (var i = 0; i < 24; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      const afterGolden = 'goldens/legendary_drop_town_after_a56.png';
+      await expectLater(find.byKey(key), matchesGoldenFile(afterGolden));
+      final afterBytes = File('test/$afterGolden').readAsBytesSync();
+      _saveArtifact('legendary-drop-town-after.png', afterBytes);
+      final after = _decodePng(afterBytes);
+      expect(after.width, 360);
+      expect(after.height, 780);
+      expect(
+        after.orange,
+        greaterThan(400),
+        reason:
+            'legendary glow must still be on screen after the town transition',
+      );
+      expect(
+        after.violet,
+        greaterThan(200),
+        reason: 'a drop added as the floor ends still glows its full time',
+      );
+      final late = LootGlowHold.pictures.where(
+        (picture) => picture.key == epic.id,
+      );
+      expect(late, isNotEmpty);
+      expect(late.single.remain, greaterThan(1.0));
+      await tester.pump(const Duration(milliseconds: 100));
+      director.dispose();
+      closed = true;
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
   testWidgets('portrait shot of an away return with unchanged loot', (
     tester,
   ) async {
@@ -352,6 +585,52 @@ void main() {
     expect(bytes.length, greaterThan(1000));
     await tester.pumpWidget(const SizedBox.shrink());
   });
+}
+
+GameDirector _bossTownDirector() {
+  var state = GameLogic.enterDungeon(
+    GameLogic.createInitialState(now: DateTime.utc(2026, 12, 1)),
+    dungeonId: 'sandy',
+  );
+  state = state.copyWith(
+    currentRoom: state.currentRoom.copyWith(type: RoomType.boss),
+    dungeonMode: DungeonMode.push,
+    homeLayout: HomeLayout.home,
+  );
+  final director = GameDirector.preview(initialState: state);
+  director.debugHoldSave(state);
+  director.debugRebuildFight();
+  return director;
+}
+
+class _TownGlowHarness extends StatelessWidget {
+  const _TownGlowHarness({required this.director});
+
+  final GameDirector director;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: director,
+      builder: (context, _) {
+        final inCave = director.state.inDungeon && director.spatial != null;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            if (inCave)
+              SpatialDungeonView(
+                director: director,
+                cameraTopInset: 8,
+                cameraBottomInset: 72,
+              )
+            else
+              const ColoredBox(color: Color(0xFF241810)),
+            const LootGlowLayer(),
+          ],
+        );
+      },
+    );
+  }
 }
 
 class _AwayLootCard extends StatelessWidget {
@@ -757,10 +1036,7 @@ _Shot _decodePng(Uint8List data) {
     final type = String.fromCharCodes(data.sublist(pos + 4, pos + 8));
     final chunk = data.sublist(pos + 8, pos + 8 + length);
     if (type == 'IHDR') {
-      final header = chunk.buffer.asByteData(
-        chunk.offsetInBytes,
-        chunk.length,
-      );
+      final header = chunk.buffer.asByteData(chunk.offsetInBytes, chunk.length);
       width = header.getUint32(0);
       height = header.getUint32(4);
     } else if (type == 'IDAT') {
@@ -807,12 +1083,7 @@ _Shot _decodePng(Uint8List data) {
       prev[x] = row[x];
     }
   }
-  return _Shot(
-    orange: orange,
-    violet: violet,
-    width: width,
-    height: height,
-  );
+  return _Shot(orange: orange, violet: violet, width: width, height: height);
 }
 
 double _chipLin(double v) =>

@@ -31,6 +31,7 @@ import '../models/loot.dart';
 import '../models/vfx_quality.dart';
 import '../spatial/floor_blueprint.dart';
 import '../spatial/floor_theme.dart';
+import '../spatial/loot_glow_hold.dart';
 import '../spatial/spatial_combat.dart';
 import '../spatial/tile_map.dart';
 import '../visual/body_family.dart';
@@ -924,6 +925,27 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
                               _liveCamX = shaken.x;
                               _liveCamY = shaken.y;
                               _liveTile = target.tileSize;
+                              final glowOriginX = -shaken.x * target.tileSize;
+                              final glowOriginY = -shaken.y * target.tileSize;
+                              final glowTile = target.tileSize;
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (!mounted) return;
+                                final box =
+                                    context.findRenderObject() as RenderBox?;
+                                if (box == null ||
+                                    !box.attached ||
+                                    !box.hasSize) {
+                                  return;
+                                }
+                                final top = box.localToGlobal(Offset.zero);
+                                LootGlowHold.noteViewport(
+                                  globalX: top.dx,
+                                  globalY: top.dy,
+                                  originX: glowOriginX,
+                                  originY: glowOriginY,
+                                  tile: glowTile,
+                                );
+                              });
                               final camera = _TileCamera(
                                 camX: shaken.x,
                                 camY: shaken.y,
