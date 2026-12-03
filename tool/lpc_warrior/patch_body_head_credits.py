@@ -17,9 +17,13 @@ def main() -> None:
         key = row["credit_key"]
         if key == "body/bodies/male":
             row["urls"] = f"{OGA} {ZIP}"
+            if "Sander Frenken" not in row["authors"]:
+                row["authors"] = f"{row['authors']}; Sander Frenken (castelonia)"
         elif key == "head/heads/human/male":
             if "JaidynReiman" not in row["authors"]:
                 row["authors"] = f"JaidynReiman; {row['authors']}"
+            if "Sander Frenken" not in row["authors"]:
+                row["authors"] = f"{row['authors']}; Sander Frenken (castelonia)"
             row["urls"] = f"{OGA} {ZIP}"
     with CREDITS.open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=rows[0].keys())

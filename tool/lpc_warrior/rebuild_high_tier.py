@@ -42,7 +42,13 @@ def main() -> None:
         [sys.executable, str(ROOT / "tool/lpc_warrior/patch_body_head_credits.py")]
     )
     subprocess.check_call(
+        [sys.executable, str(ROOT / "tool/lpc_warrior/filter_part_links.py")]
+    )
+    subprocess.check_call(
         [sys.executable, str(ROOT / "tool/lpc_warrior/build_shipped_credits.py")]
+    )
+    subprocess.check_call(
+        [sys.executable, str(ROOT / "tool/lpc_warrior/filter_part_links.py")]
     )
     subprocess.check_call(
         [sys.executable, str(ROOT / "tool/lpc_warrior/lighten_high_tier.py")]

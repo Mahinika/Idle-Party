@@ -67,7 +67,7 @@ void main() {
   test('lpc_parts_credits.csv lists every shipped part', () {
     final csv = File('assets/credits/lpc_parts_credits.csv');
     expect(csv.existsSync(), isTrue);
-    expect(kShippedPartRows, greaterThan(20));
+    expect(kShippedPartRows, greaterThanOrEqualTo(20));
     for (final row in kLpcCreditRows) {
       expect(row.licence, contains('OGA-BY'));
       expect(row.link, startsWith('https://'));

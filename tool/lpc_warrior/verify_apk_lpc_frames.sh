@@ -21,3 +21,22 @@ count="$(find "$frames" -maxdepth 1 -name '*.png' | wc -l)"
 echo "LPC frame PNG entries in APK: $count"
 find "$frames" -maxdepth 1 -name '*.png' | sort
 test "$count" -eq 129
+
+echo "--- PNG magic-byte check (high-tier + symlink alias)"
+bad=0
+for name in high_idle_0.png high_block_1.png high_block_3.png; do
+  f="$frames/$name"
+  if [[ ! -f "$f" ]]; then
+    echo "MISSING $name"
+    bad=$((bad + 1))
+    continue
+  fi
+  if ! head -c 8 "$f" | grep -q $'\x89PNG\r\n\x1a\n'; then
+    echo "NOT_PNG $name"
+    bad=$((bad + 1))
+  else
+    bytes="$(wc -c <"$f" | tr -d ' ')"
+    echo "OK_PNG $name ($bytes bytes)"
+  fi
+done
+test "$bad" -eq 0

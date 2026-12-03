@@ -33,7 +33,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('ACCOUNT'));
     await tester.pumpAndSettle();
-    final credits = find.widgetWithText(GameButton, 'Credits');
+    final credits = find.widgetWithText(GameButton, 'CREDITS');
     expect(credits, findsOneWidget);
     final size = tester.getSize(credits);
     expect(size.height, greaterThanOrEqualTo(GameTheme.primaryTouch));

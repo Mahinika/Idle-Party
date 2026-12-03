@@ -15,6 +15,11 @@ OUT = ROOT / "assets/credits/lpc_credits.csv"
 PARTS_OUT = ROOT / "assets/credits/lpc_parts_credits.csv"
 
 ALLOWED = {"OGA-BY 3.0", "CC-BY 4.0", "CC-BY 3.0", "CC0 1.0"}
+DROP_URL_FRAGMENTS = (
+    "lpc-roman-armor",
+    "lpc-clothing-updates",
+    "lpc-expanded-armour",
+)
 
 
 def load_part_credits() -> dict[str, dict]:
@@ -96,7 +101,9 @@ def main() -> None:
             if lic and lic not in licences:
                 licences.append(lic)
             for u in row["urls"].split():
-                if u and u not in urls:
+                if not u or any(d in u for d in DROP_URL_FRAGMENTS):
+                    continue
+                if u not in urls:
                     urls.append(u)
             n = (row.get("notes") or "").strip()
             if n:

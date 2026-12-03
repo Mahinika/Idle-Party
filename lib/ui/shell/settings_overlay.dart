@@ -532,7 +532,7 @@ class _SettingsOverlayState extends State<SettingsOverlay>
         ),
         const SizedBox(height: 8),
         GameButton(
-          label: 'Credits',
+          label: 'CREDITS',
           tip: 'Authors and licences for shipped warrior LPC art',
           primary: true,
           style: GameButtonStyle.grey,

@@ -45,14 +45,14 @@ def items_for(tier, anim, metal_sword="steel"):
         add(120, "hair", f"hair/plain/adult/{a}.png")
         add(130, "metal_dull", f"hat/helmet/nasal/adult/{a}.png")
     elif tier == "high":
-        # OGA roman legion kit (lpc-roman-armor) — no bigbeargames plate recolors.
-        add(20, "metal", f"legs/skirts/legion/male/{a}.png")
-        add(15, "metal", f"feet/sandals/male/{a}.png")
+        # OGA-BY on host page: medieval fantasy plate + clothes-and-hair boots + lpc-helmets maximus.
+        add(20, "metal", f"legs/armour/plate/male/{a}.png")
+        add(15, "leather_dark", f"feet/boots/basic/male/{a}.png")
         add(35, "cloth_light", f"torso/clothes/longsleeve/longsleeve/male/{a}.png")
-        add(60, "metal", f"torso/armour/legion/male/{a}.png")
+        add(60, "metal", f"torso/armour/plate/male/{a}.png")
         add(70, "metal", f"arms/bracers/male/{a}.png")
-        add(62, "metal", f"shoulders/legion/male/{a}.png")
-        add(130, "metal", f"hat/helmet/legion/adult/{a}.png")
+        add(62, "metal", f"shoulders/pauldrons/male/{a}.png")
+        add(130, "metal", f"hat/helmet/maximus/adult/{a}.png")
     # weapon + shield (low/high)
     if tier in ("low", "high"):
         sm = "iron" if tier == "low" else metal_sword
