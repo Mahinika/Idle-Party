@@ -119,7 +119,10 @@ Offset floaterLabelAnchor({
   bool pill = false,
 }) {
   if (pill) {
-    return Offset(center.dx - width / 2, center.dy - height / 2 + tile * 0.16);
+    return Offset(
+      center.dx - width / 2,
+      center.dy - height / 2 + tile * CombatFloaterLayout.unitPillFootTiles,
+    );
   }
   return speech
       ? Offset(center.dx - width / 2, center.dy - height / 2)
@@ -467,7 +470,9 @@ void paintFloaterLabels({
                           : 1.35));
       final size =
           textTile *
-          (speech ? 0.28 : (isPill ? 0.22 : 0.30)) *
+          (speech
+              ? 0.28
+              : (isPill ? CombatFloaterLayout.unitPillFontTiles : 0.30)) *
           (isPill ? 1.0 : SpatialCombat.floaterReadScale(floater.priority)) *
           critScale;
       final snapped = (alpha * 10).round() / 10.0;
@@ -572,9 +577,9 @@ void paintFloaterLabels({
         final c = center(floater.x, displayY);
         final pill = floater.placement == CombatFloaterPlacement.unitPill;
         if (pill) {
-          final padX = tile * 0.08;
-          final padY = tile * 0.04;
-          final footDy = tile * 0.16;
+          final padX = tile * CombatFloaterLayout.unitPillPadXTiles;
+          final padY = tile * CombatFloaterLayout.unitPillPadYTiles;
+          final footDy = tile * CombatFloaterLayout.unitPillFootTiles;
           final bubble = RRect.fromRectAndRadius(
             Rect.fromLTWH(
               c.dx - tp.width / 2 - padX,
@@ -641,8 +646,10 @@ TextPainter layoutUnitPillLabelPainter({
   bool isCrit = false,
 }) {
   FloaterLabelCache.beginFrame();
-  final critScale = CombatFloaterLayout.critScale(isCrit: isCrit, lifeFrac: 1);
-  final rawSize = tile * 0.22 * critScale;
+  final rawSize = CombatFloaterLayout.unitPillFontPx(
+    tilePx: tile,
+    isCrit: isCrit,
+  );
   final size = rawSize < GameTheme.hudPixel ? GameTheme.hudPixel : rawSize;
   final maxW = CombatFloaterLayout.unitPillLabelMaxWidth(tile: tile, text: text);
   final painter = FloaterLabelCache.pair(

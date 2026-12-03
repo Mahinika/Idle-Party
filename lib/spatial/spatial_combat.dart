@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
 
 import '../core/ability_mastery.dart';
 import '../core/audio_assets.dart';
@@ -1707,9 +1708,6 @@ abstract final class SpatialCombat {
         isCrit: isCrit,
       ),
     );
-    if (placement == CombatFloaterPlacement.unitPill) {
-      _stackUnitPills(world);
-    }
     assert(() {
       if (placement.isGutter) {
         assert(
@@ -1721,6 +1719,9 @@ abstract final class SpatialCombat {
     }());
 
     _trimFloaters(world);
+    if (placement == CombatFloaterPlacement.unitPill) {
+      _stackUnitPills(world);
+    }
   }
 
   static double _combatPace(SpatialWorld world) =>
@@ -1776,30 +1777,51 @@ abstract final class SpatialCombat {
     return '$cut…';
   }
 
-  /// Nudge overlapping actor-anchored floaters apart (F4).
+  /// Separate actor pills by the drawn bubble, including width.
+  ///
+  /// DODGE / BLOCK / PARRY are unit pills, so they clear number pills too.
+  /// The newer pill steps upward. A 2 px gap keeps the bubbles from touching.
   static void _stackUnitPills(SpatialWorld world) {
-    const minSep = 0.42;
     final pills = [
       for (final f in world.floaters)
         if (f.placement == CombatFloaterPlacement.unitPill) f,
     ];
-    pills.sort((a, b) => a.y.compareTo(b.y));
-    for (var n = 0; n < 4; n++) {
+    if (pills.length < 2) {
+      _syncUnitPillStackOffsets(world);
+      return;
+    }
+    final gap = 2 / CombatFloaterLayout.unitPillStackTilePx;
+    for (var n = 0; n < 8; n++) {
       var moved = false;
       for (var i = 0; i < pills.length; i++) {
         for (var j = i + 1; j < pills.length; j++) {
           final a = pills[i];
           final b = pills[j];
-          final dx = a.x - b.x;
-          final dy = a.y - b.y;
-          if (dx * dx + dy * dy >= minSep * minSep) continue;
-          b.y = a.y - minSep;
+          final newer = !a.spawnAt.isNaN && a.spawnAt >= b.spawnAt ? a : b;
+          final older = identical(newer, a) ? b : a;
+          final rn = _unitPillClearance(newer);
+          final ro = _unitPillClearance(older);
+          if (!rn.overlaps(ro.inflate(gap / 2))) continue;
+          final need = (rn.height + ro.height) / 2 + gap;
+          final delta = rn.center.dy - (ro.center.dy - need);
+          if (delta <= 0.0001) continue;
+          newer.y -= delta;
           moved = true;
         }
       }
       if (!moved) break;
     }
     _syncUnitPillStackOffsets(world);
+  }
+
+  static Rect _unitPillClearance(SpatialFloater floater) {
+    return CombatFloaterLayout.unitPillClearanceRect(
+      x: floater.x,
+      y: floater.y,
+      text: floater.text,
+      isCrit: floater.isCrit,
+      styleScale: floater.styleScale,
+    );
   }
 
   static void _syncUnitPillStackOffsets(SpatialWorld world) {
@@ -2526,6 +2548,7 @@ abstract final class SpatialCombat {
       f.vy *= 0.94;
     }
     world.floaters.removeWhere((f) => f.life <= 0);
+    _stackUnitPills(world);
     for (final b in world.bursts) {
       b.life -= dt;
       if (b.vx == 0 && b.vy == 0) continue;

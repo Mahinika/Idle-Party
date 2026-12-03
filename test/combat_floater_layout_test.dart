@@ -341,6 +341,8 @@ void main() {
   test('stacked unit pills on one hero stay separated after many ticks', () {
     final hero = _actor('Aegis', SpatialTeam.hero);
     final enemy = _actor('Gnoll', SpatialTeam.enemy);
+    enemy.x = hero.x + 0.85;
+    enemy.y = hero.y;
     final world = _world(hero: hero, enemy: enemy);
     SpatialCombat.spawnFloater(
       world,
@@ -361,16 +363,50 @@ void main() {
       onActor: hero,
       creditActor: enemy,
     );
-    expect(world.floaters.length, 2);
-    const minSep = 0.35;
+    SpatialCombat.spawnFloater(
+      world,
+      x: enemy.x,
+      y: enemy.y,
+      text: '42',
+      argb: SpatialCombat.floaterDamage,
+      priority: 2,
+      onActor: enemy,
+      creditActor: hero,
+    );
+    expect(world.floaters.length, 3);
     for (var tick = 0; tick < 8; tick++) {
       SpatialCombat.testTickFloaters(world, 0.05);
       final pills = world.floaters
           .where((f) => f.placement == CombatFloaterPlacement.unitPill)
           .toList();
-      expect(pills.length, 2);
-      pills.sort((a, b) => a.y.compareTo(b.y));
-      expect((pills[1].y - pills[0].y).abs(), greaterThanOrEqualTo(minSep));
+      expect(pills.length, 3);
+      for (final scale in [1.0, GameTheme.typeScaleMax]) {
+        final rects = [
+          for (final pill in pills)
+            CombatFloaterLayout.unitPillDrawnRect(
+              x: pill.x,
+              y: pill.y,
+              text: pill.text,
+              isCrit: pill.isCrit,
+              styleScale: pill.styleScale,
+              textScale: scale,
+            ),
+        ];
+        expect(
+          rects.map((r) => r.height).reduce((a, b) => a > b ? a : b),
+          greaterThan(0.5),
+          reason: 'drawn pill is taller than the old 0.42 centre gap',
+        );
+        for (var i = 0; i < rects.length; i++) {
+          for (var j = i + 1; j < rects.length; j++) {
+            expect(
+              rects[i].overlaps(rects[j]),
+              isFalse,
+              reason: '${pills[i].text} x ${pills[j].text} at $scale',
+            );
+          }
+        }
+      }
     }
   });
 }
