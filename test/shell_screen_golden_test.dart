@@ -414,6 +414,30 @@ void main() {
     await expectShellGolden(tester, find.byKey(key), 'settings_a56.png');
   });
 
+  testWidgets('SETTINGS display tab golden A56', (tester) async {
+    bindA56View(tester);
+    final director = settingsGoldenDirector();
+    addTearDown(director.dispose);
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      shellGoldenScaffold(
+        RepaintBoundary(
+          key: key,
+          child: SizedBox(
+            height: 680,
+            child: SettingsOverlay(
+              director: director,
+              onClose: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('DISPLAY'));
+    await pumpGoldenFrames(tester);
+    await expectShellGolden(tester, find.byKey(key), 'settings_display_a56.png');
+  });
+
   testWidgets('ESSENCE sheet golden A56', (tester) async {
     bindA56View(tester);
     final director = essenceSheetGoldenDirector();

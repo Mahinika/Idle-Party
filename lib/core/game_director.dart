@@ -16,6 +16,7 @@ import '../models/loot.dart';
 import '../models/market_listing.dart';
 import '../models/meta_depth.dart';
 import '../models/pet.dart';
+import '../models/combat_numbers_density.dart';
 import '../models/vfx_quality.dart';
 import '../spatial/floor_blueprint.dart';
 import '../spatial/spatial_combat.dart';
@@ -1028,6 +1029,14 @@ class GameDirector extends ChangeNotifier {
     _applyUpgrade(_state.copyWith(compactCombatNumbers: value));
   }
 
+  void cycleCombatNumbersDensity() {
+    _applyUpgrade(
+      _state.copyWith(
+        combatNumbersDensity: _state.combatNumbersDensity.next,
+      ),
+    );
+  }
+
   void setAlwaysShowEnemyHp(bool value) {
     _applyUpgrade(_state.copyWith(alwaysShowEnemyHp: value));
   }
@@ -1080,6 +1089,7 @@ class GameDirector extends ChangeNotifier {
         colorblindMode: false,
         hideHealFloaters: false,
         compactCombatNumbers: false,
+        combatNumbersDensity: CombatNumbersDensity.fewer,
         alwaysShowEnemyHp: false,
         screenShake: true,
         hapticsEnabled: true,
@@ -2747,6 +2757,7 @@ class GameDirector extends ChangeNotifier {
     SpatialCombat.colorblindMode = _state.colorblindMode;
     SpatialCombat.hideHealFloaters = _state.hideHealFloaters;
     SpatialCombat.compactNumbers = _state.compactCombatNumbers;
+    SpatialCombat.combatNumbersDensity = _state.combatNumbersDensity;
     GameAudio.coalesceLightHaptics = _state.vfxQuality != VfxQuality.full;
     SpatialCombat.alwaysShowEnemyHp = _state.alwaysShowEnemyHp;
     unawaited(
