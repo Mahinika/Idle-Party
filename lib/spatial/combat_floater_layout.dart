@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import '../models/combat_numbers_density.dart';
 import '../models/vfx_quality.dart';
 
 /// Who a combat event happens to — lanes are split by target, not polarity.
@@ -43,7 +46,13 @@ abstract final class CombatFloaterLayout {
   static const double laneRightX = -901;
 
   /// Minimum on-screen life for heal/hit gutter numbers (readability).
-  static const double gutterLaneLifeSec = 0.8;
+  static const double gutterLaneLifeSec = 1.20;
+
+  /// Routine hits at or below this absolute value may hide in [fewer] mode.
+  static const int fewerAbsoluteCap = 2;
+
+  /// Also hide sub-threshold hits below this fraction of target max HP.
+  static const double fewerMaxHpFraction = 0.02;
 
   /// How far a gutter label rises over its life, in tiles.
   static const double gutterLaneRiseTiles = 0.45;
@@ -349,8 +358,71 @@ abstract final class CombatFloaterLayout {
     return null;
   }
 
+  /// Wall-clock merge window stays [mergeWindowSec] at 1× and 2× pace.
   static double mergeWindowForPace(double combatPace) =>
-      mergeWindowSec / (combatPace >= 2 ? 2.0 : 1.0);
+      mergeWindowSec * (combatPace >= 2 ? 2.0 : 1.0);
+
+  static int? _numericCombatAmount(String text, int argb, int healArgb) {
+    if (isBeneficialNumber(text, argb, healArgb)) {
+      return _sumHeal(text);
+    }
+    if (isHostileNumber(text)) {
+      return _sumHostile(text);
+    }
+    return null;
+  }
+
+  static int _fewerCap({required int? targetMaxHp}) {
+    final hpCap = ((targetMaxHp ?? 100) * fewerMaxHpFraction).round();
+    return math.max(fewerAbsoluteCap, hpCap);
+  }
+
+  /// Whether [spawnFloater] should paint this gutter combat number.
+  static bool visibleAtNumbersDensity({
+    required CombatNumbersDensity density,
+    required String text,
+    required int argb,
+    required int priority,
+    required int healArgb,
+    required bool mitigationPill,
+    required bool isCrit,
+    required int? targetMaxHp,
+  }) {
+    if (mitigationPill) return true;
+    if (isPartyRewardOrEvent(text, priority) ||
+        isPayoffBannerWord(text) ||
+        isAbilityOrStatusName(text)) {
+      return true;
+    }
+    if (density == CombatNumbersDensity.all) return true;
+    if (density == CombatNumbersDensity.off) {
+      return false;
+    }
+    if (isCrit || priority >= 2) return true;
+    final amount = _numericCombatAmount(text, argb, healArgb);
+    if (amount == null) return true;
+    return amount > _fewerCap(targetMaxHp: targetMaxHp);
+  }
+
+  /// Paint scale for gutter numbers that barely cleared the fewer cap.
+  static double fewerStyleScale({
+    required CombatNumbersDensity density,
+    required String text,
+    required int argb,
+    required int healArgb,
+    required int priority,
+    required bool isCrit,
+    required int? targetMaxHp,
+  }) {
+    if (density != CombatNumbersDensity.fewer || isCrit || priority >= 2) {
+      return 1.0;
+    }
+    final amount = _numericCombatAmount(text, argb, healArgb);
+    if (amount == null) return 1.0;
+    final cap = _fewerCap(targetMaxHp: targetMaxHp);
+    if (amount > cap) return 1.0;
+    return 0.82;
+  }
 
   /// Whether paint/sim should show this floater at [quality].
   static bool visibleAtQuality({

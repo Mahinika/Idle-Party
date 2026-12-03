@@ -21,6 +21,7 @@ import '../models/hero_spec.dart';
 import '../models/loot.dart';
 import '../models/spec_mastery.dart';
 import '../models/spell_bolt_style.dart';
+import '../models/combat_numbers_density.dart';
 import '../models/vfx_quality.dart';
 import '../assets/kenney_assets.dart';
 import '../visual/rig/rig_ability_clips.dart';
@@ -695,6 +696,7 @@ class SpatialFloater {
     this.spawnAt = 0,
     this.initialLife = 0.55,
     this.isCrit = false,
+    this.styleScale = 1.0,
   });
 
   double x;
@@ -716,6 +718,9 @@ class SpatialFloater {
   double spawnAt;
   double initialLife;
   bool isCrit;
+
+  /// Gutter label scale (e.g. softer sub-threshold hits in Fewer mode).
+  double styleScale;
 }
 
 class SpatialBurst {
@@ -1277,6 +1282,7 @@ abstract final class SpatialCombat {
   static bool colorblindMode = false;
   static bool hideHealFloaters = false;
   static bool compactNumbers = false;
+  static CombatNumbersDensity combatNumbersDensity = CombatNumbersDensity.all;
   static bool alwaysShowEnemyHp = true;
 
   /// SETTINGS “Hide heal numbers” drops numeric heals only — not tell words.
@@ -1557,6 +1563,9 @@ abstract final class SpatialCombat {
     )) {
       if (!mitigationPill) return;
     }
+    final targetMaxHp = targetActor != null
+        ? targetActor.effectiveMaxHp
+        : null;
 
     if (mergeKey == null && onActor != null) {
       final creditId = creditActor?.id ?? '';
@@ -1569,6 +1578,14 @@ abstract final class SpatialCombat {
       } else if (mitigationPill) {
         mergeKey = 'mit:${text.trim().toUpperCase()}:${onActor.id}';
       }
+    }
+
+    if (placement.isGutter &&
+        kind == SpatialFloaterKind.combat &&
+        combatNumbersDensity == CombatNumbersDensity.off &&
+        !mitigationPill &&
+        (hostileNumber || healNumber)) {
+      return;
     }
 
     if (mergeKey != null && placement.isGutter) {
@@ -1598,6 +1615,28 @@ abstract final class SpatialCombat {
             f.isCrit = true;
             f.argb = _floaterCrit;
           }
+          if (!CombatFloaterLayout.visibleAtNumbersDensity(
+            density: combatNumbersDensity,
+            text: f.text,
+            argb: f.argb,
+            priority: f.priority,
+            healArgb: floaterHeal,
+            mitigationPill: mitigationPill,
+            isCrit: f.isCrit,
+            targetMaxHp: targetMaxHp,
+          )) {
+            world.floaters.remove(f);
+            return;
+          }
+          f.styleScale = CombatFloaterLayout.fewerStyleScale(
+            density: combatNumbersDensity,
+            text: f.text,
+            argb: f.argb,
+            healArgb: floaterHeal,
+            priority: f.priority,
+            isCrit: f.isCrit,
+            targetMaxHp: targetMaxHp,
+          );
           return;
         }
       }
@@ -1648,6 +1687,25 @@ abstract final class SpatialCombat {
         isCrit: isCrit,
         partyIncoming: partyIncoming,
       );
+      if (kind == SpatialFloaterKind.combat) {
+        final mergeableLane =
+            mergeKey != null && (hostileNumber || healNumber);
+        final show = CombatFloaterLayout.visibleAtNumbersDensity(
+          density: combatNumbersDensity,
+          text: text,
+          argb: argb,
+          priority: priority,
+          healArgb: floaterHeal,
+          mitigationPill: mitigationPill,
+          isCrit: isCrit,
+          targetMaxHp: targetMaxHp,
+        );
+        if (!show &&
+            !(combatNumbersDensity == CombatNumbersDensity.fewer &&
+                mergeableLane)) {
+          return;
+        }
+      }
     } else if (placement == CombatFloaterPlacement.unitPill) {
       wx = anchorX;
       wy = anchorY + 0.35;
@@ -1662,6 +1720,18 @@ abstract final class SpatialCombat {
     } else if (placement == CombatFloaterPlacement.speech) {
       vy = -0.55;
     }
+
+    final styleScale = placement.isGutter
+        ? CombatFloaterLayout.fewerStyleScale(
+            density: combatNumbersDensity,
+            text: text,
+            argb: argb,
+            healArgb: floaterHeal,
+            priority: priority,
+            isCrit: isCrit,
+            targetMaxHp: targetMaxHp,
+          )
+        : 1.0;
 
     world.floaters.add(
       SpatialFloater(
@@ -1683,6 +1753,7 @@ abstract final class SpatialCombat {
             ? pillLife
             : life,
         isCrit: isCrit,
+        styleScale: styleScale,
       ),
     );
     assert(() {
@@ -4126,6 +4197,8 @@ abstract final class SpatialCombat {
               text: '$tickDmg',
               argb: 0xFFFF6030,
               life: 0.4,
+              onActor: enemy,
+              creditActor: caster,
             );
           }
           if (wasAlive && enemy.hp <= 0) {
@@ -4157,6 +4230,8 @@ abstract final class SpatialCombat {
                 text: '$dealt',
                 argb: 0xFFFF5020,
                 life: 0.45,
+                onActor: e,
+                creditActor: caster,
               );
             }
             if (wasAlive && e.hp <= 0) {
@@ -4210,6 +4285,8 @@ abstract final class SpatialCombat {
               text: '$tickDmg',
               argb: 0xFFC05050,
               life: 0.4,
+              onActor: enemy,
+              creditActor: caster,
             );
           }
           if (wasAlive && enemy.hp <= 0) {
@@ -4329,16 +4406,17 @@ abstract final class SpatialCombat {
           if (!reducedVfx) {
             spawnSlash(world, from: enemy, to: target, isCrit: false);
           }
-          spawnFloater(
-            world,
-            x: target.x,
-            y: target.y - 0.25,
-            text: '$dmg',
-            argb: floaterDamage,
-            life: 0.65,
-            onActor: target,
-          );
           if (dmg > 0) {
+            spawnFloater(
+              world,
+              x: target.x,
+              y: target.y - 0.25,
+              text: '$dmg',
+              argb: floaterDamage,
+              life: 0.65,
+              onActor: target,
+              creditActor: enemy,
+            );
             CombatPresence.onPulledAggro(world, target, reducedVfx: reducedVfx);
           }
         }
@@ -5332,6 +5410,8 @@ abstract final class SpatialCombat {
           text: '$petHit',
           argb: _floaterPet,
           life: 0.6,
+          onActor: target,
+          creditActor: pet,
         );
         if (wasAlive && target.hp <= 0) {
           final killed = onEnemyKilled(world, nextState, target, rng);
@@ -5427,6 +5507,7 @@ abstract final class SpatialCombat {
             argb: styleArgb,
             life: 0.75,
             priority: 2,
+            onActor: enemy,
           );
         }
         if (wasAlive && enemy.hp <= 0) {

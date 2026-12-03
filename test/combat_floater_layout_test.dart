@@ -174,14 +174,14 @@ void main() {
     expect(floater.argb, SpatialCombat.floaterHeal);
   });
 
-  test('merge window tightens at 2x pace', () {
+  test('merge window stays 0.4s wall-clock at 2x pace', () {
     expect(
       CombatFloaterLayout.mergeWindowForPace(1),
       CombatFloaterLayout.mergeWindowSec,
     );
     expect(
       CombatFloaterLayout.mergeWindowForPace(2),
-      CombatFloaterLayout.mergeWindowSec / 2,
+      CombatFloaterLayout.mergeWindowSec * 2,
     );
   });
 
