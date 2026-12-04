@@ -810,6 +810,9 @@ class GameLogic {
   /// Wipes on one new PUSH floor before the party farms the floor below.
   static const int pushWipesBeforeFarm = 2;
 
+  /// Seconds the wipe card counts down before a normal cave retries.
+  static const int wipeRetrySeconds = 3;
+
   /// Failed push: retreat to the highest cleared floor (or floor 1).
   /// Keeps PUSH mode so a caller can still choose to push.
   static GameState retreatFromFailedPush(GameState state) =>

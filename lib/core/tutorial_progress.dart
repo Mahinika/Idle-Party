@@ -367,6 +367,53 @@ abstract final class TutorialSteps {
   static const shopTip = 'shop';
   static const craftTip = 'craft';
 
+  /// Contextual lessons. Not links in the 8-step chain, and they pay 0.
+  static const bossWhat = 'boss_what';
+  static const bossFail = 'boss_fail';
+  static const bossHow = 'boss_how';
+  static const townReturn = 'town_return';
+  static const townQuests = 'town_quests';
+  static const townCraft = 'town_craft';
+  static const townMarket = 'town_market';
+  static const townInn = 'town_inn';
+  static const townVault = 'town_vault';
+  static const trainAbout = 'train_about';
+  static const heroesAbout = 'heroes_about';
+  static const ascendWhen = 'ascend_when';
+  static const ascendGain = 'ascend_gain';
+  static const ascendBlessing = 'ascend_blessing';
+  static const ascendParty = 'ascend_party';
+  static const ascendLost = 'ascend_lost';
+  static const ascendFloors = 'ascend_floors';
+  static const ascendKeep = 'ascend_keep';
+  static const ascendEssence = 'ascend_essence';
+
+  static const lessons = <String>[
+    bossWhat,
+    bossFail,
+    bossHow,
+    townReturn,
+    townQuests,
+    townCraft,
+    townMarket,
+    townInn,
+    townVault,
+    trainAbout,
+    heroesAbout,
+    ascendWhen,
+    ascendGain,
+    ascendBlessing,
+    ascendParty,
+    ascendLost,
+    ascendFloors,
+    ascendKeep,
+    ascendEssence,
+  ];
+
+  static const bossLessons = <String>[bossWhat, bossFail, bossHow];
+
+  static bool isLesson(String id) => lessons.contains(id);
+
   /// Main chain. [farmOrPush] is not in this list: it shows only when the
   /// party is stuck, and the chain still walks on to God Hand.
   static const chain = <String>[
@@ -393,9 +440,10 @@ abstract final class TutorialSteps {
   static bool isKnown(String id) => all.contains(id);
 
   static bool isKnownTipOrStep(String id) =>
-      isKnown(id) || id == shopTip || id == craftTip;
+      isKnown(id) || id == shopTip || id == craftTip || isLesson(id);
 
-  /// Steps and the two tips. Paid and settled lists keep both.
+  /// Steps, tips, and lessons. Paid and settled lists keep all of them.
+  /// Lessons pay 0. They are listed so a downgrade ledger does not drop them.
   static bool isPayable(String id) => isKnownTipOrStep(id);
 
   static int indexOf(String id) {

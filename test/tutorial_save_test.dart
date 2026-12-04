@@ -180,10 +180,18 @@ void main() {
     expect(TutorialPresenter.card(v1Synced.state), isNotNull);
     expect(v1Synced.state.tutorialProgress.cohort, TutorialProgress.cohortExisting);
     expect(v1Synced.state.tutorialProgress.status, TutorialStatus.active);
-    // Boss and TRAIN are already done, so the card is Wear better gear.
-    // The old weapon sits on the save, not on a hero, and the fist was
-    // never used. Do not restart at Tap ENTER.
+    // Boss and TRAIN are already done. The chain stays on Wear better gear.
+    // The card is the town lesson, because this save is already back in town.
+    // Do not restart at Tap ENTER.
     expect(v1Synced.state.tutorialProgress.stepId, TutorialSteps.wearGear);
+    expect(
+      TutorialPresenter.card(v1Synced.state)?.id,
+      TutorialSteps.townReturn,
+    );
+    expect(
+      v1Synced.state.tutorialProgress.settledStep(TutorialSteps.bossWhat),
+      isTrue,
+    );
     expect(
       v1Synced.state.tutorialProgress.settledStep(TutorialSteps.beatBoss),
       isTrue,

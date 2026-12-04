@@ -482,18 +482,21 @@ class _TownViewportState extends State<TownViewport> {
                             if (showAscendBesideEnter) ...[
                               const SizedBox(width: 6),
                               Expanded(
-                                child: GameButton(
-                                  label: 'ASCEND',
-                                  style: canAscendNow
-                                      ? GameButtonStyle.brown
-                                      : GameButtonStyle.grey,
-                                  primary: canAscendNow,
-                                  tip: canAscendNow
-                                      ? null
-                                      : GameLogic.ascendTrackLabel(state),
-                                  onPressed: canAscendNow
-                                      ? () => confirmAscend(context, director)
-                                      : null,
+                                child: TutorialSpot(
+                                  id: TutorialAnchor.ascend,
+                                  child: GameButton(
+                                    label: 'ASCEND',
+                                    style: canAscendNow
+                                        ? GameButtonStyle.brown
+                                        : GameButtonStyle.grey,
+                                    primary: canAscendNow,
+                                    tip: canAscendNow
+                                        ? null
+                                        : GameLogic.ascendTrackLabel(state),
+                                    onPressed: canAscendNow
+                                        ? () => confirmAscend(context, director)
+                                        : null,
+                                  ),
                                 ),
                               ),
                             ],
@@ -502,18 +505,21 @@ class _TownViewportState extends State<TownViewport> {
                       ],
                       if (showAscendBelow) ...[
                         const SizedBox(height: 6),
-                        GameButton(
-                          label: 'ASCEND',
-                          style: canAscendNow
-                              ? GameButtonStyle.brown
-                              : GameButtonStyle.grey,
-                          primary: canAscendNow,
-                          tip: canAscendNow
-                              ? null
-                              : GameLogic.ascendTrackLabel(state),
-                          onPressed: canAscendNow
-                              ? () => confirmAscend(context, director)
-                              : null,
+                        TutorialSpot(
+                          id: TutorialAnchor.ascend,
+                          child: GameButton(
+                            label: 'ASCEND',
+                            style: canAscendNow
+                                ? GameButtonStyle.brown
+                                : GameButtonStyle.grey,
+                            primary: canAscendNow,
+                            tip: canAscendNow
+                                ? null
+                                : GameLogic.ascendTrackLabel(state),
+                            onPressed: canAscendNow
+                                ? () => confirmAscend(context, director)
+                                : null,
+                          ),
                         ),
                       ],
                       if (MenuTabs.showScrolls(state)) ...[
@@ -1202,13 +1208,24 @@ class _TownBuildingButton extends StatelessWidget {
         label: semantics,
         onTap: onTap,
         excludeSemantics: true,
-        child: InkWell(
-          key: ValueKey('town-${building.id.name}'),
-          onTap: onTap,
-          child: _TownBuildingArt(
-            assetPath: assetPath,
-            dimmed: locked,
-            badgeKey: badge ? ValueKey('town-alert-${building.id.name}') : null,
+        child: TutorialSpot(
+          id: switch (building.id) {
+            TownBuildingId.guild => TutorialAnchor.quests,
+            TownBuildingId.forge => TutorialAnchor.craft,
+            TownBuildingId.market => TutorialAnchor.market,
+            TownBuildingId.inn => TutorialAnchor.inn,
+            TownBuildingId.vault => TutorialAnchor.vault,
+          },
+          child: InkWell(
+            key: ValueKey('town-${building.id.name}'),
+            onTap: onTap,
+            child: _TownBuildingArt(
+              assetPath: assetPath,
+              dimmed: locked,
+              badgeKey: badge
+                  ? ValueKey('town-alert-${building.id.name}')
+                  : null,
+            ),
           ),
         ),
       ),

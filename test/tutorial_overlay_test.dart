@@ -11,9 +11,12 @@ import 'package:idle_party/core/home_layout.dart';
 import 'package:idle_party/core/menu_router.dart';
 import 'package:idle_party/core/tutorial_machine.dart';
 import 'package:idle_party/core/tutorial_progress.dart';
+import 'package:idle_party/models/dungeon_room.dart';
 import 'package:idle_party/models/vfx_quality.dart';
+import 'package:idle_party/assets/custom_assets.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
 import 'package:idle_party/ui/game_theme.dart';
+import 'package:idle_party/ui/shell/home/town_viewport.dart';
 import 'package:idle_party/ui/shell/home/home_shell.dart';
 import 'package:idle_party/ui/shell/play_shell.dart';
 import 'package:idle_party/ui/shell/home/home_top_bar.dart';
@@ -445,6 +448,24 @@ void main() {
     expect(director.state.inDungeon, isFalse);
     expect(director.state.bossVictories, greaterThan(0));
     expect(director.state.tutorialProgress.stepId, TutorialSteps.trainPower);
+    expect(find.textContaining('Town square'), findsOneWidget);
+    final townCard = tester.getRect(
+      find.byKey(const ValueKey('tutorial-card-body')),
+    );
+    final townEnter = tester.getRect(find.text('ENTER DUNGEON'));
+    expect(townCard.overlaps(townEnter), isFalse);
+    await _shot(tester, 'lesson-town-return.png');
+    final gold = director.state.gold;
+    var guard = 0;
+    while (find.textContaining('Buy a TRAIN power').evaluate().isEmpty &&
+        guard < 8) {
+      guard++;
+      final shown = TutorialPresenter.card(director.state);
+      expect(shown, isNotNull);
+      director.dismissTutorialTip(shown!.id);
+      await tester.pump();
+    }
+    expect(director.state.gold, gold);
     expect(find.textContaining('Buy a TRAIN power'), findsOneWidget);
     final card = tester.getRect(
       find.byKey(const ValueKey('tutorial-card-body')),
@@ -519,10 +540,173 @@ void main() {
         started: true,
         shopTipSeen: false,
         craftTipSeen: true,
+        settled: TutorialSteps.lessons,
       ),
     );
     await _shotStep(tester, shop, 'tutorial-shop-tip.png');
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('lesson cards stay off the fight and off ENTER', (tester) async {
+    Future<void> shoot(GameDirector director, String name) async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      final card = tester.getRect(
+        find.byKey(const ValueKey('tutorial-card-body')),
+      );
+      final farm = find.textContaining('FARM');
+      if (farm.evaluate().isNotEmpty) {
+        expect(card.overlaps(tester.getRect(farm.first)), isFalse, reason: name);
+      }
+      final push = find.textContaining('PUSH');
+      if (push.evaluate().isNotEmpty) {
+        expect(card.overlaps(tester.getRect(push.first)), isFalse, reason: name);
+      }
+      final enterSpot = TutorialSpots.instance.of(TutorialAnchor.enter);
+      if (enterSpot != null) {
+        expect(card.overlaps(enterSpot), isFalse, reason: name);
+      }
+      await _shot(tester, name);
+    }
+
+    var boss = GameLogic.enterDungeon(GameLogic.createInitialState());
+    boss = boss.copyWith(
+      currentRoom: boss.currentRoom.copyWith(
+        type: RoomType.boss,
+        floorNumber: GameLogic.firstBossFloor,
+      ),
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        stepId: TutorialSteps.beatBoss,
+        fastForwarded: true,
+        started: true,
+        settled: const [
+          TutorialSteps.enterCave,
+          TutorialSteps.watchFight,
+          TutorialSteps.reachBoss,
+        ],
+      ),
+    );
+    final bossDirector = _director(boss);
+    bossDirector.debugAttachSpatial(SpatialCombat.build(boss));
+    final bossRouter = MenuRouter();
+    await bossDirector.boot(deferCombatLoop: true);
+    await _pump(tester, bossDirector, bossRouter);
+    await _waitForFloor(tester, bossDirector);
+    for (final id in TutorialSteps.bossLessons) {
+      expect(TutorialPresenter.card(bossDirector.state)?.id, id);
+      await shoot(bossDirector, 'lesson-$id.png');
+      bossDirector.dismissTutorialTip(id);
+      await tester.pump();
+    }
+
+    final town = GameLogic.createInitialState().copyWith(
+      homeLayout: HomeLayout.home,
+      homePanelFull: true,
+      highestFloorCleared: 2,
+      bossVictories: 1,
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        stepId: TutorialSteps.trainPower,
+        fastForwarded: true,
+        started: true,
+        settled: const [
+          TutorialSteps.enterCave,
+          TutorialSteps.watchFight,
+          TutorialSteps.reachBoss,
+          TutorialSteps.beatBoss,
+          ...TutorialSteps.bossLessons,
+        ],
+      ),
+    );
+    final townDirector = _director(town);
+    final townRouter = MenuRouter();
+    await townDirector.boot(deferCombatLoop: true);
+    await _pump(tester, townDirector, townRouter);
+    await _warmTown(tester);
+    const townIds = [
+      TutorialSteps.townReturn,
+      TutorialSteps.townQuests,
+      TutorialSteps.townCraft,
+      TutorialSteps.townMarket,
+      TutorialSteps.townVault,
+    ];
+    for (final id in townIds) {
+      expect(TutorialPresenter.card(townDirector.state)?.id, id);
+      await shoot(townDirector, 'lesson-$id.png');
+      townDirector.dismissTutorialTip(id);
+      await tester.pump();
+    }
+
+    final ascend = GameLogic.createInitialState().copyWith(
+      homeLayout: HomeLayout.home,
+      homePanelFull: true,
+      highestFloorCleared: 2,
+      bossVictories: GameLogic.bossesRequiredForAscension(0),
+      attackBonus: 1,
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        status: TutorialStatus.completed,
+        stepId: TutorialSteps.godHand,
+        fastForwarded: true,
+        started: true,
+        settled: [
+          ...TutorialSteps.chain,
+          for (final id in TutorialSteps.lessons)
+            if (!id.startsWith('ascend_')) id,
+        ],
+      ),
+    );
+    final ascendDirector = _director(ascend);
+    final ascendRouter = MenuRouter();
+    await ascendDirector.boot(deferCombatLoop: true);
+    await _pump(tester, ascendDirector, ascendRouter);
+    for (final id in TutorialSteps.lessons.where(
+      (id) => id.startsWith('ascend_'),
+    )) {
+      expect(TutorialPresenter.card(ascendDirector.state)?.id, id);
+      await shoot(ascendDirector, 'lesson-$id.png');
+      ascendDirector.dismissTutorialTip(id);
+      await tester.pump();
+    }
+
+    final train = GameLogic.enterDungeon(GameLogic.createInitialState())
+        .copyWith(
+          homeLayout: HomeLayout.home,
+          tutorialProgress: TutorialProgress.newGame.copyWith(
+            stepId: TutorialSteps.trainPower,
+            fastForwarded: true,
+            started: true,
+            settled: const [
+              TutorialSteps.enterCave,
+              TutorialSteps.watchFight,
+              TutorialSteps.reachBoss,
+              TutorialSteps.beatBoss,
+              ...TutorialSteps.bossLessons,
+            ],
+          ),
+        );
+    await _shotStep(tester, train, 'lesson-train_about.png');
+    final heroes = town.copyWith(
+      attackBonus: 1,
+      tutorialProgress: town.tutorialProgress.copyWith(
+        stepId: TutorialSteps.wearGear,
+        settled: [
+          ...town.tutorialProgress.settled,
+          TutorialSteps.trainPower,
+          TutorialSteps.trainAbout,
+          ...townIds,
+        ],
+      ),
+    );
+    await _shotStep(tester, heroes, 'lesson-heroes_about.png');
+    await tester.pumpWidget(const SizedBox.shrink());
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    bossDirector.dispose();
+    bossRouter.dispose();
+    townDirector.dispose();
+    townRouter.dispose();
+    ascendDirector.dispose();
+    ascendRouter.dispose();
   });
 }
 
@@ -587,6 +771,18 @@ GameState _step(String id, {bool inDungeon = false, bool stuck = false}) {
 
 GameDirector _director(GameState state) =>
     GameDirector.preview(initialState: state);
+
+Future<void> _warmTown(WidgetTester tester) async {
+  final viewport = find.byType(TownViewport);
+  if (viewport.evaluate().isEmpty) return;
+  await tester.runAsync(() async {
+    final ctx = tester.element(viewport);
+    for (final path in CustomAssets.townAssetPaths) {
+      await precacheImage(AssetImage(path), ctx);
+    }
+  });
+  await tester.pump();
+}
 
 Future<void> _shotStep(
   WidgetTester tester,

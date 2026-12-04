@@ -280,7 +280,7 @@ extension GameDirectorFight on GameDirector {
         MetaSystems.isActiveDailyRun(_state)) {
       return;
     }
-    wipeAutoSeconds.value = 3;
+    wipeAutoSeconds.value = GameLogic.wipeRetrySeconds;
     _wipeAutoTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       final next = wipeAutoSeconds.value - 1;
       if (next > 0) {
