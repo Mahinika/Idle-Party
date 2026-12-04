@@ -556,10 +556,9 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         final hud = TutorialSpots.instance.of(TutorialAnchor.hud);
         final farmPicker = TutorialSpots.instance.of(TutorialAnchor.speed);
         final arena = TutorialSpots.instance.of(TutorialAnchor.fight);
-        // Away uses the same ceiling as watch and the boss cards.
-        if (TutorialLayout.arenaCard(card.id) && arena != null) {
-          hole = arena;
-        }
+        // Away already anchors on the fight, so it uses the same ceiling as
+        // watch and the boss cards. TRAIN keeps its own button: swapping
+        // that hole for the arena drops the card onto MARKET.
         final minTop = hud == null
             ? TutorialLayout.chromeTop
             : (hud.bottom + 8 > TutorialLayout.chromeTop
