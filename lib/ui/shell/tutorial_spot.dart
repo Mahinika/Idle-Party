@@ -24,6 +24,7 @@ enum TutorialAnchor {
   ascend,
   map,
   essence,
+  sheetClose,
 }
 
 class TutorialSpots extends ChangeNotifier {

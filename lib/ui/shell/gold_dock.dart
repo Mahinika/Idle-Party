@@ -9,6 +9,7 @@ import 'forge_overlay.dart';
 import 'market_overlay.dart';
 import 'shell_common.dart';
 import 'shell_layout.dart';
+import 'tutorial_spot.dart';
 
 /// GOLD sheet: FORGE (this-run) + gold market (flasks / listings).
 class GoldDock extends StatefulWidget {
@@ -54,6 +55,19 @@ class _GoldDockState extends State<GoldDock> with TickerProviderStateMixin {
     super.dispose();
   }
 
+  Widget _goldTab({required int index, required String label}) {
+    final tab = MenuChrome.bridgedTab(
+      label,
+      onSelect: () {
+        _tabs.controller.animateTo(index);
+        widget.onPanelChanged(_visible[index]);
+        setState(() {});
+      },
+    );
+    if (_visible[index] != GoldPanel.tracks) return tab;
+    return TutorialSpot(id: TutorialAnchor.train, child: tab);
+  }
+
   void _schedulePanelResync(GoldPanel target) {
     if (_resyncScheduled == target) return;
     _resyncScheduled = target;
@@ -95,19 +109,15 @@ class _GoldDockState extends State<GoldDock> with TickerProviderStateMixin {
           controller: _tabs.controller,
           tabs: [
             for (var i = 0; i < pages.length; i++)
-              MenuChrome.bridgedTab(
-                () {
+              _goldTab(
+                index: i,
+                label: () {
                   final tab = _visible[i];
                   if (tab == GoldPanel.market && !marketAlert.isQuiet) {
                     return 'MARKET · ${marketAlert.count}';
                   }
                   return pages[i].label;
                 }(),
-                onSelect: () {
-                  _tabs.controller.animateTo(i);
-                  widget.onPanelChanged(_visible[i]);
-                  setState(() {});
-                },
               ),
           ],
         ),

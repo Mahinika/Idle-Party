@@ -6,6 +6,7 @@ import '../kenney_button.dart';
 import '../menu_chrome.dart';
 import '../web_click_bridge.dart';
 import 'shell_layout.dart';
+import 'tutorial_spot.dart';
 import 'wallet_strip.dart';
 
 class OverlayScrim extends StatelessWidget {
@@ -314,12 +315,15 @@ class _SheetHeader extends StatelessWidget {
               ],
             ],
           );
-    final close = GameButton(
-      label: 'CLOSE',
-      onPressed: onClose,
-      style: GameButtonStyle.grey,
-      expanded: false,
-      dense: true,
+    final close = TutorialSpot(
+      id: TutorialAnchor.sheetClose,
+      child: GameButton(
+        label: 'CLOSE',
+        onPressed: onClose,
+        style: GameButtonStyle.grey,
+        expanded: false,
+        dense: true,
+      ),
     );
     final wallet = showWallet
         ? WalletStrip(gold: gold!, essence: essence!, showEssence: showEssence)

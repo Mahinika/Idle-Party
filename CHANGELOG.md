@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Guided tutorial: a first-session chain step always leaves one next-action line, including on the wrong sheet (MARKET points at TRAIN). A modal still hides on OK. No scrim on that line. No Discord prompt while the new-game guide is active.
+
 - Guided tutorial: OK dismisses every chain step card for good (legacy skip reopen keeps `cardDismissed`); step copy names the real control (e.g. Open MARKET…); cards anchor away from the spotlight target; first walk home defers zone/boss celebrate toasts and caps lesson bursts so town square + TRAIN stay to two modals before building tips.
 
 - CI skips draft pull requests. It still runs on pushes to `main`, `master`, `release/**`, and `test/combined-**`, and on pull requests marked ready for review.

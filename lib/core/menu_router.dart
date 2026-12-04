@@ -181,9 +181,21 @@ class MenuRouter extends ChangeNotifier {
 
   bool get homeGoldSheetOpen => _homeGoldSheetDepth > 0;
 
-  void noteHomeGoldSheetOpened() {
+  /// 0 TRAIN, 1 CAMP, 2 MARKET. Memory only, not a save field.
+  int _homeGoldTab = 0;
+
+  int get homeGoldTab => _homeGoldTab;
+
+  void noteHomeGoldSheetOpened({int tab = 0}) {
     _homeGoldSheetDepth++;
+    _homeGoldTab = tab;
     notifyListeners();
+  }
+
+  void noteHomeGoldTab(int tab) {
+    if (_homeGoldTab == tab) return;
+    _homeGoldTab = tab;
+    if (_homeGoldSheetDepth > 0) notifyListeners();
   }
 
   void noteHomeGoldSheetClosed() {
