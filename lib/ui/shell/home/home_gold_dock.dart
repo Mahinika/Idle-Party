@@ -50,20 +50,20 @@ class HomeGoldDock extends StatelessWidget {
         child: TutorialSpot(
           id: TutorialAnchor.train,
           child: MenuChrome.segmented(
-          dense: true,
-          // Short phone: hold the row at the 44 dp touch floor instead of
-          // growing with large text, so the fight keeps its rows (1.16 F1).
-          maxHeight: HomeGoldDock.shortScreen(context)
-              ? GameTheme.minTouch + 2 * GameTheme.chunkyRim
-              : null,
-          labels: const ['TRAIN', 'CAMP', 'MARKET'],
-          icons: UiIcon.goldDockSegment,
-          // Which rows have something to buy, like Brick (audit F022).
-          dots: dots(director.state),
-          locked: !MenuTabs.showGold(director.state),
-          selectedIndex: -1,
-          onSelect: (i) => _openSheet(context, HomeGoldPanel.values[i]),
-        ),
+            dense: true,
+            // Short phone: hold the row at the 44 dp touch floor instead of
+            // growing with large text, so the fight keeps its rows (1.16 F1).
+            maxHeight: HomeGoldDock.shortScreen(context)
+                ? GameTheme.minTouch + 2 * GameTheme.chunkyRim
+                : null,
+            labels: const ['TRAIN', 'CAMP', 'MARKET'],
+            icons: UiIcon.goldDockSegment,
+            // Which rows have something to buy, like Brick (audit F022).
+            dots: dots(director.state),
+            locked: !MenuTabs.showGold(director.state),
+            selectedIndex: -1,
+            onSelect: (i) => _openSheet(context, HomeGoldPanel.values[i]),
+          ),
         ),
       ),
     );
@@ -133,69 +133,79 @@ class _HomeGoldSheetState extends State<HomeGoldSheet> {
         clipBehavior: Clip.antiAlias,
         child: SizedBox(
           height: height.clamp(280.0, 520.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: Stack(
             children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: MenuChrome.sheetHandle(),
-              ),
-              TutorialRecoveryBanner(
-                director: widget.director,
-                router: widget.router,
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 8, 4),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: MenuChrome.segmented(
-                        dense: true,
-                        labels: const ['TRAIN', 'CAMP', 'MARKET'],
-                        icons: UiIcon.goldDockSegment,
-                        // Locked: padlocks, and no lit plum tab (F039).
-                        locked: !MenuTabs.showGold(widget.director.state),
-                        selectedIndex: MenuTabs.showGold(widget.director.state)
-                            ? _panel.index
-                            : -1,
-                        onSelect: (i) {
-                          setState(() => _panel = HomeGoldPanel.values[i]);
-                          widget.router.noteHomeGoldTab(i);
-                        },
-                      ),
-                    ),
-                    WebClickScope(
-                      label: 'Close',
-                      onPressed: () => Navigator.pop(context),
-                      child: Semantics(
-                        button: true,
-                        label: 'Close',
-                        child: InkWell(
-                          onTap: () => Navigator.pop(context),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              minWidth: GameTheme.minTouch,
-                              minHeight: GameTheme.minTouch,
-                            ),
-                            child: Center(
-                              child: GameIcon.glyph(
-                                UiGlyph.close,
-                                size: 18,
-                                color: GameTheme.parchmentDim,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: MenuChrome.sheetHandle(),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 8, 4),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: MenuChrome.segmented(
+                            dense: true,
+                            labels: const ['TRAIN', 'CAMP', 'MARKET'],
+                            icons: UiIcon.goldDockSegment,
+                            // Locked: padlocks, and no lit plum tab (F039).
+                            locked: !MenuTabs.showGold(widget.director.state),
+                            selectedIndex:
+                                MenuTabs.showGold(widget.director.state)
+                                ? _panel.index
+                                : -1,
+                            onSelect: (i) {
+                              setState(() => _panel = HomeGoldPanel.values[i]);
+                              widget.router.noteHomeGoldTab(i);
+                            },
+                          ),
+                        ),
+                        WebClickScope(
+                          label: 'Close',
+                          onPressed: () => Navigator.pop(context),
+                          child: Semantics(
+                            button: true,
+                            label: 'Close',
+                            child: InkWell(
+                              onTap: () => Navigator.pop(context),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minWidth: GameTheme.minTouch,
+                                  minHeight: GameTheme.minTouch,
+                                ),
+                                child: Center(
+                                  child: GameIcon.glyph(
+                                    UiGlyph.close,
+                                    size: 18,
+                                    color: GameTheme.parchmentDim,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                  Expanded(
+                    child: UpgradePanel(
+                      director: widget.director,
+                      router: widget.router,
+                      sheetPanel: _panel,
+                    ),
+                  ),
+                ],
               ),
-              Expanded(
-                child: UpgradePanel(
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: 8,
+                child: TutorialRecoveryBanner(
                   director: widget.director,
                   router: widget.router,
-                  sheetPanel: _panel,
                 ),
               ),
             ],

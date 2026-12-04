@@ -8,7 +8,7 @@ checks that this file changed.
 
 ## [Unreleased]
 
-- Guided tutorial: a first-session chain step always leaves one next-action line, including on the wrong sheet (MARKET points at TRAIN). A modal still hides on OK. No scrim on that line. No Discord prompt while the new-game guide is active.
+- Guided tutorial: a first-session chain step always leaves one next-action line, including on the wrong sheet (MARKET points at TRAIN). The line does not take taps and does not cover the cave gear picture. A modal still hides on OK. No scrim on that line. No Discord prompt while the new-game guide is active.
 
 - Guided tutorial: OK dismisses every chain step card for good (legacy skip reopen keeps `cardDismissed`); step copy names the real control (e.g. Open MARKET…); cards anchor away from the spotlight target; first walk home defers zone/boss celebrate toasts and caps lesson bursts so town square + TRAIN stay to two modals before building tips.
 

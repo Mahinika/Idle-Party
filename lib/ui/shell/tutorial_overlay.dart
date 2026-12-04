@@ -549,10 +549,17 @@ class _TutorialOverlayState extends State<TutorialOverlay>
                 hasAnchor: hasAnchor,
               )
             : null;
-        final recovery = modal == null &&
+        // The town TRAIN/MARKET sheet paints its own line inside that route.
+        // A menu sheet over the cave already fills the picture: a line here
+        // is the full-screen layer, so it covers the doll and wins the hit
+        // test. The line comes back when that sheet closes.
+        final caveSheet = state.inDungeon && widget.router.isOpen;
+        final recovery =
+            modal == null &&
                 ring == null &&
                 nudge == null &&
-                !widget.router.homeGoldSheetOpen
+                !widget.router.homeGoldSheetOpen &&
+                !caveSheet
             ? TutorialPresenter.recovery(
                 state,
                 router: widget.router,
@@ -580,13 +587,14 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         final cardHeight = card == null
             ? 0.0
             : (TutorialSteps.isActiveLesson(card.id)
-                    ? TutorialLayout.heightForText(card.text, textScale)
-                    : TutorialLayout.heightForScale(textScale)) +
-                grown;
+                      ? TutorialLayout.heightForText(card.text, textScale)
+                      : TutorialLayout.heightForScale(textScale)) +
+                  grown;
         if (card != null) _growToFit(card.id);
         final stepId = shownId;
         final named = recovery == null ? null : _anchorNamed(recovery.anchor);
-        final anchor = named ??
+        final anchor =
+            named ??
             (nudge != null
                 ? TutorialAnchor.enter
                 : (card == null ? null : tutorialAnchorFor(stepId, state)));
@@ -643,7 +651,8 @@ class _TutorialOverlayState extends State<TutorialOverlay>
           );
         }
         if (hole == null) {
-          final pointAtEnter = !state.inDungeon &&
+          final pointAtEnter =
+              !state.inDungeon &&
               (stepId == TutorialSteps.enterCave ||
                   stepId == TutorialSteps.townReturn ||
                   nudge != null);
@@ -707,9 +716,11 @@ class _TutorialOverlayState extends State<TutorialOverlay>
     final train = TutorialSpots.instance.of(TutorialAnchor.train);
     final farm = TutorialSpots.instance.of(TutorialAnchor.farm);
     final heroes = TutorialSpots.instance.of(TutorialAnchor.heroes);
-    final keepTrain = stepId == TutorialSteps.trainPower ||
+    final keepTrain =
+        stepId == TutorialSteps.trainPower ||
         stepId == TutorialSteps.trainAbout;
-    final keepFarm = stepId == TutorialSteps.farmOrPush ||
+    final keepFarm =
+        stepId == TutorialSteps.farmOrPush ||
         stepId == TutorialSteps.farmStrength;
     return <Rect>[
       ?clear,
@@ -835,16 +846,20 @@ class TutorialNextLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      key: const ValueKey('tutorial-next-action'),
-      decoration: BoxDecoration(
-        color: GameTheme.panel,
-        borderRadius: BorderRadius.circular(GameTheme.radiusSm),
-        border: Border.all(color: GameTheme.torchHot, width: 2),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Text(text, style: GameTheme.readable()),
+    // The line names the control. It must not take the tap, including when
+    // large text makes the line tall enough to cross a building or a tab.
+    return IgnorePointer(
+      child: DecoratedBox(
+        key: const ValueKey('tutorial-next-action'),
+        decoration: BoxDecoration(
+          color: GameTheme.panel,
+          borderRadius: BorderRadius.circular(GameTheme.radiusSm),
+          border: Border.all(color: GameTheme.torchHot, width: 2),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Text(text, style: GameTheme.readable()),
+        ),
       ),
     );
   }
@@ -867,10 +882,7 @@ class TutorialRecoveryBanner extends StatelessWidget {
       listenable: Listenable.merge([director, router]),
       builder: (context, _) {
         if (!router.homeGoldSheetOpen) return const SizedBox.shrink();
-        final line = TutorialPresenter.recovery(
-          director.state,
-          router: router,
-        );
+        final line = TutorialPresenter.recovery(director.state, router: router);
         if (line == null) return const SizedBox.shrink();
         return Padding(
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
