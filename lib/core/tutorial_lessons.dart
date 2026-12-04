@@ -45,12 +45,11 @@ abstract final class TutorialLessons {
             _buildingOpen(id, router),
       TutorialSteps.trainAbout => state.inDungeon && !_onBossFloor(state),
       TutorialSteps.heroesAbout => true,
-      TutorialSteps.ascendGainAll ||
-      TutorialSteps.ascendReset ||
-      TutorialSteps.ascendStay =>
+      TutorialSteps.ascendGainAll =>
         _backInTown(state) &&
             state.ascensionLevel == 0 &&
             GameLogic.canAscend(state),
+      TutorialSteps.ascendReset || TutorialSteps.ascendStay => false,
       TutorialSteps.offlineAway => state.offlineSecondsRecovered > 0,
       TutorialSteps.legendaryDrop => _glowingInBag(state),
       TutorialSteps.scrollsDaily =>
@@ -98,7 +97,9 @@ abstract final class TutorialLessons {
       TutorialSteps.heroesAbout => _wornDrop(state),
       TutorialSteps.ascendGainAll ||
       TutorialSteps.ascendReset ||
-      TutorialSteps.ascendStay => state.ascensionLevel > 0,
+      TutorialSteps.ascendStay =>
+        state.ascensionLevel > 0 ||
+            state.tutorialProgress.settledStep(TutorialSteps.ascendGainAll),
       TutorialSteps.offlineAway =>
         _existing(state) && state.offlineSecondsRecovered > 0,
       TutorialSteps.legendaryDrop =>
@@ -170,13 +171,12 @@ abstract final class TutorialLessons {
         'Ascend is ready after $bosses this run. '
             'Gain: AL$nextAl and Blessing $blessing. '
             'First Ascend unlocks party swaps and a fourth hero. '
-            'Essence: +${reward}e now. Essence is never lost on Ascend.',
-      TutorialSteps.ascendReset =>
-        'Lost: gold, forge tracks, market listings, loadouts, '
-            'and this run\'s floors. '
-            'Worn and stashed gear resets to starter pieces.',
-      TutorialSteps.ascendStay =>
-        'Heroes and Apex gear stay. Essence, pets, relics, and CAMP stay.',
+            'Essence: +${reward}e now. Essence is never lost on Ascend. '
+            'Lost: gold, forge tracks, market listings, loadouts, and this run\'s floors; '
+            'worn and stashed gear resets to starter pieces. '
+            'Heroes, Apex gear, essence, pets, relics, and CAMP stay.',
+      TutorialSteps.ascendReset => '',
+      TutorialSteps.ascendStay => '',
       TutorialSteps.offlineAway => _offlineText(state),
       TutorialSteps.legendaryDrop =>
         'Epic and legendary drops glow. Equip the piece under HEROES.',

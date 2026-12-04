@@ -93,9 +93,10 @@ class FightFieldControls extends StatelessWidget {
   /// row) and SPLIT (the upgrade list under the fight). Arrow only; it
   /// points where the upgrade panel moves (Robert).
   static const panelToggleFaceKey = ValueKey('fight-seam-panel-toggle');
-  static const String expandUpgradesLabel = 'LIST — show upgrade list';
-  static const String bigFightLabel = 'BIG — show big fight view';
-  static String panelToggleFaceText({required bool full}) => full ? 'LIST' : 'BIG';
+  static const String expandUpgradesLabel = 'UPGRADES — show upgrade list';
+  static const String bigFightLabel = 'FIGHT — show big fight view';
+  static String panelToggleFaceText({required bool full}) =>
+      full ? 'UPGRADES' : 'FIGHT';
   static String panelToggleLabel({required bool full}) =>
       full ? expandUpgradesLabel : bigFightLabel;
 
@@ -221,24 +222,24 @@ class FightFieldControls extends StatelessWidget {
                       key: const ValueKey('fight-mode-wipe-lock'),
                       ignoring: wiped,
                       child: TutorialSpot(
-                    id: TutorialAnchor.farm,
-                    child: MenuChrome.segmented(
-                        dense: true,
-                        labels: [farmLabel, pushLabel],
-                        selectedIndex: state.dungeonMode == DungeonMode.farm
-                            ? 0
-                            : 1,
-                        onSelect: (i) {
-                          if (wiped) return;
-                          _setFightMode(
-                            context,
-                            director,
-                            i == 0 ? DungeonMode.farm : DungeonMode.push,
-                            plain,
-                          );
-                        },
+                        id: TutorialAnchor.farm,
+                        child: MenuChrome.segmented(
+                          dense: true,
+                          labels: [farmLabel, pushLabel],
+                          selectedIndex: state.dungeonMode == DungeonMode.farm
+                              ? 0
+                              : 1,
+                          onSelect: (i) {
+                            if (wiped) return;
+                            _setFightMode(
+                              context,
+                              director,
+                              i == 0 ? DungeonMode.farm : DungeonMode.push,
+                              plain,
+                            );
+                          },
+                        ),
                       ),
-                    ),
                     ),
                   ),
                 ),
@@ -247,27 +248,28 @@ class FightFieldControls extends StatelessWidget {
                   TutorialSpot(
                     id: TutorialAnchor.godHand,
                     child: Semantics(
-                    button: true,
-                    label: plain
-                        ? 'Long-press the fight, or tap the fist'
-                        : 'God Hand — long-press the fight or tap the fist',
-                    child: SizedBox(
-                      width: GameTheme.minTouch,
-                      height: GameTheme.minTouch,
-                      child: GodHandRing(
-                        cooldown: world.godHandCooldown,
-                        maxCooldown: state.godHandCooldownSeconds,
-                        dense: true,
-                        readyLabel: plain
-                            ? 'Long-press the fight, or tap the fist'
-                            : null,
-                        onTap: director.godHandAtFocus,
+                      button: true,
+                      label: plain
+                          ? 'Long-press the fight, or tap the fist'
+                          : 'God Hand — long-press the fight or tap the fist',
+                      child: SizedBox(
+                        width: GameTheme.minTouch,
+                        height: GameTheme.minTouch,
+                        child: GodHandRing(
+                          cooldown: world.godHandCooldown,
+                          maxCooldown: state.godHandCooldownSeconds,
+                          dense: true,
+                          readyLabel: plain
+                              ? 'Long-press the fight, or tap the fist'
+                              : null,
+                          onTap: director.godHandAtFocus,
+                        ),
                       ),
                     ),
                   ),
-                  ),
-                // At large text FARM/PUSH (or Repeat/Next) takes the gap
-                // instead, so "Repeat" is not cut to "Repe…".
+                // Spacer keeps UPGRADES at full width on a 360-wide row.
+                // Above 1.2 text scale the mode control takes that gap so
+                // "Repeat" is not cut.
                 if (osScale <= 1.2)
                   const Spacer()
                 else
@@ -304,19 +306,21 @@ class FightFieldControls extends StatelessWidget {
                           director.dismissTip('fight_layout');
                         }
                       },
-                      child: SizedBox(
-                        width: GameTheme.minTouch,
-                        height: GameTheme.chunkyFace,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: GameTheme.minTouch,
+                          minHeight: GameTheme.chunkyFace,
+                        ),
                         child: ChunkyFace(
                           key: FightFieldControls.panelToggleFaceKey,
                           tone: ChunkyTone.stone,
                           minWidth: 0,
                           minHeight: GameTheme.chunkyFace,
-                          padding: EdgeInsets.zero,
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
                           child: Text(
                             FightFieldControls.panelToggleFaceText(full: full),
                             maxLines: 1,
-                            overflow: TextOverflow.clip,
+                            overflow: TextOverflow.ellipsis,
                             style: GameTheme.readable(
                               color: GameTheme.torchHot,
                             ).copyWith(fontSize: 11, height: 1),
@@ -350,7 +354,9 @@ void _setFightMode(
     }
   }
 
-  if (!fighting || state.dungeonMode == mode) {
+  if (!fighting ||
+      state.dungeonMode == mode ||
+      state.tutorialProgress.isActive) {
     // Mode first, then the ack. The farm card pays only while it is up.
     director.setDungeonMode(mode);
     ackModeHint();

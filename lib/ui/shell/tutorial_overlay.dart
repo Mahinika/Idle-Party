@@ -174,7 +174,6 @@ abstract final class TutorialLayout {
       id == TutorialSteps.watchFight ||
       id == TutorialSteps.reachBoss ||
       id == TutorialSteps.beatBoss ||
-      id == TutorialSteps.trainPower ||
       id == TutorialSteps.trainAbout ||
       id == TutorialSteps.offlineAway ||
       TutorialSteps.bossLessons.contains(id);
@@ -520,10 +519,16 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         // and the rest can be tapped. The card returns when the sheet closes.
         // A building lesson is the exception: it shows on that building.
         final route = widget.router.route;
-        final card = TutorialPresenter.card(
+        final shown = TutorialPresenter.card(
           widget.director.state,
           router: widget.router,
         );
+        final dismissed = TutorialPresenter.dismissedHint(
+          widget.director.state,
+          router: widget.router,
+        );
+        final card = shown ?? dismissed;
+        final ringOnly = shown == null && dismissed != null;
         final buildingCard =
             card != null && TutorialSteps.isTownBuilding(card.id);
         final sheet =
@@ -633,7 +638,13 @@ class _TutorialOverlayState extends State<TutorialOverlay>
           minTop: minTop,
         );
         final stepId = card.id;
-        return _layers(card, frame, reduced, holes: () => _liveHoles(stepId));
+        return _layers(
+          card,
+          frame,
+          reduced,
+          holes: () => _liveHoles(stepId),
+          ringOnly: ringOnly,
+        );
       },
     );
   }
@@ -646,10 +657,21 @@ class _TutorialOverlayState extends State<TutorialOverlay>
     final clear = _undimmed(stepId, hole);
     final pass = TutorialSpots.instance.of(TutorialAnchor.speed);
     final hud = TutorialSpots.instance.of(TutorialAnchor.hud);
+    final train = TutorialSpots.instance.of(TutorialAnchor.train);
+    final farm = TutorialSpots.instance.of(TutorialAnchor.farm);
+    final heroes = TutorialSpots.instance.of(TutorialAnchor.heroes);
+    final keepTrain = stepId == TutorialSteps.trainPower ||
+        stepId == TutorialSteps.trainAbout;
+    final keepFarm = stepId == TutorialSteps.farmOrPush ||
+        stepId == TutorialSteps.farmStrength;
     return <Rect>[
       ?clear,
       if (pass != null && (clear == null || !clear.contains(pass.center))) pass,
       if (hud != null && (clear == null || !clear.contains(hud.center))) hud,
+      if (keepTrain && train != null) train,
+      if (keepFarm && farm != null) farm,
+      if (heroes != null && (clear == null || !clear.contains(heroes.center)))
+        heroes,
     ];
   }
 
@@ -670,6 +692,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
     bool reduced, {
     List<Rect> Function()? holes,
     bool dim = true,
+    bool ringOnly = false,
   }) {
     final ring = dim ? frame.hole : null;
     return Stack(
@@ -699,14 +722,15 @@ class _TutorialOverlayState extends State<TutorialOverlay>
               ),
             ),
           ),
-        Positioned.fromRect(
-          rect: frame.card,
-          child: _Card(
-            card: card,
-            director: widget.director,
-            bodyKey: _bodyKey,
+        if (!ringOnly)
+          Positioned.fromRect(
+            rect: frame.card,
+            child: _Card(
+              card: card,
+              director: widget.director,
+              bodyKey: _bodyKey,
+            ),
           ),
-        ),
       ],
     );
   }
@@ -758,7 +782,10 @@ class _RenderScrim extends RenderBox {
     final canvas = context.canvas;
     final bounds = offset & size;
     canvas.saveLayer(bounds, Paint());
-    canvas.drawRect(bounds, Paint()..color = GameTheme.scrim);
+    canvas.drawRect(
+      bounds,
+      Paint()..color = GameTheme.scrim.withValues(alpha: 0.55),
+    );
     final clear = Paint()..blendMode = BlendMode.clear;
     for (final hole in holes()) {
       if (hole.isEmpty) continue;
@@ -891,14 +918,10 @@ class _Card extends StatelessWidget {
           bottom: 8,
           child: GameButton(
             key: const ValueKey('tutorial-skip'),
-            label: TutorialSteps.isActiveLesson(card.id) ? 'OK' : 'SKIP',
+            label: 'OK',
             primary: true,
             onPressed: () {
-              if (card.skipsTutorial) {
-                director.skipTutorial();
-              } else {
-                director.dismissTutorialTip(card.id);
-              }
+              director.acknowledgeTutorialCard(card.id);
             },
           ),
         ),

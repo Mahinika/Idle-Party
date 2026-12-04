@@ -21,6 +21,11 @@ class TutorialProgress {
     this.shown = const <String>[],
     this.paid = const <String, int>{},
     this.holdSmash = -1,
+    this.cardDismissed = const <String>[],
+    this.skippedViaSettings = false,
+    this.lessonBurstCount = 0,
+    this.lessonGapAnchorMs = 0,
+    this.lessonGapAnchorFloor = 0,
   });
 
   /// Brand-new game. Cohort `new`, still on step 1.
@@ -59,7 +64,21 @@ class TutorialProgress {
   /// show. -1 means the step pays normally. Missing on old tutorial JSON.
   final int holdSmash;
 
+  /// Step cards the player closed with OK. The ring stays; the card hides.
+  final List<String> cardDismissed;
+
+  /// True only when the player chose Skip tutorial in SETTINGS.
+  final bool skippedViaSettings;
+
+  /// Contextual lessons shown since the last floor clear or 20s gap.
+  final int lessonBurstCount;
+
+  final int lessonGapAnchorMs;
+  final int lessonGapAnchorFloor;
+
   bool get isActive => status == TutorialStatus.active;
+
+  bool cardDismissedId(String id) => cardDismissed.contains(id);
 
   bool settledStep(String id) => settled.contains(id);
 
@@ -80,6 +99,11 @@ class TutorialProgress {
     List<String>? shown,
     Map<String, int>? paid,
     int? holdSmash,
+    List<String>? cardDismissed,
+    bool? skippedViaSettings,
+    int? lessonBurstCount,
+    int? lessonGapAnchorMs,
+    int? lessonGapAnchorFloor,
   }) {
     return TutorialProgress(
       version: version ?? this.version,
@@ -96,6 +120,11 @@ class TutorialProgress {
       shown: shown ?? this.shown,
       paid: paid ?? this.paid,
       holdSmash: holdSmash ?? this.holdSmash,
+      cardDismissed: cardDismissed ?? this.cardDismissed,
+      skippedViaSettings: skippedViaSettings ?? this.skippedViaSettings,
+      lessonBurstCount: lessonBurstCount ?? this.lessonBurstCount,
+      lessonGapAnchorMs: lessonGapAnchorMs ?? this.lessonGapAnchorMs,
+      lessonGapAnchorFloor: lessonGapAnchorFloor ?? this.lessonGapAnchorFloor,
     );
   }
 
@@ -114,6 +143,11 @@ class TutorialProgress {
     'shown': shown,
     'paid': paid,
     'holdSmash': holdSmash,
+    if (cardDismissed.isNotEmpty) 'cardDismissed': cardDismissed,
+    if (skippedViaSettings) 'skippedViaSettings': true,
+    if (lessonBurstCount > 0) 'lessonBurstCount': lessonBurstCount,
+    if (lessonGapAnchorMs > 0) 'lessonGapAnchorMs': lessonGapAnchorMs,
+    if (lessonGapAnchorFloor > 0) 'lessonGapAnchorFloor': lessonGapAnchorFloor,
   };
 
   /// Corrupt blobs, unknown step ids, and unknown versions do not throw.
@@ -153,6 +187,11 @@ class TutorialProgress {
         shown: _ids(map['shown']),
         paid: _paid(map['paid']),
         holdSmash: _holdSmash(map['holdSmash']),
+        cardDismissed: _ids(map['cardDismissed']),
+        skippedViaSettings: map['skippedViaSettings'] == true,
+        lessonBurstCount: _int(map['lessonBurstCount'], 0).clamp(0, 99),
+        lessonGapAnchorMs: _int(map['lessonGapAnchorMs'], 0).clamp(0, 1 << 62),
+        lessonGapAnchorFloor: _int(map['lessonGapAnchorFloor'], 0).clamp(0, 1 << 20),
       );
     } catch (_) {
       return _fresh(cohortIfMissing);
@@ -427,8 +466,6 @@ abstract final class TutorialSteps {
     mapAbout,
     essenceAbout,
     ascendGainAll,
-    ascendReset,
-    ascendStay,
   ];
 
   /// One-line cards these merged cards replace. Kept for old saves.

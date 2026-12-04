@@ -80,7 +80,7 @@ void main() {
 
     state = TutorialMachine.dismissTip(state, TutorialSteps.townReturn).state;
     expect(TutorialPresenter.card(state)?.id, TutorialSteps.trainPower);
-    expect(TutorialPresenter.card(state)?.text, 'Buy a TRAIN power.');
+    expect(TutorialPresenter.card(state)?.text, 'Buy a TRAIN power under MARKET.');
     expect(state.gold, gold);
 
     final quests = MenuRouter()..open(MenuRoute.more, more: MoreSection.quests);
@@ -237,32 +237,21 @@ void main() {
     );
 
     var state = synced;
-    final seen = <String>[];
-    for (final id in [
-      TutorialSteps.ascendGainAll,
-      TutorialSteps.ascendReset,
-      TutorialSteps.ascendStay,
-    ]) {
-      expect(TutorialPresenter.card(state)?.id, id);
-      seen.add(TutorialPresenter.card(state)!.text);
-      final dismissed = TutorialMachine.dismissTip(state, id);
-      expect(dismissed.walletGold, 0);
-      state = dismissed.state;
-    }
+    expect(TutorialPresenter.card(state)?.id, TutorialSteps.ascendGainAll);
+    final seen = TutorialPresenter.card(state)!.text;
+    final dismissed = TutorialMachine.dismissTip(state, TutorialSteps.ascendGainAll);
+    expect(dismissed.walletGold, 0);
+    state = dismissed.state;
     expect(state.gold, gold);
     expect(TutorialPresenter.card(state)?.id, TutorialSteps.shopTip);
-    expect(seen.join('\n'), contains('+${GameLogic.ascendBlessingAtk} AP'));
-    expect(seen.join('\n'), contains('+${GameLogic.ascendBlessingDef} Armor'));
-    expect(seen.join('\n'), contains('+${GameLogic.ascendBlessingVit} STA'));
-    expect(
-      seen.join('\n'),
-      contains('+${GameLogic.ascendBlessingGoldPct}% gold'),
-    );
-    expect(seen.join('\n'), contains('fourth hero'));
-    expect(seen.join('\n'), contains('forge tracks'));
-    expect(seen.join('\n'), contains('Heroes and Apex gear stay'));
-    expect(seen.join('\n'), contains('starter pieces'));
-    expect(seen.join('\n'), contains('pets, relics, and CAMP stay'));
+    expect(seen, contains('+${GameLogic.ascendBlessingAtk} AP'));
+    expect(seen, contains('+${GameLogic.ascendBlessingDef} Armor'));
+    expect(seen, contains('+${GameLogic.ascendBlessingVit} STA'));
+    expect(seen, contains('+${GameLogic.ascendBlessingGoldPct}% gold'));
+    expect(seen, contains('fourth hero'));
+    expect(seen, contains('forge tracks'));
+    expect(seen, contains('Heroes, Apex gear, essence, pets, relics, and CAMP stay'));
+    expect(seen, contains('starter pieces'));
     final reward =
         GameLogic.ascendEssenceReward(1) +
         MetaSystems.ascendMilestoneReward(0, 1) +
@@ -270,7 +259,7 @@ void main() {
     expect(reward, lessThan(1000));
     expect(synced.essence, lessThan(1000));
     expect(
-      seen.join('\n'),
+      seen,
       contains('Essence: +${reward}e now. Essence is never lost on Ascend.'),
     );
   });
@@ -425,16 +414,19 @@ void main() {
     expect(TutorialPresenter.card(state)!.text, contains('midnight'));
 
     state = TutorialMachine.dismissTip(state, TutorialSteps.scrollsDaily).state;
+    state = TutorialMachine.noteFloorClear(state).state;
     expect(TutorialPresenter.card(state)?.id, TutorialSteps.farmStrength);
     expect(TutorialPresenter.card(state)!.text, contains('20 floor clears'));
     expect(TutorialPresenter.card(state)!.text, contains('beat a boss'));
 
     state = TutorialMachine.dismissTip(state, TutorialSteps.farmStrength).state;
+    state = TutorialMachine.noteFloorClear(state).state;
     expect(TutorialPresenter.card(state)?.id, TutorialSteps.campAbout);
     expect(TutorialPresenter.card(state)!.text, contains('Gold Find'));
     expect(TutorialPresenter.card(state)!.text, contains('Lore Font'));
 
     state = TutorialMachine.dismissTip(state, TutorialSteps.campAbout).state;
+    state = TutorialMachine.noteFloorClear(state).state;
     expect(TutorialPresenter.card(state)?.id, TutorialSteps.mapAbout);
     expect(TutorialPresenter.card(state)!.text, contains('mean level'));
 

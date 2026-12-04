@@ -105,7 +105,13 @@ abstract final class TutorialMachine {
     if (!RemoteTune.tutorialEnabled) return TutorialOutcome.same(state);
     var progress = state.tutorialProgress;
     if (progress.status == TutorialStatus.skipped) {
-      return TutorialOutcome.same(state);
+      if (progress.skippedViaSettings) {
+        return TutorialOutcome.same(state);
+      }
+      state = state.copyWith(
+        tutorialProgress: _reopenLegacySkip(state, progress),
+      );
+      progress = state.tutorialProgress;
     }
     if (_unseenAutoFinish(progress)) {
       // The previous build marked a played save finished before any card
@@ -238,7 +244,7 @@ abstract final class TutorialMachine {
     );
   }
 
-  static TutorialOutcome skip(GameState state) {
+  static TutorialOutcome skip(GameState state, {bool viaSettings = false}) {
     final progress = state.tutorialProgress;
     if (progress.status == TutorialStatus.skipped ||
         progress.status == TutorialStatus.completed) {
@@ -261,6 +267,8 @@ abstract final class TutorialMachine {
       craftTipSeen: true,
       settled: settled.toList(),
       farmOrPushDone: true,
+      skippedViaSettings: viaSettings,
+      cardDismissed: const <String>[],
     );
     return TutorialOutcome(state.copyWith(tutorialProgress: next), [
       TutorialEvent(
@@ -297,6 +305,80 @@ abstract final class TutorialMachine {
     ]);
   }
 
+  /// OK on a chain card or the farm card. Hides the card; the step stays live.
+  static TutorialOutcome acknowledgeCard(GameState state, String id) {
+    if (id == TutorialSteps.shopTip ||
+        id == TutorialSteps.craftTip ||
+        TutorialSteps.isLesson(id)) {
+      return dismissTip(state, id);
+    }
+    if (id != TutorialSteps.farmOrPush && !TutorialSteps.chain.contains(id)) {
+      return TutorialOutcome.same(state);
+    }
+    final progress = state.tutorialProgress;
+    if (progress.cardDismissedId(id)) {
+      return TutorialOutcome.same(state);
+    }
+    return TutorialOutcome(
+      state.copyWith(
+        tutorialProgress: progress.copyWith(
+          cardDismissed: [...progress.cardDismissed, id],
+        ),
+      ),
+      const <TutorialEvent>[],
+    );
+  }
+
+  static TutorialOutcome skipViaSettings(GameState state) {
+    return skip(state, viaSettings: true);
+  }
+
+  /// First undone step again. Wallet does not repeat tutorial payouts.
+  static TutorialOutcome restartTutorial(GameState state) {
+    if (!RemoteTune.tutorialEnabled) return TutorialOutcome.same(state);
+    final progress = state.tutorialProgress;
+    final reopened = _reopenLegacySkip(state, progress).copyWith(
+      started: true,
+      fastForwarded: false,
+      skippedViaSettings: false,
+      lessonBurstCount: 0,
+      lessonGapAnchorMs: 0,
+      lessonGapAnchorFloor: state.highestFloorCleared,
+    );
+    if (reopened == progress) return TutorialOutcome.same(state);
+    return TutorialOutcome(
+      state.copyWith(tutorialProgress: reopened),
+      [
+        TutorialEvent(
+          'tutorial_restart',
+          TutorialAnalyticsParams.base(
+            stepId: reopened.stepId,
+            cohort: reopened.cohort,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// After a floor clear, contextual lesson bursts may start again.
+  static TutorialOutcome noteFloorClear(GameState state) {
+    final progress = state.tutorialProgress;
+    if (progress.lessonBurstCount == 0 &&
+        progress.lessonGapAnchorFloor == state.highestFloorCleared) {
+      return TutorialOutcome.same(state);
+    }
+    return TutorialOutcome(
+      state.copyWith(
+        tutorialProgress: progress.copyWith(
+          lessonBurstCount: 0,
+          lessonGapAnchorMs: 0,
+          lessonGapAnchorFloor: state.highestFloorCleared,
+        ),
+      ),
+      const <TutorialEvent>[],
+    );
+  }
+
   static TutorialOutcome dismissTip(GameState state, String tipId) {
     final lesson = TutorialSteps.isLesson(tipId);
     if (tipId != TutorialSteps.shopTip &&
@@ -325,11 +407,30 @@ abstract final class TutorialMachine {
       auto: false,
       events: events,
     );
-    final next = tipId == TutorialSteps.shopTip
+    var next = tipId == TutorialSteps.shopTip
         ? granted.$2.copyWith(shopTipSeen: true)
         : tipId == TutorialSteps.craftTip
         ? granted.$2.copyWith(craftTipSeen: true)
         : granted.$2;
+    if (lesson) {
+      final burst = next.lessonBurstCount + 1;
+      final now = DateTime.now().millisecondsSinceEpoch;
+      next = next.copyWith(
+        lessonBurstCount: burst,
+        lessonGapAnchorMs: burst == 1 ? now : next.lessonGapAnchorMs,
+        lessonGapAnchorFloor: burst == 1
+            ? state.highestFloorCleared
+            : next.lessonGapAnchorFloor,
+      );
+      if (tipId == TutorialSteps.ascendGainAll) {
+        final merge = <String>{
+          ...next.settled,
+          TutorialSteps.ascendReset,
+          TutorialSteps.ascendStay,
+        }.toList();
+        next = next.copyWith(settled: merge);
+      }
+    }
     return TutorialOutcome(
       granted.$1.copyWith(tutorialProgress: next),
       events,
@@ -390,6 +491,53 @@ abstract final class TutorialMachine {
 
   /// A played save was marked finished with no card and no gold. That is
   /// not a player SKIP or a walked tutorial.
+  static TutorialProgress _reopenLegacySkip(
+    GameState state,
+    TutorialProgress progress,
+  ) {
+    final settled = <String>[];
+    for (final id in progress.settled) {
+      if (TutorialSteps.chain.contains(id) && !historical(id, state)) {
+        continue;
+      }
+      if (TutorialSteps.isLesson(id) &&
+          !TutorialLessons.passed(id, state) &&
+          !TutorialLessons.replaced(id, progress)) {
+        continue;
+      }
+      settled.add(id);
+    }
+    String stepId = progress.stepId;
+    for (final step in TutorialSteps.chain) {
+      if (settled.contains(step)) continue;
+      if (!historical(step, state)) {
+        stepId = step;
+        break;
+      }
+    }
+    return progress.copyWith(
+      status: TutorialStatus.active,
+      fastForwarded: false,
+      skippedViaSettings: false,
+      settled: settled,
+      stepId: stepId,
+      cardDismissed: const <String>[],
+      shopTipSeen: progress.shopTipSeen && progress.shown.contains(TutorialSteps.shopTip),
+      craftTipSeen: progress.craftTipSeen && progress.shown.contains(TutorialSteps.craftTip),
+    );
+  }
+
+  static bool lessonGapOpen(TutorialProgress progress, GameState state) {
+    if (progress.lessonBurstCount < 2) return true;
+    final elapsed =
+        DateTime.now().millisecondsSinceEpoch - progress.lessonGapAnchorMs;
+    if (elapsed >= 20000) return true;
+    if (state.highestFloorCleared > progress.lessonGapAnchorFloor) {
+      return true;
+    }
+    return false;
+  }
+
   static bool _unseenAutoFinish(TutorialProgress progress) {
     if (progress.status != TutorialStatus.completed) return false;
     if (progress.cohort != TutorialProgress.cohortExisting) return false;
@@ -573,7 +721,11 @@ abstract final class TutorialMachine {
       for (final id in progress.settled) id,
       if (!already) step,
     ];
-    var next = progress.copyWith(settled: settled, paid: paid);
+    var next = progress.copyWith(
+      settled: settled,
+      paid: paid,
+      cardDismissed: progress.cardDismissed.where((id) => id != step).toList(),
+    );
     final following = TutorialSteps.nextInChain(step);
     if (following == null) {
       next = next.copyWith(status: TutorialStatus.completed);
@@ -638,6 +790,7 @@ abstract final class TutorialMachine {
     final next = progress.copyWith(
       settled: [...progress.settled, step],
       paid: paid,
+      cardDismissed: progress.cardDismissed.where((id) => id != step).toList(),
     );
     final goldState = grant > 0 ? creditWallet(state, grant) : state;
     events.add(
@@ -753,7 +906,7 @@ abstract final class TutorialPresenter {
     TutorialSteps.watchFight: 'Watch the fight.',
     TutorialSteps.reachBoss: 'Boss on floor 2.',
     TutorialSteps.beatBoss: 'Beat this boss.',
-    TutorialSteps.trainPower: 'Buy a TRAIN power.',
+    TutorialSteps.trainPower: 'Buy a TRAIN power under MARKET.',
     TutorialSteps.wearGear: 'Wear better gear.',
     TutorialSteps.farmOrPush: 'Stuck? Tap FARM or PUSH.',
     TutorialSteps.godHand: 'Tap the fist.',
@@ -761,11 +914,29 @@ abstract final class TutorialPresenter {
     TutorialSteps.craftTip: 'CRAFT is under MENU.',
   };
 
+  /// Ring-only hint after the player tapped OK on a chain card.
+  static TutorialCard? dismissedHint(GameState state, {MenuRouter? router}) {
+    final progress = state.tutorialProgress;
+    if (progress.status != TutorialStatus.active) return null;
+    if (progress.status == TutorialStatus.skipped) return null;
+    if (_offerFarm(state) && progress.cardDismissedId(TutorialSteps.farmOrPush)) {
+      return _card(state, TutorialSteps.farmOrPush, skipsTutorial: false);
+    }
+    final step = chainStep(state);
+    if (TutorialSteps.chain.contains(step) &&
+        !progress.settledStep(step) &&
+        progress.cardDismissedId(step)) {
+      return _card(state, step, skipsTutorial: false);
+    }
+    return null;
+  }
+
   static TutorialCard? card(GameState state, {MenuRouter? router}) {
     if (!RemoteTune.tutorialEnabled) return null;
     final progress = state.tutorialProgress;
     if (progress.status == TutorialStatus.active && _offerFarm(state)) {
-      return _card(TutorialSteps.farmOrPush, skipsTutorial: true);
+      if (progress.cardDismissedId(TutorialSteps.farmOrPush)) return null;
+      return _card(state, TutorialSteps.farmOrPush, skipsTutorial: false);
     }
     final lesson = _dueLesson(state, router);
     if (lesson != null) {
@@ -779,15 +950,16 @@ abstract final class TutorialPresenter {
     if (progress.status == TutorialStatus.active) {
       final step = chainStep(state);
       if (TutorialSteps.chain.contains(step) && !progress.settledStep(step)) {
-        return _card(step, skipsTutorial: true);
+        if (progress.cardDismissedId(step)) return null;
+        return _card(state, step, skipsTutorial: false);
       }
     }
     if (progress.status == TutorialStatus.skipped) return null;
     if (!progress.shopTipSeen && MenuTabs.showShop(state)) {
-      return _card(TutorialSteps.shopTip, skipsTutorial: false);
+      return _card(state, TutorialSteps.shopTip, skipsTutorial: false);
     }
     if (!progress.craftTipSeen && MenuTabs.showCraft(state)) {
-      return _card(TutorialSteps.craftTip, skipsTutorial: false);
+      return _card(state, TutorialSteps.craftTip, skipsTutorial: false);
     }
     return null;
   }
@@ -813,6 +985,7 @@ abstract final class TutorialPresenter {
       if (TutorialLessons.passed(id, state)) continue;
       if (!TutorialLessons.trigger(id, state, router: router)) continue;
       if (!_lessonCoversChain(id, state)) continue;
+      if (!TutorialMachine.lessonGapOpen(progress, state)) return null;
       return id;
     }
     return null;
@@ -861,15 +1034,34 @@ abstract final class TutorialPresenter {
     return TutorialMachine.isStuck(state);
   }
 
-  static TutorialCard _card(String id, {required bool skipsTutorial}) {
-    final number = TutorialSteps.indexOf(id);
+  static TutorialCard _card(
+    GameState state,
+    String id, {
+    required bool skipsTutorial,
+  }) {
     return TutorialCard(
       id: id,
       text: copy[id] ?? '',
-      counter: id == TutorialSteps.shopTip || id == TutorialSteps.craftTip
-          ? 'TIP'
-          : '$number/8',
+      counter: _counterLabel(state, id),
       skipsTutorial: skipsTutorial,
     );
+  }
+
+  static String _counterLabel(GameState state, String id) {
+    if (id == TutorialSteps.shopTip || id == TutorialSteps.craftTip) {
+      return 'TIP';
+    }
+    if (id == TutorialSteps.farmOrPush) return 'TIP';
+    final progress = state.tutorialProgress;
+    final visible = <String>[];
+    for (final step in TutorialSteps.chain) {
+      final settledUnseen =
+          progress.settledStep(step) && !progress.shown.contains(step);
+      if (settledUnseen) continue;
+      visible.add(step);
+    }
+    final at = visible.indexOf(id);
+    if (at < 0) return 'TIP';
+    return '${at + 1}/${visible.length}';
   }
 }
