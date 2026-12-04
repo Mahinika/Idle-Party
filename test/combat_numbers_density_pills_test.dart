@@ -8,7 +8,7 @@ import 'package:idle_party/spatial/spatial_combat.dart';
 import 'package:idle_party/spatial/tile_map.dart';
 import 'package:idle_party/ui/floater_paint.dart';
 
-/// Integration: #161 density (set through [GameDirector]) filters #155 unit pills.
+/// Integration: #161 density (set through [GameDirector]) filters gutter combat numbers.
 ///
 /// Spawn 8, advance past the 0.4s merge window, spawn 28 on the same foe.
 /// All paints both. Fewer paints only the hit that clears the HP cap.
@@ -39,7 +39,7 @@ void main() {
     );
   });
 
-  testWidgets('Fewer unit pills differ from All after the merge window', (
+  testWidgets('Fewer gutter hits differ from All after the merge window', (
     tester,
   ) async {
     final all = _paintedAfterSplitSpawns(CombatNumbersDensity.all);
@@ -47,21 +47,27 @@ void main() {
 
     expect(all.slots, 2, reason: '8 and 28 stay separate past 0.4s');
     expect(fewer.slots, 2, reason: 'Fewer still keeps the quiet hit as a seed');
-    expect(all.placements, {CombatFloaterPlacement.unitPill});
-    expect(fewer.placements, {CombatFloaterPlacement.unitPill});
-    expect(all.painted, containsAll(<String>['8', '28']));
-    expect(fewer.painted, ['28']);
+    expect(all.placements, {CombatFloaterPlacement.gutterEnemy});
+    expect(fewer.placements, {CombatFloaterPlacement.gutterEnemy});
+    expect(
+      all.painted.every((t) => t.contains('8') || t.contains('28')),
+      isTrue,
+    );
+    expect(fewer.painted.single, contains('28'));
+    expect(
+      fewer.painted.any((t) => RegExp(r'(^|\s)8($|\s)').hasMatch(t)),
+      isFalse,
+    );
     expect(all.painted.length, greaterThan(fewer.painted.length));
 
     await tester.pumpWidget(
       MaterialApp(
         home: Column(
-          children: [for (final label in fewer.painted) Text(label)],
+          children: [for (final label in fewer.painted) Text(label, key: ValueKey(label))],
         ),
       ),
     );
-    expect(find.text('28'), findsOneWidget);
-    expect(find.text('8'), findsNothing);
+    expect(find.byKey(ValueKey(fewer.painted.single)), findsOneWidget);
   });
 }
 

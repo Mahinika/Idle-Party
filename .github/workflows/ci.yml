@@ -135,16 +135,7 @@ jobs:
           sm="$sdk/cmdline-tools/latest/bin/sdkmanager"
           test -x "$sm"
           yes | "$sm" --sdk_root="$sdk" --licenses >/dev/null || true
-          pkgs="platforms;android-36 build-tools;36.0.0 ndk;28.2.13676358"
-          for attempt in 1 2 3 4; do
-            if "$sm" --sdk_root="$sdk" --install $pkgs; then
-              break
-            fi
-            if [ "$attempt" -eq 4 ]; then
-              exit 1
-            fi
-            sleep "$((attempt * 20))"
-          done
+          "$sm" --sdk_root="$sdk" --install "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
           echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
           echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
 
@@ -200,16 +191,7 @@ jobs:
           sm="$sdk/cmdline-tools/latest/bin/sdkmanager"
           test -x "$sm"
           yes | "$sm" --sdk_root="$sdk" --licenses >/dev/null || true
-          pkgs="platforms;android-36 build-tools;36.0.0 ndk;28.2.13676358"
-          for attempt in 1 2 3 4; do
-            if "$sm" --sdk_root="$sdk" --install $pkgs; then
-              break
-            fi
-            if [ "$attempt" -eq 4 ]; then
-              exit 1
-            fi
-            sleep "$((attempt * 20))"
-          done
+          "$sm" --sdk_root="$sdk" --install "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
           echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
           echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
 

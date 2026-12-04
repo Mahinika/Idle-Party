@@ -384,9 +384,9 @@ void main() {
 
     final world = director.spatial!;
     expect(
-      world.floaters.any((f) => f.placement == CombatFloaterPlacement.unitPill),
+      world.floaters.any((f) => f.placement.isGutter),
       isTrue,
-      reason: 'combat numbers and DODGE/BLOCK/PARRY sit on the actor',
+      reason: 'combat numbers and DODGE/BLOCK/PARRY use side gutters',
     );
     expect(
       world.floaters.any(
@@ -418,11 +418,26 @@ void main() {
       expect(item.rect.top, greaterThanOrEqualTo(viewLocal.top - 0.5));
       expect(item.rect.right, lessThanOrEqualTo(viewLocal.right + 0.5));
       expect(item.rect.bottom, lessThanOrEqualTo(viewLocal.bottom + 0.5));
-      expect(
-        item.rect.overlaps(center),
-        isFalse,
-        reason: '${item.floater.text} entered the centre scrum band',
-      );
+      final placement = item.floater.placement;
+      if (placement == CombatFloaterPlacement.gutterParty) {
+        expect(
+          item.rect.center.dx,
+          lessThan(center.center.dx),
+          reason: '${item.floater.text} is not in the party gutter lane',
+        );
+      } else if (placement == CombatFloaterPlacement.gutterEnemy) {
+        expect(
+          item.rect.center.dx,
+          greaterThan(center.center.dx),
+          reason: '${item.floater.text} is not in the enemy gutter lane',
+        );
+      } else {
+        expect(
+          item.rect.overlaps(center),
+          isFalse,
+          reason: '${item.floater.text} entered the centre scrum band',
+        );
+      }
       final labelBottom = viewRect.top + item.rect.bottom;
       for (final rect in blocked) {
         expect(
