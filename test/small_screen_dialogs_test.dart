@@ -141,21 +141,20 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(
       MaterialApp(
-        home: HomeShell(
-          director: director,
-          router: router,
-          onLeave: () {},
-        ),
+        home: HomeShell(director: director, router: router, onLeave: () {}),
       ),
     );
     await tester.pump();
     expect(tester.takeException(), isNull);
     expect(find.text('HEROES'), findsOneWidget);
-    expect(find.text('FIGHT'), findsOneWidget);
+    expect(find.text('FIGHT'), findsWidgets);
     await tester.tap(find.text('HEROES'));
     await tester.pump();
     expect(tester.takeException(), isNull);
-    expect(find.bySemanticsLabel(HomeNavBar.tabSemantics('HEROES', selected: true)), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(HomeNavBar.tabSemantics('HEROES', selected: true)),
+      findsOneWidget,
+    );
     await tester.tap(find.text('HEROES'));
     await tester.pump();
     expect(router.route, MenuRoute.none);
@@ -173,19 +172,18 @@ void main() {
     addTearDown(router.dispose);
     await tester.pumpWidget(
       MaterialApp(
-        home: HomeShell(
-          director: director,
-          router: router,
-          onLeave: () {},
-        ),
+        home: HomeShell(director: director, router: router, onLeave: () {}),
       ),
     );
     await tester.pump();
     expect(tester.takeException(), isNull);
-    expect(find.text('FIGHT'), findsOneWidget);
+    expect(find.text('FIGHT'), findsWidgets);
     await tester.tap(find.text('HEROES'));
     await tester.pump();
-    expect(find.bySemanticsLabel(HomeNavBar.tabSemantics('HEROES', selected: true)), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(HomeNavBar.tabSemantics('HEROES', selected: true)),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }

@@ -72,14 +72,14 @@ void main() {
           );
         }
         expect(
-          find.descendant(of: seam, matching: find.text('LIST')),
+          find.descendant(of: seam, matching: find.text('UPGRADES')),
           findsOneWidget,
         );
         expect(find.byKey(MenuChrome.segmentDotKey(0)), findsOneWidget);
         expect(t.takeException(), isNull);
       });
 
-      a100TestHome('seam LIST/BIG toggles upgrade panel height $tag', (
+      a100TestHome('seam UPGRADES/FIGHT toggles upgrade panel height $tag', (
         t,
       ) async {
         final (director, _) = await a100Pump(
@@ -95,10 +95,10 @@ void main() {
         expect(director.state.homePanelFull, isTrue);
         expect(find.byType(UpgradePanel), findsNothing);
         expect(
-          find.descendant(of: face, matching: find.text('LIST')),
+          find.descendant(of: face, matching: find.text('UPGRADES')),
           findsOneWidget,
         );
-        expect(find.byTooltip('LIST — show upgrade list'), findsOneWidget);
+        expect(find.byTooltip('UPGRADES — show upgrade list'), findsOneWidget);
         final r = t.getRect(face);
         expect(r.width, greaterThanOrEqualTo(GameTheme.minTouch - 0.01));
         final hit = t.getRect(
@@ -113,10 +113,10 @@ void main() {
         expect(director.state.homePanelFull, isFalse);
         expect(find.byType(UpgradePanel), findsOneWidget);
         expect(
-          find.descendant(of: face, matching: find.text('BIG')),
+          find.descendant(of: face, matching: find.text('FIGHT')),
           findsOneWidget,
         );
-        expect(find.byTooltip('BIG — show big fight view'), findsOneWidget);
+        expect(find.byTooltip('FIGHT — show big fight view'), findsOneWidget);
 
         await t.tap(face);
         await a100Settle(t);

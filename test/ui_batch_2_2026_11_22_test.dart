@@ -191,7 +191,9 @@ void main() {
     );
   });
 
-  testWidgets('FULL fight after TRAIN shows LIST and gold dock', (tester) async {
+  testWidgets('FULL fight after TRAIN shows LIST and gold dock', (
+    tester,
+  ) async {
     bindA56View(tester);
     var state = await roleIconsArtifactFightState();
     state = state.copyWith(homePanelFull: true, gold: 80000);
@@ -212,7 +214,7 @@ void main() {
     await tester.pump();
     expect(director.state.homePanelFull, isTrue);
     expect(find.byType(HomeGoldDock), findsOneWidget);
-    expect(find.text('LIST'), findsOneWidget);
+    expect(find.text('UPGRADES'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -236,6 +238,7 @@ void main() {
     );
     await tester.pump();
     expect(find.text('▸'), findsNothing);
+    expect(find.text('PACE'), findsNothing);
     expect(find.text('1×'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

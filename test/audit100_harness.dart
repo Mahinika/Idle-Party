@@ -12,6 +12,7 @@ import 'package:idle_party/ui/game_theme.dart';
 import 'package:idle_party/ui/shell/home/home_shell.dart';
 
 import 'shell_golden_harness.dart';
+import 'support/tutorial_test_quiet.dart';
 
 /// Shared home-shell harness for the audit-100 regression tests: A56
 /// 360x780 and small 360x640, at 1.0 and the 1.45 text cap.
@@ -68,6 +69,7 @@ Future<GameDirector> a100Director({
   if (adTickets != null) {
     s = s.copyWith(metaDepth: s.metaDepth.copyWith(adTickets: adTickets));
   }
+  s = s.withoutTutorialCards();
   final d = GameDirector.preview(initialState: s);
   await d.boot(deferCombatLoop: true);
   d.dismissOfflineSummary();

@@ -14,6 +14,7 @@ import 'package:idle_party/ui/shell/home/home_gold_dock.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
 
 import '../shell_golden_harness.dart';
+import 'tutorial_test_quiet.dart';
 
 /// Five heroes (tank / healer / 3×DPS) on the home fight seam layout.
 Future<GameState> roleIconsArtifactFightState() async {
@@ -60,7 +61,7 @@ Future<GameState> roleIconsArtifactFightState() async {
         .copyWith(name: 'Blaze');
     state = state.withActiveParty([tank, healer, dps1, dps2, dps3]);
     final entered = GameLogic.enterDungeon(state);
-    return entered.copyWith(
+    return entered.withoutTutorialCards().copyWith(
       lastUpdated: DateTime.now().add(const Duration(minutes: 10)),
     );
   });
