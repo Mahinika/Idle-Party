@@ -8,7 +8,6 @@ import 'package:idle_party/core/menu_router.dart';
 import 'package:idle_party/core/tutorial_machine.dart';
 import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/ui/shell/play_shell.dart';
-import 'package:idle_party/ui/shell/tutorial_overlay.dart';
 import 'package:idle_party/ui/shell/tutorial_spot.dart';
 
 import 'shell_golden_harness.dart';
@@ -185,26 +184,6 @@ GameState _chainCardState(String step) {
       fastForwarded: true,
       watchFightMs: TutorialMachine.watchFightMs,
       settled: settled,
-    ),
-  );
-}
-
-GameState _walkHomeTrainState() {
-  return GameLogic.createInitialState().copyWith(
-    homeLayout: HomeLayout.home,
-    homePanelFull: true,
-    bossVictories: 1,
-    highestFloorCleared: 1,
-    tutorialProgress: TutorialProgress.newGame.copyWith(
-      stepId: TutorialSteps.trainPower,
-      started: true,
-      fastForwarded: true,
-      settled: const [
-        TutorialSteps.enterCave,
-        TutorialSteps.watchFight,
-        TutorialSteps.reachBoss,
-        TutorialSteps.beatBoss,
-      ],
     ),
   );
 }
