@@ -158,7 +158,8 @@ void main() {
     await a100Settle(t);
     expect(find.text(HomeCatalog.vaultTitle), findsOneWidget);
     expect(router.route, MenuRoute.none);
-    await t.tap(find.text('OK'));
+    // The lesson card also says OK. Tap the vault button, which is on top.
+    await t.tap(find.text('OK').hitTestable());
     await a100Settle(t);
     expect(find.text(HomeCatalog.vaultTitle), findsNothing);
   });

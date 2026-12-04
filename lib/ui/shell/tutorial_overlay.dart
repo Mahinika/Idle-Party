@@ -54,7 +54,9 @@ abstract final class TutorialLayout {
 
   static double _paintHeight(String text, TextStyle style, double textScale) {
     final painter = _painter(text, style, textScale)
-      ..layout(maxWidth: cardWidth - 24);
+      // Border 2+2 and card padding 12+12. A wider measure keeps one extra
+      // word on the line and the real text overflows the card.
+      ..layout(maxWidth: cardWidth - 28);
     return painter.height;
   }
 
@@ -358,6 +360,9 @@ class _TutorialOverlayState extends State<TutorialOverlay>
     with SingleTickerProviderStateMixin {
   late final AnimationController _pulse;
   String? _impressed;
+  final _bodyKey = GlobalKey();
+  String? _grownId;
+  double _grownBy = 0;
 
   @override
   void initState() {
@@ -404,6 +409,31 @@ class _TutorialOverlayState extends State<TutorialOverlay>
     }
   }
 
+  /// The on-screen face is wider than [TextPainter], so a lesson that the
+  /// painter calls two lines can still wrap past the card. Read the laid-out
+  /// paragraph and grow once, by the overflow only.
+  void _growToFit(String id) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final render = _bodyKey.currentContext?.findRenderObject();
+      if (render is! RenderParagraph) return;
+      final width = render.constraints.maxWidth;
+      if (!width.isFinite || width <= 0) return;
+      final needed = render.getMaxIntrinsicHeight(width);
+      final given = render.size.height;
+      final bump = needed - given;
+      // A line is ~17px. Ignore a sub-pixel mismatch so a card that already
+      // fits does not shift. A wrapped lesson (the town card) is ~20px over.
+      if (bump <= 4) return;
+      final next = (_grownId == id ? _grownBy : 0) + bump;
+      if (_grownId == id && (next - _grownBy).abs() < 1) return;
+      setState(() {
+        _grownId = id;
+        _grownBy = next;
+      });
+    });
+  }
+
   bool _reduced(BuildContext context) {
     return widget.director.state.reducedVfx ||
         MediaQuery.disableAnimationsOf(context);
@@ -444,9 +474,14 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         final size = MediaQuery.sizeOf(context);
         final textScale = MediaQuery.textScalerOf(context).scale(1);
         // Chain cards stay two lines tall. Lesson cards grow with the text.
-        final cardHeight = TutorialSteps.isActiveLesson(card.id)
-            ? TutorialLayout.heightForText(card.text, textScale)
-            : TutorialLayout.heightForScale(textScale);
+        // The painter misses VT323's width, so a wrapped lesson also grows
+        // by whatever the laid-out paragraph still needs.
+        final grown = _grownId == card.id ? _grownBy : 0.0;
+        final cardHeight = (TutorialSteps.isActiveLesson(card.id)
+                ? TutorialLayout.heightForText(card.text, textScale)
+                : TutorialLayout.heightForScale(textScale)) +
+            grown;
+        _growToFit(card.id);
         final anchor = tutorialAnchorFor(card.id);
         final hole = anchor == null ? null : TutorialSpots.instance.of(anchor);
         final hud = TutorialSpots.instance.of(TutorialAnchor.hud);
@@ -583,7 +618,11 @@ class _TutorialOverlayState extends State<TutorialOverlay>
           ),
         Positioned.fromRect(
           rect: frame.card,
-          child: _Card(card: card, director: widget.director),
+          child: _Card(
+            card: card,
+            director: widget.director,
+            bodyKey: _bodyKey,
+          ),
         ),
       ],
     );
@@ -715,10 +754,15 @@ class _ArrowPainter extends CustomPainter {
 }
 
 class _Card extends StatelessWidget {
-  const _Card({required this.card, required this.director});
+  const _Card({
+    required this.card,
+    required this.director,
+    required this.bodyKey,
+  });
 
   final TutorialCard card;
   final GameDirector director;
+  final GlobalKey bodyKey;
 
   @override
   Widget build(BuildContext context) {
@@ -745,11 +789,13 @@ class _Card extends StatelessWidget {
                     style: GameTheme.hint(color: GameTheme.torchHot),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    card.text,
-                    style: GameTheme.readable(color: GameTheme.parchment),
+                  Expanded(
+                    child: Text(
+                      card.text,
+                      key: bodyKey,
+                      style: GameTheme.readable(color: GameTheme.parchment),
+                    ),
                   ),
-                  const Spacer(),
                   const SizedBox(height: 48),
                 ],
               ),
