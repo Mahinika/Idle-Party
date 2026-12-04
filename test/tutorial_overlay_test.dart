@@ -714,13 +714,6 @@ void main() {
     await townDirector.boot(deferCombatLoop: true);
     await _pump(tester, townDirector, townRouter);
     await _warmTown(tester);
-    const townIds = [
-      TutorialSteps.townReturn,
-      TutorialSteps.townQuests,
-      TutorialSteps.townCraft,
-      TutorialSteps.townMarket,
-      TutorialSteps.townVault,
-    ];
     expect(
       TutorialPresenter.card(townDirector.state)?.id,
       TutorialSteps.townReturn,
