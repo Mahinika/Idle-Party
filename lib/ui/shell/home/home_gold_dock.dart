@@ -85,6 +85,7 @@ void showHomeGoldSheet(
   required MenuRouter router,
   required HomeGoldPanel initialPanel,
 }) {
+  router.noteHomeGoldSheetOpened();
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -94,7 +95,7 @@ void showHomeGoldSheet(
       router: router,
       initialPanel: initialPanel,
     ),
-  );
+  ).whenComplete(router.noteHomeGoldSheetClosed);
 }
 
 /// Scrollable FORGE / CAMP / MARKET while the fight keeps running behind.

@@ -519,26 +519,38 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             !RemoteTune.tutorialEnabled) {
           return const SizedBox.shrink();
         }
-        // A sheet sits under this overlay. Leave it clear so KEY, HEROES,
-        // and the rest can be tapped. The card returns when the sheet closes.
-        // A building lesson is the exception: it shows on that building.
-        final route = widget.router.route;
-        final shown = TutorialPresenter.card(
-          widget.director.state,
+        final state = widget.director.state;
+        bool hasAnchor(String id) {
+          if (TutorialSteps.isLesson(id) ||
+              TutorialSteps.bossLessons.contains(id)) {
+            return true;
+          }
+          final anchor = tutorialAnchorFor(id, state);
+          if (anchor == null) return true;
+          return TutorialSpots.instance.of(anchor) != null;
+        }
+
+        final modal = TutorialPresenter.card(
+          state,
           router: widget.router,
+          hasAnchor: hasAnchor,
         );
-        final dismissed = TutorialPresenter.dismissedHint(
-          widget.director.state,
-          router: widget.router,
-        );
-        final card = shown ?? dismissed;
-        final ringOnly = shown == null && dismissed != null;
-        final buildingCard =
-            card != null && TutorialSteps.isTownBuilding(card.id);
-        final sheet =
-            route != MenuRoute.none &&
-            !(widget.director.state.inDungeon && route == MenuRoute.gold);
-        if (sheet && !buildingCard) return const SizedBox.shrink();
+        final ring = modal == null
+            ? TutorialPresenter.ringHint(
+                state,
+                router: widget.router,
+                hasAnchor: hasAnchor,
+              )
+            : null;
+        final nudge = modal == null && ring == null
+            ? TutorialPresenter.enterNudge(
+                state,
+                router: widget.router,
+                hasAnchor: hasAnchor,
+              )
+            : null;
+        final card = modal ?? ring ?? nudge;
+        final ringOnly = modal == null && card != null;
         if (card == null) return const SizedBox.shrink();
         if (_impressed != card.id) {
           _impressed = card.id;
@@ -560,8 +572,10 @@ class _TutorialOverlayState extends State<TutorialOverlay>
                 : TutorialLayout.heightForScale(textScale)) +
             grown;
         _growToFit(card.id);
-        final state = widget.director.state;
-        final anchor = tutorialAnchorFor(card.id, state);
+        final stepId = card.id;
+        final anchor = nudge != null
+            ? TutorialAnchor.enter
+            : tutorialAnchorFor(stepId, state);
         var hole = anchor == null ? null : TutorialSpots.instance.of(anchor);
         final hud = TutorialSpots.instance.of(TutorialAnchor.hud);
         final farmPicker = TutorialSpots.instance.of(TutorialAnchor.speed);
@@ -606,8 +620,9 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         // Off-screen target: only ENTER cave and the square lesson use ENTER.
         if (hole == null) {
           final pointAtEnter = !state.inDungeon &&
-              (card.id == TutorialSteps.enterCave ||
-                  card.id == TutorialSteps.townReturn);
+              (stepId == TutorialSteps.enterCave ||
+                  stepId == TutorialSteps.townReturn ||
+                  nudge != null);
           final way = pointAtEnter
               ? TutorialSpots.instance.of(TutorialAnchor.enter)
               : null;
@@ -619,7 +634,13 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             arena: arena,
             minTop: minTop,
           );
-          return _layers(card, frame, reduced, dim: false);
+          return _layers(
+            card,
+            frame,
+            reduced,
+            dim: false,
+            ringOnly: ringOnly || nudge != null,
+          );
         }
         final frame = TutorialLayout.place(
           screen: size,
@@ -629,13 +650,13 @@ class _TutorialOverlayState extends State<TutorialOverlay>
           arena: arena,
           minTop: minTop,
         );
-        final stepId = card.id;
         return _layers(
           card,
           frame,
           reduced,
-          holes: () => _liveHoles(stepId),
-          ringOnly: ringOnly,
+          holes: nudge == null ? () => _liveHoles(stepId) : null,
+          dim: nudge == null,
+          ringOnly: ringOnly || nudge != null,
         );
       },
     );
@@ -720,6 +741,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             child: _Card(
               card: card,
               director: widget.director,
+              router: widget.router,
               bodyKey: _bodyKey,
             ),
           ),
@@ -859,11 +881,13 @@ class _Card extends StatelessWidget {
   const _Card({
     required this.card,
     required this.director,
+    required this.router,
     required this.bodyKey,
   });
 
   final TutorialCard card;
   final GameDirector director;
+  final MenuRouter router;
   final GlobalKey bodyKey;
 
   @override
@@ -909,7 +933,11 @@ class _Card extends StatelessWidget {
             label: 'OK',
             primary: true,
             onPressed: () {
-              director.acknowledgeTutorialCard(card.id);
+              if (TutorialSteps.isLesson(card.id)) {
+                director.dismissTutorialTip(card.id, router: router);
+              } else {
+                director.acknowledgeTutorialCard(card.id, router: router);
+              }
             },
           ),
         ),

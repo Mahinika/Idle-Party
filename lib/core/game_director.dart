@@ -53,6 +53,7 @@ import 'home_layout.dart';
 import 'gold_income.dart';
 import 'logic_notices.dart';
 import 'menu_alerts.dart';
+import 'menu_router.dart';
 import 'meta_systems.dart';
 import 'mission_board.dart';
 import 'party_name_filter.dart';

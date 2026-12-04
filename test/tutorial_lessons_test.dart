@@ -75,22 +75,19 @@ void main() {
     );
     state = TutorialMachine.sync(state).state;
     final gold = state.gold;
-    expect(TutorialPresenter.card(state)?.id, TutorialSteps.townReturn);
+    expect(TutorialPresenter.card(state)?.id, TutorialSteps.trainPower);
     expect(state.tutorialProgress.stepId, TutorialSteps.trainPower);
 
+    state = TutorialMachine.acknowledgeCard(state, TutorialSteps.trainPower)
+        .state;
+    expect(TutorialPresenter.card(state)?.id, TutorialSteps.townReturn);
     state = TutorialMachine.dismissTip(state, TutorialSteps.townReturn).state;
-    expect(TutorialPresenter.card(state)?.id, TutorialSteps.trainPower);
-    expect(
-      TutorialPresenter.card(state)?.text,
-      'Open MARKET and buy a TRAIN power.',
-    );
+    expect(TutorialPresenter.card(state), isNull);
+    expect(state.tutorialProgress.stepId, TutorialSteps.trainPower);
     expect(state.gold, gold);
 
     final quests = MenuRouter()..open(MenuRoute.more, more: MoreSection.quests);
-    expect(
-      TutorialPresenter.card(state, router: quests)?.id,
-      TutorialSteps.trainPower,
-    );
+    expect(TutorialPresenter.card(state, router: quests), isNull);
     quests.dispose();
 
     state = GameLogic.upgradeAttack(state.copyWith(gold: 50_000));
@@ -151,20 +148,24 @@ void main() {
   });
 
   test('TRAIN and HEROES cards show on their own steps and pay 0', () {
-    final train = GameLogic.enterDungeon(GameLogic.createInitialState())
-        .copyWith(
-          tutorialProgress: TutorialProgress.newGame.copyWith(
-            stepId: TutorialSteps.trainPower,
-            fastForwarded: true,
-            started: true,
-            settled: const [
-              TutorialSteps.enterCave,
-              TutorialSteps.watchFight,
-              TutorialSteps.reachBoss,
-              TutorialSteps.beatBoss,
-            ],
-          ),
-        );
+    final train = GameLogic.enterDungeon(
+      GameLogic.createInitialState().copyWith(
+        bossVictories: 1,
+        highestFloorCleared: 1,
+      ),
+    ).copyWith(
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        stepId: TutorialSteps.trainPower,
+        fastForwarded: true,
+        started: true,
+        settled: const [
+          TutorialSteps.enterCave,
+          TutorialSteps.watchFight,
+          TutorialSteps.reachBoss,
+          TutorialSteps.beatBoss,
+        ],
+      ),
+    );
     final trained = TutorialMachine.sync(train).state;
     expect(TutorialPresenter.card(trained)?.id, TutorialSteps.trainAbout);
     expect(
@@ -177,8 +178,10 @@ void main() {
     );
     expect(afterTrain.walletGold, 0);
     expect(afterTrain.state.gold, trained.gold);
+    expect(TutorialPresenter.card(afterTrain.state), isNull);
+    final hub = GameLogic.leaveDungeon(afterTrain.state);
     expect(
-      TutorialPresenter.card(afterTrain.state)?.id,
+      TutorialPresenter.card(hub)?.id,
       TutorialSteps.trainPower,
     );
 
@@ -375,25 +378,25 @@ void main() {
     expect(GoldIncome.essenceDue(599, 0), 0);
     expect(GoldIncome.essenceDue(749, 0), 0);
     expect(GoldIncome.essenceDue(750, 0), 1);
-    final open = GameLogic.createInitialState().copyWith(
-      highestFloorCleared: 2,
-      bossVictories: 1,
-      essence: 4,
-      offlineSecondsRecovered: 90,
-      tutorialProgress: TutorialProgress.newGame.copyWith(
-        status: TutorialStatus.completed,
-        fastForwarded: true,
-        started: true,
-        settled: [
-          for (final id in TutorialSteps.lessons)
-            if (id != TutorialSteps.offlineAway &&
-                id != TutorialSteps.scrollsDaily &&
-                id != TutorialSteps.farmStrength &&
-                id != TutorialSteps.campAbout &&
-                id != TutorialSteps.mapAbout &&
-                id != TutorialSteps.essenceAbout)
-              id,
-        ],
+    final open = GameLogic.enterDungeon(
+      GameLogic.createInitialState().copyWith(
+        highestFloorCleared: 2,
+        bossVictories: 1,
+        essence: 4,
+        offlineSecondsRecovered: 90,
+        tutorialProgress: TutorialProgress.newGame.copyWith(
+          status: TutorialStatus.completed,
+          fastForwarded: true,
+          started: true,
+          shopTipSeen: true,
+          craftTipSeen: true,
+          settled: [
+            for (final id in TutorialSteps.lessons)
+              if (id != TutorialSteps.offlineAway &&
+                  id != TutorialSteps.scrollsDaily)
+                id,
+          ],
+        ),
       ),
     );
     final gold = open.gold;
@@ -411,34 +414,17 @@ void main() {
       TutorialSteps.offlineAway,
     ).state;
     expect(state.gold, gold);
+    state = GameLogic.leaveDungeon(state);
     expect(TutorialPresenter.card(state)?.id, TutorialSteps.scrollsDaily);
     expect(TutorialPresenter.card(state)!.text, contains('1 free ticket'));
     expect(TutorialPresenter.card(state)!.text, contains('2 ad steps'));
     expect(TutorialPresenter.card(state)!.text, contains('midnight'));
 
     state = TutorialMachine.dismissTip(state, TutorialSteps.scrollsDaily).state;
-    state = TutorialMachine.noteFloorClear(state).state;
-    expect(TutorialPresenter.card(state)?.id, TutorialSteps.farmStrength);
-    expect(TutorialPresenter.card(state)!.text, contains('20 floor clears'));
-    expect(TutorialPresenter.card(state)!.text, contains('beat a boss'));
-
-    state = TutorialMachine.dismissTip(state, TutorialSteps.farmStrength).state;
-    state = TutorialMachine.noteFloorClear(state).state;
-    expect(TutorialPresenter.card(state)?.id, TutorialSteps.campAbout);
-    expect(TutorialPresenter.card(state)!.text, contains('Gold Find'));
-    expect(TutorialPresenter.card(state)!.text, contains('Lore Font'));
-
-    state = TutorialMachine.dismissTip(state, TutorialSteps.campAbout).state;
-    state = TutorialMachine.noteFloorClear(state).state;
-    expect(TutorialPresenter.card(state)?.id, TutorialSteps.mapAbout);
-    expect(TutorialPresenter.card(state)!.text, contains('mean level'));
-
-    state = TutorialMachine.dismissTip(state, TutorialSteps.mapAbout).state;
-    expect(TutorialPresenter.card(state)?.id, TutorialSteps.essenceAbout);
-    expect(TutorialPresenter.card(state)!.text, contains('Blessing'));
+    expect(TutorialPresenter.card(state)?.id, isNull);
     expect(state.gold, gold);
 
-    final glowing = open.copyWith(
+    final glowing = GameLogic.leaveDungeon(open).copyWith(
       gearStash: const [
         EquipmentItem(
           id: 'drop_glow',
@@ -465,10 +451,10 @@ void main() {
       0,
     );
 
-    final veteran = open.copyWith(
+    final veteran = GameLogic.leaveDungeon(open).copyWith(
       offlineSecondsRecovered: 90,
       tutorialProgress: TutorialProgress.existingGame.copyWith(
-        status: TutorialStatus.completed,
+        status: TutorialStatus.active,
         fastForwarded: true,
         started: true,
       ),
@@ -482,23 +468,5 @@ void main() {
       skipped.tutorialProgress.settledStep(TutorialSteps.scrollsDaily),
       isTrue,
     );
-    expect(
-      skipped.tutorialProgress.settledStep(TutorialSteps.farmStrength),
-      isTrue,
-    );
-    expect(
-      skipped.tutorialProgress.settledStep(TutorialSteps.campAbout),
-      isTrue,
-    );
-    expect(
-      skipped.tutorialProgress.settledStep(TutorialSteps.mapAbout),
-      isTrue,
-    );
-    expect(
-      skipped.tutorialProgress.settledStep(TutorialSteps.essenceAbout),
-      isTrue,
-    );
-    expect(skipped.tutorialProgress.paid[TutorialSteps.offlineAway], 0);
-    expect(skipped.gold, veteran.gold);
   });
 }

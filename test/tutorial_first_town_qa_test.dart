@@ -59,9 +59,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
     expect(director.state.inDungeon, isFalse);
-    await tester.tap(find.text('OK'));
-    await tester.pump();
-    expect(TutorialPresenter.card(director.state)?.id, TutorialSteps.trainPower);
+    expect(
+      TutorialPresenter.card(director.state, router: router)?.id,
+      TutorialSteps.trainPower,
+    );
 
     final card = tester.getRect(find.byKey(const ValueKey('tutorial-card-body')));
     final enter = tester.getRect(find.text('ENTER DUNGEON'));
@@ -72,7 +73,13 @@ void main() {
     }
     await tester.tap(find.text('OK'));
     await tester.pump();
-    expect(TutorialPresenter.card(director.state), isNull);
+    expect(
+      TutorialPresenter.card(director.state, router: router)?.id,
+      TutorialSteps.townReturn,
+    );
+    await tester.tap(find.text('OK'));
+    await tester.pump();
+    expect(TutorialPresenter.card(director.state, router: router), isNull);
     director.dispose();
     router.dispose();
     await tester.pumpWidget(const SizedBox.shrink());
@@ -115,13 +122,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 80));
 
     expect(director.state.inDungeon, isFalse);
-    expect(TutorialPresenter.card(director.state)?.id, TutorialSteps.townReturn);
+    expect(
+      TutorialPresenter.card(director.state, router: router)?.id,
+      TutorialSteps.trainPower,
+    );
     await tester.tap(find.text('OK'));
     await tester.pump();
-    expect(TutorialPresenter.card(director.state)?.id, TutorialSteps.trainPower);
+    expect(
+      TutorialPresenter.card(director.state, router: router)?.id,
+      TutorialSteps.townReturn,
+    );
     await tester.tap(find.text('OK'));
     await tester.pump();
-    expect(TutorialPresenter.card(director.state), isNull);
+    expect(TutorialPresenter.card(director.state, router: router), isNull);
     expect(director.state.tutorialProgress.lessonBurstCount, lessThanOrEqualTo(2));
     director.dispose();
     router.dispose();
@@ -316,14 +329,16 @@ void main() {
       TutorialPresenter.card(train)?.counter,
       '4/5',
     );
-    final god = train.copyWith(
-      tutorialProgress: train.tutorialProgress.copyWith(
-        stepId: TutorialSteps.godHand,
-        settled: [
-          ...train.tutorialProgress.settled,
-          TutorialSteps.trainPower,
-          TutorialSteps.wearGear,
-        ],
+    final god = GameLogic.enterDungeon(
+      train.copyWith(
+        tutorialProgress: train.tutorialProgress.copyWith(
+          stepId: TutorialSteps.godHand,
+          settled: [
+            ...train.tutorialProgress.settled,
+            TutorialSteps.trainPower,
+            TutorialSteps.wearGear,
+          ],
+        ),
       ),
     );
     expect(
