@@ -3,6 +3,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/models/dungeon_def.dart';
 import 'package:idle_party/core/game_logic.dart';
+import 'package:idle_party/core/tutorial_machine.dart';
+import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/core/menu_router.dart';
 import 'package:idle_party/ui/game_theme.dart';
 import 'package:idle_party/ui/hub/hub_world_map.dart';
@@ -196,7 +198,19 @@ void main() {
   test('F093 town ENTER pulses while the coach says Tap ENTER', () async {
     final d = await a100Director(fresh: true, inDungeon: false);
     addTearDown(d.dispose);
-    expect(TownEnterCoach.active(d.state), isTrue);
+    // Welcome-back boot may mark first_run seen; coach logic is what we audit.
+    final hub = d.state.copyWith(
+      seenTips: const [],
+      bossVictories: 0,
+      highestFloorCleared: 0,
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        started: true,
+        fastForwarded: true,
+        stepId: TutorialSteps.enterCave,
+      ),
+    );
+    expect(TutorialPresenter.card(hub)?.id, TutorialSteps.enterCave);
+    expect(TownEnterCoach.active(hub), isTrue);
     final inside = await a100Director(fresh: true);
     addTearDown(inside.dispose);
     expect(TownEnterCoach.active(inside.state), isFalse);

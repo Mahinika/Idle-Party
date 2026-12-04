@@ -14,6 +14,7 @@ import '../../../core/hub_chase.dart';
 import '../../../core/hub_primary_cta.dart';
 import '../../../core/menu_alerts.dart';
 import '../../../core/menu_router.dart';
+import '../../../core/remote_tune.dart';
 import '../../../core/return_week.dart';
 import '../../../core/town_access.dart';
 import '../../../core/tutorial_machine.dart';
@@ -1464,10 +1465,13 @@ abstract final class TownEnterCoach {
 
   static bool active(GameState state) {
     if (state.inDungeon) return false;
-    final climb = FirstClimbCoach.line(state, inDungeon: false);
-    if (climb != null) return climb.contains('ENTER');
     final tip = FirstSessionTips.active(state, inDungeon: false);
-    return tip?.target == CoachTarget.enter;
+    if (tip?.target == CoachTarget.enter) return true;
+    final climb = FirstClimbCoach.line(state, inDungeon: false);
+    if (climb != null && climb.contains('ENTER')) return true;
+    final card = TutorialPresenter.card(state);
+    return RemoteTune.tutorialEnabled &&
+        card?.id == TutorialSteps.enterCave;
   }
 }
 
