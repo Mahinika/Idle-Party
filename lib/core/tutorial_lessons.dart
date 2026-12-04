@@ -1,21 +1,24 @@
 import '../models/dungeon_room.dart';
+import '../models/loot.dart';
+import 'ad_boost.dart';
 import 'game_logic.dart';
 import 'game_state.dart';
+import 'gold_income.dart';
 import 'menu_alerts.dart';
 import 'meta_systems.dart';
+import 'offline_progress.dart';
+import 'scroll_well.dart';
 import 'town_access.dart';
 import 'tutorial_progress.dart';
 
 /// Cards that appear when the player first reaches a feature.
 ///
-/// They are not links in the 8-step chain. SKIP dismisses one card.
+/// They are not links in the 8-step chain. OK dismisses one card.
 /// None of them add gold.
 abstract final class TutorialLessons {
   static bool trigger(String id, GameState state) {
     return switch (id) {
-      TutorialSteps.bossWhat ||
-      TutorialSteps.bossFail ||
-      TutorialSteps.bossHow => _onBossFloor(state),
+      TutorialSteps.bossCard || TutorialSteps.bossWipe => _onBossFloor(state),
       TutorialSteps.townReturn => _backInTown(state),
       TutorialSteps.townQuests =>
         _backInTown(state) && MenuTabs.showQuests(state),
@@ -26,20 +29,24 @@ abstract final class TutorialLessons {
       TutorialSteps.townInn => _backInTown(state) && TownAccess.innOpen(state),
       TutorialSteps.townVault =>
         _backInTown(state) && GameLogic.showDailyVault(state),
-      TutorialSteps.trainAbout =>
-        state.inDungeon && !_onBossFloor(state),
+      TutorialSteps.trainAbout => state.inDungeon && !_onBossFloor(state),
       TutorialSteps.heroesAbout => true,
-      TutorialSteps.ascendWhen ||
-      TutorialSteps.ascendGain ||
-      TutorialSteps.ascendBlessing ||
-      TutorialSteps.ascendParty ||
-      TutorialSteps.ascendLost ||
-      TutorialSteps.ascendFloors ||
-      TutorialSteps.ascendKeep ||
-      TutorialSteps.ascendEssence =>
+      TutorialSteps.ascendGainAll ||
+      TutorialSteps.ascendReset ||
+      TutorialSteps.ascendStay =>
         _backInTown(state) &&
             state.ascensionLevel == 0 &&
             GameLogic.canAscend(state),
+      TutorialSteps.offlineAway => state.offlineSecondsRecovered > 0,
+      TutorialSteps.legendaryDrop => _glowingInBag(state),
+      TutorialSteps.scrollsDaily =>
+        _backInTown(state) && MenuTabs.showScrolls(state),
+      TutorialSteps.farmStrength =>
+        _backInTown(state) && state.highestFloorCleared > 0,
+      TutorialSteps.campAbout || TutorialSteps.essenceAbout =>
+        _backInTown(state) && MenuTabs.showCamp(state),
+      TutorialSteps.mapAbout =>
+        _backInTown(state) && MenuTabs.showGold(state),
       _ => false,
     };
   }
@@ -47,9 +54,8 @@ abstract final class TutorialLessons {
   /// Already past this lesson, so an old save does not replay it.
   static bool passed(String id, GameState state) {
     return switch (id) {
-      TutorialSteps.bossWhat ||
-      TutorialSteps.bossFail ||
-      TutorialSteps.bossHow =>
+      TutorialSteps.bossCard ||
+      TutorialSteps.bossWipe =>
         state.bossVictories > 0 || state.ascensionLevel > 0,
       TutorialSteps.townInn => state.ascensionLevel > 1,
       TutorialSteps.townReturn ||
@@ -59,14 +65,46 @@ abstract final class TutorialLessons {
       TutorialSteps.townVault => state.ascensionLevel > 0,
       TutorialSteps.trainAbout => GameLogic.hasForgePurchases(state),
       TutorialSteps.heroesAbout => _wornDrop(state),
-      TutorialSteps.ascendWhen ||
-      TutorialSteps.ascendGain ||
-      TutorialSteps.ascendBlessing ||
-      TutorialSteps.ascendParty ||
-      TutorialSteps.ascendLost ||
-      TutorialSteps.ascendFloors ||
-      TutorialSteps.ascendKeep ||
-      TutorialSteps.ascendEssence => state.ascensionLevel > 0,
+      TutorialSteps.ascendGainAll ||
+      TutorialSteps.ascendReset ||
+      TutorialSteps.ascendStay => state.ascensionLevel > 0,
+      TutorialSteps.offlineAway =>
+        _existing(state) && state.offlineSecondsRecovered > 0,
+      TutorialSteps.legendaryDrop =>
+        _existing(state) && (_glowingInBag(state) || _glowingWorn(state)),
+      TutorialSteps.scrollsDaily =>
+        state.ascensionLevel > 0 ||
+            (_existing(state) && MenuTabs.showScrolls(state)),
+      TutorialSteps.farmStrength =>
+        state.ascensionLevel > 0 ||
+            (_existing(state) && state.highestFloorCleared > 0),
+      TutorialSteps.campAbout || TutorialSteps.essenceAbout =>
+        state.ascensionLevel > 0 ||
+            (_existing(state) && MenuTabs.showCamp(state)),
+      TutorialSteps.mapAbout =>
+        state.ascensionLevel > 0 ||
+            (_existing(state) && MenuTabs.showGold(state)),
+      _ => false,
+    };
+  }
+
+  /// The one-line cards this id replaces were all dismissed already.
+  static bool replaced(String id, TutorialProgress progress) {
+    bool done(String old) => progress.settledStep(old);
+    return switch (id) {
+      TutorialSteps.bossCard || TutorialSteps.bossWipe =>
+        done(TutorialSteps.bossWhat) &&
+            done(TutorialSteps.bossFail) &&
+            done(TutorialSteps.bossHow),
+      TutorialSteps.ascendGainAll =>
+        done(TutorialSteps.ascendWhen) &&
+            done(TutorialSteps.ascendGain) &&
+            done(TutorialSteps.ascendBlessing) &&
+            done(TutorialSteps.ascendParty) &&
+            done(TutorialSteps.ascendEssence),
+      TutorialSteps.ascendReset =>
+        done(TutorialSteps.ascendLost) && done(TutorialSteps.ascendFloors),
+      TutorialSteps.ascendStay => done(TutorialSteps.ascendKeep),
       _ => false,
     };
   }
@@ -76,46 +114,93 @@ abstract final class TutorialLessons {
     final nextAl = state.ascensionLevel + 1;
     final reward = _essenceReward(state);
     final bosses = need == 1 ? '1 boss' : '$need bosses';
+    final blessing =
+        '+${GameLogic.ascendBlessingAtk} AP, '
+        '+${GameLogic.ascendBlessingDef} Armor, '
+        '+${GameLogic.ascendBlessingVit} STA, '
+        '+${GameLogic.ascendBlessingGoldPct}% gold';
     return switch (id) {
-      TutorialSteps.bossWhat =>
+      TutorialSteps.bossCard =>
         'This floor is a boss. PUSH clear returns to town.',
-      TutorialSteps.bossFail =>
+      TutorialSteps.bossWipe =>
         'Wipe retries in ${GameLogic.wipeRetrySeconds} seconds. '
             '${GameLogic.pushWipesBeforeFarm} wipes farm the floor below.',
-      TutorialSteps.bossHow =>
-        'Wear loot in HEROES. TRAIN gold buys help the next try.',
       TutorialSteps.townReturn =>
         'Town square. Buildings have one job. ENTER goes back in.',
       TutorialSteps.townQuests => 'QUESTS: claim jobs that are already done.',
-      TutorialSteps.townCraft =>
-        'Town forge is CRAFT: Apex craft and upgrades.',
+      TutorialSteps.townCraft => 'Town forge is CRAFT: Apex craft and upgrades.',
       TutorialSteps.townMarket => 'MARKET: buy flasks and listed upgrades.',
       TutorialSteps.townInn => 'INN: choose who walks in the active party.',
-      TutorialSteps.townVault =>
-        'VAULT: Daily Vault. One clear, then claim.',
-      TutorialSteps.trainAbout =>
-        'TRAIN spends gold on AP, Armor, and STA.',
+      TutorialSteps.townVault => 'VAULT: Daily Vault. One clear, then claim.',
+      TutorialSteps.trainAbout => 'TRAIN spends gold on AP, Armor, and STA.',
       TutorialSteps.heroesAbout => 'HEROES wears loot from the fight.',
-      TutorialSteps.ascendWhen =>
-        'Ascend is ready after $bosses this run.',
-      TutorialSteps.ascendGain => 'Gain: AL$nextAl and one Blessing stack.',
-      TutorialSteps.ascendBlessing =>
-        'Blessing: +${GameLogic.ascendBlessingAtk} AP, '
-            '+${GameLogic.ascendBlessingDef} Armor, '
-            '+${GameLogic.ascendBlessingVit} STA, '
-            '+${GameLogic.ascendBlessingGoldPct}% gold.',
-      TutorialSteps.ascendParty =>
-        'First Ascend unlocks a fourth hero and party swaps.',
-      TutorialSteps.ascendLost =>
-        'Lost: gold, forge tracks, market listings, and loadouts.',
-      TutorialSteps.ascendFloors =>
-        'This run\'s floors reset. Gear returns to starter pieces.',
-      TutorialSteps.ascendKeep =>
-        'Heroes and Apex stay. Essence, pets, relics, CAMP stay.',
-      TutorialSteps.ascendEssence =>
-        'Essence reward: +${reward}e. You keep the essence you hold.',
+      TutorialSteps.ascendGainAll =>
+        'Ascend is ready after $bosses this run. '
+            'Gain: AL$nextAl and Blessing $blessing. '
+            'First Ascend unlocks party swaps and a fourth hero. '
+            'Essence: +${reward}e. You keep ${state.essence}e.',
+      TutorialSteps.ascendReset =>
+        'Lost: gold, forge tracks, market listings, loadouts, '
+            'and this run\'s floors. '
+            'Worn and stashed gear resets to starter pieces.',
+      TutorialSteps.ascendStay =>
+        'Heroes and Apex gear stay. Essence, pets, relics, and CAMP stay.',
+      TutorialSteps.offlineAway => _offlineText(state),
+      TutorialSteps.legendaryDrop =>
+        'Epic and legendary drops glow. Equip the piece under HEROES.',
+      TutorialSteps.scrollsDaily => _scrollsText(state),
+      TutorialSteps.farmStrength =>
+        'FARM 1×, 2×, 4×: stronger packs, more loot. '
+            'Only on floors you\'ve cleared, in FARM mode. '
+            '2× unlocks with the daily chase (beat a boss). '
+            '4× unlocks after 20 floor clears or Ascension.',
+      TutorialSteps.campAbout =>
+        'CAMP spends essence on Gold Find, War Altar, Life Well (STA), '
+            'Aegis (DEF), and Lore Font. The tracks stay after Ascend.',
+      TutorialSteps.mapAbout =>
+        'MAP is the continent. A cave opens from the party\'s mean level, '
+            'or from clearing the cave before it.',
+      TutorialSteps.essenceAbout =>
+        'ESSENCE: Blessing, relics, and pets. '
+            'Essence drops from PUSH clears, bosses, and quests. '
+            'It stays after Ascend.',
       _ => '',
     };
+  }
+
+  static bool _existing(GameState state) =>
+      state.tutorialProgress.cohort == TutorialProgress.cohortExisting;
+
+  static bool _glows(EquipmentItem item) =>
+      item.rarity.index >= LootRarity.epic.index;
+
+  static bool _glowingInBag(GameState state) => state.gearStash.any(_glows);
+
+  static bool _glowingWorn(GameState state) {
+    for (final hero in state.heroRoster) {
+      for (final item in hero.equipped.values) {
+        if (_glows(item)) return true;
+      }
+    }
+    return false;
+  }
+
+  /// Hub chest hours and the cave fight cap. Essence waits 10 minutes.
+  static String _offlineText(GameState state) {
+    final hubHours = GoldIncome.hubChestCapHoursFor(state);
+    final fightHours = OfflineProgress.dungeonAwayCapSec(state) ~/ 3600;
+    return 'Hub gold fills for $hubHours hours, then stops. '
+        'Essence after 10 min. '
+        'A cave keeps fighting, up to $fightHours hours.';
+  }
+
+  /// F2P well is 1 free ticket plus 2 ad steps. Ad-free is the daily five.
+  static String _scrollsText(GameState state) {
+    final ticket = state.metaDepth.adFree
+        ? '${AdBoost.adFreeDailyTickets} free tickets a day'
+        : '1 free ticket a day, then ${ScrollWell.bonusSteps - 1} ad steps';
+    return 'SCROLLS: $ticket. '
+        'Daily Vault, Daily Run, and the Daily quest reset at midnight.';
   }
 
   static bool _onBossFloor(GameState state) {

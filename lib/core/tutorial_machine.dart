@@ -170,7 +170,7 @@ abstract final class TutorialMachine {
       );
     }
 
-    if (_sameProgress(goldState.tutorialProgress, next) &&
+    if (_sameProgress(next, state.tutorialProgress) &&
         goldState.gold == state.gold &&
         events.isEmpty) {
       return TutorialOutcome.same(state);
@@ -250,6 +250,7 @@ abstract final class TutorialMachine {
       TutorialSteps.shopTip,
       TutorialSteps.craftTip,
       ...TutorialSteps.lessons,
+      ...TutorialSteps.retiredLessons,
     };
     final next = progress.copyWith(
       status: TutorialStatus.skipped,
@@ -344,7 +345,10 @@ abstract final class TutorialMachine {
     var changed = false;
     for (final id in TutorialSteps.lessons) {
       if (progress.settledStep(id)) continue;
-      if (!TutorialLessons.passed(id, state)) continue;
+      if (!TutorialLessons.passed(id, state) &&
+          !TutorialLessons.replaced(id, progress)) {
+        continue;
+      }
       final paid = Map<String, int>.from(progress.paid)..[id] = 0;
       progress = progress.copyWith(
         settled: [...progress.settled, id],
