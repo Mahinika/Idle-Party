@@ -93,6 +93,33 @@ void main() {
     expect(state.gold, gold);
   });
 
+  test('INN explains itself the first time it is open', () {
+    var state = GameLogic.createInitialState().copyWith(
+      highestFloorCleared: 1,
+      bossVictories: 1,
+      ascensionLevel: 1,
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        stepId: TutorialSteps.trainPower,
+        fastForwarded: true,
+        started: true,
+        settled: const [
+          TutorialSteps.enterCave,
+          TutorialSteps.watchFight,
+          TutorialSteps.reachBoss,
+          TutorialSteps.beatBoss,
+        ],
+      ),
+    );
+    state = TutorialMachine.sync(state).state;
+    expect(TutorialPresenter.card(state)?.id, TutorialSteps.townInn);
+    expect(TutorialPresenter.card(state)?.text, contains('active party'));
+    final gold = state.gold;
+    state = TutorialMachine.dismissTip(state, TutorialSteps.townInn).state;
+    expect(state.gold, gold);
+    expect(state.tutorialProgress.paid[TutorialSteps.townInn], 0);
+    expect(state.tutorialProgress.stepId, TutorialSteps.trainPower);
+  });
+
   test('TRAIN and HEROES cards show on their own steps and pay 0', () {
     final train = GameLogic.enterDungeon(GameLogic.createInitialState())
         .copyWith(
