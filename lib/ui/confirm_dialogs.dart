@@ -38,7 +38,7 @@ List<String> ascendWorthLines(GameState state) {
   return [
     'Gain: AL$nextAl and Blessing ${ascendBlessingStackPhrase()}.',
     'Lost: gold, forge tracks, market listings, loadouts, and this run\'s floors. Worn and stashed gear resets to starter pieces. Heroes and Apex gear stay.',
-    'Essence: +${formatCount(reward)}e. You keep ${formatCount(state.essence)}e.',
+    'Essence: +${formatCount(reward)}e now. Essence is never lost on Ascend.',
   ];
 }
 

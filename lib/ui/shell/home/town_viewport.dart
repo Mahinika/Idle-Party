@@ -16,6 +16,8 @@ import '../../../core/menu_alerts.dart';
 import '../../../core/menu_router.dart';
 import '../../../core/return_week.dart';
 import '../../../core/town_access.dart';
+import '../../../core/tutorial_machine.dart';
+import '../../../core/tutorial_progress.dart';
 import '../../../models/dungeon_def.dart';
 import '../../../models/hero.dart';
 import '../../../models/town_building.dart';
@@ -29,6 +31,7 @@ import '../../hub/hub_powerups.dart';
 import '../../first_session_tips.dart';
 import '../../game_icon.dart';
 import '../../game_theme.dart';
+import '../tutorial_spot.dart';
 import '../../hero_doll_sprite.dart';
 import '../../kenney_button.dart';
 import '../../menu_chrome.dart';
@@ -171,6 +174,7 @@ class _TownViewportState extends State<TownViewport> {
         _clearLocked();
         router.open(MenuRoute.more, more: MoreSection.quests);
       case TownBuildingId.vault:
+        router.noteVaultOpened();
         if (TownAccess.vaultClaimable(state)) {
           _clearLocked();
           director.claimDailyVault();
@@ -255,6 +259,11 @@ class _TownViewportState extends State<TownViewport> {
     );
   }
 
+  Widget _enterSpot(bool on, Widget child) {
+    if (!on) return child;
+    return TutorialSpot(id: TutorialAnchor.enter, child: child);
+  }
+
   Widget _chrome(BuildContext context) {
     final state = director.state;
     final chase = HubChase.forState(state);
@@ -282,21 +291,24 @@ class _TownViewportState extends State<TownViewport> {
     final enterLabel = primaryIsEnter
         ? null
         : (cta.secondaryLabel ??
-            (zoneUnlocked
-                ? HubPrimaryCta.enterDungeonLabel(
-                    chase: chase,
-                    chaseActionLabel: null,
-                    hardmodeLevel: state.hardmodeLevel,
-                  )
-                : null));
+              (zoneUnlocked
+                  ? HubPrimaryCta.enterDungeonLabel(
+                      chase: chase,
+                      chaseActionLabel: null,
+                      hardmodeLevel: state.hardmodeLevel,
+                    )
+                  : null));
     final showSecondaryEnter =
         !primaryIsEnter && enterLabel != null && zoneUnlocked;
-    final ascendRelevant = !GameLogic.isMaxAscension(state) &&
+    final ascendRelevant =
+        !GameLogic.isMaxAscension(state) &&
         (state.bossVictories > 0 || state.ascensionLevel > 0);
-    final showAscendBesideEnter = showSecondaryEnter &&
+    final showAscendBesideEnter =
+        showSecondaryEnter &&
         ascendRelevant &&
         plan.op != ChaseOp.confirmAscend;
-    final showAscendBelow = !showSecondaryEnter &&
+    final showAscendBelow =
+        !showSecondaryEnter &&
         ascendRelevant &&
         plan.op != ChaseOp.confirmAscend &&
         plan.op != ChaseOp.enter &&
@@ -326,37 +338,40 @@ class _TownViewportState extends State<TownViewport> {
               children: [
                 // Town tier and cave on one line, so the town scene keeps
                 // more height above the card (Robert, "Fixa resten" item 5).
-                Row(
-                  key: townHeaderKey,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        townProgressLine(ascensionLevel: al, cave: cave),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GameTheme.hint(),
+                TutorialSpot(
+                  id: TutorialAnchor.zone,
+                  child: Row(
+                    key: townHeaderKey,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          townProgressLine(ascensionLevel: al, cave: cave),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GameTheme.hint(),
+                        ),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Text(
-                        '—',
-                        style: GameTheme.hint(color: GameTheme.parchmentDim),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Text(
+                          '—',
+                          style: GameTheme.hint(color: GameTheme.parchmentDim),
+                        ),
                       ),
-                    ),
-                    Flexible(
-                      flex: 2,
-                      child: Text(
-                        cave,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GameTheme.section(),
+                      Flexible(
+                        flex: 2,
+                        child: Text(
+                          cave,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GameTheme.section(),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 4),
                 if (tomorrow != null) ...[
@@ -373,7 +388,13 @@ class _TownViewportState extends State<TownViewport> {
                 // when this button enters a normal cave, a floor is cleared
                 // and no KEY is dialled (a KEY run has no FARM strength).
                 if (showTownFarmPicker(state, plan)) ...[
-                  FarmStrengthPicker(director: director, compact: true),
+                  TutorialSpot(
+                    id: TutorialAnchor.speed,
+                    child: FarmStrengthPicker(
+                      director: director,
+                      compact: true,
+                    ),
+                  ),
                   const SizedBox(height: 6),
                 ],
                 IgnorePointer(
@@ -386,7 +407,10 @@ class _TownViewportState extends State<TownViewport> {
                       // (audit F093).
                       CoachPulse(
                         key: TownEnterCoach.pulseKey,
-                        active: TownEnterCoach.active(state),
+                        active:
+                            TownEnterCoach.active(state) &&
+                            TutorialPresenter.card(state)?.id !=
+                                TutorialSteps.enterCave,
                         child: WebClickScope(
                           label: label,
                           onPressed: held
@@ -401,21 +425,27 @@ class _TownViewportState extends State<TownViewport> {
                                     director.enterDungeon(dungeonId: id);
                                   },
                                 ),
-                          child: GameButton(
-                            label: label,
-                            style: GameButtonStyle.go,
-                            primary: true,
-                            onPressed: held
-                                ? null
-                                : () => runChasePlan(
-                              context: context,
-                              director: director,
-                              router: router,
-                              plan: plan,
-                              onEnterDungeon: (id) {
-                                router.close();
-                                director.enterDungeon(dungeonId: id);
-                              },
+                          child: _enterSpot(
+                            label == 'ENTER',
+                            GameButton(
+                              key: label == 'ENTER'
+                                  ? const ValueKey('tutorial-enter')
+                                  : null,
+                              label: label,
+                              style: GameButtonStyle.go,
+                              primary: true,
+                              onPressed: held
+                                  ? null
+                                  : () => runChasePlan(
+                                      context: context,
+                                      director: director,
+                                      router: router,
+                                      plan: plan,
+                                      onEnterDungeon: (id) {
+                                        router.close();
+                                        director.enterDungeon(dungeonId: id);
+                                      },
+                                    ),
                             ),
                           ),
                         ),
@@ -425,38 +455,46 @@ class _TownViewportState extends State<TownViewport> {
                         Row(
                           children: [
                             Expanded(
-                              child: GameButton(
-                                label: enterLabel,
-                                style: GameButtonStyle.brown,
-                                primary: true,
-                                onPressed: () => runChasePlan(
-                                  context: context,
-                                  director: director,
-                                  router: router,
-                                  plan: enterPlan,
-                                  onEnterDungeon: (id) {
-                                    router.close();
-                                    director.enterDungeon(dungeonId: id);
-                                  },
+                              child: _enterSpot(
+                                label != 'ENTER',
+                                GameButton(
+                                  key: label != 'ENTER'
+                                      ? const ValueKey('tutorial-enter')
+                                      : null,
+                                  label: enterLabel,
+                                  style: GameButtonStyle.brown,
+                                  primary: true,
+                                  onPressed: () => runChasePlan(
+                                    context: context,
+                                    director: director,
+                                    router: router,
+                                    plan: enterPlan,
+                                    onEnterDungeon: (id) {
+                                      router.close();
+                                      director.enterDungeon(dungeonId: id);
+                                    },
+                                  ),
                                 ),
                               ),
                             ),
                             if (showAscendBesideEnter) ...[
                               const SizedBox(width: 6),
                               Expanded(
-                                child: GameButton(
-                                  label: 'ASCEND',
-                                  style: canAscendNow
-                                      ? GameButtonStyle.brown
-                                      : GameButtonStyle.grey,
-                                  primary: canAscendNow,
-                                  tip: canAscendNow
-                                      ? null
-                                      : GameLogic.ascendTrackLabel(state),
-                                  onPressed: canAscendNow
-                                      ? () =>
-                                          confirmAscend(context, director)
-                                      : null,
+                                child: TutorialSpot(
+                                  id: TutorialAnchor.ascend,
+                                  child: GameButton(
+                                    label: 'ASCEND',
+                                    style: canAscendNow
+                                        ? GameButtonStyle.brown
+                                        : GameButtonStyle.grey,
+                                    primary: canAscendNow,
+                                    tip: canAscendNow
+                                        ? null
+                                        : GameLogic.ascendTrackLabel(state),
+                                    onPressed: canAscendNow
+                                        ? () => confirmAscend(context, director)
+                                        : null,
+                                  ),
                                 ),
                               ),
                             ],
@@ -465,18 +503,21 @@ class _TownViewportState extends State<TownViewport> {
                       ],
                       if (showAscendBelow) ...[
                         const SizedBox(height: 6),
-                        GameButton(
-                          label: 'ASCEND',
-                          style: canAscendNow
-                              ? GameButtonStyle.brown
-                              : GameButtonStyle.grey,
-                          primary: canAscendNow,
-                          tip: canAscendNow
-                              ? null
-                              : GameLogic.ascendTrackLabel(state),
-                          onPressed: canAscendNow
-                              ? () => confirmAscend(context, director)
-                              : null,
+                        TutorialSpot(
+                          id: TutorialAnchor.ascend,
+                          child: GameButton(
+                            label: 'ASCEND',
+                            style: canAscendNow
+                                ? GameButtonStyle.brown
+                                : GameButtonStyle.grey,
+                            primary: canAscendNow,
+                            tip: canAscendNow
+                                ? null
+                                : GameLogic.ascendTrackLabel(state),
+                            onPressed: canAscendNow
+                                ? () => confirmAscend(context, director)
+                                : null,
+                          ),
                         ),
                       ],
                       if (MenuTabs.showScrolls(state)) ...[
@@ -615,11 +656,7 @@ class _TownSquare extends StatelessWidget {
               align: Alignment.bottomCenter,
             ),
         Positioned.fill(
-          child: TownAmbientLayer(
-            layout: layout,
-            size: size,
-            tier: tier,
-          ),
+          child: TownAmbientLayer(layout: layout, size: size, tier: tier),
         ),
         _building(
           layout.guild,
@@ -683,10 +720,7 @@ class _TownSquare extends StatelessWidget {
           right: size.width - layout.party.right,
           bottom: 0,
           height: layout.party.height,
-          child: _PartyRow(
-            heroes: state.heroes,
-            doll: partyDoll,
-          ),
+          child: _PartyRow(heroes: state.heroes, doll: partyDoll),
         ),
         const Positioned.fill(child: IgnorePointer(child: _TownDuskWash())),
         Positioned(
@@ -699,7 +733,10 @@ class _TownSquare extends StatelessWidget {
         if (state.dungeonId == 'hell')
           const Positioned.fill(
             child: IgnorePointer(
-              child: ColoredBox(key: townHellWashKey, color: GameTheme.townHellWash),
+              child: ColoredBox(
+                key: townHellWashKey,
+                color: GameTheme.townHellWash,
+              ),
             ),
           ),
         if (TownTier.showPennants(state.ascensionLevel) && layout.grassTop > 26)
@@ -1060,13 +1097,24 @@ class _TownBuildingButton extends StatelessWidget {
         label: semantics,
         onTap: onTap,
         excludeSemantics: true,
-        child: InkWell(
-          key: ValueKey('town-${building.id.name}'),
-          onTap: onTap,
-          child: _TownBuildingArt(
-            assetPath: assetPath,
-            dimmed: locked,
-            badgeKey: badge ? ValueKey('town-alert-${building.id.name}') : null,
+        child: TutorialSpot(
+          id: switch (building.id) {
+            TownBuildingId.guild => TutorialAnchor.quests,
+            TownBuildingId.forge => TutorialAnchor.craft,
+            TownBuildingId.market => TutorialAnchor.market,
+            TownBuildingId.inn => TutorialAnchor.inn,
+            TownBuildingId.vault => TutorialAnchor.vault,
+          },
+          child: InkWell(
+            key: ValueKey('town-${building.id.name}'),
+            onTap: onTap,
+            child: _TownBuildingArt(
+              assetPath: assetPath,
+              dimmed: locked,
+              badgeKey: badge
+                  ? ValueKey('town-alert-${building.id.name}')
+                  : null,
+            ),
           ),
         ),
       ),
@@ -1177,31 +1225,31 @@ class _TownBuildingArtState extends State<_TownBuildingArt> {
                 child: const IgnorePointer(child: _TownLockBadge()),
               )
             else
-            Positioned(
-              left: left,
-              top: top,
-              width: r,
-              height: r,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: GameTheme.ink.withValues(alpha: 0.78),
-                    border: Border.all(color: GameTheme.torchHot, width: 2),
-                  ),
-                  child: Center(
-                    child: Image.asset(
-                      CustomAssets.townAlert,
-                      key: badgeKey,
-                      width: _TownBuildingArt.alert,
-                      height: _TownBuildingArt.alert,
-                      filterQuality: FilterQuality.none,
-                      excludeFromSemantics: true,
+              Positioned(
+                left: left,
+                top: top,
+                width: r,
+                height: r,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: GameTheme.ink.withValues(alpha: 0.78),
+                      border: Border.all(color: GameTheme.torchHot, width: 2),
+                    ),
+                    child: Center(
+                      child: Image.asset(
+                        CustomAssets.townAlert,
+                        key: badgeKey,
+                        width: _TownBuildingArt.alert,
+                        height: _TownBuildingArt.alert,
+                        filterQuality: FilterQuality.none,
+                        excludeFromSemantics: true,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
           ],
         );
       },
@@ -1533,7 +1581,5 @@ const ColorFilter townLockedDimFilter = ColorFilter.matrix(<double>[
 
 /// Wraps building art in the locked look. Clear pixels stay clear.
 @visibleForTesting
-Widget townLockedDim(Widget art) => ColorFiltered(
-      colorFilter: townLockedDimFilter,
-      child: art,
-    );
+Widget townLockedDim(Widget art) =>
+    ColorFiltered(colorFilter: townLockedDimFilter, child: art);

@@ -5,6 +5,23 @@ import 'package:flutter/foundation.dart';
 ///
 /// https://firebase.google.com/docs/reference/cpp/group/event-names
 /// (40-char names, 100-char string values, 25 params, 24/36 user properties).
+/// Test APKs (`com.idleparty.app.test`, `IDLE_TEST_PACKAGE`) must not
+/// write the production Firebase project. The Play package is unchanged.
+abstract final class AnalyticsCollection {
+  static const testPackageDefine = bool.fromEnvironment('IDLE_TEST_PACKAGE');
+  static const packageName = String.fromEnvironment(
+    'IDLE_PACKAGE_NAME',
+    defaultValue: 'com.idleparty.app',
+  );
+  static const testPackageName = 'com.idleparty.app.test';
+
+  /// Unit-test seam. Production builds leave this false.
+  static bool debugForceOff = false;
+
+  static bool get suppressed =>
+      debugForceOff || testPackageDefine || packageName == testPackageName;
+}
+
 abstract final class AnalyticsGuard {
   static const maxEventName = 40;
   static const maxParamName = 40;

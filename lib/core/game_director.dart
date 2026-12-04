@@ -90,6 +90,8 @@ import 'wisp_gift.dart';
 import 'ashen_crown.dart';
 import 'blessing_constellation.dart';
 import 'god_hand_mastery.dart';
+import 'tutorial_machine.dart';
+import 'tutorial_progress.dart';
 import 'nav_intent.dart';
 import '../models/dungeon_def.dart';
 
@@ -103,6 +105,7 @@ part 'director_save.dart';
 part 'director_fight.dart';
 part 'director_platform.dart';
 part 'director_capture_bridge.dart';
+part 'director_tutorial.dart';
 
 enum EquipFromStashResult { equipped, notInStash, cannotEquip }
 
@@ -303,6 +306,17 @@ class GameDirector extends ChangeNotifier {
 
   /// Hard pause while the app is backgrounded (separate from menu [uiPaused]).
   bool _appPaused = false;
+
+  /// Watch-the-fight milliseconds not yet written into the save.
+  /// Background wall-clock is not added. A pause flushes what was fought.
+  int _tutorialFightPendingMs = 0;
+
+  bool _pendingAdConsent = false;
+
+  bool get pendingAdConsent => _pendingAdConsent;
+
+  /// Stops a save from folding the tutorial into itself.
+  bool _tutorialPersistGuard = false;
 
   /// Resume is replaying the gap. Combat and hub idle wait so they cannot
   /// spend the same seconds twice.
@@ -2725,6 +2739,9 @@ class GameDirector extends ChangeNotifier {
     if (_isLoading || identical(updated, _state)) {
       return;
     }
+    final folded = TutorialMachine.sync(updated);
+    updated = folded.state;
+    _emitTutorial(folded);
 
     final before = _state;
     _state = GameLogic.ensureShopHubOffer(updated);

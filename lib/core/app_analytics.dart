@@ -1,11 +1,14 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
+
 import 'analytics_events.dart';
 import 'analytics_guard.dart';
 import 'app_analytics_stub.dart'
     if (dart.library.io) 'app_analytics_io.dart'
     as impl;
 import 'debug_play_log.dart';
+import 'film_capture_gate.dart';
 import 'onboarding_funnel.dart';
 
 /// Soft Firebase Analytics facade. No-op on web / tests / missing config.
@@ -18,8 +21,11 @@ abstract final class AppAnalytics {
   /// Test hook — records every [logEvent] (including reserved `first_open`).
   static void Function(String name, Map<String, Object>? params)? debugSink;
 
+  static bool get _sendsRemote =>
+      !debugSkipRemote && !AnalyticsCollection.suppressed;
+
   static Future<void> init() {
-    if (debugSkipRemote) return Future<void>.value();
+    if (!_sendsRemote) return Future<void>.value();
     return impl.init();
   }
 
@@ -43,7 +49,7 @@ abstract final class AppAnalytics {
 
   /// Re-read UMP after SETTINGS → AD PRIVACY.
   static Future<void> syncConsent() {
-    if (debugSkipRemote) return Future<void>.value();
+    if (!_sendsRemote) return Future<void>.value();
     return impl.syncConsent();
   }
 
@@ -52,7 +58,7 @@ abstract final class AppAnalytics {
     required String zoneId,
     required String appVersion,
   }) {
-    if (debugSkipRemote) return;
+    if (!_sendsRemote) return;
     impl.syncCrashContext(zoneId: zoneId, appVersion: appVersion);
   }
 
@@ -60,7 +66,7 @@ abstract final class AppAnalytics {
     String name, [
     Map<String, Object>? params,
   ]) async {
-    if (debugSkipRemote) return;
+    if (!_sendsRemote) return;
     final stepped = OnboardingFunnel.attachStep(name, params);
     final safeName = AnalyticsGuard.eventName(name);
     final safeParams = AnalyticsGuard.params(stepped);
@@ -112,7 +118,7 @@ abstract final class AppAnalytics {
   }
 
   static Future<void> setUserProperty(String name, String value) async {
-    if (debugSkipRemote) return;
+    if (!_sendsRemote) return;
     final safe = AnalyticsGuard.userProperty(name, value);
     if (safe == null) return;
     await impl.setUserProperty(safe.name, safe.value);
@@ -328,17 +334,34 @@ abstract final class AppAnalytics {
   static Future<void> dailyRunComplete({
     required String dungeonId,
     required int floor,
-  }) =>
-      logEvent(AnalyticsEvents.dailyRunComplete, {
-        'dungeon_id': dungeonId,
-        'floor': floor,
-      });
+  }) => logEvent(AnalyticsEvents.dailyRunComplete, {
+    'dungeon_id': dungeonId,
+    'floor': floor,
+  });
 
   /// Seconds this foreground stint lasted. Sent when the app backgrounds.
   static Future<void> sessionLength(int seconds) =>
       logEvent('session_length', {'seconds': seconds});
 
+  /// Tutorial events, including `earn_virtual_currency` with source
+  /// `tutorial`. Not sampled. Debug and capture builds do not send them
+  /// to Firebase. Does not attach install-funnel `first_*` params.
+  static Future<void> logTutorial(
+    String name,
+    Map<String, Object> params,
+  ) async {
+    if (filmCaptureActive || !_sendsRemote) return;
+    final safeName = AnalyticsGuard.eventName(name);
+    final safeParams = AnalyticsGuard.params(params);
+    debugSink?.call(safeName ?? name, safeParams);
+    if (kDebugMode || safeName == null || AnalyticsGuard.isReserved(safeName)) {
+      return;
+    }
+    await impl.logEvent(safeName, safeParams);
+  }
+
   /// GA4 game economy — 1-in-10 sample to stay under event limits.
+  /// Values of 0 are dropped. Tutorial gold does not use this path.
   static Future<void> logVirtualCurrency({
     required bool earn,
     required String name,
@@ -363,7 +386,7 @@ abstract final class AppAnalytics {
     String? currency,
     String? placement,
   }) async {
-    if (debugSkipRemote) return;
+    if (!_sendsRemote) return;
     final code = currency?.trim().toUpperCase();
     final params = <String, Object>{
       'ad_format': adFormat,

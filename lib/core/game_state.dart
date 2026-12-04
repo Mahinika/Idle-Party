@@ -23,6 +23,7 @@ import 'party_name_filter.dart';
 import 'party_role_slots.dart';
 import 'relics.dart';
 import 'run_bag.dart';
+import 'tutorial_progress.dart';
 
 /// New-game music and effects. A save that already stored a volume, or
 /// never had the keys, keeps [kLegacySfxVolume] / [kLegacyMusicVolume].
@@ -187,6 +188,7 @@ class GameState {
     this.wipeScanLine = '',
     this.sessionTelemetryOptIn = false,
     this.sessionTelemetryLog = const <String>[],
+    this.tutorialProgress = TutorialProgress.newGame,
   }) : run = RunBag(
          gold: gold,
          attackBonus: attackBonus,
@@ -413,6 +415,9 @@ class GameState {
 
   /// Dismissed first-run tip ids (survives Ascend).
   final List<String> seenTips;
+
+  /// Guided tutorial for this save slot. Survives Ascend. Missing on old saves.
+  final TutorialProgress tutorialProgress;
 
   /// Up to 3 saved gear presets (LOADOUTS UI hidden; cleared on Ascend).
   List<GearLoadout> get loadouts => run.loadouts;
@@ -1272,6 +1277,7 @@ class GameState {
     String? wipeScanLine,
     bool? sessionTelemetryOptIn,
     List<String>? sessionTelemetryLog,
+    TutorialProgress? tutorialProgress,
     bool clearEquipped = false,
     bool clearActivePet = false,
     bool clearSoulboundItem = false,
@@ -1433,6 +1439,7 @@ class GameState {
       sessionTelemetryOptIn:
           sessionTelemetryOptIn ?? this.sessionTelemetryOptIn,
       sessionTelemetryLog: sessionTelemetryLog ?? this.sessionTelemetryLog,
+      tutorialProgress: tutorialProgress ?? this.tutorialProgress,
     );
   }
 
@@ -1559,7 +1566,6 @@ class GameState {
     'autoDisassembleMaxIlvl': autoDisassembleMaxIlvl,
     'autoDisassembleMaxRarity': autoDisassembleMaxRarity,
     'rogueUnlocked': rogueUnlocked,
-    'seenTips': seenTips,
     'loadouts': loadouts.map((l) => l.toJson()).toList(),
     'achievements': achievements,
     'codexEnemies': codexEnemies,
@@ -1619,6 +1625,12 @@ class GameState {
     'wipeScanLine': wipeScanLine,
     'sessionTelemetryOptIn': sessionTelemetryOptIn,
     'sessionTelemetryLog': sessionTelemetryLog,
+    'tutorialProgress': tutorialProgress.toJson(),
+    'seenTips': <String>[
+      for (final tip in seenTips)
+        if (!tip.startsWith(TutorialProgress.ledgerPrefix)) tip,
+      tutorialProgress.toLedger(),
+    ],
   };
 
   static bool jsonHasForgePurchases(Map<String, dynamic> json) {
@@ -1750,6 +1762,21 @@ class GameState {
       maxSlots: maxPartySlots,
     );
 
+    final seenTipRaw =
+        (json['seenTips'] as List<dynamic>?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        const <String>[];
+    final tutorialProgress = TutorialProgress.decodeSave(
+      field: json[TutorialProgress.tutorialProgressKey],
+      seenTips: seenTipRaw,
+      fieldPresent: json.containsKey(TutorialProgress.tutorialProgressKey),
+    );
+    final seenTips = <String>[
+      for (final tip in seenTipRaw)
+        if (!tip.startsWith(TutorialProgress.ledgerPrefix)) tip,
+    ];
+
     return GameState(
       heroRoster: heroRoster,
       activeHeroIds: activeHeroIds,
@@ -1866,11 +1893,8 @@ class GameState {
         2,
       ).clamp(0, 4),
       rogueUnlocked: rogueUnlocked,
-      seenTips:
-          (json['seenTips'] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          const <String>[],
+      seenTips: seenTips,
+      tutorialProgress: tutorialProgress,
       loadouts:
           (json['loadouts'] as List<dynamic>?)
               ?.map((e) => GearLoadout.fromJson(e as Map<String, dynamic>))

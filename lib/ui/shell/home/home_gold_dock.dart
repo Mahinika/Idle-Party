@@ -11,6 +11,7 @@ import '../../web_click_bridge.dart';
 import '../shell_layout.dart';
 import 'home_nav_bar.dart';
 import 'upgrade_panel.dart';
+import '../tutorial_spot.dart';
 
 /// Thin FORGE / CAMP / MARKET row when the fight uses FULL height.
 /// Opens a sheet so upgrades do not steal the cave viewport.
@@ -45,7 +46,9 @@ class HomeGoldDock extends StatelessWidget {
           top: 2,
           bottom: 2 + HomeNavBar.fightOverhang(context),
         ),
-        child: MenuChrome.segmented(
+        child: TutorialSpot(
+          id: TutorialAnchor.train,
+          child: MenuChrome.segmented(
           dense: true,
           // Short phone: hold the row at the 44 dp touch floor instead of
           // growing with large text, so the fight keeps its rows (1.16 F1).
@@ -59,6 +62,7 @@ class HomeGoldDock extends StatelessWidget {
           locked: !MenuTabs.showGold(director.state),
           selectedIndex: -1,
           onSelect: (i) => _openSheet(context, HomeGoldPanel.values[i]),
+        ),
         ),
       ),
     );

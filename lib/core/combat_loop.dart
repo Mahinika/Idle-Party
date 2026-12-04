@@ -59,6 +59,7 @@ extension GameDirectorCombatLoop on GameDirector {
       final before = _state;
       _spatial = result.world;
       _state = result.state;
+      _noteTutorialFightDt(dtMs);
       // Keystone timer (idle-friendly; also advanced in offline catch-up).
       if (_state.keystoneRunActive) {
         _state = GameLogic.advanceKeystoneTimer(_state, dtMs);
@@ -347,6 +348,7 @@ extension GameDirectorCombatLoop on GameDirector {
               lastFloorClearSec: _lastFloorClearSec ?? _state.lastFloorClearSec,
             );
         _state = GameLogic.clearFarmTry(_state);
+        noteTutorialFloorClear();
         _noteLifetimeGold(beforeClear, _state);
         if (_state.lifetimeGoldEarned > beforeClear.lifetimeGoldEarned) {
           _applyFunnelTick(
@@ -368,14 +370,20 @@ extension GameDirectorCombatLoop on GameDirector {
               floor: floorNo,
             ),
           );
-        if (!_state.metaDepth.roi2.consentPrompted) {
-          _state = _state.copyWith(
-            metaDepth: _state.metaDepth.copyWith(
-              roi2: _state.metaDepth.roi2.copyWith(consentPrompted: true),
-            ),
-          );
-          unawaited(AdRewarded.presentConsentIfNeeded());
-        }
+          if (!_state.metaDepth.roi2.consentPrompted) {
+            final fighting =
+                _spatial?.enemies.any((e) => e.isAlive) ?? false;
+            if (TutorialPresenter.card(_state) != null || fighting) {
+              deferAdConsentUntilCalm();
+            } else {
+              _state = _state.copyWith(
+                metaDepth: _state.metaDepth.copyWith(
+                  roi2: _state.metaDepth.roi2.copyWith(consentPrompted: true),
+                ),
+              );
+              unawaited(AdRewarded.presentConsentIfNeeded());
+            }
+          }
         }
         if (wasDaily &&
             _state.dailyClaimed &&
@@ -549,6 +557,9 @@ extension GameDirectorCombatLoop on GameDirector {
         _syncFightMusic();
         if (!_state.inDungeon) _syncSituationMusic();
         _bumpCombatFrame();
+        // Boss clear leaves the cave in this same tick. Sync before the
+        // shell paints, or town keeps the cave card and never shows TRAIN.
+        _activateTutorial();
         _notifyShell();
         unawaited(_persistFlush());
         return;
@@ -558,6 +569,15 @@ extension GameDirectorCombatLoop on GameDirector {
     }
 
     tickWatch.stop();
+    _drainTutorialClock();
+    final tutorialBefore = _state;
+    final tutorialOutcome = TutorialMachine.sync(_state);
+    if (!identical(tutorialOutcome.state, tutorialBefore) ||
+        tutorialOutcome.events.isNotEmpty) {
+      _state = tutorialOutcome.state;
+      _emitTutorial(tutorialOutcome);
+      unawaited(_persistFlush());
+    }
     _lastCombatTickMs = tickWatch.elapsedMilliseconds;
     _noteFightBudget(_lastCombatTickMs);
     _logFightBudget(steps);

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/game_state.dart';
+import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/core/home_layout.dart';
 import 'package:idle_party/core/menu_alerts.dart';
 import 'package:idle_party/core/menu_router.dart';
@@ -22,6 +23,17 @@ import 'package:idle_party/spatial/spatial_combat.dart';
 import 'package:idle_party/spatial/tile_map.dart';
 import 'package:idle_party/ui/game_theme.dart';
 import 'package:idle_party/ui/meta/offline_welcome.dart';
+
+/// Welcome-back / forge tests are not tutorial QA; keep cards off the fight.
+GameState _noTutorialHome(GameState state) => state.copyWith(
+      tutorialProgress: TutorialProgress.existingGame.copyWith(
+        status: TutorialStatus.skipped,
+        started: true,
+        skippedViaSettings: true,
+        shopTipSeen: true,
+        craftTipSeen: true,
+      ),
+    );
 
 SpatialActor _hero({
   required String id,
@@ -727,9 +739,11 @@ void main() {
   testWidgets('classic OPEN TRAIN is the forge and does not pay again', (
     tester,
   ) async {
-    final rich = GameLogic.createInitialState(
-      now: DateTime(2026, 11, 7),
-    ).copyWith(gold: 50000, bossVictories: 1, homeLayout: HomeLayout.classic);
+    final rich = _noTutorialHome(
+      GameLogic.createInitialState(
+        now: DateTime(2026, 11, 7),
+      ).copyWith(gold: 50000, bossVictories: 1, homeLayout: HomeLayout.classic),
+    );
     final director = GameDirector.preview(initialState: rich);
     addTearDown(director.dispose);
     final router = MenuRouter();
@@ -777,9 +791,11 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final forgeState = GameLogic.createInitialState(
-      now: DateTime(2026, 11, 7),
-    ).copyWith(gold: 50000, bossVictories: 1, homeLayout: HomeLayout.home);
+    final forgeState = _noTutorialHome(
+      GameLogic.createInitialState(
+        now: DateTime(2026, 11, 7),
+      ).copyWith(gold: 50000, bossVictories: 1, homeLayout: HomeLayout.home),
+    );
     final director = GameDirector.preview(initialState: forgeState);
     addTearDown(director.dispose);
     final router = MenuRouter();
@@ -825,13 +841,14 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final campState = GameLogic.createInitialState(now: DateTime(2026, 11, 7))
-        .copyWith(
-          gold: 0,
-          essence: 5000,
-          bossVictories: 1,
-          homeLayout: HomeLayout.home,
-        );
+    final campState = _noTutorialHome(
+      GameLogic.createInitialState(now: DateTime(2026, 11, 7)).copyWith(
+        gold: 0,
+        essence: 5000,
+        bossVictories: 1,
+        homeLayout: HomeLayout.home,
+      ),
+    );
     expect(MenuTabs.showCamp(campState), isTrue);
     expect(
       GameLogic.returnGainLine(
@@ -894,11 +911,15 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final state = GameLogic.createInitialState(
-      now: DateTime(2026, 11, 7),
-    ).copyWith(gold: 50000, bossVictories: 1, homeLayout: HomeLayout.home);
+    final state = _noTutorialHome(
+      GameLogic.createInitialState(
+        now: DateTime(2026, 11, 7),
+      ).copyWith(gold: 50000, bossVictories: 1, homeLayout: HomeLayout.home),
+    );
     final director = GameDirector.preview(
-      initialState: GameLogic.createInitialState(now: DateTime.now()),
+      initialState: _noTutorialHome(
+        GameLogic.createInitialState(now: DateTime.now()),
+      ),
     );
     await tester.pumpWidget(
       MyApp(director: director, autoStartLoop: false, showIntro: false),
@@ -947,7 +968,9 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final director = GameDirector.preview(
-      initialState: GameLogic.createInitialState(now: DateTime.now()),
+      initialState: _noTutorialHome(
+        GameLogic.createInitialState(now: DateTime.now()),
+      ),
     );
     await tester.pumpWidget(
       MyApp(director: director, autoStartLoop: false, showIntro: false),
@@ -963,6 +986,7 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));
       for (final label in [
+        'OK',
         'GOT IT',
         'MAYBE LATER',
         'NOT NOW',
@@ -1021,9 +1045,11 @@ void main() {
     expect(find.text('WELCOME BACK'), findsNothing);
 
     final awayAt = DateTime.now().subtract(const Duration(minutes: 6));
-    final rich = GameLogic.createInitialState(
-      now: awayAt,
-    ).copyWith(gold: 50000, bossVictories: 1, homeLayout: HomeLayout.home);
+    final rich = _noTutorialHome(
+      GameLogic.createInitialState(
+        now: awayAt,
+      ).copyWith(gold: 50000, bossVictories: 1, homeLayout: HomeLayout.home),
+    );
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     director.debugHoldSave(rich);
     director.debugStampAway(lastUpdatedAgo: const Duration(minutes: 6));
@@ -1068,9 +1094,11 @@ void main() {
   });
 
   testWidgets('a short wallet on home has no spend button', (tester) async {
-    final poor = GameLogic.createInitialState(
-      now: DateTime(2026, 11, 7),
-    ).copyWith(gold: 1, bossVictories: 1, homeLayout: HomeLayout.home);
+    final poor = _noTutorialHome(
+      GameLogic.createInitialState(
+        now: DateTime(2026, 11, 7),
+      ).copyWith(gold: 1, bossVictories: 1, homeLayout: HomeLayout.home),
+    );
     final director = GameDirector.preview(initialState: poor);
     addTearDown(director.dispose);
     final router = MenuRouter();

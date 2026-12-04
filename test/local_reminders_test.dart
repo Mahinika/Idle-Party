@@ -55,7 +55,22 @@ void main() {
     expect(LocalReminders.shouldOfferOptIn(hub), isFalse);
     expect(
       LocalReminders.shouldOfferOptIn(
-        hub.copyWith(highestFloorCleared: 1, bossVictories: 1),
+        hub.copyWith(
+          highestFloorCleared: 1,
+          bossVictories: 1,
+          metaDepth: hub.metaDepth.copyWith(dungeonEnterCount: 1),
+        ),
+      ),
+      isFalse,
+      reason: 'first return home is not the ping moment',
+    );
+    expect(
+      LocalReminders.shouldOfferOptIn(
+        hub.copyWith(
+          highestFloorCleared: 1,
+          bossVictories: 1,
+          metaDepth: hub.metaDepth.copyWith(dungeonEnterCount: 2),
+        ),
       ),
       isTrue,
     );
@@ -77,7 +92,10 @@ void main() {
   });
 
   test('after the first boss, offer once — never in a fight', () {
-    final ticking = _afterFirstLoot().copyWith(bossVictories: 1);
+    final ticking = _afterFirstLoot().copyWith(
+      bossVictories: 1,
+      metaDepth: _afterFirstLoot().metaDepth.copyWith(dungeonEnterCount: 2),
+    );
     expect(LocalReminders.shouldOfferOptIn(ticking), isTrue);
     expect(LocalReminders.showSettingsToggle(ticking), isTrue);
     expect(
