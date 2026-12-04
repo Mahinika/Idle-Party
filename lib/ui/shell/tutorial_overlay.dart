@@ -602,15 +602,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         final enter = state.inDungeon
             ? null
             : TutorialSpots.instance.of(TutorialAnchor.enter);
-        final target = hole ?? enter;
-        final keep = <Rect>[
-          ?hud,
-          ?farmPicker,
-          ?belowFight,
-          ?actionRow,
-          ?enter,
-          if (target != null) target,
-        ];
+        final keep = <Rect>[?hud, ?farmPicker, ?belowFight, ?actionRow, ?enter];
         // Off-screen target: only ENTER cave and the square lesson use ENTER.
         if (hole == null) {
           final pointAtEnter = !state.inDungeon &&
