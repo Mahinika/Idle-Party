@@ -12,6 +12,7 @@ import 'package:idle_party/core/menu_router.dart';
 import 'package:idle_party/core/tutorial_machine.dart';
 import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/models/dungeon_room.dart';
+import 'package:idle_party/models/loot.dart';
 import 'package:idle_party/models/vfx_quality.dart';
 import 'package:idle_party/assets/custom_assets.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
@@ -364,6 +365,9 @@ void main() {
           );
         }
         await tester.pumpWidget(const SizedBox.shrink());
+        for (var i = 0; i < 12; i++) {
+          await tester.pump(const Duration(milliseconds: 20));
+        }
         director.dispose();
         router.dispose();
         open = false;
@@ -458,7 +462,7 @@ void main() {
     final gold = director.state.gold;
     var guard = 0;
     while (find.textContaining('Buy a TRAIN power').evaluate().isEmpty &&
-        guard < 8) {
+        guard < 16) {
       guard++;
       final shown = TutorialPresenter.card(director.state);
       expect(shown, isNotNull);
@@ -554,17 +558,35 @@ void main() {
       final card = tester.getRect(
         find.byKey(const ValueKey('tutorial-card-body')),
       );
-      final farm = find.textContaining('FARM');
-      if (farm.evaluate().isNotEmpty) {
-        expect(card.overlaps(tester.getRect(farm.first)), isFalse, reason: name);
-      }
-      final push = find.textContaining('PUSH');
-      if (push.evaluate().isNotEmpty) {
-        expect(card.overlaps(tester.getRect(push.first)), isFalse, reason: name);
+      for (final label in ['FARM', 'PUSH']) {
+        final hit = find.text(label);
+        if (hit.evaluate().isEmpty) continue;
+        expect(card.overlaps(tester.getRect(hit.first)), isFalse, reason: name);
       }
       final enterSpot = TutorialSpots.instance.of(TutorialAnchor.enter);
       if (enterSpot != null) {
         expect(card.overlaps(enterSpot), isFalse, reason: name);
+      }
+      expect(find.text('OK'), findsOneWidget, reason: name);
+      expect(find.text('SKIP'), findsNothing, reason: name);
+      final button = tester.getSize(find.byKey(const ValueKey('tutorial-skip')));
+      expect(button.height, greaterThanOrEqualTo(48), reason: name);
+      expect(button.width, greaterThanOrEqualTo(44), reason: name);
+      final shown = TutorialPresenter.card(director.state)!.text;
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.text(shown),
+      );
+      expect(paragraph.didExceedMaxLines, isFalse, reason: name);
+      if (director.state.inDungeon) {
+        for (final hero in ['Aegis', 'Vale', 'Blaze']) {
+          final mark = find.text(hero);
+          if (mark.evaluate().isEmpty) continue;
+          expect(
+            card.overlaps(tester.getRect(mark.first)),
+            isFalse,
+            reason: '$name $hero',
+          );
+        }
       }
       await _shot(tester, name);
     }
@@ -707,6 +729,217 @@ void main() {
     townRouter.dispose();
     ascendDirector.dispose();
     ascendRouter.dispose();
+  });
+
+  testWidgets('merged boss and ascend cards fit at 1.0 and 1.45', (
+    tester,
+  ) async {
+    Future<void> shoot(
+      GameDirector director,
+      String name,
+      double scale,
+    ) async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      final card = tester.getRect(
+        find.byKey(const ValueKey('tutorial-card-body')),
+      );
+      for (final label in ['FARM', 'PUSH']) {
+        final hit = find.text(label);
+        if (hit.evaluate().isEmpty) continue;
+        expect(card.overlaps(tester.getRect(hit.first)), isFalse, reason: name);
+      }
+      final enterSpot = TutorialSpots.instance.of(TutorialAnchor.enter);
+      if (enterSpot != null) {
+        expect(card.overlaps(enterSpot), isFalse, reason: name);
+      }
+      expect(find.text('OK'), findsOneWidget, reason: name);
+      final button = tester.getSize(find.byKey(const ValueKey('tutorial-skip')));
+      expect(button.height, greaterThanOrEqualTo(48), reason: name);
+      final shown = TutorialPresenter.card(director.state)!.text;
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(shown));
+      expect(paragraph.didExceedMaxLines, isFalse, reason: name);
+      for (final hero in ['Aegis', 'Vale', 'Blaze']) {
+        final mark = find.text(hero);
+        if (mark.evaluate().isEmpty) continue;
+        expect(
+          card.overlaps(tester.getRect(mark.first)),
+          isFalse,
+          reason: '$name $hero',
+        );
+      }
+      expect(
+        MediaQuery.textScalerOf(
+          tester.element(find.text(shown)),
+        ).scale(1),
+        closeTo(scale, 0.01),
+        reason: name,
+      );
+      await _shot(tester, name);
+    }
+
+    Future<void> atScale(double scale, String tag) async {
+      var boss = GameLogic.enterDungeon(GameLogic.createInitialState());
+      boss = boss.copyWith(
+        currentRoom: boss.currentRoom.copyWith(
+          type: RoomType.boss,
+          floorNumber: GameLogic.firstBossFloor,
+        ),
+        tutorialProgress: TutorialProgress.newGame.copyWith(
+          stepId: TutorialSteps.beatBoss,
+          fastForwarded: true,
+          started: true,
+          settled: const [
+            TutorialSteps.enterCave,
+            TutorialSteps.watchFight,
+            TutorialSteps.reachBoss,
+          ],
+        ),
+      );
+      final bossDirector = _director(boss);
+      bossDirector.debugAttachSpatial(SpatialCombat.build(boss));
+      final bossRouter = MenuRouter();
+      await bossDirector.boot(deferCombatLoop: true);
+      await _pump(tester, bossDirector, bossRouter, textScale: scale);
+      await _waitForFloor(tester, bossDirector);
+      expect(TutorialPresenter.card(bossDirector.state)?.id, TutorialSteps.bossCard);
+      await shoot(bossDirector, 'lesson-boss-$tag.png', scale);
+      bossDirector.dismissTutorialTip(TutorialSteps.bossCard);
+      await tester.pump();
+      expect(TutorialPresenter.card(bossDirector.state)?.id, TutorialSteps.bossWipe);
+      await shoot(bossDirector, 'lesson-boss-wipe-$tag.png', scale);
+
+      final ascend = GameLogic.createInitialState().copyWith(
+        homeLayout: HomeLayout.home,
+        homePanelFull: true,
+        highestFloorCleared: 2,
+        bossVictories: GameLogic.bossesRequiredForAscension(0),
+        attackBonus: 1,
+        tutorialProgress: TutorialProgress.newGame.copyWith(
+          status: TutorialStatus.completed,
+          stepId: TutorialSteps.godHand,
+          fastForwarded: true,
+          started: true,
+          settled: [
+            ...TutorialSteps.chain,
+            for (final id in TutorialSteps.lessons)
+              if (!id.startsWith('ascend_')) id,
+          ],
+        ),
+      );
+      final ascendDirector = _director(ascend);
+      final ascendRouter = MenuRouter();
+      await ascendDirector.boot(deferCombatLoop: true);
+      await _pump(tester, ascendDirector, ascendRouter, textScale: scale);
+      await _warmTown(tester);
+      for (final id in [
+        TutorialSteps.ascendGainAll,
+        TutorialSteps.ascendReset,
+        TutorialSteps.ascendStay,
+      ]) {
+        expect(TutorialPresenter.card(ascendDirector.state)?.id, id);
+        await shoot(ascendDirector, 'lesson-$id-$tag.png', scale);
+        ascendDirector.dismissTutorialTip(id);
+        await tester.pump();
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      bossDirector.dispose();
+      bossRouter.dispose();
+      ascendDirector.dispose();
+      ascendRouter.dispose();
+    }
+
+    await atScale(1, '1.0');
+    await atScale(1.45, '1.45');
+  });
+
+  testWidgets('new lesson cards fit at 1.0 and 1.45', (tester) async {
+    Future<void> shoot(GameDirector director, String name) async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      final card = tester.getRect(
+        find.byKey(const ValueKey('tutorial-card-body')),
+      );
+      for (final label in ['FARM', 'PUSH', 'ENTER']) {
+        final hit = find.text(label);
+        if (hit.evaluate().isEmpty) continue;
+        expect(card.overlaps(tester.getRect(hit.first)), isFalse, reason: name);
+      }
+      expect(find.text('OK'), findsOneWidget, reason: name);
+      final button = tester.getSize(find.byKey(const ValueKey('tutorial-skip')));
+      expect(button.height, greaterThanOrEqualTo(48), reason: name);
+      final shown = TutorialPresenter.card(director.state)!.text;
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(shown));
+      expect(paragraph.didExceedMaxLines, isFalse, reason: name);
+      await _shot(tester, name);
+    }
+
+    Future<void> walk(double scale, String tag) async {
+      final state = GameLogic.createInitialState().copyWith(
+        homeLayout: HomeLayout.home,
+        homePanelFull: true,
+        highestFloorCleared: 2,
+        bossVictories: 1,
+        essence: 4,
+        offlineSecondsRecovered: 90,
+        gearStash: const [
+          EquipmentItem(
+            id: 'drop_glow',
+            name: 'Sun Blade',
+            slot: EquipmentSlot.weapon,
+            rarity: LootRarity.legendary,
+          ),
+        ],
+        tutorialProgress: TutorialProgress.newGame.copyWith(
+          status: TutorialStatus.completed,
+          fastForwarded: true,
+          started: true,
+          settled: [
+            for (final id in TutorialSteps.lessons)
+              if (id != TutorialSteps.offlineAway &&
+                  id != TutorialSteps.legendaryDrop &&
+                  id != TutorialSteps.scrollsDaily &&
+                  id != TutorialSteps.farmStrength &&
+                  id != TutorialSteps.campAbout &&
+                  id != TutorialSteps.mapAbout &&
+                  id != TutorialSteps.essenceAbout)
+                id,
+          ],
+        ),
+      );
+      final director = _director(state);
+      final router = MenuRouter();
+      await director.boot(deferCombatLoop: true);
+      await _pump(tester, director, router, textScale: scale);
+      await _warmTown(tester);
+      const names = <String, String>{
+        TutorialSteps.offlineAway: 'offline',
+        TutorialSteps.legendaryDrop: 'legendary',
+        TutorialSteps.scrollsDaily: 'scrolls',
+        TutorialSteps.farmStrength: 'farm-mult',
+        TutorialSteps.campAbout: 'camp',
+        TutorialSteps.mapAbout: 'map',
+        TutorialSteps.essenceAbout: 'essence',
+      };
+      for (final entry in names.entries) {
+        expect(TutorialPresenter.card(director.state)?.id, entry.key);
+        await shoot(director, 'lesson-${entry.value}-$tag.png');
+        director.dismissTutorialTip(entry.key);
+        await tester.pump();
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      director.dispose();
+      router.dispose();
+    }
+
+    await walk(1, '1.0');
+    await walk(1.45, '1.45');
   });
 }
 

@@ -308,6 +308,8 @@ class HomeNavBar extends StatelessWidget {
     final anchor = switch (route) {
       MenuRoute.gear => TutorialAnchor.heroes,
       MenuRoute.shop => TutorialAnchor.shop,
+      MenuRoute.map => TutorialAnchor.map,
+      MenuRoute.essence => TutorialAnchor.essence,
       _ => null,
     };
     if (anchor == null) return face;

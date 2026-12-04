@@ -26,7 +26,7 @@ abstract final class TutorialLayout {
   static const cardWidth = 248.0;
   static const chromeTop = 72.0;
 
-  /// Two body lines plus the SKIP row. Scale 1 stays [cardHeight].
+  /// Two body lines plus the button row. Scale 1 stays [cardHeight].
   static double heightForScale(double textScale) {
     final scale = textScale < 1 ? 1.0 : textScale;
     const lineHeight = 1.2;
@@ -34,6 +34,37 @@ abstract final class TutorialLayout {
     final body = GameTheme.typeBody * scale * lineHeight * 2;
     final needed = 10 + counter + 4 + body + 8 + GameTheme.primaryTouch;
     return needed > cardHeight ? needed : cardHeight;
+  }
+
+  /// Grows with the real line count. A two-line card stays [heightForScale]
+  /// so it still misses the party. Text is not shrunk.
+  static double heightForText(String text, double textScale) {
+    final scale = textScale < 1 ? 1.0 : textScale;
+    final counter = _paintHeight('TIP', GameTheme.hint(), scale);
+    final body = _paintHeight(text, GameTheme.readable(), scale);
+    final twoLines = GameTheme.typeBody * scale * 1.2 * 2;
+    if (body <= twoLines + 0.5) return heightForScale(textScale);
+    // The painter can miss one wrapped line once the real face is on screen.
+    final slack = GameTheme.typeBody * scale * 1.2;
+    final needed =
+        10 + counter + 4 + body + slack + 8 + GameTheme.primaryTouch + 4;
+    final floor = heightForScale(textScale);
+    return needed > floor ? needed : floor;
+  }
+
+  static double _paintHeight(String text, TextStyle style, double textScale) {
+    final painter = _painter(text, style, textScale)
+      ..layout(maxWidth: cardWidth - 24);
+    return painter.height;
+  }
+
+  static TextPainter _painter(String text, TextStyle style, double textScale) {
+    final scale = textScale < 1 ? 1.0 : textScale;
+    return TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: TextScaler.linear(scale),
+    );
   }
 
   static TutorialFrame place({
@@ -283,9 +314,7 @@ TutorialAnchor? tutorialAnchorFor(String id) {
     TutorialSteps.watchFight ||
     TutorialSteps.reachBoss ||
     TutorialSteps.beatBoss ||
-    TutorialSteps.bossWhat ||
-    TutorialSteps.bossFail ||
-    TutorialSteps.bossHow => TutorialAnchor.fight,
+    TutorialSteps.bossCard || TutorialSteps.bossWipe => TutorialAnchor.fight,
     TutorialSteps.trainPower || TutorialSteps.trainAbout => TutorialAnchor.train,
     TutorialSteps.wearGear ||
     TutorialSteps.heroesAbout => TutorialAnchor.heroes,
@@ -294,14 +323,14 @@ TutorialAnchor? tutorialAnchorFor(String id) {
     TutorialSteps.townMarket => TutorialAnchor.market,
     TutorialSteps.townInn => TutorialAnchor.inn,
     TutorialSteps.townVault => TutorialAnchor.vault,
-    TutorialSteps.ascendWhen ||
-    TutorialSteps.ascendGain ||
-    TutorialSteps.ascendBlessing ||
-    TutorialSteps.ascendParty ||
-    TutorialSteps.ascendLost ||
-    TutorialSteps.ascendFloors ||
-    TutorialSteps.ascendKeep ||
-    TutorialSteps.ascendEssence => TutorialAnchor.ascend,
+    TutorialSteps.ascendGainAll ||
+    TutorialSteps.ascendReset ||
+    TutorialSteps.ascendStay => TutorialAnchor.ascend,
+    TutorialSteps.offlineAway => TutorialAnchor.fight,
+    TutorialSteps.legendaryDrop => TutorialAnchor.heroes,
+    TutorialSteps.farmStrength => TutorialAnchor.speed,
+    TutorialSteps.mapAbout => TutorialAnchor.map,
+    TutorialSteps.essenceAbout => TutorialAnchor.essence,
     TutorialSteps.farmOrPush => TutorialAnchor.farm,
     TutorialSteps.godHand => TutorialAnchor.godHand,
     TutorialSteps.shopTip => TutorialAnchor.shop,
@@ -414,7 +443,10 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         final reduced = _reduced(context);
         final size = MediaQuery.sizeOf(context);
         final textScale = MediaQuery.textScalerOf(context).scale(1);
-        final cardHeight = TutorialLayout.heightForScale(textScale);
+        // Chain cards stay two lines tall. Lesson cards grow with the text.
+        final cardHeight = TutorialSteps.isActiveLesson(card.id)
+            ? TutorialLayout.heightForText(card.text, textScale)
+            : TutorialLayout.heightForScale(textScale);
         final anchor = tutorialAnchorFor(card.id);
         final hole = anchor == null ? null : TutorialSpots.instance.of(anchor);
         final hud = TutorialSpots.instance.of(TutorialAnchor.hud);
@@ -715,8 +747,6 @@ class _Card extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     card.text,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: GameTheme.readable(color: GameTheme.parchment),
                   ),
                   const Spacer(),
@@ -732,7 +762,7 @@ class _Card extends StatelessWidget {
           bottom: 8,
           child: GameButton(
             key: const ValueKey('tutorial-skip'),
-            label: 'SKIP',
+            label: TutorialSteps.isActiveLesson(card.id) ? 'OK' : 'SKIP',
             primary: true,
             onPressed: () {
               if (card.skipsTutorial) {

@@ -22,6 +22,8 @@ enum TutorialAnchor {
   inn,
   vault,
   ascend,
+  map,
+  essence,
 }
 
 class TutorialSpots extends ChangeNotifier {

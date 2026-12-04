@@ -189,7 +189,11 @@ void main() {
       TutorialSteps.townReturn,
     );
     expect(
-      v1Synced.state.tutorialProgress.settledStep(TutorialSteps.bossWhat),
+      v1Synced.state.tutorialProgress.settledStep(TutorialSteps.bossCard),
+      isTrue,
+    );
+    expect(
+      v1Synced.state.tutorialProgress.settledStep(TutorialSteps.bossWipe),
       isTrue,
     );
     expect(

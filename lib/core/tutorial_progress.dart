@@ -368,9 +368,16 @@ abstract final class TutorialSteps {
   static const craftTip = 'craft';
 
   /// Contextual lessons. Not links in the 8-step chain, and they pay 0.
+  ///
+  /// Boss is two cards so the text stays off the fight buttons.
+  /// Ascend is three: gain, reset, stay.
+  /// Older one-line ids stay payable so a save that already stored them
+  /// still round-trips. They are not shown.
   static const bossWhat = 'boss_what';
   static const bossFail = 'boss_fail';
   static const bossHow = 'boss_how';
+  static const bossCard = 'boss_card';
+  static const bossWipe = 'boss_wipe';
   static const townReturn = 'town_return';
   static const townQuests = 'town_quests';
   static const townCraft = 'town_craft';
@@ -387,11 +394,20 @@ abstract final class TutorialSteps {
   static const ascendFloors = 'ascend_floors';
   static const ascendKeep = 'ascend_keep';
   static const ascendEssence = 'ascend_essence';
+  static const ascendGainAll = 'ascend_gain_all';
+  static const ascendReset = 'ascend_reset';
+  static const ascendStay = 'ascend_stay';
+  static const offlineAway = 'offline_away';
+  static const legendaryDrop = 'legendary_drop';
+  static const scrollsDaily = 'scrolls_daily';
+  static const farmStrength = 'farm_strength';
+  static const campAbout = 'camp_about';
+  static const mapAbout = 'map_about';
+  static const essenceAbout = 'essence_about';
 
   static const lessons = <String>[
-    bossWhat,
-    bossFail,
-    bossHow,
+    bossCard,
+    bossWipe,
     townReturn,
     townQuests,
     townCraft,
@@ -400,6 +416,23 @@ abstract final class TutorialSteps {
     townVault,
     trainAbout,
     heroesAbout,
+    offlineAway,
+    legendaryDrop,
+    scrollsDaily,
+    farmStrength,
+    campAbout,
+    mapAbout,
+    essenceAbout,
+    ascendGainAll,
+    ascendReset,
+    ascendStay,
+  ];
+
+  /// One-line cards these merged cards replace. Kept for old saves.
+  static const retiredLessons = <String>[
+    bossWhat,
+    bossFail,
+    bossHow,
     ascendWhen,
     ascendGain,
     ascendBlessing,
@@ -410,9 +443,12 @@ abstract final class TutorialSteps {
     ascendEssence,
   ];
 
-  static const bossLessons = <String>[bossWhat, bossFail, bossHow];
+  static const bossLessons = <String>[bossCard, bossWipe];
 
-  static bool isLesson(String id) => lessons.contains(id);
+  static bool isActiveLesson(String id) => lessons.contains(id);
+
+  static bool isLesson(String id) =>
+      isActiveLesson(id) || retiredLessons.contains(id);
 
   /// Main chain. [farmOrPush] is not in this list: it shows only when the
   /// party is stuck, and the chain still walks on to God Hand.
