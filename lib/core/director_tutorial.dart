@@ -52,12 +52,14 @@ extension GameDirectorTutorial on GameDirector {
     if (_tutorialPersistGuard || _durableSaveBlocked) return;
     _tutorialPersistGuard = true;
     _drainTutorialClock(force: true);
+    final before = _state;
     final outcome = TutorialMachine.sync(_state);
     if (!identical(outcome.state, _state)) {
       _state = outcome.state;
     }
     _emitTutorial(outcome);
     _tutorialPersistGuard = false;
+    if (!identical(_state, before)) _directorNotify();
   }
 
   void _commitTutorial(TutorialOutcome outcome) {

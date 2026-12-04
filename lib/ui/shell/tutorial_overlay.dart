@@ -72,6 +72,16 @@ abstract final class TutorialLayout {
       if (top < 0) top = 0;
       card = Rect.fromLTWH(left.toDouble(), top, width, height);
     }
+    card = _offTheParty(
+      screen: screen,
+      card: card,
+      hole: hole,
+      arena: arena,
+      keepClear: keepClear,
+      left: left.toDouble(),
+      width: width,
+      height: height,
+    );
     if (hole == null || _isArenaHole(screen, hole)) {
       return TutorialFrame(
         card: card,
@@ -97,6 +107,53 @@ abstract final class TutorialLayout {
       arrowFrom: clipped.$1,
       arrowTo: clipped.$2,
     );
+  }
+
+  /// Where the party and the foes stand. The ceiling above this stays free
+  /// for the card so a tall text scale does not cover the fight.
+  static Rect? _partyBand(Size screen, Rect? hole, Rect? arena) {
+    final picture = arena ??
+        (hole != null && _isArenaHole(screen, hole) ? hole : null);
+    if (picture == null || picture.height < 80) return null;
+    return Rect.fromLTWH(
+      picture.left,
+      picture.top + picture.height * 0.34,
+      picture.width,
+      picture.height * 0.46,
+    );
+  }
+
+  /// Park a card that landed on the party onto the cave ceiling.
+  static Rect _offTheParty({
+    required Size screen,
+    required Rect card,
+    required Rect? hole,
+    required Rect? arena,
+    required List<Rect> keepClear,
+    required double left,
+    required double width,
+    required double height,
+  }) {
+    final band = _partyBand(screen, hole, arena);
+    if (band == null || !card.overlaps(band)) return card;
+    final picture = arena ?? hole!;
+    var top = picture.top + 8;
+    if (top < chromeTop) top = chromeTop;
+    var next = Rect.fromLTWH(left, top, width, height);
+    for (final block in keepClear) {
+      if (!next.overlaps(block)) continue;
+      final below = block.bottom + 8;
+      if (below + height <= band.top) {
+        top = below;
+        next = Rect.fromLTWH(left, top, width, height);
+      }
+    }
+    if (next.overlaps(band) && picture.top - 8 - height >= 0) {
+      top = picture.top - 8 - height;
+      if (top < 0) top = 0;
+      next = Rect.fromLTWH(left, top, width, height);
+    }
+    return next;
   }
 
   /// The fight picture is the scene, not a point to aim at.
@@ -420,7 +477,8 @@ class _TutorialOverlayState extends State<TutorialOverlay>
     final arena =
         stepId == TutorialSteps.watchFight ||
         stepId == TutorialSteps.reachBoss ||
-        stepId == TutorialSteps.beatBoss;
+        stepId == TutorialSteps.beatBoss ||
+        stepId == TutorialSteps.trainPower;
     if (!arena) return spotlight;
     final fight = TutorialSpots.instance.of(TutorialAnchor.fight);
     if (fight == null) return spotlight;

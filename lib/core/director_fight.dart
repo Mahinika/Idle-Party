@@ -691,6 +691,7 @@ extension GameDirectorFight on GameDirector {
     );
     _syncMeasurementContext();
     _syncHubIdleTimer();
+    _activateTutorial();
     final payoffs = LogicNotices.takeMetaPayoffs();
     final bagLine = LogicNotices.takeBagCleanup().combatLine;
     final leaveHints = <String>[...payoffs, ?bagLine];

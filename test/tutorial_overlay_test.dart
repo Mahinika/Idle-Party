@@ -15,6 +15,7 @@ import 'package:idle_party/models/vfx_quality.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
 import 'package:idle_party/ui/game_theme.dart';
 import 'package:idle_party/ui/shell/home/home_shell.dart';
+import 'package:idle_party/ui/shell/play_shell.dart';
 import 'package:idle_party/ui/shell/home/home_top_bar.dart';
 import 'package:idle_party/ui/shell/tutorial_overlay.dart';
 import 'package:idle_party/ui/shell/tutorial_spot.dart';
@@ -175,6 +176,7 @@ void main() {
       TutorialSteps.watchFight,
       TutorialSteps.reachBoss,
       TutorialSteps.beatBoss,
+      TutorialSteps.trainPower,
     ]) {
       final director = _director(_step(id, inDungeon: true));
       director.debugAttachSpatial(SpatialCombat.build(director.state));
@@ -223,6 +225,23 @@ void main() {
     final arenaFrame = TutorialLayout.place(screen: screen, hole: arena);
     expect(arenaFrame.hole, arena);
     expect(arenaFrame.card.overlaps(arena), isFalse);
+    final buttons = const Rect.fromLTWH(0, 500, 360, 80);
+    final tall = TutorialLayout.heightForScale(GameTheme.typeScaleMax);
+    final lifted = TutorialLayout.place(
+      screen: screen,
+      hole: arena,
+      keepClear: [buttons],
+      height: tall,
+      arena: arena,
+    );
+    final band = Rect.fromLTWH(
+      arena.left,
+      arena.top + arena.height * 0.34,
+      arena.width,
+      arena.height * 0.46,
+    );
+    expect(lifted.card.overlaps(buttons), isFalse);
+    expect(lifted.card.overlaps(band), isFalse, reason: '1.45 card on party');
     final picker = const Rect.fromLTWH(16, 560, 328, 72);
     final withPicker = TutorialLayout.place(
       screen: screen,
@@ -287,6 +306,20 @@ void main() {
           find.byKey(const ValueKey('tutorial-card-body')),
         );
         expect(card.overlaps(push), isFalse, reason: '$id $scale card');
+        final arena = tester.getRect(
+          find.byKey(const ValueKey('tutorial-fight-arena')),
+        );
+        final band = Rect.fromLTWH(
+          arena.left,
+          arena.top + arena.height * 0.34,
+          arena.width,
+          arena.height * 0.46,
+        );
+        expect(
+          card.overlaps(band),
+          isFalse,
+          reason: '$id $scale covers the fight',
+        );
         final farm = TutorialSpots.instance.of(TutorialAnchor.farm);
         expect(farm, isNotNull, reason: '$id $scale farm');
         expect(card.overlaps(farm!), isFalse, reason: '$id $scale farm');
@@ -317,6 +350,16 @@ void main() {
             reason: '$id $scale arrow',
           );
         }
+        if (scale == GameTheme.typeScaleMax &&
+            (id == TutorialSteps.watchFight ||
+                id == TutorialSteps.trainPower)) {
+          await _shot(
+            tester,
+            id == TutorialSteps.watchFight
+                ? 'after-watch-fight-1.45.png'
+                : 'after-train-step-1.45.png',
+          );
+        }
         await tester.pumpWidget(const SizedBox.shrink());
         director.dispose();
         router.dispose();
@@ -339,6 +382,80 @@ void main() {
     expect(find.byKey(const ValueKey('tutorial-arrow')), findsNothing);
     expect(find.byKey(const ValueKey('tutorial-card-body')), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
+    director.dispose();
+    router.dispose();
+  });
+
+  testWidgets('a PUSH tap while the farm card is up pays 5', (tester) async {
+    final director = _director(
+      _step(TutorialSteps.watchFight, inDungeon: true, stuck: true),
+    );
+    director.debugAttachSpatial(SpatialCombat.build(director.state));
+    final router = MenuRouter();
+    await director.boot(deferCombatLoop: true);
+    final gold = director.state.gold;
+    await _pump(tester, director, router);
+    await _waitForFloor(tester, director);
+    expect(find.textContaining('Tap FARM or PUSH'), findsOneWidget);
+    await tester.tap(find.text('PUSH').first);
+    await tester.pump();
+    expect(director.state.gold, gold + TutorialRewards.farmOrPush);
+    expect(director.state.tutorialProgress.paidFor(TutorialSteps.farmOrPush), 5);
+    expect(director.state.seenTips.contains('farm_push_mode_ack'), isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+    director.dispose();
+    router.dispose();
+  });
+
+  testWidgets('beating the first boss shows the TRAIN quest in town', (
+    tester,
+  ) async {
+    var state = GameLogic.enterDungeon(GameLogic.createInitialState());
+    state = GameLogic.completeCurrentRoom(
+      state,
+      goldGain: 0,
+      skipLootRoll: true,
+    );
+    expect(state.inDungeon, isTrue);
+    expect(state.currentRoom.floorNumber, 2);
+    state = state.copyWith(
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        stepId: TutorialSteps.beatBoss,
+        fastForwarded: true,
+        started: true,
+        watchFightMs: TutorialMachine.watchFightMs,
+        settled: const [
+          TutorialSteps.enterCave,
+          TutorialSteps.watchFight,
+          TutorialSteps.reachBoss,
+        ],
+      ),
+    );
+    final director = _director(state);
+    final router = MenuRouter();
+    await director.boot(deferCombatLoop: true);
+    final world = director.spatial;
+    expect(world, isNotNull);
+    world!.awaitingExit = true;
+    world.exitWaitTimer = 10;
+    await _pumpPlay(tester, director, router);
+    director.tickDungeonClock();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(director.state.inDungeon, isFalse);
+    expect(director.state.bossVictories, greaterThan(0));
+    expect(director.state.tutorialProgress.stepId, TutorialSteps.trainPower);
+    expect(find.textContaining('Buy a TRAIN power'), findsOneWidget);
+    final card = tester.getRect(
+      find.byKey(const ValueKey('tutorial-card-body')),
+    );
+    final enter = tester.getRect(find.text('ENTER DUNGEON'));
+    expect(card.overlaps(enter), isFalse);
+    await _shot(tester, 'after-town-train-quest.png');
+    await tester.pumpWidget(const SizedBox.shrink());
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
     director.dispose();
     router.dispose();
   });
@@ -510,6 +627,28 @@ Future<void> _waitForFloor(WidgetTester tester, GameDirector director) async {
   }
   await settleGoldenImages(tester);
   expect(find.text('Loading floor…'), findsNothing);
+}
+
+Future<void> _pumpPlay(
+  WidgetTester tester,
+  GameDirector director,
+  MenuRouter router,
+) async {
+  tester.view.physicalSize = const Size(360, 780);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.pumpWidget(
+    MaterialApp(
+      home: RepaintBoundary(
+        key: const ValueKey('tutorial-shot'),
+        child: PlayShell(director: director, router: router),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 50));
+  expect(tester.takeException(), isNull);
 }
 
 Future<void> _pump(
