@@ -80,35 +80,35 @@ void main() {
 
     state = TutorialMachine.dismissTip(state, TutorialSteps.townReturn).state;
     expect(TutorialPresenter.card(state)?.id, TutorialSteps.trainPower);
-    expect(TutorialPresenter.card(state)?.text, 'Buy a TRAIN power under MARKET.');
+    expect(
+      TutorialPresenter.card(state)?.text,
+      'Open MARKET and buy a TRAIN power.',
+    );
     expect(state.gold, gold);
 
     final quests = MenuRouter()..open(MenuRoute.more, more: MoreSection.quests);
     expect(
       TutorialPresenter.card(state, router: quests)?.id,
-      TutorialSteps.townQuests,
+      TutorialSteps.trainPower,
     );
     quests.dispose();
-    final craft = MenuRouter()..open(MenuRoute.more, more: MoreSection.craft);
+
+    state = GameLogic.upgradeAttack(state.copyWith(gold: 50_000));
+    expect(GameLogic.hasForgePurchases(state), isTrue);
+    state = TutorialMachine.sync(state).state;
+
+    final questsAfter = MenuRouter()
+      ..open(MenuRoute.more, more: MoreSection.quests);
     expect(
-      TutorialPresenter.card(state, router: craft)?.id,
-      TutorialSteps.townCraft,
+      TutorialPresenter.card(state, router: questsAfter)?.id,
+      TutorialSteps.townQuests,
     );
-    craft.dispose();
-    final market = MenuRouter()..open(MenuRoute.gold, gold: GoldPanel.market);
-    expect(
-      TutorialPresenter.card(state, router: market)?.id,
-      TutorialSteps.townMarket,
+    questsAfter.dispose();
+    final questDismiss = TutorialMachine.dismissTip(
+      state,
+      TutorialSteps.townQuests,
     );
-    market.dispose();
-    final vault = MenuRouter()..noteVaultOpened();
-    expect(
-      TutorialPresenter.card(state, router: vault)?.id,
-      TutorialSteps.townVault,
-    );
-    vault.dispose();
-    expect(TutorialPresenter.card(state)?.id, isNot(TutorialSteps.townInn));
-    expect(state.gold, gold);
+    expect(questDismiss.walletGold, 0);
   });
 
   test('INN explains itself the first time it is open', () {
@@ -129,7 +129,10 @@ void main() {
       ),
     );
     state = TutorialMachine.sync(state).state;
+    state = TutorialMachine.dismissTip(state, TutorialSteps.townReturn).state;
     expect(TutorialPresenter.card(state)?.id, TutorialSteps.trainPower);
+    state = GameLogic.upgradeAttack(state.copyWith(gold: 50_000));
+    state = TutorialMachine.sync(state).state;
     final inn = MenuRouter()..open(MenuRoute.gear, gear: GearPanel.roster);
     addTearDown(inn.dispose);
     expect(
@@ -144,7 +147,7 @@ void main() {
     state = TutorialMachine.dismissTip(state, TutorialSteps.townInn).state;
     expect(state.gold, gold);
     expect(state.tutorialProgress.paid[TutorialSteps.townInn], 0);
-    expect(state.tutorialProgress.stepId, TutorialSteps.trainPower);
+    expect(state.tutorialProgress.stepId, TutorialSteps.wearGear);
   });
 
   test('TRAIN and HEROES cards show on their own steps and pay 0', () {

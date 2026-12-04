@@ -6,6 +6,7 @@ import '../core/game_state.dart';
 import '../core/home_layout.dart';
 import '../core/menu_alerts.dart';
 import '../core/remote_tune.dart';
+import '../core/tutorial_machine.dart';
 
 /// Where a one-line coach hint lives (the real control, not a GOT IT card).
 enum CoachTarget {
@@ -179,6 +180,11 @@ class FirstSessionTips extends StatelessWidget {
       RemoteTune.firstClimbAutoContinue && GameLogic.firstBossPending(s);
 
   static String? nextTipId(GameState s, {required bool inDungeon}) {
+    if (RemoteTune.tutorialEnabled &&
+        (TutorialPresenter.card(s) != null ||
+            TutorialPresenter.dismissedHint(s) != null)) {
+      return null;
+    }
     final seen = s.seenTips;
     final porch = leftPorch(s);
     final rewarded = earnedFirstReward(s);
