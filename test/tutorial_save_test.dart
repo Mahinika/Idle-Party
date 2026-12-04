@@ -213,7 +213,9 @@ void main() {
     expect(modern.containsKey(TutorialProgress.tutorialProgressKey), isFalse);
     final loaded = GameLogic.stateFromJson(modern);
     final synced = TutorialMachine.sync(loaded);
-    expect(TutorialPresenter.card(synced.state)?.id, TutorialSteps.reachBoss);
+    expect(synced.state.tutorialProgress.stepId, TutorialSteps.reachBoss);
+    // Reach boss is a cave step; the hub does not show that card.
+    expect(TutorialPresenter.card(synced.state), isNull);
     expect(synced.walletGold, 0);
     _expectUntouched(loaded, synced.state);
   });
