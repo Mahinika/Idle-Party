@@ -89,13 +89,13 @@ extension GameDirectorTutorial on GameDirector {
     _commitTutorial(TutorialMachine.restartTutorial(_state));
   }
 
-  void acknowledgeTutorialCard(String id) {
-    _commitTutorial(TutorialMachine.acknowledgeCard(_state, id));
+  void acknowledgeTutorialCard(String id, {MenuRouter? router}) {
+    _commitTutorial(TutorialMachine.acknowledgeCard(_state, id, router: router));
     flushDeferredBossCelebrate();
   }
 
-  void dismissTutorialTip(String tipId) {
-    _commitTutorial(TutorialMachine.dismissTip(_state, tipId));
+  void dismissTutorialTip(String tipId, {MenuRouter? router}) {
+    _commitTutorial(TutorialMachine.dismissTip(_state, tipId, router: router));
     flushDeferredBossCelebrate();
   }
 

@@ -27,6 +27,8 @@ class TutorialProgress {
     this.lessonGapAnchorMs = 0,
     this.lessonGapAnchorFloor = 0,
     this.lastModalCardId = '',
+    this.cardHiddenOnScene = const <String, String>{},
+    this.cardDismissedScene = const <String, String>{},
   });
 
   /// Brand-new game. Cohort `new`, still on step 1.
@@ -80,6 +82,12 @@ class TutorialProgress {
   /// Last tutorial modal dismissed in this session (dedupe back-to-back).
   final String lastModalCardId;
 
+  /// Step id → scene key where the player tapped OK (modal stays hidden).
+  final Map<String, String> cardHiddenOnScene;
+
+  /// Legacy pair for old saves; kept in sync with [cardHiddenOnScene].
+  final Map<String, String> cardDismissedScene;
+
   bool get isActive => status == TutorialStatus.active;
 
   bool cardDismissedId(String id) => cardDismissed.contains(id);
@@ -109,6 +117,8 @@ class TutorialProgress {
     int? lessonGapAnchorMs,
     int? lessonGapAnchorFloor,
     String? lastModalCardId,
+    Map<String, String>? cardHiddenOnScene,
+    Map<String, String>? cardDismissedScene,
   }) {
     return TutorialProgress(
       version: version ?? this.version,
@@ -131,6 +141,8 @@ class TutorialProgress {
       lessonGapAnchorMs: lessonGapAnchorMs ?? this.lessonGapAnchorMs,
       lessonGapAnchorFloor: lessonGapAnchorFloor ?? this.lessonGapAnchorFloor,
       lastModalCardId: lastModalCardId ?? this.lastModalCardId,
+      cardHiddenOnScene: cardHiddenOnScene ?? this.cardHiddenOnScene,
+      cardDismissedScene: cardDismissedScene ?? this.cardDismissedScene,
     );
   }
 
@@ -155,6 +167,8 @@ class TutorialProgress {
     if (lessonGapAnchorMs > 0) 'lessonGapAnchorMs': lessonGapAnchorMs,
     if (lessonGapAnchorFloor > 0) 'lessonGapAnchorFloor': lessonGapAnchorFloor,
     if (lastModalCardId.isNotEmpty) 'lastModalCardId': lastModalCardId,
+    if (cardHiddenOnScene.isNotEmpty) 'cardHiddenOnScene': cardHiddenOnScene,
+    if (cardDismissedScene.isNotEmpty) 'cardDismissedScene': cardDismissedScene,
   };
 
   /// Corrupt blobs, unknown step ids, and unknown versions do not throw.
@@ -202,6 +216,8 @@ class TutorialProgress {
         lastModalCardId: map['lastModalCardId'] is String
             ? map['lastModalCardId'] as String
             : '',
+        cardHiddenOnScene: _sceneMap(map['cardHiddenOnScene']),
+        cardDismissedScene: _sceneMap(map['cardDismissedScene']),
       );
     } catch (_) {
       return _fresh(cohortIfMissing);
@@ -291,6 +307,17 @@ class TutorialProgress {
     if (raw is int) return raw;
     if (raw is num) return raw.toInt();
     return fallback;
+  }
+
+  static Map<String, String> _sceneMap(Object? raw) {
+    if (raw is! Map) return const {};
+    final out = <String, String>{};
+    raw.forEach((key, value) {
+      if (key is! String || !TutorialSteps.isKnownTipOrStep(key)) return;
+      if (value is! String || value.isEmpty) return;
+      out[key] = value;
+    });
+    return out;
   }
 
   static List<String> _ids(Object? raw) {

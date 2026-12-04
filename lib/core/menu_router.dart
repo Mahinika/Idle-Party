@@ -160,7 +160,7 @@ class MenuRouter extends ChangeNotifier {
   /// shows until OK, then this stays true and the settled id hides it.
   bool _vaultLesson = false;
 
-
+  int _homeGoldSheetDepth = 0;
 
   MenuRoute get route => _route;
 
@@ -178,6 +178,19 @@ class MenuRouter extends ChangeNotifier {
   MoreSection get moreSection => _moreSection;
 
   bool get vaultLesson => _vaultLesson;
+
+  bool get homeGoldSheetOpen => _homeGoldSheetDepth > 0;
+
+  void noteHomeGoldSheetOpened() {
+    _homeGoldSheetDepth++;
+    notifyListeners();
+  }
+
+  void noteHomeGoldSheetClosed() {
+    if (_homeGoldSheetDepth <= 0) return;
+    _homeGoldSheetDepth--;
+    notifyListeners();
+  }
 
   /// Town VAULT has no menu route. The tap itself opens the lesson.
   void noteVaultOpened() {

@@ -6,6 +6,7 @@ import 'remote_tune.dart';
 import 'tutorial_lessons.dart';
 import 'tutorial_progress.dart';
 import 'tutorial_prompt_queue.dart';
+import 'tutorial_screen.dart';
 
 /// Per-step gold added straight to the wallet.
 ///
@@ -307,26 +308,29 @@ abstract final class TutorialMachine {
   }
 
   /// OK on a chain card or the farm card. Hides the card; the step stays live.
-  static TutorialOutcome acknowledgeCard(GameState state, String id) {
+  static TutorialOutcome acknowledgeCard(
+    GameState state,
+    String id, {
+    MenuRouter? router,
+  }) {
     if (id == TutorialSteps.shopTip ||
         id == TutorialSteps.craftTip ||
         TutorialSteps.isLesson(id)) {
-      return dismissTip(state, id);
+      return dismissTip(state, id, router: router);
     }
     if (id != TutorialSteps.farmOrPush && !TutorialSteps.chain.contains(id)) {
       return TutorialOutcome.same(state);
     }
     final progress = state.tutorialProgress;
-    if (progress.cardDismissedId(id)) {
+    final scene = TutorialScreen.sceneKey(state, router: router);
+    if (TutorialScreen.modalHiddenOnScene(progress, id, scene)) {
       return TutorialOutcome.same(state);
     }
-    final dismissed = progress.copyWith(
-      cardDismissed: [...progress.cardDismissed, id],
-    );
+    final hidden = TutorialScreen.markModalHidden(progress, id, scene);
     return TutorialOutcome(
       state.copyWith(
         tutorialProgress: TutorialPromptQueue.recordModalDismiss(
-          dismissed,
+          hidden,
           id,
           state,
         ),
@@ -383,7 +387,11 @@ abstract final class TutorialMachine {
     );
   }
 
-  static TutorialOutcome dismissTip(GameState state, String tipId) {
+  static TutorialOutcome dismissTip(
+    GameState state,
+    String tipId, {
+    MenuRouter? router,
+  }) {
     final lesson = TutorialSteps.isLesson(tipId);
     if (tipId != TutorialSteps.shopTip &&
         tipId != TutorialSteps.craftTip &&
@@ -416,6 +424,8 @@ abstract final class TutorialMachine {
         : tipId == TutorialSteps.craftTip
         ? granted.$2.copyWith(craftTipSeen: true)
         : granted.$2;
+    final scene = TutorialScreen.sceneKey(state, router: router);
+    next = TutorialScreen.markModalHidden(next, tipId, scene);
     next = TutorialPromptQueue.recordModalDismiss(next, tipId, state);
     if (lesson) {
       if (tipId == TutorialSteps.ascendGainAll) {
@@ -735,10 +745,16 @@ abstract final class TutorialMachine {
       for (final id in progress.settled) id,
       if (!already) step,
     ];
+    final hidden = Map<String, String>.from(progress.cardHiddenOnScene)
+      ..remove(step);
+    final dismissedScene = Map<String, String>.from(progress.cardDismissedScene)
+      ..remove(step);
     var next = progress.copyWith(
       settled: settled,
       paid: paid,
       cardDismissed: progress.cardDismissed.where((id) => id != step).toList(),
+      cardHiddenOnScene: hidden,
+      cardDismissedScene: dismissedScene,
     );
     final following = TutorialSteps.nextInChain(step);
     if (following == null) {
@@ -801,10 +817,16 @@ abstract final class TutorialMachine {
     if (progress.settledStep(step)) return (state, progress, 0);
     final grant = amount < 0 ? 0 : amount;
     final paid = Map<String, int>.from(progress.paid)..[step] = grant;
+    final hidden = Map<String, String>.from(progress.cardHiddenOnScene)
+      ..remove(step);
+    final dismissedScene = Map<String, String>.from(progress.cardDismissedScene)
+      ..remove(step);
     final next = progress.copyWith(
       settled: [...progress.settled, step],
       paid: paid,
       cardDismissed: progress.cardDismissed.where((id) => id != step).toList(),
+      cardHiddenOnScene: hidden,
+      cardDismissedScene: dismissedScene,
     );
     final goldState = grant > 0 ? creditWallet(state, grant) : state;
     events.add(
@@ -928,68 +950,212 @@ abstract final class TutorialPresenter {
     TutorialSteps.craftTip: 'CRAFT is under MENU.',
   };
 
-  /// Ring-only hint after the player tapped OK on a chain card.
-  static TutorialCard? dismissedHint(GameState state, {MenuRouter? router}) {
+  /// Ring-only hint after OK, only while the target is on this screen.
+  static TutorialCard? ringHint(
+    GameState state, {
+    MenuRouter? router,
+    bool Function(String stepId)? hasAnchor,
+  }) {
     final progress = state.tutorialProgress;
     if (progress.status != TutorialStatus.active) return null;
     if (progress.status == TutorialStatus.skipped) return null;
-    if (_offerFarm(state) && progress.cardDismissedId(TutorialSteps.farmOrPush)) {
+    final scene = TutorialScreen.sceneKey(state, router: router);
+    if (_offerFarm(state) &&
+        TutorialScreen.modalHiddenOnScene(
+          progress,
+          TutorialSteps.farmOrPush,
+          scene,
+        )) {
+      if (!_stepShowsRing(
+        TutorialSteps.farmOrPush,
+        state,
+        router: router,
+        hasAnchor: hasAnchor,
+      )) {
+        return null;
+      }
       return _card(state, TutorialSteps.farmOrPush, skipsTutorial: false);
     }
     final step = chainStep(state);
-    if (TutorialSteps.chain.contains(step) &&
-        !progress.settledStep(step) &&
-        progress.cardDismissedId(step)) {
-      return _card(state, step, skipsTutorial: false);
+    if (!TutorialSteps.chain.contains(step) || progress.settledStep(step)) {
+      return null;
     }
-    return null;
+    if (!TutorialScreen.modalHiddenOnScene(progress, step, scene)) {
+      return null;
+    }
+    if (!_stepShowsRing(step, state, router: router, hasAnchor: hasAnchor)) {
+      return null;
+    }
+    return _card(state, step, skipsTutorial: false);
   }
 
-  static TutorialCard? card(GameState state, {MenuRouter? router}) {
+  static TutorialCard? dismissedHint(GameState state, {MenuRouter? router}) =>
+      ringHint(state, router: router);
+
+  static TutorialCard? card(
+    GameState state, {
+    MenuRouter? router,
+    bool Function(String stepId)? hasAnchor,
+  }) {
     if (!RemoteTune.tutorialEnabled) return null;
     final progress = state.tutorialProgress;
     if (progress.status == TutorialStatus.active && _offerFarm(state)) {
-      if (progress.cardDismissedId(TutorialSteps.farmOrPush)) return null;
-      return _present(state, TutorialSteps.farmOrPush, skipsTutorial: false);
+      return _present(
+        state,
+        TutorialSteps.farmOrPush,
+        router: router,
+        hasAnchor: hasAnchor,
+        skipsTutorial: false,
+      );
     }
     final lesson = _dueLesson(state, router);
     if (lesson != null) {
-      return _presentLesson(state, lesson);
+      return _presentLesson(state, lesson, router: router, hasAnchor: hasAnchor);
     }
     if (progress.status == TutorialStatus.active) {
       final step = chainStep(state);
       if (TutorialSteps.chain.contains(step) && !progress.settledStep(step)) {
-        if (progress.cardDismissedId(step)) return null;
-        return _present(state, step, skipsTutorial: false);
+        return _present(
+          state,
+          step,
+          router: router,
+          hasAnchor: hasAnchor,
+          skipsTutorial: false,
+        );
       }
     }
     if (progress.status == TutorialStatus.skipped) return null;
     if (!progress.shopTipSeen && MenuTabs.showShop(state)) {
-      return _present(state, TutorialSteps.shopTip, skipsTutorial: false);
+      return _present(
+        state,
+        TutorialSteps.shopTip,
+        router: router,
+        hasAnchor: hasAnchor,
+        skipsTutorial: false,
+      );
     }
     if (!progress.craftTipSeen &&
         MenuTabs.showCraft(state) &&
         !TutorialPromptQueue.suppressCraftMenuTip(state)) {
-      return _present(state, TutorialSteps.craftTip, skipsTutorial: false);
+      return _present(
+        state,
+        TutorialSteps.craftTip,
+        router: router,
+        hasAnchor: hasAnchor,
+        skipsTutorial: false,
+      );
     }
     return null;
+  }
+
+  /// ENTER nudge when a cave-only step is still live in town.
+  static TutorialCard? enterNudge(
+    GameState state, {
+    MenuRouter? router,
+    bool Function(String stepId)? hasAnchor,
+  }) {
+    if (state.inDungeon) return null;
+    final progress = state.tutorialProgress;
+    if (progress.status != TutorialStatus.active) return null;
+    final step = chainStep(state);
+    if (progress.settledStep(step)) return null;
+    final text = TutorialScreen.enterCaveNudge(step, state);
+    if (text == null) return null;
+    final scene = TutorialScreen.sceneKey(state, router: router);
+    if (TutorialScreen.modalHiddenOnScene(progress, step, scene)) {
+      return null;
+    }
+    if (_present(
+          state,
+          step,
+          router: router,
+          hasAnchor: hasAnchor,
+          skipsTutorial: false,
+        ) !=
+        null) {
+      return null;
+    }
+    return TutorialCard(
+      id: step,
+      text: text,
+      counter: '',
+      skipsTutorial: false,
+    );
+  }
+
+  static bool _stepShowsRing(
+    String id,
+    GameState state, {
+    MenuRouter? router,
+    bool Function(String stepId)? hasAnchor,
+  }) {
+    final anchorOk = hasAnchor?.call(id) ?? true;
+    return TutorialScreen.targetPresent(
+      id,
+      state,
+      router: router,
+      anchorRegistered: anchorOk,
+    );
   }
 
   static TutorialCard? _present(
     GameState state,
     String id, {
+    MenuRouter? router,
+    bool Function(String stepId)? hasAnchor,
     required bool skipsTutorial,
   }) {
     final progress = state.tutorialProgress;
     if (TutorialPromptQueue.repeatsBackToBack(id, progress)) return null;
     if (!TutorialPromptQueue.modalGapOpen(progress, state)) return null;
+    if (!TutorialScreen.modalChromeClear(
+      state,
+      router: router,
+      stepId: id,
+    )) {
+      return null;
+    }
+    final scene = TutorialScreen.sceneKey(state, router: router);
+    if (TutorialScreen.modalHiddenOnScene(progress, id, scene)) return null;
+    final anchorOk = hasAnchor?.call(id) ?? true;
+    if (!TutorialScreen.targetPresent(
+      id,
+      state,
+      router: router,
+      anchorRegistered: anchorOk,
+    )) {
+      return null;
+    }
     return _card(state, id, skipsTutorial: skipsTutorial);
   }
 
-  static TutorialCard? _presentLesson(GameState state, String lesson) {
+  static TutorialCard? _presentLesson(
+    GameState state,
+    String lesson, {
+    MenuRouter? router,
+    bool Function(String stepId)? hasAnchor,
+  }) {
     final progress = state.tutorialProgress;
     if (TutorialPromptQueue.repeatsBackToBack(lesson, progress)) return null;
     if (!TutorialPromptQueue.modalGapOpen(progress, state)) return null;
+    if (!TutorialScreen.modalChromeClear(
+      state,
+      router: router,
+      stepId: lesson,
+    )) {
+      return null;
+    }
+    final scene = TutorialScreen.sceneKey(state, router: router);
+    if (TutorialScreen.modalHiddenOnScene(progress, lesson, scene)) return null;
+    final anchorOk = hasAnchor?.call(lesson) ?? true;
+    if (!TutorialScreen.targetPresent(
+      lesson,
+      state,
+      router: router,
+      anchorRegistered: anchorOk,
+    )) {
+      return null;
+    }
     return TutorialCard(
       id: lesson,
       text: TutorialLessons.text(lesson, state),
@@ -1020,9 +1186,27 @@ abstract final class TutorialPresenter {
       if (TutorialPromptQueue.deferLessonUntilChainSettled(id, state)) {
         continue;
       }
+      if (TutorialPromptQueue.deferTownSquareLesson(state, progress)) {
+        if (id == TutorialSteps.townReturn) continue;
+      }
       if (!TutorialLessons.trigger(id, state, router: router)) continue;
       if (!_lessonCoversChain(id, state)) continue;
       if (TutorialPromptQueue.repeatsBackToBack(id, progress)) continue;
+      if (!TutorialScreen.modalChromeClear(
+        state,
+        router: router,
+        stepId: id,
+      )) {
+        continue;
+      }
+      if (!TutorialScreen.targetPresent(
+        id,
+        state,
+        router: router,
+        anchorRegistered: true,
+      )) {
+        continue;
+      }
       if (!TutorialMachine.lessonGapOpen(progress, state)) return null;
       return id;
     }
