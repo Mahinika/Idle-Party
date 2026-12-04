@@ -9,22 +9,26 @@ import 'package:idle_party/core/tutorial_machine.dart';
 import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/core/tutorial_prompt_queue.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
+import 'package:idle_party/models/hero.dart';
+import 'package:idle_party/models/loot.dart';
 import 'package:idle_party/ui/shell/discord_thanks_overlay.dart';
+import 'package:idle_party/ui/shell/gold_dock.dart';
 import 'package:idle_party/ui/shell/home/home_shell.dart';
 
-/// Intended first session. One chain step at a time.
+/// Intended first session. One chain step at a time. The line is not a button.
 ///
-/// | Step | Shows on | Points at | Completes | Off-path | Resume |
-/// | enter_cave | town | ENTER DUNGEON | enter the cave | sheet: Close, then ENTER | close the sheet |
-/// | watch_fight | cave | the fight | 3.5s of fight | town or sheet: ENTER / Close | go back to the cave |
-/// | reach_boss | cave | the fight | reach floor 2 | same as watch | same |
-/// | beat_boss | cave | the fight | boss kill | same as watch | same |
-/// | train_power | town | TRAIN | buy a TRAIN power | MARKET tab: Tap TRAIN; other sheet: Close | open TRAIN |
-/// | wear_gear | town | HEROES | wear a drop | other sheet: Close, then HEROES | open HEROES |
-/// | god_hand | cave | the fist | a smash | town: ENTER; sheet: Close | enter the cave |
+/// | Step | Screen | Points at | Completes when | Off-path | Resume |
+/// | enter_cave | town | ENTER DUNGEON | the party enters the cave | MARKET/TRAIN sheet: "Tap TRAIN" is not this step; other sheet: close, then ENTER. The line does not take the tap. | close the sheet. The same step is still live. |
+/// | watch_fight | cave | the fight | 3.5s of fight time | town: ENTER. A sheet over the cave is not painted over the doll; the line returns when it closes. | go back to the cave |
+/// | reach_boss | cave | the fight | floor 2 | same as watch | same |
+/// | beat_boss | cave | the fight | the boss dies | same as watch | same |
+/// | train_power | town | TRAIN | a TRAIN buy | MARKET: "Tap TRAIN and buy a power." TRAIN tab: "Buy a TRAIN power." Other sheet: close, then TRAIN. | open TRAIN |
+/// | wear_gear | town | HEROES | a non-starter drop is worn | other sheet: close, then HEROES | open HEROES |
+/// | god_hand | cave | the fist | one smash | town: ENTER. Sheet over the cave: line returns on close. | enter the cave |
 ///
-/// A modal is optional and caps at two in a row. The line stays after OK.
-/// Lessons and Discord wait until the guide is done or their own screen.
+/// A modal is optional and caps at two in a row. OK hides the modal; the
+/// line stays until the step completes. A lesson tip does not sit on an
+/// unrelated open sheet. Discord waits until the guide is done.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -71,25 +75,50 @@ void main() {
     director.debugHoldSave(_pinned(TutorialSteps.trainPower));
     router.close();
     await _pump(tester, director, router);
-    router.open(MenuRoute.gold, gold: GoldPanel.market);
+    if (find.text('OK').evaluate().isNotEmpty) {
+      await tester.tap(find.text('OK'));
+      await tester.pump();
+    }
+    expect(find.byKey(const ValueKey('tutorial-scrim')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('town-market')));
     await tester.pump();
-    tester.takeException();
-    await tester.pump(const Duration(milliseconds: 50));
+    expect(router.route, MenuRoute.gold);
+    expect(router.goldPanel, GoldPanel.market);
+    expect(director.state.tutorialProgress.stepId, TutorialSteps.trainPower);
     expect(find.text('Tap TRAIN and buy a power.'), findsOneWidget);
-    expect(find.text('TRAIN'), findsWidgets);
+    expect(
+      tester.getRect(find.byKey(const ValueKey('tutorial-next-action'))).overlaps(
+        tester.getRect(
+          find.descendant(
+            of: find.byType(GoldDock),
+            matching: find.text('TRAIN'),
+          ),
+        ),
+      ),
+      isFalse,
+    );
     expect(find.byKey(const ValueKey('tutorial-scrim')), findsNothing);
     expect(find.textContaining('VAULT:'), findsNothing);
+    expect(find.text('TIP'), findsNothing);
     expect(find.text('THANK YOU'), findsNothing);
+    expect(TutorialPresenter.card(director.state, router: router), isNull);
     _expectOneNext(tester, director);
-
-    router.open(MenuRoute.gold, gold: GoldPanel.tracks);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(GoldDock),
+        matching: find.text('TRAIN'),
+      ),
+    );
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(router.goldPanel, GoldPanel.tracks);
     expect(find.text('Buy a TRAIN power.'), findsOneWidget);
     expect(find.byKey(const ValueKey('tutorial-scrim')), findsNothing);
     _expectOneNext(tester, director);
-
-    router.close();
+    await tester.tap(find.text('CLOSE').hitTestable().first);
     await tester.pump();
+    expect(router.route, MenuRoute.none);
+    expect(director.state.tutorialProgress.stepId, TutorialSteps.trainPower);
     _expectOneNext(tester, director);
     expect(DiscordThanksOverlay.shouldOffer(director), isFalse);
 
@@ -119,7 +148,10 @@ void main() {
       ),
     );
     expect(TutorialPresenter.card(state)?.id, TutorialSteps.enterCave);
-    state = TutorialMachine.acknowledgeCard(state, TutorialSteps.enterCave).state;
+    state = TutorialMachine.acknowledgeCard(
+      state,
+      TutorialSteps.enterCave,
+    ).state;
     expect(state.tutorialProgress.lessonBurstCount, 1);
     expect(TutorialPresenter.card(state)?.id, isNot(TutorialSteps.enterCave));
     expect(_hintId(state), TutorialSteps.enterCave);
@@ -131,7 +163,10 @@ void main() {
       ),
     );
     expect(TutorialPresenter.card(state)?.id, TutorialSteps.watchFight);
-    state = TutorialMachine.acknowledgeCard(state, TutorialSteps.watchFight).state;
+    state = TutorialMachine.acknowledgeCard(
+      state,
+      TutorialSteps.watchFight,
+    ).state;
     expect(state.tutorialProgress.lessonBurstCount, 2);
     expect(
       TutorialPromptQueue.modalGapOpen(state.tutorialProgress, state),
@@ -149,13 +184,107 @@ void main() {
     expect(TutorialPresenter.card(state), isNull);
     expect(_hintId(state), TutorialSteps.reachBoss);
   });
+
+  test('fresh save completes the chain in order, one hint at a time', () {
+    var state = TutorialMachine.sync(
+      GameLogic.createInitialState().copyWith(homeLayout: HomeLayout.home),
+    ).state;
+    final director = GameDirector.preview(initialState: state);
+    addTearDown(director.dispose);
+    expect(state.tutorialProgress.stepId, TutorialSteps.enterCave);
+    _expectSoloHint(state);
+    expect(DiscordThanksOverlay.shouldOffer(director), isFalse);
+
+    state = TutorialMachine.sync(GameLogic.enterDungeon(state)).state;
+    expect(state.tutorialProgress.stepId, TutorialSteps.watchFight);
+    _expectSoloHint(state);
+
+    state = TutorialMachine.sync(
+      state.copyWith(
+        tutorialProgress: state.tutorialProgress.copyWith(
+          watchFightMs: TutorialMachine.watchFightMs,
+        ),
+      ),
+    ).state;
+    expect(state.tutorialProgress.stepId, TutorialSteps.reachBoss);
+    _expectSoloHint(state);
+
+    state = TutorialMachine.sync(
+      state.copyWith(highestFloorCleared: GameLogic.firstBossFloor),
+    ).state;
+    expect(state.tutorialProgress.stepId, TutorialSteps.beatBoss);
+    _expectSoloHint(state);
+
+    state = TutorialMachine.sync(state.copyWith(bossVictories: 1)).state;
+    expect(state.tutorialProgress.stepId, TutorialSteps.trainPower);
+    _expectSoloHint(state);
+
+    final market = MenuRouter()..open(MenuRoute.gold, gold: GoldPanel.market);
+    addTearDown(market.dispose);
+    expect(TutorialPresenter.card(state, router: market), isNull);
+    expect(
+      TutorialPresenter.recovery(state, router: market)?.text,
+      'Tap TRAIN and buy a power.',
+    );
+    expect(_hintId(state, market), TutorialSteps.trainPower);
+    market.open(MenuRoute.gold, gold: GoldPanel.tracks);
+    expect(
+      TutorialPresenter.recovery(state, router: market)?.text,
+      'Buy a TRAIN power.',
+    );
+    final gear = MenuRouter()..open(MenuRoute.gear, gear: GearPanel.gear);
+    addTearDown(gear.dispose);
+    expect(TutorialPresenter.card(state, router: gear), isNull);
+    expect(
+      TutorialPresenter.recovery(state, router: gear)?.text,
+      contains('TRAIN'),
+    );
+
+    state = TutorialMachine.sync(state.copyWith(attackBonus: 1)).state;
+    expect(state.tutorialProgress.stepId, TutorialSteps.wearGear);
+    _expectSoloHint(state);
+
+    state = TutorialMachine.sync(_wearDrop(state)).state;
+    expect(state.tutorialProgress.stepId, TutorialSteps.godHand);
+    _expectSoloHint(state);
+    director.debugHoldSave(state);
+    expect(DiscordThanksOverlay.shouldOffer(director), isFalse);
+
+    state = TutorialMachine.sync(
+      state.copyWith(metaDepth: state.metaDepth.copyWith(godHandSmashCount: 1)),
+    ).state;
+    expect(state.tutorialProgress.status, TutorialStatus.completed);
+    expect(TutorialPresenter.card(state), isNull);
+    expect(TutorialPresenter.recovery(state), isNull);
+  });
 }
 
-String? _hintId(GameState state) {
-  return TutorialPresenter.card(state)?.id ??
-      TutorialPresenter.ringHint(state)?.id ??
-      TutorialPresenter.enterNudge(state)?.id ??
-      TutorialPresenter.recovery(state)?.stepId;
+void _expectSoloHint(GameState state, {MenuRouter? router}) {
+  final hints = <String?>[
+    TutorialPresenter.card(state, router: router)?.id,
+    TutorialPresenter.ringHint(state, router: router)?.id,
+    TutorialPresenter.enterNudge(state, router: router)?.id,
+    TutorialPresenter.recovery(state, router: router)?.stepId,
+  ].whereType<String>().toList();
+  expect(hints, hasLength(1), reason: state.tutorialProgress.stepId);
+  expect(state.tutorialProgress.lessonBurstCount, lessThanOrEqualTo(2));
+}
+
+GameState _wearDrop(GameState state) {
+  final hero = state.heroRoster.first;
+  final weapon = hero.equipped[EquipmentSlot.weapon]!;
+  final worn = Map<EquipmentSlot, EquipmentItem>.from(hero.equipped);
+  worn[EquipmentSlot.weapon] = weapon.copyWith(id: 'drop_worn');
+  final roster = <PartyHero>[...state.heroRoster];
+  roster[0] = hero.copyWith(equipped: worn);
+  return state.copyWith(heroRoster: roster);
+}
+
+String? _hintId(GameState state, [MenuRouter? router]) {
+  return TutorialPresenter.card(state, router: router)?.id ??
+      TutorialPresenter.ringHint(state, router: router)?.id ??
+      TutorialPresenter.enterNudge(state, router: router)?.id ??
+      TutorialPresenter.recovery(state, router: router)?.stepId;
 }
 
 void _expectOneNext(WidgetTester tester, GameDirector director) {
@@ -171,7 +300,8 @@ GameState _pinned(String id) {
           step,
       ],
   ];
-  final cave = id == TutorialSteps.watchFight ||
+  final cave =
+      id == TutorialSteps.watchFight ||
       id == TutorialSteps.reachBoss ||
       id == TutorialSteps.beatBoss ||
       id == TutorialSteps.godHand;
@@ -179,6 +309,10 @@ GameState _pinned(String id) {
     homeLayout: HomeLayout.home,
     homePanelFull: true,
     highestFloorCleared: cave ? 0 : 1,
+    bossVictories:
+        id == TutorialSteps.trainPower || id == TutorialSteps.wearGear
+        ? 1
+        : 0,
     tutorialProgress: TutorialProgress.newGame.copyWith(
       started: true,
       fastForwarded: true,
@@ -187,9 +321,9 @@ GameState _pinned(String id) {
     ),
   );
   if (!cave) return base;
-  return GameLogic.enterDungeon(base).copyWith(
-    tutorialProgress: base.tutorialProgress,
-  );
+  return GameLogic.enterDungeon(
+    base,
+  ).copyWith(tutorialProgress: base.tutorialProgress);
 }
 
 Future<void> _pump(
