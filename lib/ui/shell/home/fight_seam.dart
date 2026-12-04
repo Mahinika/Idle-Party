@@ -354,7 +354,9 @@ void _setFightMode(
     }
   }
 
-  if (!fighting || state.dungeonMode == mode) {
+  if (!fighting ||
+      state.dungeonMode == mode ||
+      state.tutorialProgress.isActive) {
     // Mode first, then the ack. The farm card pays only while it is up.
     director.setDungeonMode(mode);
     ackModeHint();

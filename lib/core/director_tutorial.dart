@@ -81,7 +81,57 @@ extension GameDirectorTutorial on GameDirector {
     _commitTutorial(TutorialMachine.skip(_state));
   }
 
+  void skipTutorialFromSettings() {
+    _commitTutorial(TutorialMachine.skipViaSettings(_state));
+  }
+
+  void restartTutorialFromSettings() {
+    _commitTutorial(TutorialMachine.restartTutorial(_state));
+  }
+
+  void acknowledgeTutorialCard(String id) {
+    _commitTutorial(TutorialMachine.acknowledgeCard(_state, id));
+  }
+
   void dismissTutorialTip(String tipId) {
     _commitTutorial(TutorialMachine.dismissTip(_state, tipId));
+  }
+
+  void noteTutorialFloorClear() {
+    _commitTutorial(TutorialMachine.noteFloorClear(_state));
+  }
+
+  void deferAdConsentUntilCalm() {
+    _pendingAdConsent = true;
+  }
+
+  bool _directorTutorialCalm() {
+    if (awaitingWipeChoice) return false;
+    if (!_state.inDungeon) return true;
+    final world = spatial;
+    if (world == null) return false;
+    if (world.bossBannerTimer > 0) return false;
+    if (_state.keystoneRunActive && _state.keystoneTimerMs > 0) return false;
+    if (_state.inGreaterRift) return false;
+    if (world.awaitingExit) return true;
+    return !world.enemies.any((e) => e.isAlive);
+  }
+
+  void maybePresentDeferredAdConsent() {
+    if (!_pendingAdConsent) return;
+    if (_state.metaDepth.roi2.consentPrompted) {
+      _pendingAdConsent = false;
+      return;
+    }
+    if (!_directorTutorialCalm()) return;
+    if (TutorialPresenter.card(_state) != null) return;
+    _pendingAdConsent = false;
+    _state = _state.copyWith(
+      metaDepth: _state.metaDepth.copyWith(
+        roi2: _state.metaDepth.roi2.copyWith(consentPrompted: true),
+      ),
+    );
+    unawaited(AdRewarded.presentConsentIfNeeded());
+    _directorNotify();
   }
 }

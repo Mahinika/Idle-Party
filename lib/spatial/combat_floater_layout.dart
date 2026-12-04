@@ -261,8 +261,7 @@ abstract final class CombatFloaterLayout {
     required bool speech,
     CombatFloaterTarget target = CombatFloaterTarget.unknown,
   }) {
-    // Combat numbers and DODGE/BLOCK/PARRY sit on the actor (F4).
-    // Loot, banners, and ability names stay in the gutters.
+    // Combat numbers and DODGE/BLOCK/PARRY use side gutters (changelog).
     final combatNumber =
         isHostileNumber(text) ||
         isBeneficialNumber(text, argb, healArgb) ||
@@ -272,7 +271,16 @@ abstract final class CombatFloaterLayout {
         !isPartyRewardOrEvent(text, priority) &&
         !isAbilityOrStatusName(text) &&
         !speech) {
-      return CombatFloaterPlacement.unitPill;
+      final party = onPartyLane(
+        target: target,
+        text: text,
+        priority: priority,
+        argb: argb,
+        healArgb: healArgb,
+      );
+      return party
+          ? CombatFloaterPlacement.gutterParty
+          : CombatFloaterPlacement.gutterEnemy;
     }
     // Barks, loot, and ability names leave the scrum. The lane is
     // "who it happens to": party left, enemies right.

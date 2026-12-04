@@ -15,11 +15,13 @@ import '../../meta/play_games_protect_overlay.dart';
 import '../../meta/play_review_ask_overlay.dart';
 import '../discord_thanks_overlay.dart';
 import '../whats_new_overlay.dart';
+import '../../../core/tutorial_machine.dart';
 
 /// When a card may cover the fight. Bosses, wipes, KEY, and Ranked GR wait.
 abstract final class HomePrompts {
   static bool calm(GameDirector director) {
     if (director.awaitingWipeChoice) return false;
+    if (TutorialPresenter.card(director.state) != null) return false;
     final state = director.state;
     if (!state.inDungeon) return true;
     final world = director.spatial;
@@ -185,6 +187,7 @@ class _HomePromptHostState extends State<HomePromptHost> {
     }
     _offering = true;
     try {
+      director.maybePresentDeferredAdConsent();
       if (await _whatsNewCard()) return;
       if (await _playGamesProtectCard()) return;
       final budgeted = HomePromptBudget.applies(director.state);
@@ -214,8 +217,9 @@ class _HomePromptHostState extends State<HomePromptHost> {
   Future<bool> _whatsNewCard() async {
     if (_whatsNew || !mounted) return false;
     final state = director.state;
-    // Patch notes stay in MENU when the town square is visible (audit copy polish).
-    if (state.homeLayout == HomeLayout.home && !state.inDungeon) return false;
+    if (state.inDungeon) return false;
+    if (state.homeLayout != HomeLayout.home) return false;
+    if (TutorialPresenter.card(state) != null) return false;
     if (!HomePrompts.calm(director)) return false;
     if (!MetaSystems.hasUnseenChangelog(director.state)) return false;
     _whatsNew = true;

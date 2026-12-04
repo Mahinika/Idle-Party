@@ -162,12 +162,26 @@ void main() {
     expect(fresh.walletGold, 0);
   });
 
-  test('SKIP forfeits the remaining gold', () {
+  test('step OK does not skip the tutorial', () {
+    var state = TutorialMachine.sync(GameLogic.createInitialState()).state;
+    state = GameLogic.enterDungeon(state);
+    state = TutorialMachine.sync(state).state;
+    expect(state.tutorialProgress.status, TutorialStatus.active);
+    final step = TutorialPresenter.chainStep(state);
+    final ack = TutorialMachine.acknowledgeCard(state, step);
+    expect(ack.state.tutorialProgress.status, TutorialStatus.active);
+    expect(ack.state.tutorialProgress.cardDismissedId(step), isTrue);
+    expect(TutorialPresenter.card(ack.state), isNull);
+    expect(TutorialPresenter.dismissedHint(ack.state)?.id, step);
+  });
+
+  test('settings SKIP forfeits the remaining gold', () {
     var state = TutorialMachine.sync(GameLogic.createInitialState()).state;
     state = GameLogic.enterDungeon(state);
     state = TutorialMachine.sync(state).state;
     expect(state.gold, TutorialRewards.enterCave);
-    state = TutorialMachine.skip(state).state;
+    state = TutorialMachine.skipViaSettings(state).state;
+    expect(state.tutorialProgress.skippedViaSettings, isTrue);
     expect(state.tutorialProgress.status, TutorialStatus.skipped);
     expect(TutorialPresenter.card(state), isNull);
     final after = TutorialMachine.sync(state);

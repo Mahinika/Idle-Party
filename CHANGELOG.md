@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Guided tutorial QA: step cards use OK (dismiss without ending the guide); Skip tutorial and Restart tutorial live in SETTINGS with confirm; legacy skipped saves reopen; contextual lessons cap at two until a floor clear or 20s; one Ascend tip card; calmer scrim; patch notes and ad consent defer during fights and tutorial cards; combat numbers and mitigation words use side gutters again.
+
 - Combined test build: Combat numbers All / Fewer / Off also filters unit-pill hits (set through the director). Nav words stay one line inside the 44 dp bar so a short phone does not overflow. No economy, pace, or reward change beyond the merged tutorial gold (55 max) and the merged density save field.
 
 - QA: unit-pill combat labels no longer ellipsize at 1.45 text; stacked pills keep vertical separation when following the anchor; crit hit-stop is visual-only (white flash, no combat clock freeze).

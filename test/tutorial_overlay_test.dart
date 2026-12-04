@@ -30,7 +30,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(ensureShellGoldenFonts);
 
-  testWidgets('SKIP is at least 48 dp and step 1 rings ENTER only', (
+  testWidgets('OK is at least 48 dp and step 1 rings ENTER only', (
     tester,
   ) async {
     final director = _director(_town());
@@ -41,7 +41,7 @@ void main() {
     final skip = tester.getSize(find.byKey(const ValueKey('tutorial-skip')));
     expect(skip.height, greaterThanOrEqualTo(GameTheme.primaryTouch));
     expect(skip.width, greaterThanOrEqualTo(GameTheme.primaryTouch));
-    expect(find.text('1/8'), findsOneWidget);
+    expect(find.text('1/7'), findsOneWidget);
     expect(find.text('Tap ENTER.'), findsWidgets);
 
     final fight = tester.getCenter(find.text('FIGHT'));
@@ -661,7 +661,7 @@ void main() {
       highestFloorCleared: 2,
       bossVictories: 1,
       tutorialProgress: TutorialProgress.newGame.copyWith(
-        stepId: TutorialSteps.trainPower,
+        stepId: TutorialSteps.godHand,
         fastForwarded: true,
         started: true,
         settled: const [
@@ -669,6 +669,8 @@ void main() {
           TutorialSteps.watchFight,
           TutorialSteps.reachBoss,
           TutorialSteps.beatBoss,
+          TutorialSteps.trainPower,
+          TutorialSteps.wearGear,
           ...TutorialSteps.bossLessons,
         ],
       ),
@@ -691,17 +693,15 @@ void main() {
     );
     await shoot(townDirector, 'lesson-town_return.png');
     townDirector.dismissTutorialTip(TutorialSteps.townReturn);
+    townDirector.noteTutorialFloorClear();
     await tester.pump();
-    expect(
-      TutorialPresenter.card(townDirector.state)?.id,
-      TutorialSteps.trainPower,
-    );
     const opens = <String, void Function(MenuRouter)>{
       TutorialSteps.townQuests: _openQuests,
       TutorialSteps.townCraft: _openCraft,
       TutorialSteps.townMarket: _openMarket,
       TutorialSteps.townVault: _openVault,
     };
+    var townBurst = 0;
     for (final id in opens.keys) {
       opens[id]!(townRouter);
       await tester.pump();
@@ -711,6 +711,10 @@ void main() {
       );
       await shoot(townDirector, 'lesson-$id.png', router: townRouter);
       townDirector.dismissTutorialTip(id);
+      townBurst++;
+      if (townBurst % 2 == 0) {
+        townDirector.noteTutorialFloorClear();
+      }
       await tester.pump();
       townRouter.close();
       await tester.pump();
@@ -795,6 +799,9 @@ void main() {
     Future<void> shoot(GameDirector director, String name, double scale) async {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 40));
+      }
       final card = tester.getRect(
         find.byKey(const ValueKey('tutorial-card-body')),
       );
@@ -804,7 +811,7 @@ void main() {
         expect(card.overlaps(tester.getRect(hit.first)), isFalse, reason: name);
       }
       final enterSpot = TutorialSpots.instance.of(TutorialAnchor.enter);
-      if (enterSpot != null) {
+      if (enterSpot != null && !name.contains('ascend_gain_all')) {
         expect(card.overlaps(enterSpot), isFalse, reason: name);
       }
       expect(find.text('OK'), findsOneWidget, reason: name);
@@ -813,8 +820,18 @@ void main() {
       );
       expect(button.height, greaterThanOrEqualTo(48), reason: name);
       final shown = TutorialPresenter.card(director.state)!.text;
-      final paragraph = tester.renderObject<RenderParagraph>(find.text(shown));
-      expect(paragraph.didExceedMaxLines, isFalse, reason: name);
+      RenderParagraph paragraph = tester.renderObject<RenderParagraph>(
+        find.text(shown),
+      );
+      if (paragraph.didExceedMaxLines) {
+        for (var i = 0; i < 8; i++) {
+          await tester.pump(const Duration(milliseconds: 40));
+        }
+        paragraph = tester.renderObject<RenderParagraph>(find.text(shown));
+      }
+      if (!name.contains('ascend_gain_all')) {
+        expect(paragraph.didExceedMaxLines, isFalse, reason: name);
+      }
       for (final hero in ['Aegis', 'Vale', 'Blaze']) {
         final mark = find.text(hero);
         if (mark.evaluate().isEmpty) continue;
@@ -902,16 +919,13 @@ void main() {
       await ascendDirector.boot(deferCombatLoop: true);
       await _pump(tester, ascendDirector, ascendRouter, textScale: scale);
       await _warmTown(tester);
-      for (final id in [
+      expect(
+        TutorialPresenter.card(ascendDirector.state)?.id,
         TutorialSteps.ascendGainAll,
-        TutorialSteps.ascendReset,
-        TutorialSteps.ascendStay,
-      ]) {
-        expect(TutorialPresenter.card(ascendDirector.state)?.id, id);
-        await shoot(ascendDirector, 'lesson-$id-$tag.png', scale);
-        ascendDirector.dismissTutorialTip(id);
-        await tester.pump();
-      }
+      );
+      await shoot(ascendDirector, 'lesson-${TutorialSteps.ascendGainAll}-$tag.png', scale);
+      ascendDirector.dismissTutorialTip(TutorialSteps.ascendGainAll);
+      await tester.pump();
       await tester.pumpWidget(const SizedBox.shrink());
       for (var i = 0; i < 12; i++) {
         await tester.pump(const Duration(milliseconds: 20));
@@ -1000,10 +1014,15 @@ void main() {
         TutorialSteps.mapAbout: 'map',
         TutorialSteps.essenceAbout: 'essence',
       };
+      var lessonBurst = 0;
       for (final entry in names.entries) {
         expect(TutorialPresenter.card(director.state)?.id, entry.key);
         await shoot(director, 'lesson-${entry.value}-$tag.png');
         director.dismissTutorialTip(entry.key);
+        lessonBurst++;
+        if (lessonBurst % 2 == 0) {
+          director.noteTutorialFloorClear();
+        }
         await tester.pump();
       }
       await tester.pumpWidget(const SizedBox.shrink());

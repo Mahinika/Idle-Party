@@ -361,6 +361,7 @@ extension GameDirectorCombatLoop on GameDirector {
               lastFloorClearSec: _lastFloorClearSec ?? _state.lastFloorClearSec,
             );
         _state = GameLogic.clearFarmTry(_state);
+        _state = TutorialMachine.noteFloorClear(_state).state;
         _noteLifetimeGold(beforeClear, _state);
         if (_state.lifetimeGoldEarned > beforeClear.lifetimeGoldEarned) {
           _applyFunnelTick(
@@ -380,14 +381,21 @@ extension GameDirectorCombatLoop on GameDirector {
             AppAnalytics.bossClear(dungeonId: _state.dungeonId, floor: floorNo),
           );
           if (!_state.metaDepth.roi2.consentPrompted) {
-            _state = _state.copyWith(
-              metaDepth: _state.metaDepth.copyWith(
-                roi2: _state.metaDepth.roi2.copyWith(consentPrompted: true),
-              ),
-            );
-            unawaited(AdRewarded.presentConsentIfNeeded());
+            final fighting =
+                _spatial?.enemies.any((e) => e.isAlive) ?? false;
+            if (TutorialPresenter.card(_state) != null || fighting) {
+              deferAdConsentUntilCalm();
+            } else {
+              _state = _state.copyWith(
+                metaDepth: _state.metaDepth.copyWith(
+                  roi2: _state.metaDepth.roi2.copyWith(consentPrompted: true),
+                ),
+              );
+              unawaited(AdRewarded.presentConsentIfNeeded());
+            }
           }
         }
+        maybePresentDeferredAdConsent();
         if (wasDaily && _state.dailyClaimed && !beforeClear.dailyClaimed) {
           unawaited(
             AppAnalytics.dailyRunComplete(

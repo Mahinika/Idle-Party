@@ -312,6 +312,7 @@ class GameDirector extends ChangeNotifier {
   /// Watch-the-fight milliseconds not yet written into the save.
   /// Background wall-clock is not added. A pause flushes what was fought.
   int _tutorialFightPendingMs = 0;
+  bool _pendingAdConsent = false;
 
   /// Stops a save from folding the tutorial into itself.
   bool _tutorialPersistGuard = false;
