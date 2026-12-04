@@ -11,6 +11,7 @@ import '../../web_click_bridge.dart';
 import '../shell_layout.dart';
 import 'home_nav_bar.dart';
 import 'upgrade_panel.dart';
+import '../tutorial_overlay.dart';
 import '../tutorial_spot.dart';
 
 /// Thin FORGE / CAMP / MARKET row when the fight uses FULL height.
@@ -85,7 +86,7 @@ void showHomeGoldSheet(
   required MenuRouter router,
   required HomeGoldPanel initialPanel,
 }) {
-  router.noteHomeGoldSheetOpened();
+  router.noteHomeGoldSheetOpened(tab: initialPanel.index);
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -139,6 +140,10 @@ class _HomeGoldSheetState extends State<HomeGoldSheet> {
                 padding: const EdgeInsets.only(top: 6),
                 child: MenuChrome.sheetHandle(),
               ),
+              TutorialRecoveryBanner(
+                director: widget.director,
+                router: widget.router,
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 8, 4),
                 child: Row(
@@ -153,8 +158,10 @@ class _HomeGoldSheetState extends State<HomeGoldSheet> {
                         selectedIndex: MenuTabs.showGold(widget.director.state)
                             ? _panel.index
                             : -1,
-                        onSelect: (i) =>
-                            setState(() => _panel = HomeGoldPanel.values[i]),
+                        onSelect: (i) {
+                          setState(() => _panel = HomeGoldPanel.values[i]);
+                          widget.router.noteHomeGoldTab(i);
+                        },
                       ),
                     ),
                     WebClickScope(

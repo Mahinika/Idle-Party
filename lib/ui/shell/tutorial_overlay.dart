@@ -549,14 +549,25 @@ class _TutorialOverlayState extends State<TutorialOverlay>
                 hasAnchor: hasAnchor,
               )
             : null;
+        final recovery = modal == null &&
+                ring == null &&
+                nudge == null &&
+                !widget.router.homeGoldSheetOpen
+            ? TutorialPresenter.recovery(
+                state,
+                router: widget.router,
+                hasAnchor: hasAnchor,
+              )
+            : null;
         final card = modal ?? ring ?? nudge;
         final ringOnly = modal == null && card != null;
-        if (card == null) return const SizedBox.shrink();
-        if (_impressed != card.id) {
-          _impressed = card.id;
+        if (card == null && recovery == null) return const SizedBox.shrink();
+        final shownId = card?.id ?? recovery!.stepId;
+        if (_impressed != shownId) {
+          _impressed = shownId;
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) return;
-            widget.director.noteTutorialImpression(card.id);
+            widget.director.noteTutorialImpression(shownId);
           });
         }
         final reduced = _reduced(context);
@@ -565,23 +576,28 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         // Chain cards stay two lines tall. Lesson cards grow with the text.
         // The painter misses VT323's width, so a wrapped lesson also grows
         // by whatever the laid-out paragraph still needs.
-        final grown = _grownId == card.id ? _grownBy : 0.0;
-        final cardHeight =
-            (TutorialSteps.isActiveLesson(card.id)
-                ? TutorialLayout.heightForText(card.text, textScale)
-                : TutorialLayout.heightForScale(textScale)) +
-            grown;
-        _growToFit(card.id);
-        final stepId = card.id;
-        final anchor = nudge != null
-            ? TutorialAnchor.enter
-            : tutorialAnchorFor(stepId, state);
+        final grown = card != null && _grownId == card.id ? _grownBy : 0.0;
+        final cardHeight = card == null
+            ? 0.0
+            : (TutorialSteps.isActiveLesson(card.id)
+                    ? TutorialLayout.heightForText(card.text, textScale)
+                    : TutorialLayout.heightForScale(textScale)) +
+                grown;
+        if (card != null) _growToFit(card.id);
+        final stepId = shownId;
+        final named = recovery == null ? null : _anchorNamed(recovery.anchor);
+        final anchor = named ??
+            (nudge != null
+                ? TutorialAnchor.enter
+                : (card == null ? null : tutorialAnchorFor(stepId, state)));
         var hole = anchor == null ? null : TutorialSpots.instance.of(anchor);
         final hud = TutorialSpots.instance.of(TutorialAnchor.hud);
         final farmPicker = TutorialSpots.instance.of(TutorialAnchor.speed);
         final arena = TutorialSpots.instance.of(TutorialAnchor.fight);
         // Away uses the same ceiling as watch and the boss cards.
-        if (TutorialLayout.arenaCard(card.id) && arena != null) {
+        if (card != null &&
+            TutorialLayout.arenaCard(card.id) &&
+            arena != null) {
           hole = arena;
         }
         final minTop = hud == null
@@ -618,6 +634,14 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             : TutorialSpots.instance.of(TutorialAnchor.enter);
         final keep = <Rect>[?hud, ?farmPicker, ?belowFight, ?actionRow, ?enter];
         // Off-screen target: only ENTER cave and the square lesson use ENTER.
+        if (hole == null && card == null) {
+          return _recoveryStack(
+            text: recovery!.text,
+            hole: null,
+            reduced: reduced,
+            top: minTop,
+          );
+        }
         if (hole == null) {
           final pointAtEnter = !state.inDungeon &&
               (stepId == TutorialSteps.enterCave ||
@@ -635,11 +659,12 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             minTop: minTop,
           );
           return _layers(
-            card,
+            card!,
             frame,
             reduced,
             dim: false,
             ringOnly: ringOnly || nudge != null,
+            banner: (ringOnly || nudge != null) ? card.text : null,
           );
         }
         final frame = TutorialLayout.place(
@@ -650,13 +675,22 @@ class _TutorialOverlayState extends State<TutorialOverlay>
           arena: arena,
           minTop: minTop,
         );
+        if (card == null) {
+          return _recoveryStack(
+            text: recovery!.text,
+            hole: hole,
+            reduced: reduced,
+            top: minTop,
+          );
+        }
         return _layers(
           card,
           frame,
           reduced,
-          holes: nudge == null ? () => _liveHoles(stepId) : null,
-          dim: nudge == null,
+          holes: modal != null ? () => _liveHoles(stepId) : null,
+          dim: modal != null,
           ringOnly: ringOnly || nudge != null,
+          banner: (ringOnly || nudge != null) ? card.text : null,
         );
       },
     );
@@ -706,6 +740,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
     List<Rect> Function()? holes,
     bool dim = true,
     bool ringOnly = false,
+    String? banner,
   }) {
     final ring = dim ? frame.hole : null;
     return Stack(
@@ -738,14 +773,110 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         if (!ringOnly)
           Positioned.fromRect(
             rect: frame.card,
-            child: _Card(
-              card: card,
-              director: widget.director,
-              router: widget.router,
-              bodyKey: _bodyKey,
+            child: KeyedSubtree(
+              key: const ValueKey('tutorial-next-action'),
+              child: _Card(
+                card: card,
+                director: widget.director,
+                router: widget.router,
+                bodyKey: _bodyKey,
+              ),
             ),
           ),
+        if (banner != null)
+          Positioned(
+            top: frame.card.top,
+            left: 12,
+            right: 12,
+            child: TutorialNextLine(text: banner),
+          ),
       ],
+    );
+  }
+
+  Widget _recoveryStack({
+    required String text,
+    required Rect? hole,
+    required bool reduced,
+    required double top,
+  }) {
+    return Stack(
+      children: [
+        if (hole != null)
+          Positioned.fromRect(
+            rect: hole,
+            child: IgnorePointer(
+              child: _Ring(pulse: _pulse, reduced: reduced),
+            ),
+          ),
+        Positioned(
+          top: top,
+          left: 12,
+          right: 12,
+          child: TutorialNextLine(text: text),
+        ),
+      ],
+    );
+  }
+}
+
+TutorialAnchor? _anchorNamed(String name) {
+  for (final value in TutorialAnchor.values) {
+    if (value.name == name) return value;
+  }
+  return null;
+}
+
+/// One short line. No scrim and no OK. The highlighted control is the action.
+class TutorialNextLine extends StatelessWidget {
+  const TutorialNextLine({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      key: const ValueKey('tutorial-next-action'),
+      decoration: BoxDecoration(
+        color: GameTheme.panel,
+        borderRadius: BorderRadius.circular(GameTheme.radiusSm),
+        border: Border.all(color: GameTheme.torchHot, width: 2),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Text(text, style: GameTheme.readable()),
+      ),
+    );
+  }
+}
+
+/// Banner inside the cave TRAIN/MARKET sheet. The home overlay sits under that route.
+class TutorialRecoveryBanner extends StatelessWidget {
+  const TutorialRecoveryBanner({
+    super.key,
+    required this.director,
+    required this.router,
+  });
+
+  final GameDirector director;
+  final MenuRouter router;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([director, router]),
+      builder: (context, _) {
+        if (!router.homeGoldSheetOpen) return const SizedBox.shrink();
+        final line = TutorialPresenter.recovery(
+          director.state,
+          router: router,
+        );
+        if (line == null) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+          child: TutorialNextLine(text: line.text),
+        );
+      },
     );
   }
 }

@@ -68,7 +68,12 @@ class _MarketOverlayState extends State<MarketOverlay> {
   @override
   void initState() {
     super.initState();
-    widget.director.ensureMarketListings();
+    // Listing refresh notifies the director. Doing that here marks the shell
+    // dirty in the middle of this build, so the tutorial line never lands.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      widget.director.ensureMarketListings();
+    });
   }
 
   bool get _boundedList => widget.inlineUnderFight || widget.expandedTrackList;

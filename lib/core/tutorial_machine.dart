@@ -914,6 +914,21 @@ abstract final class TutorialMachine {
 
 /// What the overlay should say. Farm and the shop/craft tips are not links
 /// in the 8-step chain.
+/// Non-modal next action. Not a save field.
+class TutorialRecovery {
+  const TutorialRecovery({
+    required this.stepId,
+    required this.text,
+    required this.anchor,
+  });
+
+  final String stepId;
+  final String text;
+
+  /// [TutorialAnchor] name. The overlay maps it.
+  final String anchor;
+}
+
 class TutorialCard {
   const TutorialCard({
     required this.id,
@@ -1081,6 +1096,154 @@ abstract final class TutorialPresenter {
       counter: '',
       skipsTutorial: false,
     );
+  }
+
+  /// One next action when no modal, ring, or ENTER nudge is on screen.
+  /// A sheet, the wrong tab, or a dismissed card still leaves this.
+  static TutorialRecovery? recovery(
+    GameState state, {
+    MenuRouter? router,
+    bool Function(String stepId)? hasAnchor,
+  }) {
+    if (!RemoteTune.tutorialEnabled) return null;
+    if (!TutorialPromptQueue.firstSession(state)) return null;
+    final progress = state.tutorialProgress;
+    if (progress.status != TutorialStatus.active) return null;
+    final step = chainStep(state);
+    if (!TutorialSteps.chain.contains(step) || progress.settledStep(step)) {
+      return null;
+    }
+    if (card(state, router: router, hasAnchor: hasAnchor) != null) return null;
+    if (ringHint(state, router: router, hasAnchor: hasAnchor) != null) {
+      return null;
+    }
+    if (enterNudge(state, router: router, hasAnchor: hasAnchor) != null) {
+      return null;
+    }
+    return _recoveryFor(step, state, router);
+  }
+
+  static TutorialRecovery _recoveryFor(
+    String step,
+    GameState state,
+    MenuRouter? router,
+  ) {
+    final sheet = _sheetOpen(router);
+    final gold = _goldSurface(router);
+    final onTrain = router != null && _onTrainTab(router);
+    if (step == TutorialSteps.trainPower) {
+      if (gold && !onTrain) {
+        return const TutorialRecovery(
+          stepId: TutorialSteps.trainPower,
+          text: 'Tap TRAIN and buy a power.',
+          anchor: 'train',
+        );
+      }
+      if (gold && onTrain) {
+        return const TutorialRecovery(
+          stepId: TutorialSteps.trainPower,
+          text: 'Buy a TRAIN power.',
+          anchor: 'train',
+        );
+      }
+      if (sheet) {
+        return const TutorialRecovery(
+          stepId: TutorialSteps.trainPower,
+          text: 'Close this. Then open TRAIN.',
+          anchor: 'sheetClose',
+        );
+      }
+      if (state.inDungeon) {
+        return const TutorialRecovery(
+          stepId: TutorialSteps.trainPower,
+          text: 'Leave the cave, then open TRAIN.',
+          anchor: 'fight',
+        );
+      }
+      return const TutorialRecovery(
+        stepId: TutorialSteps.trainPower,
+        text: 'Open TRAIN and buy a power.',
+        anchor: 'market',
+      );
+    }
+    if (step == TutorialSteps.wearGear) {
+      if (router != null &&
+          router.isOpen &&
+          router.route == MenuRoute.gear) {
+        return const TutorialRecovery(
+          stepId: TutorialSteps.wearGear,
+          text: 'Wear a stronger piece.',
+          anchor: 'heroes',
+        );
+      }
+      if (sheet) {
+        return const TutorialRecovery(
+          stepId: TutorialSteps.wearGear,
+          text: 'Close this. Then tap HEROES.',
+          anchor: 'sheetClose',
+        );
+      }
+      return const TutorialRecovery(
+        stepId: TutorialSteps.wearGear,
+        text: 'Tap HEROES and wear better gear.',
+        anchor: 'heroes',
+      );
+    }
+    if (step == TutorialSteps.godHand ||
+        step == TutorialSteps.watchFight ||
+        step == TutorialSteps.reachBoss ||
+        step == TutorialSteps.beatBoss) {
+      if (state.inDungeon && !sheet) {
+        final anchor = step == TutorialSteps.godHand ? 'godHand' : 'fight';
+        return TutorialRecovery(
+          stepId: step,
+          text: copy[step] ?? 'Stay with the fight.',
+          anchor: anchor,
+        );
+      }
+      if (sheet) {
+        return TutorialRecovery(
+          stepId: step,
+          text: 'Close this. Then enter the cave.',
+          anchor: 'sheetClose',
+        );
+      }
+      return TutorialRecovery(
+        stepId: step,
+        text: 'Tap ENTER DUNGEON.',
+        anchor: 'enter',
+      );
+    }
+    if (sheet) {
+      return TutorialRecovery(
+        stepId: step,
+        text: 'Close this. Then tap ENTER DUNGEON.',
+        anchor: 'sheetClose',
+      );
+    }
+    return TutorialRecovery(
+      stepId: step,
+      text: copy[step] ?? 'Tap ENTER DUNGEON.',
+      anchor: 'enter',
+    );
+  }
+
+  static bool _sheetOpen(MenuRouter? router) {
+    if (router == null) return false;
+    return router.isOpen || router.homeGoldSheetOpen || router.vaultLesson;
+  }
+
+  static bool _goldSurface(MenuRouter? router) {
+    if (router == null) return false;
+    if (router.homeGoldSheetOpen) return true;
+    return router.isOpen && router.route == MenuRoute.gold;
+  }
+
+  static bool _onTrainTab(MenuRouter router) {
+    if (router.homeGoldSheetOpen) return router.homeGoldTab == 0;
+    return router.isOpen &&
+        router.route == MenuRoute.gold &&
+        router.goldPanel == GoldPanel.tracks;
   }
 
   static bool _stepShowsRing(
