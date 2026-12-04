@@ -355,8 +355,9 @@ void _setFightMode(
   }
 
   if (!fighting || state.dungeonMode == mode) {
-    ackModeHint();
+    // Mode first, then the ack. The farm card pays only while it is up.
     director.setDungeonMode(mode);
+    ackModeHint();
     return;
   }
   showDialog<bool>(
@@ -384,8 +385,8 @@ void _setFightMode(
     ),
   ).then((ok) {
     if (ok == true) {
-      ackModeHint();
       director.setDungeonMode(mode);
+      ackModeHint();
     }
   });
 }
