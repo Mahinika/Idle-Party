@@ -60,7 +60,7 @@ void main() {
       expect(CombatFloaterLayout.isMitigationWord('PARRY'), isTrue);
     });
 
-    test('combat numbers and mitigation classify onto the actor', () {
+    test('combat numbers and mitigation classify into side gutters', () {
       expect(
         CombatFloaterLayout.classify(
           text: '12',
@@ -69,7 +69,7 @@ void main() {
           healArgb: 0xFF00FF00,
           speech: false,
         ),
-        CombatFloaterPlacement.unitPill,
+        CombatFloaterPlacement.gutterEnemy,
       );
       expect(
         CombatFloaterLayout.classify(
@@ -79,7 +79,7 @@ void main() {
           healArgb: 0xFF00FF00,
           speech: false,
         ),
-        CombatFloaterPlacement.unitPill,
+        CombatFloaterPlacement.gutterEnemy,
       );
       expect(
         CombatFloaterLayout.classify(
