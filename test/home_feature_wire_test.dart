@@ -7,6 +7,7 @@ import 'package:idle_party/core/home_layout.dart';
 import 'package:idle_party/core/menu_router.dart';
 import 'package:idle_party/core/meta_systems.dart';
 import 'package:idle_party/core/nav_intent.dart';
+import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/core/wipe_advice.dart';
 import 'package:idle_party/ui/shell/home/home_catalog.dart';
 import 'package:idle_party/ui/shell/home/home_shell.dart';
@@ -51,6 +52,18 @@ void main() {
       metaDepth: base.metaDepth.copyWith(
         reviewPrompted: true,
         notifyPrompted: true,
+      ),
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        started: true,
+        settled: const [
+          TutorialSteps.enterCave,
+          TutorialSteps.watchFight,
+          TutorialSteps.reachBoss,
+          TutorialSteps.beatBoss,
+          TutorialSteps.trainPower,
+          TutorialSteps.wearGear,
+        ],
+        stepId: TutorialSteps.godHand,
       ),
     );
     final director = GameDirector.preview(initialState: state);
