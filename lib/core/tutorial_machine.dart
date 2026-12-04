@@ -335,8 +335,8 @@ abstract final class TutorialMachine {
 
   /// First undone step again. Wallet does not repeat tutorial payouts.
   static TutorialOutcome restartTutorial(GameState state) {
-    if (!RemoteTune.tutorialEnabled) return TutorialOutcome.same(state);
     final progress = state.tutorialProgress;
+    if (!progress.started) return TutorialOutcome.same(state);
     final reopened = _reopenLegacySkip(state, progress).copyWith(
       started: true,
       fastForwarded: false,

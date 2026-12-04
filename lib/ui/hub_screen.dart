@@ -320,7 +320,7 @@ class _HubScreenState extends State<HubScreen>
   void _onDirectorForNotify() {
     if (!_notifyWatch || !mounted || _offeredNotifyOptIn) return;
     if (director.offlineSummary != null) return;
-    if (!LocalReminders.shouldOfferOptIn(director.state)) return;
+    if (!NotifyOptInOverlay.shouldOffer(director)) return;
     unawaited(_maybeShowNotifyOptIn());
   }
 
@@ -541,8 +541,7 @@ class _HubScreenState extends State<HubScreen>
     } else {
       secondaryAction = actionFor(secondaryLabel) ?? enterAction;
     }
-    final showMetaKeyLink =
-        cta.showKeyDial && !primaryLabel.contains('KEY');
+    final showMetaKeyLink = cta.showKeyDial && !primaryLabel.contains('KEY');
     final endgameHunt =
         GameLogic.endgameUnlocked(state) &&
         (hubChaseOwnsEndgameRow(chase.kind) ||
@@ -588,10 +587,7 @@ class _HubScreenState extends State<HubScreen>
               CoachTarget.enter,
               inDungeon: false,
             );
-            final awayRaw = AwayFightTip.shouldShow(
-              state,
-              bossStairs: false,
-            )
+            final awayRaw = AwayFightTip.shouldShow(state, bossStairs: false)
                 ? AwayFightTip.lineFor(state, onHub: true)
                 : null;
             final awayLine =
@@ -601,9 +597,7 @@ class _HubScreenState extends State<HubScreen>
                 : awayRaw;
             final enterFamily = HubPrimaryCta.isEnterFamilyLabel(primaryLabel);
             final showCoach =
-                coachEnter != null &&
-                enterFamily &&
-                coachEnter != chase.title;
+                coachEnter != null && enterFamily && coachEnter != chase.title;
             final motion =
                 director.state.vfxQuality != VfxQuality.minimal &&
                 !MediaQuery.disableAnimationsOf(context);
@@ -628,9 +622,8 @@ class _HubScreenState extends State<HubScreen>
                           : chase.kind == HubChaseKind.keystone &&
                                 _selectedHunt == null
                           ? 'Starts your preferred KEY on this zone'
-                          : readyTip ??
-                              'Enter the selected dungeon',
-                      style: GameButtonStyle.brown,
+                          : readyTip ?? 'Enter the selected dungeon',
+                      style: GameButtonStyle.go,
                       primary: true,
                       onPressed: primaryAction,
                     ),
@@ -761,10 +754,7 @@ class _HubScreenState extends State<HubScreen>
           ),
         ),
         const SizedBox(width: 8),
-        Text(
-          '·',
-          style: placeStyle,
-        ),
+        Text('·', style: placeStyle),
         const SizedBox(width: 8),
         Text(
           track,
@@ -860,12 +850,14 @@ class _HubScreenState extends State<HubScreen>
                                         hubChaseOwnsEndgameRow(hubChase.kind)
                                         ? null
                                         : GoldIncome.hubRateCompact(s),
-                                    multiplierLine: GoldIncome.multiplierLine(s),
-                                    plainChrome:
-                                        GameLogic.plainPlayerChrome(s),
+                                    multiplierLine: GoldIncome.multiplierLine(
+                                      s,
+                                    ),
+                                    plainChrome: GameLogic.plainPlayerChrome(s),
                                     showEssence: MenuTabs.showCamp(s),
-                                    dimIncome:
-                                        hubChaseOwnsEndgameRow(hubChase.kind),
+                                    dimIncome: hubChaseOwnsEndgameRow(
+                                      hubChase.kind,
+                                    ),
                                     huntHint: _shortHuntHint(hubChase),
                                     blessingStacks: s.metaDepth.ascendBlessings,
                                     showBlessingStacks: MenuTabs.showKeep(s),
@@ -938,29 +930,26 @@ class _HubScreenState extends State<HubScreen>
                                                 grBestTier:
                                                     state.metaDepth.grBestTier,
                                                 gauntletBestFloor: state
-                                                    .metaDepth.gauntletBestFloor,
-                                                riftBestTier:
-                                                    state.metaDepth.riftBestTier,
+                                                    .metaDepth
+                                                    .gauntletBestFloor,
+                                                riftBestTier: state
+                                                    .metaDepth
+                                                    .riftBestTier,
                                                 onLockedTap: endgameUnlocked
                                                     ? null
                                                     : () => director.showToast(
                                                         'Every hero at Lv${GameLogic.maxHeroLevel} unlocks these hunts',
                                                       ),
                                                 onSelectHunt: endgameUnlocked
-                                                    ? (hunt) =>
-                                                        setState(() {
-                                                          _userPickedZone =
-                                                              true;
-                                                          _showEndgameMap =
-                                                              true;
-                                                          _selectedHunt = hunt;
-                                                          _selectedId =
-                                                              HubEndgameAct
-                                                                  .nodeFor(
-                                                                    hunt,
-                                                                  )
-                                                                  .portraitDungeonId;
-                                                        })
+                                                    ? (hunt) => setState(() {
+                                                        _userPickedZone = true;
+                                                        _showEndgameMap = true;
+                                                        _selectedHunt = hunt;
+                                                        _selectedId =
+                                                            HubEndgameAct.nodeFor(
+                                                              hunt,
+                                                            ).portraitDungeonId;
+                                                      })
                                                     : null,
                                               )
                                             : ZonePathMap(
@@ -1125,10 +1114,8 @@ class _HubEnterButton extends StatelessWidget {
     if (scale == null) return child;
     return AnimatedBuilder(
       animation: scale,
-      builder: (context, child) => Transform.scale(
-        scale: 1.0 + (scale.value * 0.012),
-        child: child,
-      ),
+      builder: (context, child) =>
+          Transform.scale(scale: 1.0 + (scale.value * 0.012), child: child),
       child: child,
     );
   }

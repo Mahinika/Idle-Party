@@ -88,6 +88,15 @@ class _SettingsOverlayState extends State<SettingsOverlay>
     super.dispose();
   }
 
+  bool _showSkipTutorial(GameState state) {
+    if (!RemoteTune.tutorialEnabled) return false;
+    return state.tutorialProgress.status == TutorialStatus.active;
+  }
+
+  bool _showGuideSettings(GameState state) {
+    return _showSkipTutorial(state) || state.tutorialProgress.started;
+  }
+
   Future<void> _confirmSkipTutorial() async {
     final progress = director.state.tutorialProgress;
     if (progress.status == TutorialStatus.skipped ||
@@ -614,17 +623,18 @@ class _SettingsOverlayState extends State<SettingsOverlay>
           style: GameButtonStyle.grey,
           onPressed: () => WhatsNewOverlay.show(context, director),
         ),
-        if (RemoteTune.tutorialEnabled) ...[
+        if (_showGuideSettings(state)) ...[
           const SizedBox(height: 16),
           MenuChrome.sectionLabelScoped('GUIDE', scope: MenuScope.account),
           const SizedBox(height: 6),
-          GameButton(
-            label: 'SKIP TUTORIAL',
-            tip: 'Hide cards and rings. You can restart later.',
-            style: GameButtonStyle.grey,
-            onPressed: _confirmSkipTutorial,
-          ),
-          const SizedBox(height: 8),
+          if (_showSkipTutorial(state))
+            GameButton(
+              label: 'SKIP TUTORIAL',
+              tip: 'Hide cards and rings. You can restart later.',
+              style: GameButtonStyle.grey,
+              onPressed: _confirmSkipTutorial,
+            ),
+          if (_showSkipTutorial(state)) const SizedBox(height: 8),
           GameButton(
             label: 'RESTART TUTORIAL',
             tip: 'Show the guide again from the next undone step. No repeat gold.',
