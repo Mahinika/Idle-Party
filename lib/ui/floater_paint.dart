@@ -119,7 +119,10 @@ Offset floaterLabelAnchor({
   bool pill = false,
 }) {
   if (pill) {
-    return Offset(center.dx - width / 2, center.dy - height / 2 + tile * 0.16);
+    return Offset(
+      center.dx - width / 2,
+      center.dy - height / 2 + tile * CombatFloaterLayout.unitPillFootTiles,
+    );
   }
   return speech
       ? Offset(center.dx - width / 2, center.dy - height / 2)
@@ -259,7 +262,13 @@ List<({SpatialFloater floater, Rect rect})> layoutGutterLabelRects({
   final minLineH = tile * CombatFloaterLayout.gutterLaneLineTiles;
 
   Size measure(SpatialFloater floater) {
-    final critScale = floater.isCrit ? 1.12 : 1.0;
+    final lifeFrac = floater.initialLife <= 0
+        ? 1.0
+        : (floater.life / floater.initialLife);
+    final critScale = CombatFloaterLayout.critScale(
+      isCrit: floater.isCrit,
+      lifeFrac: lifeFrac,
+    );
     final raw =
         CombatFloaterLayout.gutterTextTile(
           tile: tile,
@@ -430,25 +439,40 @@ void paintFloaterLabels({
       final speech = floater.speech;
       final age = (visualFrame - floater.born) / floater.span;
       final alpha = (1 - age).clamp(0.0, 1.0);
-      final critScale = floater.isCrit ? 1.12 : 1.0;
+      final lifeFrac = floater.span <= 0
+          ? 1.0
+          : (1.0 - ((visualFrame - floater.born) / floater.span)).clamp(
+              0.0,
+              1.0,
+            );
+      final critScale = CombatFloaterLayout.critScale(
+        isCrit: floater.isCrit,
+        lifeFrac: lifeFrac,
+      );
       final isPill = floater.placement == CombatFloaterPlacement.unitPill;
       final isGutter = floater.placement.isGutter;
-      final pillMaxW =
-          tile *
-          (CombatFloaterLayout.isMitigationWord(floater.text)
-              ? 2.65
-              : (CombatFloaterLayout.isAbilityOrStatusName(floater.text)
-                    ? 2.05
-                    : 1.35));
       final textTile = isGutter
           ? CombatFloaterLayout.gutterTextTile(
               tile: tile,
               viewWidthPx: viewWidthPx,
             )
           : tile;
+      final pillMaxW = isPill
+          ? CombatFloaterLayout.unitPillLabelMaxWidth(
+              tile: textTile,
+              text: floater.text,
+            )
+          : tile *
+                (CombatFloaterLayout.isMitigationWord(floater.text)
+                    ? 2.65
+                    : (CombatFloaterLayout.isAbilityOrStatusName(floater.text)
+                          ? 2.05
+                          : 1.35));
       final size =
           textTile *
-          (speech ? 0.28 : (isPill ? 0.22 : 0.30)) *
+          (speech
+              ? 0.28
+              : (isPill ? CombatFloaterLayout.unitPillFontTiles : 0.30)) *
           (isPill ? 1.0 : SpatialCombat.floaterReadScale(floater.priority)) *
           critScale;
       final snapped = (alpha * 10).round() / 10.0;
@@ -460,7 +484,7 @@ void paintFloaterLabels({
         color: color,
         outline: outline,
         maxWidth: isPill ? pillMaxW : (isGutter ? gutterMaxW : maxW),
-        maxLines: isPill || isGutter ? 1 : null,
+        maxLines: isGutter ? 1 : null,
       );
       pairs.add((fill: pair.fill, outline: pair.outline, floater: floater));
     }
@@ -553,9 +577,9 @@ void paintFloaterLabels({
         final c = center(floater.x, displayY);
         final pill = floater.placement == CombatFloaterPlacement.unitPill;
         if (pill) {
-          final padX = tile * 0.08;
-          final padY = tile * 0.04;
-          final footDy = tile * 0.16;
+          final padX = tile * CombatFloaterLayout.unitPillPadXTiles;
+          final padY = tile * CombatFloaterLayout.unitPillPadYTiles;
+          final footDy = tile * CombatFloaterLayout.unitPillFootTiles;
           final bubble = RRect.fromRectAndRadius(
             Rect.fromLTWH(
               c.dx - tp.width / 2 - padX,
@@ -612,4 +636,30 @@ void paintFloaterLabels({
   } finally {
     FloaterLabelCache.endFrame();
   }
+}
+
+/// Mirrors unit-pill label layout in [paintGutterFloaters] for regression tests.
+@visibleForTesting
+TextPainter layoutUnitPillLabelPainter({
+  required String text,
+  required double tile,
+  bool isCrit = false,
+}) {
+  FloaterLabelCache.beginFrame();
+  final rawSize = CombatFloaterLayout.unitPillFontPx(
+    tilePx: tile,
+    isCrit: isCrit,
+  );
+  final size = rawSize < GameTheme.hudPixel ? GameTheme.hudPixel : rawSize;
+  final maxW = CombatFloaterLayout.unitPillLabelMaxWidth(tile: tile, text: text);
+  final painter = FloaterLabelCache.pair(
+    text: text,
+    size: size,
+    color: const Color(0xFFFFFFFF),
+    outline: GameTheme.lootInkShadow,
+    maxWidth: maxW,
+    maxLines: null,
+  ).fill;
+  FloaterLabelCache.endFrame();
+  return painter;
 }

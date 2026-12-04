@@ -23,10 +23,7 @@ class PartyMeterRow {
 
 /// Snapshot for the dungeon METER chip + panel.
 class PartyMeterSnapshot {
-  const PartyMeterSnapshot({
-    required this.chipLabel,
-    required this.rows,
-  });
+  const PartyMeterSnapshot({required this.chipLabel, required this.rows});
 
   /// Closed-chip text without the expand glyph (e.g. `12k dps` or `0 DPS`).
   final String chipLabel;
@@ -148,7 +145,7 @@ class PartyMeter {
     final topDtps = peakByUnit['dtps'] ?? 0;
     final String chipLabel;
     if (topDps >= 1) {
-      chipLabel = '${compact(topDps)} dps';
+      chipLabel = '${compact(topDps)} DPS';
     } else if (topHps >= 1) {
       chipLabel = '${compact(topHps)} hps';
     } else {

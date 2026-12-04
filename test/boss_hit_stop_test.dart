@@ -45,6 +45,28 @@ void main() {
     );
   });
 
+  test('combat elapsed advances full dt without armed hit-stop', () {
+    final state = GameLogic.createInitialState(now: DateTime(2026, 11, 28));
+    final world = SpatialCombat.build(state);
+    final t0 = world.combatElapsed;
+    const dt = 0.05;
+    const steps = 32;
+    for (var i = 0; i < steps; i++) {
+      SpatialCombat.step(world, state, dt: dt);
+    }
+    expect(world.combatElapsed - t0, closeTo(steps * dt, 0.02));
+    expect(world.hitStopSec, 0);
+  });
+
+  test('armed crit-scale hit-stop freezes combat elapsed (not used on crit feel)', () {
+    final state = GameLogic.createInitialState(now: DateTime(2026, 11, 28));
+    final world = SpatialCombat.build(state);
+    final t0 = world.combatElapsed;
+    world.hitStopSec = CombatHitStop.critSeconds;
+    SpatialCombat.step(world, state, dt: 0.05);
+    expect(world.combatElapsed, t0);
+  });
+
   test('hit-stop freezes combat and still moves the fountain', () {
     final state = GameLogic.createInitialState(now: DateTime(2026, 11, 28));
     final world = SpatialCombat.build(state);

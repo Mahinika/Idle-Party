@@ -184,16 +184,19 @@ class _StartMenuScreenState extends State<StartMenuScreen>
                                 children: [
                                   const GameIcon.asset(
                                     UiIcon.shieldRound,
-                                    size: GameTheme.iconShowcase,
+                                    size: GameTheme.iconShowcase + 8,
                                   ),
-                                  const SizedBox(height: 4),
+                                  const SizedBox(height: 6),
                                   Text(
                                     'IDLE PARTY',
                                     key: StartMenuScreen.wordmarkKey,
                                     textAlign: TextAlign.center,
-                                    style: GameTheme.title(
-                                      color: GameTheme.torchHot,
-                                    ),
+                                    style:
+                                        GameTheme.title(
+                                          color: GameTheme.torchHot,
+                                        ).copyWith(
+                                          fontSize: GameTheme.typeTitle + 6,
+                                        ),
                                   ),
                                 ],
                               ),
@@ -239,7 +242,7 @@ class _StartMenuScreenState extends State<StartMenuScreen>
                               ),
                             ),
                           ],
-                          const Spacer(flex: 3),
+                          const Spacer(flex: 1),
                           Opacity(
                             opacity: ctaOpacity,
                             child: Column(

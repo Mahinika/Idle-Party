@@ -222,10 +222,8 @@ class CharacterEquipPanel extends StatelessWidget {
       final level = 'Lv${h.level}';
       final label = fourHeroes ? '$nameChip · $level' : '$role · $level';
       final textScale = MediaQuery.textScalerOf(context).scale(1);
-      final tightChip =
-          compact && textScale >= GameTheme.typeScaleMax - 0.01;
-      final visible =
-          fourHeroes || tightChip ? nameChip : '$role · $level';
+      final tightChip = compact && textScale >= GameTheme.typeScaleMax - 0.01;
+      final visible = fourHeroes || tightChip ? nameChip : '$role · $level';
       return Semantics(
         button: true,
         selected: active,
@@ -248,14 +246,40 @@ class CharacterEquipPanel extends StatelessWidget {
                     const SizedBox(width: 4),
                   ],
                   Expanded(
-                    child: Text(
-                      visible,
-                      key: ValueKey('hero-tab-name-$i'),
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      style: GameTheme.readable(color: GameTheme.torchHot),
-                    ),
+                    child: tightChip
+                        ? Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  nameChip,
+                                  key: ValueKey('hero-tab-name-$i'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GameTheme.readable(
+                                    color: GameTheme.torchHot,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                level,
+                                maxLines: 1,
+                                style: GameTheme.hint(
+                                  color: GameTheme.parchmentDim,
+                                ),
+                              ),
+                            ],
+                          )
+                        : Text(
+                            visible,
+                            key: ValueKey('hero-tab-name-$i'),
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                            style: GameTheme.readable(
+                              color: GameTheme.torchHot,
+                            ),
+                          ),
                   ),
                 ],
               ),
@@ -897,7 +921,7 @@ class PaperDollSlot extends StatelessWidget {
         children: [
           if (emptyIcon != null && iconFits)
             Opacity(
-              opacity: blockedOh ? 0.2 : 0.22,
+              opacity: blockedOh ? 0.25 : 0.62,
               child: KenneySprite(asset: emptyIcon, size: size * 0.38),
             ),
           Padding(
@@ -914,7 +938,7 @@ class PaperDollSlot extends StatelessWidget {
       );
     } else if (emptyIcon != null) {
       slotFace = Opacity(
-        opacity: 0.28,
+        opacity: 0.62,
         child: Padding(
           padding: const EdgeInsets.all(6),
           child: KenneySprite(asset: emptyIcon, size: size - 12),

@@ -53,8 +53,7 @@ abstract final class HubEndgameAct {
       hunt: HubEndgameHunt.gauntlet,
       shortLabel: 'GAUNTLET',
       title: 'Gauntlet',
-      blurb:
-          'Boss every 5 · not a 16th cave',
+      blurb: 'A timed boss climb. A new boss every five floors.',
       portraitDungeonId: 'crystal',
       enterLabel: 'GAUNTLET',
       chaseKind: HubChaseKind.gauntletMilestone,
@@ -65,8 +64,7 @@ abstract final class HubEndgameAct {
       hunt: HubEndgameHunt.rankedGr,
       shortLabel: 'RANKED GR',
       title: 'Ranked GR',
-      blurb:
-          'Pick GR on ENTER · Mothveil · no gear mid-run',
+      blurb: 'Timed boss climb with a leaderboard. You pick the tier on enter.',
       portraitDungeonId: 'veil',
       enterLabel: 'RANKED GR',
       chaseKind: HubChaseKind.greaterRiftMilestone,
@@ -77,8 +75,7 @@ abstract final class HubEndgameAct {
       hunt: HubEndgameHunt.farmRift,
       shortLabel: 'FARM RIFT',
       title: 'Farm Rift',
-      blurb:
-          'Elapsed clock only · no fail timer · Stormwake · gold + gear mid-run · not ranked',
+      blurb: 'Farm at your own pace. Gold and gear drop mid-run. Not ranked.',
       portraitDungeonId: 'storm',
       enterLabel: 'FARM RIFT',
       chaseKind: HubChaseKind.riftMilestone,

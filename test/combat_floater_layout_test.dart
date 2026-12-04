@@ -4,9 +4,12 @@ import 'package:idle_party/spatial/combat_floater_layout.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
 import 'package:idle_party/spatial/tile_map.dart';
 import 'package:idle_party/ui/floater_paint.dart';
+import 'package:idle_party/ui/game_theme.dart';
 
 void main() {
-  test('classifies mitigation, heals, and hostile numbers', () {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('classifies mitigation, heals, and hostile numbers onto the actor', () {
     expect(
       CombatFloaterLayout.classify(
         text: 'DODGE',
@@ -16,7 +19,7 @@ void main() {
         speech: false,
         target: CombatFloaterTarget.party,
       ),
-      CombatFloaterPlacement.gutterParty,
+      CombatFloaterPlacement.unitPill,
     );
     expect(
       CombatFloaterLayout.classify(
@@ -27,7 +30,7 @@ void main() {
         speech: false,
         target: CombatFloaterTarget.party,
       ),
-      CombatFloaterPlacement.gutterParty,
+      CombatFloaterPlacement.unitPill,
     );
     expect(
       CombatFloaterLayout.classify(
@@ -38,11 +41,11 @@ void main() {
         speech: false,
         target: CombatFloaterTarget.enemy,
       ),
-      CombatFloaterPlacement.gutterEnemy,
+      CombatFloaterPlacement.unitPill,
     );
   });
 
-  test('hero damage on an enemy goes to the right lane', () {
+  test('hero damage on an enemy sits on the enemy', () {
     final hero = _actor('Aegis', SpatialTeam.hero);
     final enemy = _actor('Gnoll', SpatialTeam.enemy);
     expect(
@@ -54,7 +57,7 @@ void main() {
         speech: false,
         target: CombatFloaterTarget.enemy,
       ),
-      CombatFloaterPlacement.gutterEnemy,
+      CombatFloaterPlacement.unitPill,
     );
     final world = _world(hero: hero, enemy: enemy);
     SpatialCombat.spawnFloater(
@@ -67,13 +70,14 @@ void main() {
       creditActor: hero,
     );
     final floater = world.floaters.single;
-    expect(floater.placement, CombatFloaterPlacement.gutterEnemy);
-    expect(floater.x, CombatFloaterLayout.laneRightX);
+    expect(floater.placement, CombatFloaterPlacement.unitPill);
+    expect(floater.x, closeTo(enemy.x, 0.01));
     expect(floater.text, contains('18'));
     expect(floater.text, isNot(contains('-')));
+    expect(floater.text, isNot(contains('A ')));
   });
 
-  test('enemy damage on a hero goes to the left lane', () {
+  test('enemy damage on a hero sits on the hero', () {
     final hero = _actor('Aegis', SpatialTeam.hero);
     final enemy = _actor('Gnoll', SpatialTeam.enemy);
     expect(
@@ -85,7 +89,7 @@ void main() {
         speech: false,
         target: CombatFloaterTarget.party,
       ),
-      CombatFloaterPlacement.gutterParty,
+      CombatFloaterPlacement.unitPill,
     );
     final world = _world(hero: hero, enemy: enemy);
     SpatialCombat.spawnFloater(
@@ -98,14 +102,14 @@ void main() {
       creditActor: enemy,
     );
     final floater = world.floaters.single;
-    expect(floater.placement, CombatFloaterPlacement.gutterParty);
-    expect(floater.x, CombatFloaterLayout.laneLeftX);
+    expect(floater.placement, CombatFloaterPlacement.unitPill);
+    expect(floater.x, closeTo(hero.x, 0.01));
     expect(floater.text, contains('-11'));
     expect(floater.argb, SpatialCombat.floaterPartyDamage);
     expect(floater.argb, isNot(SpatialCombat.floaterHeal));
   });
 
-  test('hero heal on a hero goes to the left lane', () {
+  test('hero heal on a hero sits on the healed hero', () {
     final healer = _actor('Vale', SpatialTeam.hero);
     final tank = _actor('Aegis', SpatialTeam.hero);
     expect(
@@ -117,7 +121,7 @@ void main() {
         speech: false,
         target: CombatFloaterTarget.party,
       ),
-      CombatFloaterPlacement.gutterParty,
+      CombatFloaterPlacement.unitPill,
     );
     final world = _world(
       hero: healer,
@@ -135,13 +139,13 @@ void main() {
       creditActor: healer,
     );
     final floater = world.floaters.single;
-    expect(floater.placement, CombatFloaterPlacement.gutterParty);
-    expect(floater.x, CombatFloaterLayout.laneLeftX);
+    expect(floater.placement, CombatFloaterPlacement.unitPill);
+    expect(floater.x, closeTo(tank.x, 0.01));
     expect(floater.text, contains('+14'));
     expect(floater.argb, SpatialCombat.floaterHeal);
   });
 
-  test('enemy heal on an enemy goes to the right lane', () {
+  test('enemy heal on an enemy sits on the healed enemy', () {
     final healer = _actor('Shaman', SpatialTeam.enemy);
     final ally = _actor('Gnoll', SpatialTeam.enemy);
     expect(
@@ -153,7 +157,7 @@ void main() {
         speech: false,
         target: CombatFloaterTarget.enemy,
       ),
-      CombatFloaterPlacement.gutterEnemy,
+      CombatFloaterPlacement.unitPill,
     );
     final world = _world(hero: _actor('Aegis', SpatialTeam.hero), enemy: ally);
     world.enemies.add(healer);
@@ -168,8 +172,8 @@ void main() {
       creditActor: healer,
     );
     final floater = world.floaters.single;
-    expect(floater.placement, CombatFloaterPlacement.gutterEnemy);
-    expect(floater.x, CombatFloaterLayout.laneRightX);
+    expect(floater.placement, CombatFloaterPlacement.unitPill);
+    expect(floater.x, closeTo(ally.x, 0.01));
     expect(floater.text, contains('+9'));
     expect(floater.argb, SpatialCombat.floaterHeal);
   });
@@ -186,18 +190,14 @@ void main() {
   });
 
   test('mergeLaneText rolls hostile damage', () {
-    final merged = CombatFloaterLayout.mergeLaneText(
-      'B 10',
-      'B 12',
-      hostile: true,
-    );
-    expect(merged, 'B 22');
+    final merged = CombatFloaterLayout.mergeLaneText('10', '12', hostile: true);
+    expect(merged, '22');
     final crit = CombatFloaterLayout.mergeLaneText(
-      'B CRIT 30',
-      'B 15',
+      'CRIT 30',
+      '15',
       hostile: true,
     );
-    expect(crit, 'B CRIT 45');
+    expect(crit, 'CRIT 45');
     final incoming = CombatFloaterLayout.mergeLaneText(
       '-8',
       '-7',
@@ -307,6 +307,106 @@ void main() {
     );
     expect(inset, reserve + CombatFloaterLayout.gutterHudGapPx);
     expect(inset, greaterThan(reserve));
+  });
+
+  test('unit pill labels never ellipsize at 1.0 and 1.45 text scale', () {
+    const baseTile = 18.0;
+    const labels = [
+      'CRIT 9999',
+      'CRIT -12345',
+      'DODGE',
+      'BLOCK',
+      'PARRY',
+    ];
+    for (final scale in [1.0, GameTheme.typeScaleMax]) {
+      final tile = baseTile * scale;
+      for (final label in labels) {
+        final formatted = CombatFloaterLayout.formatLaneLabel(
+          placement: CombatFloaterPlacement.unitPill,
+          text: label,
+          sourceInitial: 'A',
+          isCrit: label.contains('CRIT'),
+        );
+        final painter = layoutUnitPillLabelPainter(
+          text: formatted,
+          tile: tile,
+          isCrit: label.contains('CRIT'),
+        );
+        expect(painter.text!.toPlainText(), isNot(contains('…')));
+        expect(painter.didExceedMaxLines, isFalse);
+      }
+    }
+  });
+
+  test('stacked unit pills on one hero stay separated after many ticks', () {
+    final hero = _actor('Aegis', SpatialTeam.hero);
+    final enemy = _actor('Gnoll', SpatialTeam.enemy);
+    enemy.x = hero.x + 0.85;
+    enemy.y = hero.y;
+    final world = _world(hero: hero, enemy: enemy);
+    SpatialCombat.spawnFloater(
+      world,
+      x: hero.x,
+      y: hero.y,
+      text: 'DODGE',
+      argb: 0xFFE8E0FF,
+      priority: 2,
+      onActor: hero,
+    );
+    SpatialCombat.spawnFloater(
+      world,
+      x: hero.x,
+      y: hero.y,
+      text: '12',
+      argb: SpatialCombat.floaterDamage,
+      priority: 1,
+      onActor: hero,
+      creditActor: enemy,
+    );
+    SpatialCombat.spawnFloater(
+      world,
+      x: enemy.x,
+      y: enemy.y,
+      text: '42',
+      argb: SpatialCombat.floaterDamage,
+      priority: 2,
+      onActor: enemy,
+      creditActor: hero,
+    );
+    expect(world.floaters.length, 3);
+    for (var tick = 0; tick < 8; tick++) {
+      SpatialCombat.testTickFloaters(world, 0.05);
+      final pills = world.floaters
+          .where((f) => f.placement == CombatFloaterPlacement.unitPill)
+          .toList();
+      expect(pills.length, 3);
+      for (final scale in [1.0, GameTheme.typeScaleMax]) {
+        final rects = [
+          for (final pill in pills)
+            CombatFloaterLayout.unitPillDrawnRect(
+              x: pill.x,
+              y: pill.y,
+              text: pill.text,
+              isCrit: pill.isCrit,
+              textScale: scale,
+            ),
+        ];
+        expect(
+          rects.map((r) => r.height).reduce((a, b) => a > b ? a : b),
+          greaterThan(0.5),
+          reason: 'drawn pill is taller than the old 0.42 centre gap',
+        );
+        for (var i = 0; i < rects.length; i++) {
+          for (var j = i + 1; j < rects.length; j++) {
+            expect(
+              rects[i].overlaps(rects[j]),
+              isFalse,
+              reason: '${pills[i].text} x ${pills[j].text} at $scale',
+            );
+          }
+        }
+      }
+    }
   });
 }
 

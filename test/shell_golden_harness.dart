@@ -586,8 +586,14 @@ Future<void> settleGoldenImages(WidgetTester tester) async {
 
 /// A56 hub/shell shots need [Scaffold] so hub chrome [InkWell]s have Material.
 Widget shellGoldenScaffold(Widget body) {
+  return shellGoldenScaffoldAtTextScale(1.0, body);
+}
+
+Widget shellGoldenScaffoldAtTextScale(double textScale, Widget body) {
   return MediaQuery(
-    data: shellGoldenMedia,
+    data: shellGoldenMedia.copyWith(
+      textScaler: TextScaler.linear(textScale),
+    ),
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(backgroundColor: GameTheme.ink, body: body),

@@ -165,10 +165,7 @@ void main() {
     );
     expect(chipText.text.toPlainText(), contains('Judic'));
     expect(chipText.didExceedMaxLines, isTrue);
-    expect(
-      find.bySemanticsLabel(RegExp(r'Judic.*Lv14')),
-      findsOneWidget,
-    );
+    expect(find.bySemanticsLabel(RegExp(r'Judic.*Lv14')), findsOneWidget);
     final textRect = tester.getRect(
       find.byKey(const ValueKey('hero-tab-name-0')),
     );

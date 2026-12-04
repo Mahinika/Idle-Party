@@ -93,7 +93,7 @@ void main() {
     expect(faces, isNotEmpty);
     expect(faces.every((f) => f.tone == ChunkyTone.grey), isTrue);
     expect(find.text('×1'), findsNothing);
-    expect(find.textContaining('Need'), findsWidgets);
+    expect(find.textContaining('Need'), findsNothing);
   });
 
   testWidgets('the buy tap area keeps a 76x48 floor around a lighter face', (

@@ -19,9 +19,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData(
-          textTheme: TextTheme(bodyMedium: GameTheme.body()),
-        ),
+        theme: ThemeData(textTheme: TextTheme(bodyMedium: GameTheme.body())),
         home: MediaQuery(
           data: const MediaQueryData(
             size: Size(360, 780),
@@ -47,15 +45,12 @@ void main() {
                   ShellLayout.gap(),
                   ShellLayout.hubCard(
                     selected: true,
-                    child: Text(
-                      'Hub panel',
-                      style: GameTheme.body(size: 14),
-                    ),
+                    child: Text('Hub panel', style: GameTheme.body(size: 14)),
                   ),
                   ShellLayout.gap(),
                   GameButton(
                     label: 'PRIMARY',
-                    style: GameButtonStyle.brown,
+                    style: GameButtonStyle.go,
                     primary: true,
                     onPressed: () {},
                   ),
