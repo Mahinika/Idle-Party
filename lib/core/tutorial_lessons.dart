@@ -124,7 +124,7 @@ abstract final class TutorialLessons {
         'This floor is a boss. PUSH clear returns to town.',
       TutorialSteps.bossWipe =>
         'Wipe retries in ${GameLogic.wipeRetrySeconds} seconds. '
-            '${GameLogic.pushWipesBeforeFarm} wipes farm the floor below.',
+            '${GameLogic.pushWipesBeforeFarm} wipes farm down a floor.',
       TutorialSteps.townReturn =>
         'Town square. Buildings have one job. ENTER goes back in.',
       TutorialSteps.townQuests => 'QUESTS: claim jobs that are already done.',

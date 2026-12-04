@@ -768,6 +768,16 @@ void main() {
           reason: '$name $hero',
         );
       }
+      final arena = TutorialSpots.instance.of(TutorialAnchor.fight);
+      if (arena != null && arena.height >= 80) {
+        final band = Rect.fromLTWH(
+          arena.left,
+          arena.top + arena.height * 0.34,
+          arena.width,
+          arena.height * 0.46,
+        );
+        expect(card.overlaps(band), isFalse, reason: '$name party');
+      }
       expect(
         MediaQuery.textScalerOf(
           tester.element(find.text(shown)),
@@ -863,10 +873,14 @@ void main() {
       final card = tester.getRect(
         find.byKey(const ValueKey('tutorial-card-body')),
       );
-      for (final label in ['FARM', 'PUSH', 'ENTER']) {
+      for (final label in ['FARM', 'PUSH', 'ENTER', '1X', '2X', '4X']) {
         final hit = find.text(label);
         if (hit.evaluate().isEmpty) continue;
         expect(card.overlaps(tester.getRect(hit.first)), isFalse, reason: name);
+      }
+      final speed = TutorialSpots.instance.of(TutorialAnchor.speed);
+      if (speed != null) {
+        expect(card.overlaps(speed), isFalse, reason: '$name speed');
       }
       expect(find.text('OK'), findsOneWidget, reason: name);
       final button = tester.getSize(find.byKey(const ValueKey('tutorial-skip')));
