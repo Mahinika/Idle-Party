@@ -25,26 +25,31 @@ abstract final class TutorialLessons {
       // waits until that building is open.
       TutorialSteps.townQuests =>
         _backInTown(state) &&
+            !_trainStepBusy(state) &&
             MenuTabs.showQuests(state) &&
             _buildingOpen(id, router),
       TutorialSteps.townCraft =>
         _backInTown(state) &&
+            !_trainStepBusy(state) &&
             TownAccess.forgeOpen(state) &&
             _buildingOpen(id, router),
       TutorialSteps.townMarket =>
         _backInTown(state) &&
+            !_trainStepBusy(state) &&
             TownAccess.marketOpen(state) &&
             _buildingOpen(id, router),
       TutorialSteps.townInn =>
         _backInTown(state) &&
+            !_trainStepBusy(state) &&
             TownAccess.innOpen(state) &&
             _buildingOpen(id, router),
       TutorialSteps.townVault =>
         _backInTown(state) &&
+            !_trainStepBusy(state) &&
             GameLogic.showDailyVault(state) &&
             _buildingOpen(id, router),
       TutorialSteps.trainAbout => state.inDungeon && !_onBossFloor(state),
-      TutorialSteps.heroesAbout => true,
+      TutorialSteps.heroesAbout => _heroesAboutDue(state),
       TutorialSteps.ascendGainAll =>
         _backInTown(state) &&
             state.ascensionLevel == 0 &&
@@ -53,12 +58,21 @@ abstract final class TutorialLessons {
       TutorialSteps.offlineAway => state.offlineSecondsRecovered > 0,
       TutorialSteps.legendaryDrop => _glowingInBag(state),
       TutorialSteps.scrollsDaily =>
-        _backInTown(state) && MenuTabs.showScrolls(state),
+        _backInTown(state) &&
+            !_trainStepBusy(state) &&
+            MenuTabs.showScrolls(state),
       TutorialSteps.farmStrength =>
-        _backInTown(state) && state.highestFloorCleared > 0,
+        _backInTown(state) &&
+            !_trainStepBusy(state) &&
+            state.highestFloorCleared > 0,
       TutorialSteps.campAbout || TutorialSteps.essenceAbout =>
-        _backInTown(state) && MenuTabs.showCamp(state),
-      TutorialSteps.mapAbout => _backInTown(state) && MenuTabs.showGold(state),
+        _backInTown(state) &&
+            !_trainStepBusy(state) &&
+            MenuTabs.showCamp(state),
+      TutorialSteps.mapAbout =>
+        _backInTown(state) &&
+            !_trainStepBusy(state) &&
+            MenuTabs.showGold(state),
       _ => false,
     };
   }
@@ -251,6 +265,24 @@ abstract final class TutorialLessons {
         state.metaDepth.lifetimeFloorClears >= 1 ||
         state.bossVictories > 0 ||
         state.ascensionLevel > 0;
+  }
+
+  /// HEROES tip only while the chain is on wear better gear.
+  static bool _heroesAboutDue(GameState state) {
+    final progress = state.tutorialProgress;
+    if (progress.status != TutorialStatus.active) return false;
+    if (progress.settledStep(TutorialSteps.heroesAbout)) return false;
+    if (progress.settledStep(TutorialSteps.wearGear)) return false;
+    return progress.stepId == TutorialSteps.wearGear;
+  }
+
+  /// Walk-home building lessons wait until the first TRAIN buy lands.
+  static bool _trainStepBusy(GameState state) {
+    final progress = state.tutorialProgress;
+    if (progress.status != TutorialStatus.active) return false;
+    if (progress.settledStep(TutorialSteps.trainPower)) return false;
+    if (GameLogic.hasForgePurchases(state)) return false;
+    return state.bossVictories > 0 && !state.inDungeon;
   }
 
   static bool _wornDrop(GameState state) {

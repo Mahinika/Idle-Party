@@ -521,10 +521,23 @@ abstract final class TutorialMachine {
       skippedViaSettings: false,
       settled: settled,
       stepId: stepId,
-      cardDismissed: const <String>[],
+      cardDismissed: progress.cardDismissed,
       shopTipSeen: progress.shopTipSeen && progress.shown.contains(TutorialSteps.shopTip),
       craftTipSeen: progress.craftTipSeen && progress.shown.contains(TutorialSteps.craftTip),
     );
+  }
+
+  /// Boss-clear celebrate waits while the walk-home tutorial is still due.
+  static bool shouldDeferBossCelebrate(GameState state) {
+    if (!RemoteTune.tutorialEnabled) return false;
+    final progress = state.tutorialProgress;
+    if (progress.status != TutorialStatus.active || !progress.started) {
+      return false;
+    }
+    if (state.bossVictories < 1) return false;
+    if (GameLogic.hasForgePurchases(state)) return false;
+    if (progress.settledStep(TutorialSteps.trainPower)) return false;
+    return true;
   }
 
   static bool lessonGapOpen(TutorialProgress progress, GameState state) {
@@ -902,14 +915,14 @@ class TutorialCard {
 
 abstract final class TutorialPresenter {
   static const copy = <String, String>{
-    TutorialSteps.enterCave: 'Tap ENTER.',
+    TutorialSteps.enterCave: 'Tap ENTER DUNGEON.',
     TutorialSteps.watchFight: 'Watch the fight.',
-    TutorialSteps.reachBoss: 'Boss on floor 2.',
+    TutorialSteps.reachBoss: 'Stay on PUSH until floor 2.',
     TutorialSteps.beatBoss: 'Beat this boss.',
-    TutorialSteps.trainPower: 'Buy a TRAIN power under MARKET.',
-    TutorialSteps.wearGear: 'Wear better gear.',
-    TutorialSteps.farmOrPush: 'Stuck? Tap FARM or PUSH.',
-    TutorialSteps.godHand: 'Tap the fist.',
+    TutorialSteps.trainPower: 'Open MARKET and buy a TRAIN power.',
+    TutorialSteps.wearGear: 'Tap HEROES and wear better gear.',
+    TutorialSteps.farmOrPush: 'Tap FARM or PUSH.',
+    TutorialSteps.godHand: 'Long-press the fight or tap the fist.',
     TutorialSteps.shopTip: 'SHOP is open.',
     TutorialSteps.craftTip: 'CRAFT is under MENU.',
   };

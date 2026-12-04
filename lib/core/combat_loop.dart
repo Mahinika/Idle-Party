@@ -521,12 +521,14 @@ extension GameDirectorCombatLoop on GameDirector {
               break;
             }
           }
-          showToast(
-            nextId != null
-                ? StoryLore.unlockedNextZone(nextId)
-                : StoryLore.dungeonCleared(beforeClear.dungeonId),
-            life: 3.0,
-          );
+          final zoneToast = nextId != null
+              ? StoryLore.unlockedNextZone(nextId)
+              : StoryLore.dungeonCleared(beforeClear.dungeonId);
+          if (TutorialMachine.shouldDeferBossCelebrate(_state)) {
+            deferBossCelebrate(zoneToast);
+          } else {
+            showToast(zoneToast, life: 3.0);
+          }
           _lastHighestDungeon = _state.highestDungeonCleared;
         } else if (_state.highestDungeonCleared > _lastHighestDungeon) {
           _lastHighestDungeon = _state.highestDungeonCleared;
@@ -549,13 +551,15 @@ extension GameDirectorCombatLoop on GameDirector {
                 }
               }
             }
-            presentClear(
-              StoryLore.bossNextLine(
-                clearedId: beforeClear.dungeonId,
-                nextDungeonId: opened,
-              ),
-              life: 2.8,
+            final celebrate = StoryLore.bossNextLine(
+              clearedId: beforeClear.dungeonId,
+              nextDungeonId: opened,
             );
+            if (TutorialMachine.shouldDeferBossCelebrate(_state)) {
+              deferBossCelebrate(celebrate);
+            } else {
+              presentClear(celebrate, life: 2.8);
+            }
           } else {
             showToast(
               StoryLore.dungeonCleared(beforeClear.dungeonId),

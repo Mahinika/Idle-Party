@@ -42,7 +42,7 @@ void main() {
     expect(skip.height, greaterThanOrEqualTo(GameTheme.primaryTouch));
     expect(skip.width, greaterThanOrEqualTo(GameTheme.primaryTouch));
     expect(find.text('1/7'), findsOneWidget);
-    expect(find.text('Tap ENTER.'), findsWidgets);
+    expect(find.text('Tap ENTER DUNGEON.'), findsOneWidget);
 
     final fight = tester.getCenter(find.text('FIGHT'));
     final enter = tester.getRect(find.byKey(const ValueKey('tutorial-enter')));
@@ -72,7 +72,7 @@ void main() {
       await _pump(tester, director, router);
       final card = TutorialPresenter.card(director.state);
       expect(card, isNotNull, reason: id);
-      final anchor = tutorialAnchorFor(card!.id);
+      final anchor = tutorialAnchorFor(card!.id, director.state);
       final onScreen =
           anchor != null && TutorialSpots.instance.of(anchor) != null;
       if (!onScreen) {
@@ -81,7 +81,7 @@ void main() {
           findsNothing,
           reason: id,
         );
-        expect(find.textContaining('Tap ENTER.'), findsWidgets, reason: id);
+        expect(find.textContaining(card.text), findsOneWidget, reason: id);
         await tester.tap(find.byKey(const ValueKey('tutorial-enter')));
         await tester.pump();
         expect(director.state.inDungeon, isTrue, reason: id);
@@ -140,7 +140,7 @@ void main() {
     addTearDown(router.dispose);
     await _pump(tester, director, router);
     expect(find.text('Free ticket in SCROLLS'), findsOneWidget);
-    expect(find.text('Tap ENTER.'), findsWidgets);
+    expect(find.text('Tap ENTER DUNGEON.'), findsOneWidget);
     final enter = tester.getRect(find.byKey(const ValueKey('tutorial-enter')));
     final ring = tester.getRect(
       find.byKey(const ValueKey('tutorial-ring-pulse')),
@@ -469,7 +469,7 @@ void main() {
     expect(director.state.tutorialProgress.stepId, TutorialSteps.trainPower);
     expect(find.textContaining('Town square'), findsOneWidget);
     expect(find.textContaining('QUESTS:'), findsNothing);
-    expect(find.textContaining('Buy a TRAIN power'), findsNothing);
+    expect(find.textContaining('Open MARKET'), findsNothing);
     final townCard = tester.getRect(
       find.byKey(const ValueKey('tutorial-card-body')),
     );
@@ -480,24 +480,14 @@ void main() {
     director.dismissTutorialTip(TutorialSteps.townReturn);
     await tester.pump();
     expect(director.state.gold, gold);
-    expect(find.textContaining('Buy a TRAIN power'), findsOneWidget);
+    expect(find.textContaining('Open MARKET'), findsOneWidget);
     expect(find.textContaining('QUESTS:'), findsNothing);
     router.open(MenuRoute.more, more: MoreSection.quests);
     await tester.pump();
-    await tester.pump(const Duration(seconds: 4));
-    expect(find.textContaining('QUESTS:'), findsOneWidget);
-    expect(find.byKey(const ValueKey('tutorial-skip')), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('tutorial-skip')),
-        matching: find.text('OK'),
-      ),
-      findsOneWidget,
-    );
-    await _shot(tester, 'lesson-town-quests.png');
+    expect(find.textContaining('QUESTS:'), findsNothing);
     router.close();
     await tester.pump();
-    expect(find.textContaining('Buy a TRAIN power'), findsOneWidget);
+    expect(find.textContaining('Open MARKET'), findsOneWidget);
     final card = tester.getRect(
       find.byKey(const ValueKey('tutorial-card-body')),
     );

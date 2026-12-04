@@ -280,6 +280,9 @@ class GameDirector extends ChangeNotifier {
   DateTime? _vaultCtaHoldUntil;
   Timer? _vaultCtaHoldTimer;
 
+  /// Boss "Next cave" line held until walk-home tutorial cards settle.
+  String? _deferredBossCelebrate;
+
   bool get vaultClaimHold {
     final until = _vaultCtaHoldUntil;
     return until != null && DateTime.now().isBefore(until);

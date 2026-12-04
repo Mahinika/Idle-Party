@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Guided tutorial: OK dismisses every chain step card for good (legacy skip reopen keeps `cardDismissed`); step copy names the real control (e.g. Open MARKET…); cards anchor away from the spotlight target; first walk home defers zone/boss celebrate toasts and caps lesson bursts so town square + TRAIN stay to two modals before building tips.
+
 - CI skips draft pull requests. It still runs on pushes to `main`, `master`, `release/**`, and `test/combined-**`, and on pull requests marked ready for review.
 
 - Guided tutorial QA: step cards use OK (dismiss without ending the guide); Skip tutorial and Restart tutorial live in SETTINGS with confirm (Restart ships on Play whenever the guide ever started, even if Remote Config turns tutorial off); legacy skipped saves reopen; contextual lessons cap at two until a floor clear or 20s; one Ascend tip card; calmer scrim; patch notes and ad consent defer during fights and tutorial cards; quiet ping asks after the second dungeon visit on a calm screen; combat numbers and mitigation words use side gutters again.

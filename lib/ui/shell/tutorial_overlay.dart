@@ -6,6 +6,7 @@ import '../../core/flutter_test_env_stub.dart'
     if (dart.library.io) '../../core/flutter_test_env_io.dart'
     as test_env;
 import '../../core/game_director.dart';
+import '../../core/game_state.dart';
 import '../../core/menu_router.dart';
 import '../../core/remote_tune.dart';
 import '../../core/tutorial_machine.dart';
@@ -366,7 +367,10 @@ class TutorialFrame {
   final Offset? arrowTo;
 }
 
-TutorialAnchor? tutorialAnchorFor(String id) {
+TutorialAnchor? tutorialAnchorFor(String id, GameState state) {
+  if (id == TutorialSteps.trainPower && !state.inDungeon) {
+    return TutorialAnchor.market;
+  }
   return switch (id) {
     TutorialSteps.enterCave => TutorialAnchor.enter,
     TutorialSteps.watchFight ||
@@ -556,7 +560,8 @@ class _TutorialOverlayState extends State<TutorialOverlay>
                 : TutorialLayout.heightForScale(textScale)) +
             grown;
         _growToFit(card.id);
-        final anchor = tutorialAnchorFor(card.id);
+        final state = widget.director.state;
+        final anchor = tutorialAnchorFor(card.id, state);
         var hole = anchor == null ? null : TutorialSpots.instance.of(anchor);
         final hud = TutorialSpots.instance.of(TutorialAnchor.hud);
         final farmPicker = TutorialSpots.instance.of(TutorialAnchor.speed);
@@ -594,17 +599,23 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         final actionRow = farm == null
             ? null
             : Rect.fromLTRB(0, farm.top - 4, size.width, farm.bottom + 4);
-        final enter = widget.director.state.inDungeon
+        final enter = state.inDungeon
             ? null
             : TutorialSpots.instance.of(TutorialAnchor.enter);
-        final keep = <Rect>[?hud, ?farmPicker, ?belowFight, ?actionRow, ?enter];
-        // The step's target is on another screen. Do not dim or block.
-        // Point at ENTER (town) so the player can walk to it.
+        final target = hole ?? enter;
+        final keep = <Rect>[
+          ?hud,
+          ?farmPicker,
+          ?belowFight,
+          ?actionRow,
+          ?enter,
+          if (target != null) target,
+        ];
+        // Off-screen target: only ENTER cave and the square lesson use ENTER.
         if (hole == null) {
-          final pointAtEnter =
-              !widget.director.state.inDungeon &&
-              (card.id == TutorialSteps.townReturn ||
-                  !TutorialSteps.isLesson(card.id));
+          final pointAtEnter = !state.inDungeon &&
+              (card.id == TutorialSteps.enterCave ||
+                  card.id == TutorialSteps.townReturn);
           final way = pointAtEnter
               ? TutorialSpots.instance.of(TutorialAnchor.enter)
               : null;
@@ -616,18 +627,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             arena: arena,
             minTop: minTop,
           );
-          final hint =
-              way == null ||
-                  card.id == TutorialSteps.enterCave ||
-                  TutorialSteps.isLesson(card.id)
-              ? card
-              : TutorialCard(
-                  id: card.id,
-                  text: '${card.text} Tap ENTER.',
-                  counter: card.counter,
-                  skipsTutorial: card.skipsTutorial,
-                );
-          return _layers(hint, frame, reduced, dim: false);
+          return _layers(card, frame, reduced, dim: false);
         }
         final frame = TutorialLayout.place(
           screen: size,
@@ -652,7 +652,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
   /// Holes read at hit-test time, so a toast that shifts ENTER does not
   /// leave the dimmer one frame behind the button.
   List<Rect> _liveHoles(String stepId) {
-    final anchor = tutorialAnchorFor(stepId);
+    final anchor = tutorialAnchorFor(stepId, widget.director.state);
     final hole = anchor == null ? null : TutorialSpots.instance.of(anchor);
     final clear = _undimmed(stepId, hole);
     final pass = TutorialSpots.instance.of(TutorialAnchor.speed);
@@ -879,36 +879,32 @@ class _Card extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        GestureDetector(
+        DecoratedBox(
           key: const ValueKey('tutorial-card-body'),
-          behavior: HitTestBehavior.opaque,
-          onTap: () {},
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: GameTheme.stoneDeep,
-              border: Border.all(color: GameTheme.borderLit, width: 2),
-              borderRadius: BorderRadius.circular(GameTheme.radiusSm),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    card.counter,
-                    style: GameTheme.hint(color: GameTheme.torchHot),
+          decoration: BoxDecoration(
+            color: GameTheme.stoneDeep,
+            border: Border.all(color: GameTheme.borderLit, width: 2),
+            borderRadius: BorderRadius.circular(GameTheme.radiusSm),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  card.counter,
+                  style: GameTheme.hint(color: GameTheme.torchHot),
+                ),
+                const SizedBox(height: 4),
+                Expanded(
+                  child: Text(
+                    card.text,
+                    key: bodyKey,
+                    style: GameTheme.readable(color: GameTheme.parchment),
                   ),
-                  const SizedBox(height: 4),
-                  Expanded(
-                    child: Text(
-                      card.text,
-                      key: bodyKey,
-                      style: GameTheme.readable(color: GameTheme.parchment),
-                    ),
-                  ),
-                  const SizedBox(height: 48),
-                ],
-              ),
+                ),
+                const SizedBox(height: 48),
+              ],
             ),
           ),
         ),

@@ -91,10 +91,25 @@ extension GameDirectorTutorial on GameDirector {
 
   void acknowledgeTutorialCard(String id) {
     _commitTutorial(TutorialMachine.acknowledgeCard(_state, id));
+    flushDeferredBossCelebrate();
   }
 
   void dismissTutorialTip(String tipId) {
     _commitTutorial(TutorialMachine.dismissTip(_state, tipId));
+    flushDeferredBossCelebrate();
+  }
+
+  void deferBossCelebrate(String text) {
+    if (text.isEmpty) return;
+    _deferredBossCelebrate = text;
+  }
+
+  void flushDeferredBossCelebrate() {
+    final text = _deferredBossCelebrate;
+    if (text == null || text.isEmpty) return;
+    if (TutorialMachine.shouldDeferBossCelebrate(_state)) return;
+    _deferredBossCelebrate = null;
+    presentClear(text);
   }
 
   void noteTutorialFloorClear() {
