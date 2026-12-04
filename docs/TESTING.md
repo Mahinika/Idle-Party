@@ -7,7 +7,7 @@ Portrait Android is the product. Web is a fallback for agents and goldens, not a
 | Layer | Command | When |
 |-------|---------|------|
 | Static analysis | `flutter analyze lib test --no-fatal-infos` | Every agent batch and CI |
-| Default CI | `flutter test --exclude-tags sim` | GitHub Actions on pushes and PRs |
+| Default CI | `flutter test --exclude-tags sim` | GitHub Actions on pushes to `main`/`master`/`release/**`/`test/combined-**`, and on non-draft PRs |
 | Balance sim | `flutter test --tags sim` | Nightly workflow (`sim-nightly.yml`) |
 | Targeted tests | Named files under `test/` | Agents during a focused batch |
 
