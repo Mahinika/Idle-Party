@@ -38,14 +38,12 @@ void main() {
       argb: SpatialCombat.floaterDamage,
     );
     expect(
-      world.floaters.every(
-        (f) => f.placement == CombatFloaterPlacement.unitPill,
-      ),
+      world.floaters.every((f) => f.placement.isGutter),
       isTrue,
-      reason: 'numeric heal/hit sit on the actor, not in a gutter',
+      reason: 'numeric heal/hit use side gutters, not on the actor',
     );
-    expect(world.floaters[0].x, closeTo(8, 0.01));
-    expect(world.floaters[1].x, closeTo(9, 0.01));
+    expect(world.floaters[0].x, CombatFloaterLayout.laneLeftX);
+    expect(world.floaters[1].x, CombatFloaterLayout.laneRightX);
     expect(
       world.floaters.every((f) => f.life >= 0.8),
       isTrue,
@@ -60,23 +58,21 @@ void main() {
       addTearDown(director.dispose);
       stageFightHitProof(director);
       final world = director.spatial!;
-      final pills = world.floaters.where(
-        (f) => f.placement == CombatFloaterPlacement.unitPill,
-      );
-      expect(pills.length, greaterThanOrEqualTo(4));
+      final gutters = world.floaters.where((f) => f.placement.isGutter);
+      expect(gutters.length, greaterThanOrEqualTo(4));
       expect(
-        pills.any((f) => f.text.contains('+14') || f.text.contains('+9')),
+        gutters.any((f) => f.text.contains('+14') || f.text.contains('+9')),
         isTrue,
       );
-      expect(pills.any((f) => f.text.contains('-11')), isTrue);
+      expect(gutters.any((f) => f.text.contains('-11')), isTrue);
       final hit18 = world.floaters.where(
         (f) => f.text.contains('18') && !f.text.contains('CRIT'),
       );
       expect(hit18, isNotEmpty);
-      expect(hit18.first.placement, CombatFloaterPlacement.unitPill);
-      expect(hit18.first.text, isNot(contains('A ')));
+      expect(hit18.first.placement.isGutter, isTrue);
+      expect(hit18.first.placement.isGutter, isTrue);
       final dodge = world.floaters.where((f) => f.text == 'DODGE');
-      expect(dodge.single.placement, CombatFloaterPlacement.unitPill);
+      expect(dodge.single.placement.isGutter, isTrue);
       final gold = world.floaters.where((f) => f.text.contains('3g'));
       expect(gold, isNotEmpty);
       expect(gold.first.placement, CombatFloaterPlacement.gutterParty);
@@ -118,9 +114,8 @@ void main() {
         ),
       );
       SpatialCombat.reconcileWorldFloaters(world);
-      expect(world.floaters.single.placement, CombatFloaterPlacement.unitPill);
-      expect(world.floaters.single.x, closeTo(8.2, 0.01));
-      expect(world.floaters.single.y, closeTo(7.5 - 0.45, 0.01));
+      expect(world.floaters.single.placement.isGutter, isTrue);
+      expect(world.floaters.single.x, CombatFloaterLayout.laneRightX);
     },
   );
 }

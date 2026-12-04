@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+import '../models/combat_numbers_density.dart';
 import '../models/vfx_quality.dart';
 import '../ui/game_theme.dart';
 
@@ -49,7 +50,13 @@ abstract final class CombatFloaterLayout {
   static const double laneRightX = -901;
 
   /// Minimum on-screen life for heal/hit gutter numbers (readability).
-  static const double gutterLaneLifeSec = 0.8;
+  static const double gutterLaneLifeSec = 1.20;
+
+  /// Routine hits at or below this absolute value may hide in [fewer] mode.
+  static const int fewerAbsoluteCap = 2;
+
+  /// Also hide sub-threshold hits below this fraction of target max HP.
+  static const double fewerMaxHpFraction = 0.02;
 
   /// How far a gutter label rises over its life, in tiles.
   static const double gutterLaneRiseTiles = 0.45;
@@ -254,8 +261,7 @@ abstract final class CombatFloaterLayout {
     required bool speech,
     CombatFloaterTarget target = CombatFloaterTarget.unknown,
   }) {
-    // Combat numbers and DODGE/BLOCK/PARRY sit on the actor (F4).
-    // Loot, banners, and ability names stay in the gutters.
+    // Combat numbers and DODGE/BLOCK/PARRY use side gutters (changelog).
     final combatNumber =
         isHostileNumber(text) ||
         isBeneficialNumber(text, argb, healArgb) ||
@@ -265,7 +271,16 @@ abstract final class CombatFloaterLayout {
         !isPartyRewardOrEvent(text, priority) &&
         !isAbilityOrStatusName(text) &&
         !speech) {
-      return CombatFloaterPlacement.unitPill;
+      final party = onPartyLane(
+        target: target,
+        text: text,
+        priority: priority,
+        argb: argb,
+        healArgb: healArgb,
+      );
+      return party
+          ? CombatFloaterPlacement.gutterParty
+          : CombatFloaterPlacement.gutterEnemy;
     }
     // Barks, loot, and ability names leave the scrum. The lane is
     // "who it happens to": party left, enemies right.
@@ -296,8 +311,11 @@ abstract final class CombatFloaterLayout {
         isAbilityOrStatusName(raw)) {
       return raw;
     }
-    // Letter prefixes ("B 12") are gone (F5); paint tints by hero instead.
-    const initial = '';
+    // Unit pills tint by hero and keep no letter prefix (F5). Gutter
+    // labels still carry the source initial.
+    final initial = placement.isGutter && sourceInitial.trim().isNotEmpty
+        ? '${sourceInitial.trim()} '
+        : '';
     if (partyIncoming && isHostileNumber(raw)) {
       final crit = isCrit || isCritText(raw);
       var body = raw.replaceFirst(
@@ -398,8 +416,80 @@ abstract final class CombatFloaterLayout {
     return null;
   }
 
+  /// Wall-clock merge window stays [mergeWindowSec] at 1× and 2× pace.
   static double mergeWindowForPace(double combatPace) =>
-      mergeWindowSec / (combatPace >= 2 ? 2.0 : 1.0);
+      mergeWindowSec * (combatPace >= 2 ? 2.0 : 1.0);
+
+  /// Parses the combat value from spawn text **before** gutter initials are added.
+  static int? parseSpawnAmount(
+    String text, {
+    required int argb,
+    required int healArgb,
+  }) {
+    if (isBeneficialNumber(text, argb, healArgb)) {
+      return _sumHeal(text);
+    }
+    if (isHostileNumber(text)) {
+      return _sumHostile(text);
+    }
+    final t = text.trim();
+    final crit = RegExp(r'^CRIT\s+(\d+)$', caseSensitive: false).firstMatch(t);
+    if (crit != null) return int.tryParse(crit.group(1)!);
+    final signed = RegExp(r'^-(\d+)$').firstMatch(t);
+    if (signed != null) return int.tryParse(signed.group(1)!);
+    final bare = int.tryParse(t);
+    if (bare != null) return bare.abs();
+    return _sumHostile(t);
+  }
+
+  static int _fewerCap({required int? targetMaxHp}) {
+    final hpCap = ((targetMaxHp ?? 100) * fewerMaxHpFraction).round();
+    return math.max(fewerAbsoluteCap, hpCap);
+  }
+
+  /// Whether [spawnFloater] should paint this gutter combat number.
+  static bool visibleAtNumbersDensity({
+    required CombatNumbersDensity density,
+    required String text,
+    required int argb,
+    required int priority,
+    required int healArgb,
+    required bool mitigationPill,
+    required bool isCrit,
+    required int? targetMaxHp,
+    required int? combatAmount,
+  }) {
+    if (mitigationPill) return true;
+    if (isPartyRewardOrEvent(text, priority) ||
+        isPayoffBannerWord(text) ||
+        isAbilityOrStatusName(text)) {
+      return true;
+    }
+    if (density == CombatNumbersDensity.all) return true;
+    if (density == CombatNumbersDensity.off) {
+      return false;
+    }
+    if (isCrit || priority >= 2) return true;
+    if (combatAmount == null) return true;
+    return combatAmount > _fewerCap(targetMaxHp: targetMaxHp);
+  }
+
+  /// Paint scale for gutter numbers that barely cleared the fewer cap.
+  static double fewerStyleScale({
+    required CombatNumbersDensity density,
+    required int priority,
+    required bool isCrit,
+    required int? targetMaxHp,
+    required int? combatAmount,
+  }) {
+    if (density != CombatNumbersDensity.fewer || isCrit || priority >= 2) {
+      return 1.0;
+    }
+    if (combatAmount == null) return 1.0;
+    final cap = _fewerCap(targetMaxHp: targetMaxHp);
+    if (combatAmount > cap) return 1.0;
+    return 0.82;
+  }
 
   /// Whether paint/sim should show this floater at [quality].
   static bool visibleAtQuality({
