@@ -211,6 +211,12 @@ abstract final class GameTheme {
   /// Forge chimney smoke, lit and shaded side.
   static const Color townSmokeLit = Color(0xFFCAC4CC);
   static const Color townSmokeShade = Color(0xFF948C9C);
+
+  /// Lawn overlay tint (levelAccentDeep at ~35% alpha), night sky on grass.
+  static const Color townLawnDusk = Color(0x593C2D57);
+
+  /// Oval under walking party dolls on the town square.
+  static const Color townDollShadow = Color(0x66000000);
   static const Color gainGreen = Color(0xFFAFCB8E);
 
   /// Dark rim under red (leave / danger) chunky buttons.
