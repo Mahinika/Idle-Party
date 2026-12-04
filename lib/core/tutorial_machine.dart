@@ -5,6 +5,7 @@ import 'menu_router.dart';
 import 'remote_tune.dart';
 import 'tutorial_lessons.dart';
 import 'tutorial_progress.dart';
+import 'tutorial_prompt_queue.dart';
 
 /// Per-step gold added straight to the wallet.
 ///
@@ -319,10 +320,15 @@ abstract final class TutorialMachine {
     if (progress.cardDismissedId(id)) {
       return TutorialOutcome.same(state);
     }
+    final dismissed = progress.copyWith(
+      cardDismissed: [...progress.cardDismissed, id],
+    );
     return TutorialOutcome(
       state.copyWith(
-        tutorialProgress: progress.copyWith(
-          cardDismissed: [...progress.cardDismissed, id],
+        tutorialProgress: TutorialPromptQueue.recordModalDismiss(
+          dismissed,
+          id,
+          state,
         ),
       ),
       const <TutorialEvent>[],
@@ -361,20 +367,18 @@ abstract final class TutorialMachine {
   }
 
   /// After a floor clear, contextual lesson bursts may start again.
-  static TutorialOutcome noteFloorClear(GameState state) {
+  static TutorialOutcome noteFloorClear(GameState state) =>
+      notePromptCalm(state);
+
+  /// Floor clear, town visit, or similar: release the next queued modal.
+  static TutorialOutcome notePromptCalm(GameState state) {
     final progress = state.tutorialProgress;
-    if (progress.lessonBurstCount == 0 &&
-        progress.lessonGapAnchorFloor == state.highestFloorCleared) {
+    final next = TutorialPromptQueue.resetModalBurst(progress, state);
+    if (identical(next, progress)) {
       return TutorialOutcome.same(state);
     }
     return TutorialOutcome(
-      state.copyWith(
-        tutorialProgress: progress.copyWith(
-          lessonBurstCount: 0,
-          lessonGapAnchorMs: 0,
-          lessonGapAnchorFloor: state.highestFloorCleared,
-        ),
-      ),
+      state.copyWith(tutorialProgress: next),
       const <TutorialEvent>[],
     );
   }
@@ -412,16 +416,8 @@ abstract final class TutorialMachine {
         : tipId == TutorialSteps.craftTip
         ? granted.$2.copyWith(craftTipSeen: true)
         : granted.$2;
+    next = TutorialPromptQueue.recordModalDismiss(next, tipId, state);
     if (lesson) {
-      final burst = next.lessonBurstCount + 1;
-      final now = DateTime.now().millisecondsSinceEpoch;
-      next = next.copyWith(
-        lessonBurstCount: burst,
-        lessonGapAnchorMs: burst == 1 ? now : next.lessonGapAnchorMs,
-        lessonGapAnchorFloor: burst == 1
-            ? state.highestFloorCleared
-            : next.lessonGapAnchorFloor,
-      );
       if (tipId == TutorialSteps.ascendGainAll) {
         final merge = <String>{
           ...next.settled,
@@ -541,6 +537,11 @@ abstract final class TutorialMachine {
   }
 
   static bool lessonGapOpen(TutorialProgress progress, GameState state) {
+    if (TutorialPromptQueue.firstSession(
+      state.copyWith(tutorialProgress: progress),
+    )) {
+      return TutorialPromptQueue.modalGapOpen(progress, state);
+    }
     if (progress.lessonBurstCount < 2) return true;
     final elapsed =
         DateTime.now().millisecondsSinceEpoch - progress.lessonGapAnchorMs;
@@ -949,32 +950,52 @@ abstract final class TutorialPresenter {
     final progress = state.tutorialProgress;
     if (progress.status == TutorialStatus.active && _offerFarm(state)) {
       if (progress.cardDismissedId(TutorialSteps.farmOrPush)) return null;
-      return _card(state, TutorialSteps.farmOrPush, skipsTutorial: false);
+      return _present(state, TutorialSteps.farmOrPush, skipsTutorial: false);
     }
     final lesson = _dueLesson(state, router);
     if (lesson != null) {
-      return TutorialCard(
-        id: lesson,
-        text: TutorialLessons.text(lesson, state),
-        counter: 'TIP',
-        skipsTutorial: false,
-      );
+      return _presentLesson(state, lesson);
     }
     if (progress.status == TutorialStatus.active) {
       final step = chainStep(state);
       if (TutorialSteps.chain.contains(step) && !progress.settledStep(step)) {
         if (progress.cardDismissedId(step)) return null;
-        return _card(state, step, skipsTutorial: false);
+        return _present(state, step, skipsTutorial: false);
       }
     }
     if (progress.status == TutorialStatus.skipped) return null;
     if (!progress.shopTipSeen && MenuTabs.showShop(state)) {
-      return _card(state, TutorialSteps.shopTip, skipsTutorial: false);
+      return _present(state, TutorialSteps.shopTip, skipsTutorial: false);
     }
-    if (!progress.craftTipSeen && MenuTabs.showCraft(state)) {
-      return _card(state, TutorialSteps.craftTip, skipsTutorial: false);
+    if (!progress.craftTipSeen &&
+        MenuTabs.showCraft(state) &&
+        !TutorialPromptQueue.suppressCraftMenuTip(state)) {
+      return _present(state, TutorialSteps.craftTip, skipsTutorial: false);
     }
     return null;
+  }
+
+  static TutorialCard? _present(
+    GameState state,
+    String id, {
+    required bool skipsTutorial,
+  }) {
+    final progress = state.tutorialProgress;
+    if (TutorialPromptQueue.repeatsBackToBack(id, progress)) return null;
+    if (!TutorialPromptQueue.modalGapOpen(progress, state)) return null;
+    return _card(state, id, skipsTutorial: skipsTutorial);
+  }
+
+  static TutorialCard? _presentLesson(GameState state, String lesson) {
+    final progress = state.tutorialProgress;
+    if (TutorialPromptQueue.repeatsBackToBack(lesson, progress)) return null;
+    if (!TutorialPromptQueue.modalGapOpen(progress, state)) return null;
+    return TutorialCard(
+      id: lesson,
+      text: TutorialLessons.text(lesson, state),
+      counter: 'TIP',
+      skipsTutorial: false,
+    );
   }
 
   /// Reach-boss and beat-boss share the screen with [FirstClimbCoach].
@@ -996,8 +1017,12 @@ abstract final class TutorialPresenter {
     for (final id in TutorialSteps.lessons) {
       if (progress.settledStep(id)) continue;
       if (TutorialLessons.passed(id, state)) continue;
+      if (TutorialPromptQueue.deferLessonUntilChainSettled(id, state)) {
+        continue;
+      }
       if (!TutorialLessons.trigger(id, state, router: router)) continue;
       if (!_lessonCoversChain(id, state)) continue;
+      if (TutorialPromptQueue.repeatsBackToBack(id, progress)) continue;
       if (!TutorialMachine.lessonGapOpen(progress, state)) return null;
       return id;
     }
@@ -1065,6 +1090,10 @@ abstract final class TutorialPresenter {
       return 'TIP';
     }
     if (id == TutorialSteps.farmOrPush) return 'TIP';
+    if (TutorialPromptQueue.firstSession(state)) {
+      final fixed = TutorialPromptQueue.newGameChainCounter(id);
+      if (fixed != null) return fixed;
+    }
     final progress = state.tutorialProgress;
     final visible = <String>[];
     for (final step in TutorialSteps.chain) {

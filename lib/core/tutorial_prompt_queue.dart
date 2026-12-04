@@ -1,0 +1,125 @@
+import 'game_state.dart';
+import 'tutorial_progress.dart';
+
+/// First-session modal pacing for tutorial cards, tips, and lessons.
+abstract final class TutorialPromptQueue {
+  static const int maxConsecutiveFirstSession = 2;
+  static const int firstSessionChainTotal = 5;
+
+  /// Brand-new cohort still walking the guided chain.
+  static bool firstSession(GameState state) {
+    final progress = state.tutorialProgress;
+    return progress.cohort == TutorialProgress.cohortNew &&
+        progress.status == TutorialStatus.active &&
+        progress.started;
+  }
+
+  /// Up to two modals in a row, then wait for a calm moment (floor clear,
+  /// town visit, or the existing 20s gap).
+  static bool modalGapOpen(TutorialProgress progress, GameState state) {
+    if (!firstSession(state)) return true;
+    if (progress.lessonBurstCount < maxConsecutiveFirstSession) return true;
+    final elapsed =
+        DateTime.now().millisecondsSinceEpoch - progress.lessonGapAnchorMs;
+    if (elapsed >= 20000) return true;
+    if (state.highestFloorCleared > progress.lessonGapAnchorFloor) {
+      return true;
+    }
+    return false;
+  }
+
+  static bool repeatsBackToBack(String id, TutorialProgress progress) {
+    final last = progress.lastModalCardId;
+    if (last.isEmpty) return false;
+    return last == id;
+  }
+
+  /// Hub tips like SCROLLS/FARM/CAMP wait until God Hand is done. Building
+  /// cards keep their open-building rules on the live chain.
+  static bool deferLessonUntilChainSettled(String id, GameState state) {
+    if (!firstSession(state)) return false;
+    if (TutorialSteps.bossLessons.contains(id)) return false;
+    if (id == TutorialSteps.townReturn ||
+        id == TutorialSteps.trainAbout ||
+        id == TutorialSteps.heroesAbout) {
+      return false;
+    }
+    if (TutorialSteps.isTownBuilding(id)) return false;
+    final progress = state.tutorialProgress;
+    if (progress.settledStep(TutorialSteps.godHand)) return false;
+    return true;
+  }
+
+  static bool suppressCraftMenuTip(GameState state) {
+    final progress = state.tutorialProgress;
+    if (!firstSession(state)) return false;
+    if (progress.craftTipSeen) return true;
+    if (progress.settledStep(TutorialSteps.townCraft)) return true;
+    if (progress.shown.contains(TutorialSteps.townCraft)) return true;
+    return false;
+  }
+
+  /// One stable n/5 counter for the new-game chain (wear is not numbered).
+  static String? newGameChainCounter(String id) {
+    final slot = switch (id) {
+      TutorialSteps.enterCave => 1,
+      TutorialSteps.watchFight => 2,
+      TutorialSteps.reachBoss || TutorialSteps.beatBoss => 3,
+      TutorialSteps.trainPower || TutorialSteps.wearGear => 4,
+      TutorialSteps.godHand => 5,
+      TutorialSteps.farmOrPush => 5,
+      _ => null,
+    };
+    if (slot == null) return null;
+    return '$slot/$firstSessionChainTotal';
+  }
+
+  static bool countsTowardBurst(String id) {
+    if (TutorialSteps.bossLessons.contains(id)) return false;
+    if (id == TutorialSteps.townReturn ||
+        id == TutorialSteps.trainAbout ||
+        id == TutorialSteps.heroesAbout) {
+      return false;
+    }
+    if (TutorialSteps.isTownBuilding(id)) return false;
+    return true;
+  }
+
+  static TutorialProgress recordModalDismiss(
+    TutorialProgress progress,
+    String id,
+    GameState state,
+  ) {
+    final tagged = progress.copyWith(lastModalCardId: id);
+    if (!firstSession(state)) return tagged;
+    if (!countsTowardBurst(id)) return tagged;
+    final burst = progress.lessonBurstCount + 1;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    var next = tagged.copyWith(
+      lessonBurstCount: burst,
+      lessonGapAnchorMs: burst == 1 ? now : progress.lessonGapAnchorMs,
+      lessonGapAnchorFloor: burst == 1
+          ? state.highestFloorCleared
+          : progress.lessonGapAnchorFloor,
+    );
+    if (id == TutorialSteps.townCraft) {
+      next = next.copyWith(craftTipSeen: true);
+    }
+    return next;
+  }
+
+  static TutorialProgress resetModalBurst(
+    TutorialProgress progress,
+    GameState state,
+  ) {
+    if (progress.lessonBurstCount == 0 &&
+        progress.lessonGapAnchorFloor == state.highestFloorCleared) {
+      return progress;
+    }
+    return progress.copyWith(
+      lessonBurstCount: 0,
+      lessonGapAnchorMs: 0,
+      lessonGapAnchorFloor: state.highestFloorCleared,
+    );
+  }
+}
