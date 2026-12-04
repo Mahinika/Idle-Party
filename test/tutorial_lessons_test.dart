@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/gold_income.dart';
+import 'package:idle_party/core/menu_router.dart';
 import 'package:idle_party/core/meta_systems.dart';
 import 'package:idle_party/core/offline_progress.dart';
 import 'package:idle_party/core/tutorial_machine.dart';
@@ -78,13 +79,34 @@ void main() {
     expect(state.tutorialProgress.stepId, TutorialSteps.trainPower);
 
     state = TutorialMachine.dismissTip(state, TutorialSteps.townReturn).state;
-    expect(TutorialPresenter.card(state)?.id, TutorialSteps.townQuests);
-    state = TutorialMachine.dismissTip(state, TutorialSteps.townQuests).state;
-    expect(TutorialPresenter.card(state)?.id, TutorialSteps.townCraft);
-    state = TutorialMachine.dismissTip(state, TutorialSteps.townCraft).state;
-    expect(TutorialPresenter.card(state)?.id, TutorialSteps.townMarket);
-    state = TutorialMachine.dismissTip(state, TutorialSteps.townMarket).state;
-    expect(TutorialPresenter.card(state)?.id, TutorialSteps.townVault);
+    expect(TutorialPresenter.card(state)?.id, TutorialSteps.trainPower);
+    expect(TutorialPresenter.card(state)?.text, 'Buy a TRAIN power.');
+    expect(state.gold, gold);
+
+    final quests = MenuRouter()..open(MenuRoute.more, more: MoreSection.quests);
+    expect(
+      TutorialPresenter.card(state, router: quests)?.id,
+      TutorialSteps.townQuests,
+    );
+    quests.dispose();
+    final craft = MenuRouter()..open(MenuRoute.more, more: MoreSection.craft);
+    expect(
+      TutorialPresenter.card(state, router: craft)?.id,
+      TutorialSteps.townCraft,
+    );
+    craft.dispose();
+    final market = MenuRouter()..open(MenuRoute.gold, gold: GoldPanel.market);
+    expect(
+      TutorialPresenter.card(state, router: market)?.id,
+      TutorialSteps.townMarket,
+    );
+    market.dispose();
+    final vault = MenuRouter()..noteVaultOpened();
+    expect(
+      TutorialPresenter.card(state, router: vault)?.id,
+      TutorialSteps.townVault,
+    );
+    vault.dispose();
     expect(TutorialPresenter.card(state)?.id, isNot(TutorialSteps.townInn));
     expect(state.gold, gold);
   });
@@ -107,8 +129,17 @@ void main() {
       ),
     );
     state = TutorialMachine.sync(state).state;
-    expect(TutorialPresenter.card(state)?.id, TutorialSteps.townInn);
-    expect(TutorialPresenter.card(state)?.text, contains('active party'));
+    expect(TutorialPresenter.card(state)?.id, TutorialSteps.trainPower);
+    final inn = MenuRouter()..open(MenuRoute.gear, gear: GearPanel.roster);
+    addTearDown(inn.dispose);
+    expect(
+      TutorialPresenter.card(state, router: inn)?.id,
+      TutorialSteps.townInn,
+    );
+    expect(
+      TutorialPresenter.card(state, router: inn)?.text,
+      contains('active party'),
+    );
     final gold = state.gold;
     state = TutorialMachine.dismissTip(state, TutorialSteps.townInn).state;
     expect(state.gold, gold);
@@ -240,7 +271,7 @@ void main() {
     expect(synced.essence, lessThan(1000));
     expect(
       seen.join('\n'),
-      contains('Essence: +${reward}e. You keep ${synced.essence}e.'),
+      contains('Essence: +${reward}e now. Essence is never lost on Ascend.'),
     );
   });
 
@@ -259,11 +290,7 @@ void main() {
           id == TutorialSteps.legendaryDrop) {
         continue;
       }
-      expect(
-        synced.tutorialProgress.settledStep(id),
-        isTrue,
-        reason: id,
-      );
+      expect(synced.tutorialProgress.settledStep(id), isTrue, reason: id);
     }
     expect(
       synced.tutorialProgress.settledStep(TutorialSteps.offlineAway),
@@ -387,7 +414,10 @@ void main() {
     );
     expect(away, contains('10 min'));
 
-    var state = TutorialMachine.dismissTip(open, TutorialSteps.offlineAway).state;
+    var state = TutorialMachine.dismissTip(
+      open,
+      TutorialSteps.offlineAway,
+    ).state;
     expect(state.gold, gold);
     expect(TutorialPresenter.card(state)?.id, TutorialSteps.scrollsDaily);
     expect(TutorialPresenter.card(state)!.text, contains('1 free ticket'));
@@ -433,7 +463,10 @@ void main() {
     expect(TutorialPresenter.card(glowing)?.id, TutorialSteps.legendaryDrop);
     expect(TutorialPresenter.card(glowing)!.text, contains('HEROES'));
     expect(
-      TutorialMachine.dismissTip(glowing, TutorialSteps.legendaryDrop).walletGold,
+      TutorialMachine.dismissTip(
+        glowing,
+        TutorialSteps.legendaryDrop,
+      ).walletGold,
       0,
     );
 
@@ -446,12 +479,30 @@ void main() {
       ),
     );
     final skipped = TutorialMachine.sync(veteran).state;
-    expect(skipped.tutorialProgress.settledStep(TutorialSteps.offlineAway), isTrue);
-    expect(skipped.tutorialProgress.settledStep(TutorialSteps.scrollsDaily), isTrue);
-    expect(skipped.tutorialProgress.settledStep(TutorialSteps.farmStrength), isTrue);
-    expect(skipped.tutorialProgress.settledStep(TutorialSteps.campAbout), isTrue);
-    expect(skipped.tutorialProgress.settledStep(TutorialSteps.mapAbout), isTrue);
-    expect(skipped.tutorialProgress.settledStep(TutorialSteps.essenceAbout), isTrue);
+    expect(
+      skipped.tutorialProgress.settledStep(TutorialSteps.offlineAway),
+      isTrue,
+    );
+    expect(
+      skipped.tutorialProgress.settledStep(TutorialSteps.scrollsDaily),
+      isTrue,
+    );
+    expect(
+      skipped.tutorialProgress.settledStep(TutorialSteps.farmStrength),
+      isTrue,
+    );
+    expect(
+      skipped.tutorialProgress.settledStep(TutorialSteps.campAbout),
+      isTrue,
+    );
+    expect(
+      skipped.tutorialProgress.settledStep(TutorialSteps.mapAbout),
+      isTrue,
+    );
+    expect(
+      skipped.tutorialProgress.settledStep(TutorialSteps.essenceAbout),
+      isTrue,
+    );
     expect(skipped.tutorialProgress.paid[TutorialSteps.offlineAway], 0);
     expect(skipped.gold, veteran.gold);
   });

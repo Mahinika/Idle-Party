@@ -156,6 +156,10 @@ class MenuRouter extends ChangeNotifier {
 
   bool _mapEndgame = false;
 
+  /// The player opened the town vault. Not a save field. The vault lesson
+  /// shows until OK, then this stays true and the settled id hides it.
+  bool _vaultLesson = false;
+
 
 
   MenuRoute get route => _route;
@@ -172,6 +176,15 @@ class MenuRouter extends ChangeNotifier {
   EssencePanel? get essenceHubLit => _essencePicked ? _essencePanel : null;
 
   MoreSection get moreSection => _moreSection;
+
+  bool get vaultLesson => _vaultLesson;
+
+  /// Town VAULT has no menu route. The tap itself opens the lesson.
+  void noteVaultOpened() {
+    if (_vaultLesson) return;
+    _vaultLesson = true;
+    notifyListeners();
+  }
 
   int get moreInfoPane => _moreInfoPane;
 

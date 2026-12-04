@@ -174,6 +174,7 @@ class _TownViewportState extends State<TownViewport> {
         _clearLocked();
         router.open(MenuRoute.more, more: MoreSection.quests);
       case TownBuildingId.vault:
+        router.noteVaultOpened();
         if (TownAccess.vaultClaimable(state)) {
           _clearLocked();
           director.claimDailyVault();

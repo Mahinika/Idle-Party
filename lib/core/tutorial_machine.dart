@@ -1,6 +1,7 @@
 import 'game_logic.dart';
 import 'game_state.dart';
 import 'menu_alerts.dart';
+import 'menu_router.dart';
 import 'remote_tune.dart';
 import 'tutorial_lessons.dart';
 import 'tutorial_progress.dart';
@@ -503,11 +504,7 @@ abstract final class TutorialMachine {
         goldState = granted.$1;
         next = granted.$2;
       }
-      next = next.copyWith(
-        stepId: unmet,
-        fastForwarded: true,
-        holdSmash: -1,
-      );
+      next = next.copyWith(stepId: unmet, fastForwarded: true, holdSmash: -1);
     }
     return (goldState, next, 0);
   }
@@ -764,13 +761,13 @@ abstract final class TutorialPresenter {
     TutorialSteps.craftTip: 'CRAFT is under MENU.',
   };
 
-  static TutorialCard? card(GameState state) {
+  static TutorialCard? card(GameState state, {MenuRouter? router}) {
     if (!RemoteTune.tutorialEnabled) return null;
     final progress = state.tutorialProgress;
     if (progress.status == TutorialStatus.active && _offerFarm(state)) {
       return _card(TutorialSteps.farmOrPush, skipsTutorial: true);
     }
-    final lesson = _dueLesson(state);
+    final lesson = _dueLesson(state, router);
     if (lesson != null) {
       return TutorialCard(
         id: lesson,
@@ -808,13 +805,13 @@ abstract final class TutorialPresenter {
   }
 
   /// The lesson that should be on screen, if any.
-  static String? _dueLesson(GameState state) {
+  static String? _dueLesson(GameState state, MenuRouter? router) {
     final progress = state.tutorialProgress;
     if (progress.status == TutorialStatus.skipped) return null;
     for (final id in TutorialSteps.lessons) {
       if (progress.settledStep(id)) continue;
       if (TutorialLessons.passed(id, state)) continue;
-      if (!TutorialLessons.trigger(id, state)) continue;
+      if (!TutorialLessons.trigger(id, state, router: router)) continue;
       if (!_lessonCoversChain(id, state)) continue;
       return id;
     }
@@ -822,7 +819,9 @@ abstract final class TutorialPresenter {
   }
 
   /// Climb cards stay up until the boss floor. Town and Ascend wait
-  /// until that climb card is done.
+  /// until that climb card is done. On the walk home, only the square
+  /// card may sit in front of Buy a TRAIN power. A building card can
+  /// cover that step once its door is open.
   static bool _lessonCoversChain(String id, GameState state) {
     if (TutorialSteps.bossLessons.contains(id)) return true;
     final progress = state.tutorialProgress;
@@ -830,6 +829,9 @@ abstract final class TutorialPresenter {
     final step = chainStep(state);
     if (id == TutorialSteps.trainAbout) return step == TutorialSteps.trainPower;
     if (id == TutorialSteps.heroesAbout) return step == TutorialSteps.wearGear;
+    if (step == TutorialSteps.trainPower) {
+      return id == TutorialSteps.townReturn || TutorialSteps.isTownBuilding(id);
+    }
     return step != TutorialSteps.enterCave &&
         step != TutorialSteps.watchFight &&
         step != TutorialSteps.reachBoss &&

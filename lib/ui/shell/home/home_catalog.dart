@@ -348,6 +348,7 @@ abstract final class HomeCatalog {
     GameDirector director,
     MenuRouter router,
   ) {
+    router.noteVaultOpened();
     final state = director.state;
     final clears = state.metaDepth.dailyVaultClears;
     final target = GameLogic.dailyVaultClearTarget;

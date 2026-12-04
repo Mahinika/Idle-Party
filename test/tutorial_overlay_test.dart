@@ -279,108 +279,120 @@ void main() {
     expect(enterFrame.arrowTo, isNotNull);
   });
 
-  testWidgets('card text does not trigger PUSH and steps 2-5 keep it hittable', (
-    tester,
-  ) async {
-    const steps = <String>[
-      TutorialSteps.watchFight,
-      TutorialSteps.reachBoss,
-      TutorialSteps.beatBoss,
-      TutorialSteps.trainPower,
-    ];
-    for (final scale in [1.0, GameTheme.typeScaleMax]) {
-      for (final id in steps) {
-        final director = _director(_step(id, inDungeon: true));
-        director.debugAttachSpatial(SpatialCombat.build(director.state));
-        final router = MenuRouter();
-        var open = true;
-        addTearDown(() {
-          if (!open) return;
+  testWidgets(
+    'card text does not trigger PUSH and steps 2-5 keep it hittable',
+    (tester) async {
+      const steps = <String>[
+        TutorialSteps.watchFight,
+        TutorialSteps.reachBoss,
+        TutorialSteps.beatBoss,
+        TutorialSteps.trainPower,
+      ];
+      for (final scale in [1.0, GameTheme.typeScaleMax]) {
+        for (final id in steps) {
+          final director = _director(_step(id, inDungeon: true));
+          director.debugAttachSpatial(SpatialCombat.build(director.state));
+          final router = MenuRouter();
+          var open = true;
+          addTearDown(() {
+            if (!open) return;
+            director.dispose();
+            router.dispose();
+          });
+          final gold = director.state.gold;
+          final mode = director.state.dungeonMode;
+          await director.boot();
+          await _pump(tester, director, router, textScale: scale);
+          await _waitForFloor(tester, director);
+          expect(find.text('PUSH'), findsWidgets, reason: '$id $scale');
+          final push = tester.getRect(find.text('PUSH').first);
+          final card = tester.getRect(
+            find.byKey(const ValueKey('tutorial-card-body')),
+          );
+          expect(card.overlaps(push), isFalse, reason: '$id $scale card');
+          final arena = tester.getRect(
+            find.byKey(const ValueKey('tutorial-fight-arena')),
+          );
+          final band = Rect.fromLTWH(
+            arena.left,
+            arena.top + arena.height * 0.34,
+            arena.width,
+            arena.height * 0.46,
+          );
+          expect(
+            card.overlaps(band),
+            isFalse,
+            reason: '$id $scale covers the fight',
+          );
+          final hud = tester.getRect(find.byType(HomeTopBar));
+          expect(card.overlaps(hud), isFalse, reason: '$id $scale hud');
+          final pace = find.descendant(
+            of: find.byType(HomeTopBar),
+            matching: find.text('1×'),
+          );
+          expect(pace, findsOneWidget, reason: '$id $scale pace');
+          final cardBox = tester.renderObject(
+            find.byKey(const ValueKey('tutorial-card-body')),
+          );
+          final paceHits = tester.hitTestOnBinding(tester.getCenter(pace));
+          expect(
+            paceHits.path.any((hit) => hit.target == cardBox),
+            isFalse,
+            reason: '$id $scale pace covered',
+          );
+          final farm = TutorialSpots.instance.of(TutorialAnchor.farm);
+          expect(farm, isNotNull, reason: '$id $scale farm');
+          expect(card.overlaps(farm!), isFalse, reason: '$id $scale farm');
+          expect(push.bottom, lessThanOrEqualTo(780), reason: '$id $scale');
+          final hits = tester.hitTestOnBinding(farm.center);
+          expect(hits.path, isNotEmpty, reason: '$id $scale hittable');
+          expect(
+            hits.path.any((hit) => hit.target == cardBox),
+            isFalse,
+            reason: '$id $scale pass-through',
+          );
+          await tester.tapAt(card.topLeft + const Offset(24, 28));
+          await tester.pump();
+          expect(director.state.gold, gold, reason: '$id $scale gold');
+          expect(director.state.dungeonMode, mode, reason: '$id $scale mode');
+          expect(
+            director.state.seenTips.contains('farm_push_mode_ack'),
+            isFalse,
+            reason: '$id $scale ack',
+          );
+          if (id != TutorialSteps.trainPower) {
+            expect(
+              find.byKey(const ValueKey('tutorial-arrow')),
+              findsNothing,
+              reason: '$id $scale arrow',
+            );
+          }
+          if (scale == GameTheme.typeScaleMax &&
+              (id == TutorialSteps.watchFight ||
+                  id == TutorialSteps.trainPower)) {
+            await _shot(
+              tester,
+              id == TutorialSteps.watchFight
+                  ? 'after-watch-fight-1.45.png'
+                  : 'after-train-step-1.45.png',
+            );
+          }
+          await tester.pumpWidget(const SizedBox.shrink());
+          for (var i = 0; i < 12; i++) {
+            await tester.pump(const Duration(milliseconds: 20));
+          }
           director.dispose();
           router.dispose();
-        });
-        final gold = director.state.gold;
-        final mode = director.state.dungeonMode;
-        await director.boot();
-        await _pump(tester, director, router, textScale: scale);
-        await _waitForFloor(tester, director);
-        expect(find.text('PUSH'), findsWidgets, reason: '$id $scale');
-        final push = tester.getRect(find.text('PUSH').first);
-        final card = tester.getRect(
-          find.byKey(const ValueKey('tutorial-card-body')),
-        );
-        expect(card.overlaps(push), isFalse, reason: '$id $scale card');
-        final arena = tester.getRect(
-          find.byKey(const ValueKey('tutorial-fight-arena')),
-        );
-        final band = Rect.fromLTWH(
-          arena.left,
-          arena.top + arena.height * 0.34,
-          arena.width,
-          arena.height * 0.46,
-        );
-        expect(
-          card.overlaps(band),
-          isFalse,
-          reason: '$id $scale covers the fight',
-        );
-        final farm = TutorialSpots.instance.of(TutorialAnchor.farm);
-        expect(farm, isNotNull, reason: '$id $scale farm');
-        expect(card.overlaps(farm!), isFalse, reason: '$id $scale farm');
-        expect(push.bottom, lessThanOrEqualTo(780), reason: '$id $scale');
-        final hits = tester.hitTestOnBinding(farm.center);
-        expect(hits.path, isNotEmpty, reason: '$id $scale hittable');
-        final cardBox = tester.renderObject(
-          find.byKey(const ValueKey('tutorial-card-body')),
-        );
-        expect(
-          hits.path.any((hit) => hit.target == cardBox),
-          isFalse,
-          reason: '$id $scale pass-through',
-        );
-        await tester.tapAt(card.topLeft + const Offset(24, 28));
-        await tester.pump();
-        expect(director.state.gold, gold, reason: '$id $scale gold');
-        expect(director.state.dungeonMode, mode, reason: '$id $scale mode');
-        expect(
-          director.state.seenTips.contains('farm_push_mode_ack'),
-          isFalse,
-          reason: '$id $scale ack',
-        );
-        if (id != TutorialSteps.trainPower) {
-          expect(
-            find.byKey(const ValueKey('tutorial-arrow')),
-            findsNothing,
-            reason: '$id $scale arrow',
-          );
+          open = false;
         }
-        if (scale == GameTheme.typeScaleMax &&
-            (id == TutorialSteps.watchFight ||
-                id == TutorialSteps.trainPower)) {
-          await _shot(
-            tester,
-            id == TutorialSteps.watchFight
-                ? 'after-watch-fight-1.45.png'
-                : 'after-train-step-1.45.png',
-          );
-        }
-        await tester.pumpWidget(const SizedBox.shrink());
-        for (var i = 0; i < 12; i++) {
-          await tester.pump(const Duration(milliseconds: 20));
-        }
-        director.dispose();
-        router.dispose();
-        open = false;
       }
-    }
-  });
+    },
+  );
 
   testWidgets('no arrow when the cave step has no on-screen target', (
     tester,
   ) async {
-    final director = _director(
-      _step(TutorialSteps.enterCave, inDungeon: true),
-    );
+    final director = _director(_step(TutorialSteps.enterCave, inDungeon: true));
     director.debugAttachSpatial(SpatialCombat.build(director.state));
     final router = MenuRouter();
     await director.boot();
@@ -407,7 +419,10 @@ void main() {
     await tester.tap(find.text('PUSH').first);
     await tester.pump();
     expect(director.state.gold, gold + TutorialRewards.farmOrPush);
-    expect(director.state.tutorialProgress.paidFor(TutorialSteps.farmOrPush), 5);
+    expect(
+      director.state.tutorialProgress.paidFor(TutorialSteps.farmOrPush),
+      5,
+    );
     expect(director.state.seenTips.contains('farm_push_mode_ack'), isTrue);
     await tester.pumpWidget(const SizedBox.shrink());
     director.dispose();
@@ -453,6 +468,8 @@ void main() {
     expect(director.state.bossVictories, greaterThan(0));
     expect(director.state.tutorialProgress.stepId, TutorialSteps.trainPower);
     expect(find.textContaining('Town square'), findsOneWidget);
+    expect(find.textContaining('QUESTS:'), findsNothing);
+    expect(find.textContaining('Buy a TRAIN power'), findsNothing);
     final townCard = tester.getRect(
       find.byKey(const ValueKey('tutorial-card-body')),
     );
@@ -460,16 +477,26 @@ void main() {
     expect(townCard.overlaps(townEnter), isFalse);
     await _shot(tester, 'lesson-town-return.png');
     final gold = director.state.gold;
-    var guard = 0;
-    while (find.textContaining('Buy a TRAIN power').evaluate().isEmpty &&
-        guard < 16) {
-      guard++;
-      final shown = TutorialPresenter.card(director.state);
-      expect(shown, isNotNull);
-      director.dismissTutorialTip(shown!.id);
-      await tester.pump();
-    }
+    director.dismissTutorialTip(TutorialSteps.townReturn);
+    await tester.pump();
     expect(director.state.gold, gold);
+    expect(find.textContaining('Buy a TRAIN power'), findsOneWidget);
+    expect(find.textContaining('QUESTS:'), findsNothing);
+    router.open(MenuRoute.more, more: MoreSection.quests);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.textContaining('QUESTS:'), findsOneWidget);
+    expect(find.byKey(const ValueKey('tutorial-skip')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('tutorial-skip')),
+        matching: find.text('OK'),
+      ),
+      findsOneWidget,
+    );
+    await _shot(tester, 'lesson-town-quests.png');
+    router.close();
+    await tester.pump();
     expect(find.textContaining('Buy a TRAIN power'), findsOneWidget);
     final card = tester.getRect(
       find.byKey(const ValueKey('tutorial-card-body')),
@@ -552,7 +579,11 @@ void main() {
   });
 
   testWidgets('lesson cards stay off the fight and off ENTER', (tester) async {
-    Future<void> shoot(GameDirector director, String name) async {
+    Future<void> shoot(
+      GameDirector director,
+      String name, {
+      MenuRouter? router,
+    }) async {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       final card = tester.getRect(
@@ -569,13 +600,16 @@ void main() {
       }
       expect(find.text('OK'), findsOneWidget, reason: name);
       expect(find.text('SKIP'), findsNothing, reason: name);
-      final button = tester.getSize(find.byKey(const ValueKey('tutorial-skip')));
+      final button = tester.getSize(
+        find.byKey(const ValueKey('tutorial-skip')),
+      );
       expect(button.height, greaterThanOrEqualTo(48), reason: name);
       expect(button.width, greaterThanOrEqualTo(44), reason: name);
-      final shown = TutorialPresenter.card(director.state)!.text;
-      final paragraph = tester.renderObject<RenderParagraph>(
-        find.text(shown),
-      );
+      final shown = TutorialPresenter.card(
+        director.state,
+        router: router,
+      )!.text;
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(shown));
       expect(paragraph.didExceedMaxLines, isFalse, reason: name);
       if (director.state.inDungeon) {
         for (final hero in ['Aegis', 'Vale', 'Blaze']) {
@@ -651,10 +685,34 @@ void main() {
       TutorialSteps.townMarket,
       TutorialSteps.townVault,
     ];
-    for (final id in townIds) {
-      expect(TutorialPresenter.card(townDirector.state)?.id, id);
-      await shoot(townDirector, 'lesson-$id.png');
+    expect(
+      TutorialPresenter.card(townDirector.state)?.id,
+      TutorialSteps.townReturn,
+    );
+    await shoot(townDirector, 'lesson-town_return.png');
+    townDirector.dismissTutorialTip(TutorialSteps.townReturn);
+    await tester.pump();
+    expect(
+      TutorialPresenter.card(townDirector.state)?.id,
+      TutorialSteps.trainPower,
+    );
+    const opens = <String, void Function(MenuRouter)>{
+      TutorialSteps.townQuests: _openQuests,
+      TutorialSteps.townCraft: _openCraft,
+      TutorialSteps.townMarket: _openMarket,
+      TutorialSteps.townVault: _openVault,
+    };
+    for (final id in opens.keys) {
+      opens[id]!(townRouter);
+      await tester.pump();
+      expect(
+        TutorialPresenter.card(townDirector.state, router: townRouter)?.id,
+        id,
+      );
+      await shoot(townDirector, 'lesson-$id.png', router: townRouter);
       townDirector.dismissTutorialTip(id);
+      await tester.pump();
+      townRouter.close();
       await tester.pump();
     }
 
@@ -734,11 +792,7 @@ void main() {
   testWidgets('merged boss and ascend cards fit at 1.0 and 1.45', (
     tester,
   ) async {
-    Future<void> shoot(
-      GameDirector director,
-      String name,
-      double scale,
-    ) async {
+    Future<void> shoot(GameDirector director, String name, double scale) async {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       final card = tester.getRect(
@@ -754,7 +808,9 @@ void main() {
         expect(card.overlaps(enterSpot), isFalse, reason: name);
       }
       expect(find.text('OK'), findsOneWidget, reason: name);
-      final button = tester.getSize(find.byKey(const ValueKey('tutorial-skip')));
+      final button = tester.getSize(
+        find.byKey(const ValueKey('tutorial-skip')),
+      );
       expect(button.height, greaterThanOrEqualTo(48), reason: name);
       final shown = TutorialPresenter.card(director.state)!.text;
       final paragraph = tester.renderObject<RenderParagraph>(find.text(shown));
@@ -779,9 +835,7 @@ void main() {
         expect(card.overlaps(band), isFalse, reason: '$name party');
       }
       expect(
-        MediaQuery.textScalerOf(
-          tester.element(find.text(shown)),
-        ).scale(1),
+        MediaQuery.textScalerOf(tester.element(find.text(shown))).scale(1),
         closeTo(scale, 0.01),
         reason: name,
       );
@@ -812,11 +866,17 @@ void main() {
       await bossDirector.boot(deferCombatLoop: true);
       await _pump(tester, bossDirector, bossRouter, textScale: scale);
       await _waitForFloor(tester, bossDirector);
-      expect(TutorialPresenter.card(bossDirector.state)?.id, TutorialSteps.bossCard);
+      expect(
+        TutorialPresenter.card(bossDirector.state)?.id,
+        TutorialSteps.bossCard,
+      );
       await shoot(bossDirector, 'lesson-boss-$tag.png', scale);
       bossDirector.dismissTutorialTip(TutorialSteps.bossCard);
       await tester.pump();
-      expect(TutorialPresenter.card(bossDirector.state)?.id, TutorialSteps.bossWipe);
+      expect(
+        TutorialPresenter.card(bossDirector.state)?.id,
+        TutorialSteps.bossWipe,
+      );
       await shoot(bossDirector, 'lesson-boss-wipe-$tag.png', scale);
 
       final ascend = GameLogic.createInitialState().copyWith(
@@ -883,7 +943,9 @@ void main() {
         expect(card.overlaps(speed), isFalse, reason: '$name speed');
       }
       expect(find.text('OK'), findsOneWidget, reason: name);
-      final button = tester.getSize(find.byKey(const ValueKey('tutorial-skip')));
+      final button = tester.getSize(
+        find.byKey(const ValueKey('tutorial-skip')),
+      );
       expect(button.height, greaterThanOrEqualTo(48), reason: name);
       final shown = TutorialPresenter.card(director.state)!.text;
       final paragraph = tester.renderObject<RenderParagraph>(find.text(shown));
@@ -955,6 +1017,156 @@ void main() {
     await walk(1, '1.0');
     await walk(1.45, '1.45');
   });
+
+  testWidgets('offline card sits on the cave ceiling at 1.0 and 1.45', (
+    tester,
+  ) async {
+    for (final scale in [1.0, GameTheme.typeScaleMax]) {
+      final tag = scale == 1 ? '1.0' : '1.45';
+      var state = GameLogic.enterDungeon(GameLogic.createInitialState());
+      state = state.copyWith(
+        homeLayout: HomeLayout.home,
+        offlineSecondsRecovered: 90,
+        tutorialProgress: TutorialProgress.newGame.copyWith(
+          status: TutorialStatus.completed,
+          stepId: TutorialSteps.godHand,
+          fastForwarded: true,
+          started: true,
+          settled: [
+            ...TutorialSteps.chain,
+            for (final id in TutorialSteps.lessons)
+              if (id != TutorialSteps.offlineAway) id,
+          ],
+        ),
+      );
+      final director = _director(state);
+      director.debugAttachSpatial(SpatialCombat.build(state));
+      final router = MenuRouter();
+      await director.boot(deferCombatLoop: true);
+      await _pump(tester, director, router, textScale: scale);
+      await _waitForFloor(tester, director);
+      expect(
+        TutorialPresenter.card(director.state)?.id,
+        TutorialSteps.offlineAway,
+      );
+      final card = tester.getRect(
+        find.byKey(const ValueKey('tutorial-card-body')),
+      );
+      final arena = tester.getRect(
+        find.byKey(const ValueKey('tutorial-fight-arena')),
+      );
+      final band = Rect.fromLTWH(
+        arena.left,
+        arena.top + arena.height * 0.34,
+        arena.width,
+        arena.height * 0.46,
+      );
+      await _shot(tester, 'lesson-offline-cave-$tag.png');
+      for (final hero in ['Aegis', 'Vale', 'Blaze']) {
+        final mark = find.text(hero);
+        expect(mark, findsWidgets, reason: 'offline $tag $hero');
+        expect(
+          card.overlaps(tester.getRect(mark.first)),
+          isFalse,
+          reason: 'offline $tag $hero',
+        );
+      }
+      expect(card.bottom, lessThan(band.bottom), reason: 'offline $tag ceiling');
+      final hud = tester.getRect(find.byType(HomeTopBar));
+      expect(card.overlaps(hud), isFalse, reason: 'offline $tag hud');
+      expect(card.top, greaterThanOrEqualTo(hud.bottom - 1), reason: tag);
+      for (final label in ['FARM', 'PUSH']) {
+        expect(
+          card.overlaps(tester.getRect(find.text(label).first)),
+          isFalse,
+          reason: 'offline $tag $label',
+        );
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      director.dispose();
+      router.dispose();
+    }
+  });
+
+  test('boss clear and leave sync TRAIN without an upgrade', () async {
+    var state = GameLogic.enterDungeon(GameLogic.createInitialState());
+    state = GameLogic.completeCurrentRoom(
+      state,
+      goldGain: 0,
+      skipLootRoll: true,
+    );
+    expect(state.inDungeon, isTrue);
+    expect(state.bossVictories, 0);
+    expect(state.currentRoom.floorNumber, 2);
+    state = state.copyWith(
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        stepId: TutorialSteps.beatBoss,
+        fastForwarded: true,
+        started: true,
+        watchFightMs: TutorialMachine.watchFightMs,
+        settled: const [
+          TutorialSteps.enterCave,
+          TutorialSteps.watchFight,
+          TutorialSteps.reachBoss,
+        ],
+      ),
+    );
+    final director = _director(state);
+    addTearDown(director.dispose);
+    await director.boot(deferCombatLoop: true);
+    expect(director.state.tutorialProgress.stepId, TutorialSteps.beatBoss);
+    final world = director.spatial;
+    expect(world, isNotNull);
+    world!.awaitingExit = true;
+    world.exitWaitTimer = 10;
+    director.tickDungeonClock();
+    expect(director.state.inDungeon, isFalse);
+    expect(director.state.bossVictories, greaterThan(0));
+    expect(director.state.tutorialProgress.stepId, TutorialSteps.trainPower);
+
+    final held = GameLogic.enterDungeon(GameLogic.createInitialState())
+        .copyWith(
+          bossVictories: 1,
+          tutorialProgress: TutorialProgress.newGame.copyWith(
+            stepId: TutorialSteps.beatBoss,
+            fastForwarded: true,
+            started: true,
+            watchFightMs: TutorialMachine.watchFightMs,
+            settled: const [
+              TutorialSteps.enterCave,
+              TutorialSteps.watchFight,
+              TutorialSteps.reachBoss,
+            ],
+          ),
+        );
+    director.debugAttachSpatial(null);
+    director.debugHoldSave(held);
+    expect(director.state.tutorialProgress.stepId, TutorialSteps.beatBoss);
+    expect(director.state.inDungeon, isTrue);
+    director.leaveDungeon();
+    expect(director.state.inDungeon, isFalse);
+    expect(director.state.tutorialProgress.stepId, TutorialSteps.trainPower);
+  });
+}
+
+void _openQuests(MenuRouter router) {
+  router.open(MenuRoute.more, more: MoreSection.quests);
+}
+
+void _openCraft(MenuRouter router) {
+  router.open(MenuRoute.more, more: MoreSection.craft);
+}
+
+void _openMarket(MenuRouter router) {
+  router.open(MenuRoute.gold, gold: GoldPanel.market);
+}
+
+void _openVault(MenuRouter router) {
+  router.close();
+  router.noteVaultOpened();
 }
 
 GameState _town() {
