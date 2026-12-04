@@ -314,6 +314,9 @@ class GameDirector extends ChangeNotifier {
   int _tutorialFightPendingMs = 0;
   bool _pendingAdConsent = false;
 
+  /// UMP / consent waits for a calm home moment; pings defer while this is up.
+  bool get pendingAdConsent => _pendingAdConsent;
+
   /// Stops a save from folding the tutorial into itself.
   bool _tutorialPersistGuard = false;
 

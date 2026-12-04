@@ -320,7 +320,7 @@ class _HubScreenState extends State<HubScreen>
   void _onDirectorForNotify() {
     if (!_notifyWatch || !mounted || _offeredNotifyOptIn) return;
     if (director.offlineSummary != null) return;
-    if (!LocalReminders.shouldOfferOptIn(director.state)) return;
+    if (!NotifyOptInOverlay.shouldOffer(director)) return;
     unawaited(_maybeShowNotifyOptIn());
   }
 

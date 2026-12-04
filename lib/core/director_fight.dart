@@ -622,6 +622,11 @@ extension GameDirectorFight on GameDirector {
       ),
       persist: false,
     );
+    _state = _state.copyWith(
+      metaDepth: _state.metaDepth.copyWith(
+        dungeonEnterCount: _state.metaDepth.dungeonEnterCount + 1,
+      ),
+    );
     _lastStashLen = _state.gearStash.length;
     _autosaveAccum = 0;
     _beginRunIncomeSession();

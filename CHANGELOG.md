@@ -8,7 +8,7 @@ checks that this file changed.
 
 ## [Unreleased]
 
-- Guided tutorial QA: step cards use OK (dismiss without ending the guide); Skip tutorial and Restart tutorial live in SETTINGS with confirm; legacy skipped saves reopen; contextual lessons cap at two until a floor clear or 20s; one Ascend tip card; calmer scrim; patch notes and ad consent defer during fights and tutorial cards; combat numbers and mitigation words use side gutters again.
+- Guided tutorial QA: step cards use OK (dismiss without ending the guide); Skip tutorial and Restart tutorial live in SETTINGS with confirm (Restart ships on Play whenever the guide ever started, even if Remote Config turns tutorial off); legacy skipped saves reopen; contextual lessons cap at two until a floor clear or 20s; one Ascend tip card; calmer scrim; patch notes and ad consent defer during fights and tutorial cards; quiet ping asks after the second dungeon visit on a calm screen; combat numbers and mitigation words use side gutters again.
 
 - Combined test build: Combat numbers All / Fewer / Off also filters unit-pill hits (set through the director). Nav words stay one line inside the 44 dp bar so a short phone does not overflow. No economy, pace, or reward change beyond the merged tutorial gold (55 max) and the merged density save field.
 
