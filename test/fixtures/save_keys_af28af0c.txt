@@ -1342,6 +1342,7 @@ tutorialProgress.cohort
 tutorialProgress.craftTipSeen
 tutorialProgress.farmOrPushDone
 tutorialProgress.fastForwarded
+tutorialProgress.holdSmash
 tutorialProgress.paid
 tutorialProgress.settled
 tutorialProgress.shopTipSeen
