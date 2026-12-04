@@ -157,19 +157,6 @@ extension GameDirectorCombatLoop on GameDirector {
         GameAudio.crit();
         _feelCritCooldown = 0.16;
         pulseCombatShake(0.45);
-        if (_spatial != null &&
-            CombatHitStop.allowCrit(
-              pace: pace,
-              debugScale: _debugTimeScale,
-              vfx: _state.vfxQuality,
-              steps: steps,
-            )) {
-          for (final e in _spatial!.enemies) {
-            if (e.hitFlash > 0) {
-              e.hitFlash = math.max(e.hitFlash, 0.32);
-            }
-          }
-        }
       }
       if (result.kills > 0 && _feelKillCooldown <= 0) {
         GameAudio.kill();
@@ -361,7 +348,7 @@ extension GameDirectorCombatLoop on GameDirector {
               lastFloorClearSec: _lastFloorClearSec ?? _state.lastFloorClearSec,
             );
         _state = GameLogic.clearFarmTry(_state);
-        _state = TutorialMachine.noteFloorClear(_state).state;
+        noteTutorialFloorClear();
         _noteLifetimeGold(beforeClear, _state);
         if (_state.lifetimeGoldEarned > beforeClear.lifetimeGoldEarned) {
           _applyFunnelTick(
@@ -378,7 +365,10 @@ extension GameDirectorCombatLoop on GameDirector {
             );
           }
           unawaited(
-            AppAnalytics.bossClear(dungeonId: _state.dungeonId, floor: floorNo),
+            AppAnalytics.bossClear(
+              dungeonId: _state.dungeonId,
+              floor: floorNo,
+            ),
           );
           if (!_state.metaDepth.roi2.consentPrompted) {
             final fighting =
@@ -395,8 +385,9 @@ extension GameDirectorCombatLoop on GameDirector {
             }
           }
         }
-        maybePresentDeferredAdConsent();
-        if (wasDaily && _state.dailyClaimed && !beforeClear.dailyClaimed) {
+        if (wasDaily &&
+            _state.dailyClaimed &&
+            !beforeClear.dailyClaimed) {
           unawaited(
             AppAnalytics.dailyRunComplete(
               dungeonId: _state.dungeonId,
