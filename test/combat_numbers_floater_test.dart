@@ -52,9 +52,8 @@ void main() {
       _paintVisibleFloaters(worldAll, targetMaxHp: enemy.maxHp),
       hasLength(1),
     );
-    expect(worldAll.floaters.single.placement, CombatFloaterPlacement.unitPill);
+    expect(worldAll.floaters.single.placement, CombatFloaterPlacement.gutterEnemy);
     expect(worldAll.floaters.single.text, contains('4'));
-    expect(worldAll.floaters.single.text, isNot(contains('A ')));
   });
 
   test(
@@ -121,7 +120,7 @@ void main() {
 
     final merged = world.floaters.where((f) => f.mergeKey != null).toList();
     expect(merged, hasLength(1));
-    expect(merged.single.placement, CombatFloaterPlacement.unitPill);
+    expect(merged.single.placement, CombatFloaterPlacement.gutterEnemy);
     expect(merged.single.gutterAmount, isNotNull);
     expect(merged.single.gutterAmount!, greaterThanOrEqualTo(2));
   });

@@ -8,6 +8,7 @@ import 'package:idle_party/core/home_layout.dart';
 import 'package:idle_party/core/menu_router.dart';
 import 'package:idle_party/core/nav_copy.dart';
 import 'package:idle_party/core/remote_tune.dart';
+import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/models/vfx_quality.dart';
 import 'package:idle_party/ui/coach_pulse.dart';
 import 'package:idle_party/ui/shell/overlay_scaffold.dart';
@@ -84,7 +85,18 @@ void main() {
   });
 
   test('a boss banner is not a calm moment for cards', () {
-    final director = GameDirector.preview();
+    final quiet = GameLogic.createInitialState(
+      now: DateTime(2026, 11, 3),
+    ).copyWith(
+      tutorialProgress: TutorialProgress.existingGame.copyWith(
+        status: TutorialStatus.skipped,
+        started: true,
+        skippedViaSettings: true,
+        shopTipSeen: true,
+        craftTipSeen: true,
+      ),
+    );
+    final director = GameDirector.preview(initialState: quiet);
     expect(HomePrompts.calm(director), isTrue);
   });
 

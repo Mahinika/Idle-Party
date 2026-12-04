@@ -173,9 +173,7 @@ void main() {
         );
       }
       expect(
-        world.floaters
-            .where((f) => f.placement == CombatFloaterPlacement.unitPill)
-            .length,
+        world.floaters.where((f) => f.placement.isGutter).length,
         6,
       );
       SpatialCombat.spawnFloater(
@@ -191,7 +189,7 @@ void main() {
         world.floaters.any(
           (f) =>
               f.text.startsWith('ABSORB') &&
-              f.placement == CombatFloaterPlacement.unitPill,
+              f.placement == CombatFloaterPlacement.gutterParty,
         ),
         isTrue,
       );
@@ -234,7 +232,7 @@ void main() {
             .where((f) => f.text.startsWith('ABSORB'))
             .single
             .placement,
-        CombatFloaterPlacement.unitPill,
+        CombatFloaterPlacement.gutterEnemy,
       );
       // spawnFloater also dedupes identical prio>=2 payoff words,
       // so a second ELITE DOWN does not appear.

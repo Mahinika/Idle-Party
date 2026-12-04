@@ -5,6 +5,7 @@ import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/game_state.dart';
 import 'package:idle_party/core/home_layout.dart';
+import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/core/menu_router.dart';
 import 'package:idle_party/core/meta_systems.dart';
 import 'package:idle_party/core/town_access.dart';
@@ -51,6 +52,13 @@ void main() {
         reviewPrompted: true,
         notifyPrompted: true,
         notifyOptIn: true,
+      ),
+      tutorialProgress: TutorialProgress.existingGame.copyWith(
+        status: TutorialStatus.skipped,
+        started: true,
+        skippedViaSettings: true,
+        shopTipSeen: true,
+        craftTipSeen: true,
       ),
     );
   }
