@@ -16,6 +16,12 @@ enum TutorialAnchor {
   zone,
   speed,
   hud,
+  quests,
+  craft,
+  market,
+  inn,
+  vault,
+  ascend,
 }
 
 class TutorialSpots extends ChangeNotifier {

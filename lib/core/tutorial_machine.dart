@@ -2,6 +2,7 @@ import 'game_logic.dart';
 import 'game_state.dart';
 import 'menu_alerts.dart';
 import 'remote_tune.dart';
+import 'tutorial_lessons.dart';
 import 'tutorial_progress.dart';
 
 /// Per-step gold added straight to the wallet.
@@ -135,6 +136,9 @@ abstract final class TutorialMachine {
       next = lived.$2;
       wallet += lived.$3;
     }
+    goldState = goldState.copyWith(tutorialProgress: next);
+    goldState = _settlePassedLessons(goldState);
+    next = goldState.tutorialProgress;
     final waived = _waiveFarmIfAlreadyLearned(goldState, next, events);
     goldState = waived.$1;
     next = waived.$2;
@@ -245,6 +249,7 @@ abstract final class TutorialMachine {
       ...TutorialSteps.all,
       TutorialSteps.shopTip,
       TutorialSteps.craftTip,
+      ...TutorialSteps.lessons,
     };
     final next = progress.copyWith(
       status: TutorialStatus.skipped,
@@ -273,7 +278,10 @@ abstract final class TutorialMachine {
     final progress = state.tutorialProgress;
     if (progress.shown.contains(id)) return TutorialOutcome.same(state);
     final next = progress.copyWith(shown: [...progress.shown, id]);
-    final tip = id == TutorialSteps.shopTip || id == TutorialSteps.craftTip;
+    final tip =
+        id == TutorialSteps.shopTip ||
+        id == TutorialSteps.craftTip ||
+        TutorialSteps.isLesson(id);
     final name = tip ? 'tutorial_tip_shown' : 'tutorial_step_shown';
     return TutorialOutcome(state.copyWith(tutorialProgress: next), [
       TutorialEvent(
@@ -288,18 +296,23 @@ abstract final class TutorialMachine {
   }
 
   static TutorialOutcome dismissTip(GameState state, String tipId) {
-    if (tipId != TutorialSteps.shopTip && tipId != TutorialSteps.craftTip) {
+    final lesson = TutorialSteps.isLesson(tipId);
+    if (tipId != TutorialSteps.shopTip &&
+        tipId != TutorialSteps.craftTip &&
+        !lesson) {
       return TutorialOutcome.same(state);
     }
     final progress = state.tutorialProgress;
     final seen = tipId == TutorialSteps.shopTip
         ? progress.shopTipSeen
-        : progress.craftTipSeen;
+        : tipId == TutorialSteps.craftTip
+        ? progress.craftTipSeen
+        : false;
     if (seen || progress.settledStep(tipId)) {
       return TutorialOutcome.same(state);
     }
     final events = <TutorialEvent>[];
-    final amount = progress.status == TutorialStatus.skipped
+    final amount = lesson || progress.status == TutorialStatus.skipped
         ? 0
         : TutorialRewards.table(tipId);
     final granted = _grantSide(
@@ -312,7 +325,9 @@ abstract final class TutorialMachine {
     );
     final next = tipId == TutorialSteps.shopTip
         ? granted.$2.copyWith(shopTipSeen: true)
-        : granted.$2.copyWith(craftTipSeen: true);
+        : tipId == TutorialSteps.craftTip
+        ? granted.$2.copyWith(craftTipSeen: true)
+        : granted.$2;
     return TutorialOutcome(
       granted.$1.copyWith(tutorialProgress: next),
       events,
@@ -321,6 +336,25 @@ abstract final class TutorialMachine {
   }
 
   static bool isStuck(GameState state) => state.wipeStreakCount >= 2;
+
+  /// A lesson the save has already passed is settled at 0 gold.
+  /// No earn event: the card was never the thing that paid.
+  static GameState _settlePassedLessons(GameState state) {
+    var progress = state.tutorialProgress;
+    var changed = false;
+    for (final id in TutorialSteps.lessons) {
+      if (progress.settledStep(id)) continue;
+      if (!TutorialLessons.passed(id, state)) continue;
+      final paid = Map<String, int>.from(progress.paid)..[id] = 0;
+      progress = progress.copyWith(
+        settled: [...progress.settled, id],
+        paid: paid,
+      );
+      changed = true;
+    }
+    if (!changed) return state;
+    return state.copyWith(tutorialProgress: progress);
+  }
 
   static bool historical(String stepId, GameState state) {
     final progress = state.tutorialProgress;
@@ -706,7 +740,10 @@ class TutorialCard {
   /// A tip SKIP only dismisses that tip.
   final bool skipsTutorial;
 
-  bool get isTip => id == TutorialSteps.shopTip || id == TutorialSteps.craftTip;
+  bool get isTip =>
+      id == TutorialSteps.shopTip ||
+      id == TutorialSteps.craftTip ||
+      TutorialSteps.isLesson(id);
 }
 
 abstract final class TutorialPresenter {
@@ -726,11 +763,20 @@ abstract final class TutorialPresenter {
   static TutorialCard? card(GameState state) {
     if (!RemoteTune.tutorialEnabled) return null;
     final progress = state.tutorialProgress;
+    if (progress.status == TutorialStatus.active && _offerFarm(state)) {
+      return _card(TutorialSteps.farmOrPush, skipsTutorial: true);
+    }
+    final lesson = _dueLesson(state);
+    if (lesson != null) {
+      return TutorialCard(
+        id: lesson,
+        text: TutorialLessons.text(lesson, state),
+        counter: 'TIP',
+        skipsTutorial: false,
+      );
+    }
     if (progress.status == TutorialStatus.active) {
-      if (_offerFarm(state)) {
-        return _card(TutorialSteps.farmOrPush, skipsTutorial: true);
-      }
-      final step = _chainStep(state);
+      final step = chainStep(state);
       if (TutorialSteps.chain.contains(step) && !progress.settledStep(step)) {
         return _card(step, skipsTutorial: true);
       }
@@ -753,12 +799,42 @@ abstract final class TutorialPresenter {
     return shown.id == TutorialSteps.reachBoss ||
         shown.id == TutorialSteps.beatBoss ||
         shown.id == TutorialSteps.enterCave ||
-        shown.id == TutorialSteps.watchFight;
+        shown.id == TutorialSteps.watchFight ||
+        TutorialSteps.bossLessons.contains(shown.id);
+  }
+
+  /// The lesson that should be on screen, if any.
+  static String? _dueLesson(GameState state) {
+    final progress = state.tutorialProgress;
+    if (progress.status == TutorialStatus.skipped) return null;
+    for (final id in TutorialSteps.lessons) {
+      if (progress.settledStep(id)) continue;
+      if (TutorialLessons.passed(id, state)) continue;
+      if (!TutorialLessons.trigger(id, state)) continue;
+      if (!_lessonCoversChain(id, state)) continue;
+      return id;
+    }
+    return null;
+  }
+
+  /// Climb cards stay up until the boss floor. Town and Ascend wait
+  /// until that climb card is done.
+  static bool _lessonCoversChain(String id, GameState state) {
+    if (TutorialSteps.bossLessons.contains(id)) return true;
+    final progress = state.tutorialProgress;
+    if (progress.status != TutorialStatus.active) return true;
+    final step = chainStep(state);
+    if (id == TutorialSteps.trainAbout) return step == TutorialSteps.trainPower;
+    if (id == TutorialSteps.heroesAbout) return step == TutorialSteps.wearGear;
+    return step != TutorialSteps.enterCave &&
+        step != TutorialSteps.watchFight &&
+        step != TutorialSteps.reachBoss &&
+        step != TutorialSteps.beatBoss;
   }
 
   /// Before the first sync, show the first step this save has not already
   /// done. A stored step 1 on a fought save would otherwise cover the town.
-  static String _chainStep(GameState state) {
+  static String chainStep(GameState state) {
     final progress = state.tutorialProgress;
     if (progress.fastForwarded) return progress.stepId;
     for (final step in TutorialSteps.chain) {

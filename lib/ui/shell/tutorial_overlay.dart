@@ -282,9 +282,26 @@ TutorialAnchor? tutorialAnchorFor(String id) {
     TutorialSteps.enterCave => TutorialAnchor.enter,
     TutorialSteps.watchFight ||
     TutorialSteps.reachBoss ||
-    TutorialSteps.beatBoss => TutorialAnchor.fight,
-    TutorialSteps.trainPower => TutorialAnchor.train,
-    TutorialSteps.wearGear => TutorialAnchor.heroes,
+    TutorialSteps.beatBoss ||
+    TutorialSteps.bossWhat ||
+    TutorialSteps.bossFail ||
+    TutorialSteps.bossHow => TutorialAnchor.fight,
+    TutorialSteps.trainPower || TutorialSteps.trainAbout => TutorialAnchor.train,
+    TutorialSteps.wearGear ||
+    TutorialSteps.heroesAbout => TutorialAnchor.heroes,
+    TutorialSteps.townQuests => TutorialAnchor.quests,
+    TutorialSteps.townCraft => TutorialAnchor.craft,
+    TutorialSteps.townMarket => TutorialAnchor.market,
+    TutorialSteps.townInn => TutorialAnchor.inn,
+    TutorialSteps.townVault => TutorialAnchor.vault,
+    TutorialSteps.ascendWhen ||
+    TutorialSteps.ascendGain ||
+    TutorialSteps.ascendBlessing ||
+    TutorialSteps.ascendParty ||
+    TutorialSteps.ascendLost ||
+    TutorialSteps.ascendFloors ||
+    TutorialSteps.ascendKeep ||
+    TutorialSteps.ascendEssence => TutorialAnchor.ascend,
     TutorialSteps.farmOrPush => TutorialAnchor.farm,
     TutorialSteps.godHand => TutorialAnchor.godHand,
     TutorialSteps.shopTip => TutorialAnchor.shop,
@@ -419,13 +436,20 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         final actionRow = farm == null
             ? null
             : Rect.fromLTRB(0, farm.top - 4, size.width, farm.bottom + 4);
-        final keep = <Rect>[?hud, ?farmPicker, ?dock, ?actionRow];
+        final enter = widget.director.state.inDungeon
+            ? null
+            : TutorialSpots.instance.of(TutorialAnchor.enter);
+        final keep = <Rect>[?hud, ?farmPicker, ?dock, ?actionRow, ?enter];
         // The step's target is on another screen. Do not dim or block.
         // Point at ENTER (town) so the player can walk to it.
         if (hole == null) {
-          final way = widget.director.state.inDungeon
-              ? null
-              : TutorialSpots.instance.of(TutorialAnchor.enter);
+          final pointAtEnter =
+              !widget.director.state.inDungeon &&
+              (card.id == TutorialSteps.townReturn ||
+                  !TutorialSteps.isLesson(card.id));
+          final way = pointAtEnter
+              ? TutorialSpots.instance.of(TutorialAnchor.enter)
+              : null;
           final frame = TutorialLayout.place(
             screen: size,
             hole: way,
@@ -433,7 +457,9 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             height: cardHeight,
             arena: arena,
           );
-          final hint = way == null || card.id == TutorialSteps.enterCave
+          final hint = way == null ||
+                  card.id == TutorialSteps.enterCave ||
+                  TutorialSteps.isLesson(card.id)
               ? card
               : TutorialCard(
                   id: card.id,
@@ -478,7 +504,9 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         stepId == TutorialSteps.watchFight ||
         stepId == TutorialSteps.reachBoss ||
         stepId == TutorialSteps.beatBoss ||
-        stepId == TutorialSteps.trainPower;
+        stepId == TutorialSteps.trainPower ||
+        stepId == TutorialSteps.trainAbout ||
+        TutorialSteps.bossLessons.contains(stepId);
     if (!arena) return spotlight;
     final fight = TutorialSpots.instance.of(TutorialAnchor.fight);
     if (fight == null) return spotlight;
