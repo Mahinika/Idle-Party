@@ -119,7 +119,10 @@ class TutorialProgress {
   /// Corrupt blobs, unknown step ids, and unknown versions do not throw.
   /// A future version still keeps paid amounts we can read so a step is
   /// not granted twice.
-  factory TutorialProgress.fromJson(Object? raw, {required String cohortIfMissing}) {
+  factory TutorialProgress.fromJson(
+    Object? raw, {
+    required String cohortIfMissing,
+  }) {
     if (raw is! Map) return _fresh(cohortIfMissing);
     try {
       final map = Map<String, dynamic>.from(raw);
@@ -130,7 +133,8 @@ class TutorialProgress {
           ? stepRaw
           : TutorialSteps.enterCave;
       final cohortRaw = map['cohort'];
-      final cohort = cohortRaw == TutorialProgress.cohortNew ||
+      final cohort =
+          cohortRaw == TutorialProgress.cohortNew ||
               cohortRaw == TutorialProgress.cohortExisting
           ? cohortRaw as String
           : cohortIfMissing;
@@ -224,9 +228,8 @@ class TutorialProgress {
     }
   }
 
-  static TutorialProgress _fresh(String cohort) => cohort == cohortNew
-      ? newGame
-      : existingGame;
+  static TutorialProgress _fresh(String cohort) =>
+      cohort == cohortNew ? newGame : existingGame;
 
   static int _holdSmash(Object? raw) {
     final value = _int(raw, -1);
@@ -444,6 +447,17 @@ abstract final class TutorialSteps {
   ];
 
   static const bossLessons = <String>[bossCard, bossWipe];
+
+  /// QUESTS, CRAFT, MARKET, INN, VAULT. Shown when that building opens.
+  static const townBuildings = <String>[
+    townQuests,
+    townCraft,
+    townMarket,
+    townInn,
+    townVault,
+  ];
+
+  static bool isTownBuilding(String id) => townBuildings.contains(id);
 
   static bool isActiveLesson(String id) => lessons.contains(id);
 

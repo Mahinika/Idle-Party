@@ -44,10 +44,10 @@ abstract final class TutorialLayout {
     final body = _paintHeight(text, GameTheme.readable(), scale);
     final twoLines = GameTheme.typeBody * scale * 1.2 * 2;
     if (body <= twoLines + 0.5) return heightForScale(textScale);
-    // The painter can miss one wrapped line once the real face is on screen.
-    final slack = GameTheme.typeBody * scale * 1.2;
-    final needed =
-        10 + counter + 4 + body + slack + 8 + GameTheme.primaryTouch + 4;
+    // The laid-out face can still be taller than this painter. _growToFit
+    // adds that overflow. Do not also reserve a spare line here: at 1.45
+    // the spare line pushes the cave card onto the party.
+    final needed = 10 + counter + 4 + body + 8 + GameTheme.primaryTouch;
     final floor = heightForScale(textScale);
     return needed > floor ? needed : floor;
   }
@@ -75,34 +75,45 @@ abstract final class TutorialLayout {
     List<Rect> keepClear = const [],
     double height = cardHeight,
     Rect? arena,
+    double? minTop,
   }) {
+    final floor = minTop ?? chromeTop;
     final width = cardWidth.clamp(0, screen.width - 16).toDouble();
     final left = ((screen.width - width) / 2).clamp(8.0, screen.width - width);
     var top = screen.height * 0.34;
     if (hole != null) {
-      top = _cardTop(screen, hole, height);
+      top = _cardTop(screen, hole, height, floor: floor);
     }
-    final maxTop = (screen.height - height - 8).clamp(chromeTop, screen.height);
-    top = top.clamp(chromeTop, maxTop);
+    final maxTop = (screen.height - height - 8).clamp(floor, screen.height);
+    top = top.clamp(floor, maxTop);
     var card = Rect.fromLTWH(left.toDouble(), top, width, height);
     for (final block in [?hole, ...keepClear]) {
       if (!card.overlaps(block)) continue;
       final above = block.top - 12 - height;
       final below = block.bottom + 8;
-      if (above >= chromeTop) {
+      // The HUD is the top of the phone. Sit under it so PACE, gold, and
+      // boss HP stay visible. A low button still keeps the card above it.
+      if (_topChrome(screen, block) && below + height <= screen.height - 4) {
+        top = below;
+      } else if (above >= floor) {
         top = above;
       } else if (below + height <= screen.height - 4) {
         top = below;
       }
-      top = top.clamp(chromeTop, maxTop);
+      top = top.clamp(floor, maxTop);
       card = Rect.fromLTWH(left.toDouble(), top, width, height);
     }
     // Fight buttons win over the cave picture. If the card still sits on
-    // them, lift it even when that overlaps the arena.
+    // them, lift it even when that overlaps the arena. The HUD is the
+    // exception: the card goes under it, never over it.
     for (final block in keepClear) {
       if (!card.overlaps(block)) continue;
-      top = block.top - 12 - height;
-      if (top < 0) top = 0;
+      if (_topChrome(screen, block)) {
+        top = block.bottom + 8;
+      } else {
+        top = block.top - 12 - height;
+        if (top < floor) top = floor;
+      }
       card = Rect.fromLTWH(left.toDouble(), top, width, height);
     }
     card = _offTheParty(
@@ -114,6 +125,7 @@ abstract final class TutorialLayout {
       left: left.toDouble(),
       width: width,
       height: height,
+      floor: floor,
     );
     if (hole == null || _isArenaHole(screen, hole)) {
       return TutorialFrame(
@@ -145,8 +157,8 @@ abstract final class TutorialLayout {
   /// Where the party and the foes stand. The ceiling above this stays free
   /// for the card so a tall text scale does not cover the fight.
   static Rect? _partyBand(Size screen, Rect? hole, Rect? arena) {
-    final picture = arena ??
-        (hole != null && _isArenaHole(screen, hole) ? hole : null);
+    final picture =
+        arena ?? (hole != null && _isArenaHole(screen, hole) ? hole : null);
     if (picture == null || picture.height < 80) return null;
     return Rect.fromLTWH(
       picture.left,
@@ -157,6 +169,20 @@ abstract final class TutorialLayout {
   }
 
   /// Park a card that landed on the party onto the cave ceiling.
+  /// Watch, boss, TRAIN, and the away card share the cave ceiling.
+  static bool arenaCard(String id) =>
+      id == TutorialSteps.watchFight ||
+      id == TutorialSteps.reachBoss ||
+      id == TutorialSteps.beatBoss ||
+      id == TutorialSteps.trainPower ||
+      id == TutorialSteps.trainAbout ||
+      id == TutorialSteps.offlineAway ||
+      TutorialSteps.bossLessons.contains(id);
+
+  /// HUD and the speed chip live in the top band. FARM / PUSH do not.
+  static bool _topChrome(Size screen, Rect block) =>
+      block.top < screen.height * 0.2 && block.center.dy < screen.height * 0.42;
+
   static Rect _offTheParty({
     required Size screen,
     required Rect card,
@@ -166,25 +192,51 @@ abstract final class TutorialLayout {
     required double left,
     required double width,
     required double height,
+    double floor = chromeTop,
   }) {
     final band = _partyBand(screen, hole, arena);
-    if (band == null || !card.overlaps(band)) return card;
+    if (band == null) {
+      if (card.top >= floor) return card;
+      return Rect.fromLTWH(left, floor, width, height);
+    }
     final picture = arena ?? hole!;
+    if (!card.overlaps(band) && card.top >= floor) return card;
     var top = picture.top + 8;
-    if (top < chromeTop) top = chromeTop;
+    if (top < floor) top = floor;
     var next = Rect.fromLTWH(left, top, width, height);
     for (final block in keepClear) {
       if (!next.overlaps(block)) continue;
+      if (_topChrome(screen, block)) {
+        final below = block.bottom + 8;
+        if (below + height <= band.top) {
+          top = below;
+          next = Rect.fromLTWH(left, top, width, height);
+        }
+        continue;
+      }
       final below = block.bottom + 8;
-      if (below + height <= band.top) {
+      if (below + height <= band.top && below >= floor) {
         top = below;
         next = Rect.fromLTWH(left, top, width, height);
       }
     }
-    if (next.overlaps(band) && picture.top - 8 - height >= 0) {
-      top = picture.top - 8 - height;
-      if (top < 0) top = 0;
-      next = Rect.fromLTWH(left, top, width, height);
+    if (next.overlaps(band)) {
+      // Below the party, above FARM / PUSH, still under the HUD.
+      var limit = screen.height;
+      for (final block in keepClear) {
+        if (_topChrome(screen, block)) continue;
+        if (block.top > band.bottom && block.top < limit) limit = block.top;
+      }
+      final under = band.bottom + 8;
+      if (under >= floor && under + height <= limit - 4) {
+        top = under;
+        next = Rect.fromLTWH(left, top, width, height);
+      } else if (floor + height <= band.top) {
+        next = Rect.fromLTWH(left, floor, width, height);
+      }
+    }
+    if (next.top < floor) {
+      next = Rect.fromLTWH(left, floor, width, height);
     }
     return next;
   }
@@ -221,7 +273,12 @@ abstract final class TutorialLayout {
 
   /// A tall arena keeps the card on the chrome under it. A low button
   /// (ENTER, HEROES) keeps the card above the button, in the scene.
-  static double _cardTop(Size screen, Rect hole, double height) {
+  static double _cardTop(
+    Size screen,
+    Rect hole,
+    double height, {
+    double floor = chromeTop,
+  }) {
     final tall = hole.height > screen.height * 0.35;
     if (tall) {
       final under = hole.bottom + 8;
@@ -230,11 +287,11 @@ abstract final class TutorialLayout {
     }
     if (hole.center.dy > screen.height * 0.42) {
       final above = hole.top - 12 - height;
-      return above >= chromeTop ? above : chromeTop;
+      return above >= floor ? above : floor;
     }
     final below = hole.bottom + 12;
     if (below + height < screen.height - 8) return below;
-    return chromeTop;
+    return floor;
   }
 
   static Offset _edgeToward(Rect card, Offset target) {
@@ -316,8 +373,10 @@ TutorialAnchor? tutorialAnchorFor(String id) {
     TutorialSteps.watchFight ||
     TutorialSteps.reachBoss ||
     TutorialSteps.beatBoss ||
-    TutorialSteps.bossCard || TutorialSteps.bossWipe => TutorialAnchor.fight,
-    TutorialSteps.trainPower || TutorialSteps.trainAbout => TutorialAnchor.train,
+    TutorialSteps.bossCard ||
+    TutorialSteps.bossWipe => TutorialAnchor.fight,
+    TutorialSteps.trainPower ||
+    TutorialSteps.trainAbout => TutorialAnchor.train,
     TutorialSteps.wearGear ||
     TutorialSteps.heroesAbout => TutorialAnchor.heroes,
     TutorialSteps.townQuests => TutorialAnchor.quests,
@@ -398,7 +457,10 @@ class _TutorialOverlayState extends State<TutorialOverlay>
 
   void _onRouter() {
     if (!mounted) return;
-    final card = TutorialPresenter.card(widget.director.state);
+    final card = TutorialPresenter.card(
+      widget.director.state,
+      router: widget.router,
+    );
     if (card == null) return;
     if (card.id == TutorialSteps.shopTip &&
         widget.router.route == MenuRoute.shop) {
@@ -456,12 +518,18 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         }
         // A sheet sits under this overlay. Leave it clear so KEY, HEROES,
         // and the rest can be tapped. The card returns when the sheet closes.
+        // A building lesson is the exception: it shows on that building.
         final route = widget.router.route;
+        final card = TutorialPresenter.card(
+          widget.director.state,
+          router: widget.router,
+        );
+        final buildingCard =
+            card != null && TutorialSteps.isTownBuilding(card.id);
         final sheet =
             route != MenuRoute.none &&
             !(widget.director.state.inDungeon && route == MenuRoute.gold);
-        if (sheet) return const SizedBox.shrink();
-        final card = TutorialPresenter.card(widget.director.state);
+        if (sheet && !buildingCard) return const SizedBox.shrink();
         if (card == null) return const SizedBox.shrink();
         if (_impressed != card.id) {
           _impressed = card.id;
@@ -477,16 +545,26 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         // The painter misses VT323's width, so a wrapped lesson also grows
         // by whatever the laid-out paragraph still needs.
         final grown = _grownId == card.id ? _grownBy : 0.0;
-        final cardHeight = (TutorialSteps.isActiveLesson(card.id)
+        final cardHeight =
+            (TutorialSteps.isActiveLesson(card.id)
                 ? TutorialLayout.heightForText(card.text, textScale)
                 : TutorialLayout.heightForScale(textScale)) +
             grown;
         _growToFit(card.id);
         final anchor = tutorialAnchorFor(card.id);
-        final hole = anchor == null ? null : TutorialSpots.instance.of(anchor);
+        var hole = anchor == null ? null : TutorialSpots.instance.of(anchor);
         final hud = TutorialSpots.instance.of(TutorialAnchor.hud);
         final farmPicker = TutorialSpots.instance.of(TutorialAnchor.speed);
         final arena = TutorialSpots.instance.of(TutorialAnchor.fight);
+        // Away uses the same ceiling as watch and the boss cards.
+        if (TutorialLayout.arenaCard(card.id) && arena != null) {
+          hole = arena;
+        }
+        final minTop = hud == null
+            ? TutorialLayout.chromeTop
+            : (hud.bottom + 8 > TutorialLayout.chromeTop
+                  ? hud.bottom + 8
+                  : TutorialLayout.chromeTop);
         // The fight dock (FORGE / CAMP / MARKET) sits under the arena.
         // A tall card must not lay SKIP on those tabs.
         final dock = widget.director.state.inDungeon
@@ -523,8 +601,10 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             keepClear: keep,
             height: cardHeight,
             arena: arena,
+            minTop: minTop,
           );
-          final hint = way == null ||
+          final hint =
+              way == null ||
                   card.id == TutorialSteps.enterCave ||
                   TutorialSteps.isLesson(card.id)
               ? card
@@ -542,6 +622,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
           keepClear: keep,
           height: cardHeight,
           arena: arena,
+          minTop: minTop,
         );
         final stepId = card.id;
         return _layers(card, frame, reduced, holes: () => _liveHoles(stepId));
@@ -567,13 +648,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
   /// Watch / boss steps leave the whole arena bright. The ring stays on
   /// the spotlight. Everything outside [clear] is the scrim.
   Rect? _undimmed(String stepId, Rect? spotlight) {
-    final arena =
-        stepId == TutorialSteps.watchFight ||
-        stepId == TutorialSteps.reachBoss ||
-        stepId == TutorialSteps.beatBoss ||
-        stepId == TutorialSteps.trainPower ||
-        stepId == TutorialSteps.trainAbout ||
-        TutorialSteps.bossLessons.contains(stepId);
+    final arena = TutorialLayout.arenaCard(stepId);
     if (!arena) return spotlight;
     final fight = TutorialSpots.instance.of(TutorialAnchor.fight);
     if (fight == null) return spotlight;

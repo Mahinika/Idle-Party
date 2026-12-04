@@ -5,6 +5,7 @@ import 'game_logic.dart';
 import 'game_state.dart';
 import 'gold_income.dart';
 import 'menu_alerts.dart';
+import 'menu_router.dart';
 import 'meta_systems.dart';
 import 'offline_progress.dart';
 import 'scroll_well.dart';
@@ -16,19 +17,32 @@ import 'tutorial_progress.dart';
 /// They are not links in the 8-step chain. OK dismisses one card.
 /// None of them add gold.
 abstract final class TutorialLessons {
-  static bool trigger(String id, GameState state) {
+  static bool trigger(String id, GameState state, {MenuRouter? router}) {
     return switch (id) {
       TutorialSteps.bossCard || TutorialSteps.bossWipe => _onBossFloor(state),
       TutorialSteps.townReturn => _backInTown(state),
+      // The square card is the only one on the walk home. A building card
+      // waits until that building is open.
       TutorialSteps.townQuests =>
-        _backInTown(state) && MenuTabs.showQuests(state),
+        _backInTown(state) &&
+            MenuTabs.showQuests(state) &&
+            _buildingOpen(id, router),
       TutorialSteps.townCraft =>
-        _backInTown(state) && TownAccess.forgeOpen(state),
+        _backInTown(state) &&
+            TownAccess.forgeOpen(state) &&
+            _buildingOpen(id, router),
       TutorialSteps.townMarket =>
-        _backInTown(state) && TownAccess.marketOpen(state),
-      TutorialSteps.townInn => _backInTown(state) && TownAccess.innOpen(state),
+        _backInTown(state) &&
+            TownAccess.marketOpen(state) &&
+            _buildingOpen(id, router),
+      TutorialSteps.townInn =>
+        _backInTown(state) &&
+            TownAccess.innOpen(state) &&
+            _buildingOpen(id, router),
       TutorialSteps.townVault =>
-        _backInTown(state) && GameLogic.showDailyVault(state),
+        _backInTown(state) &&
+            GameLogic.showDailyVault(state) &&
+            _buildingOpen(id, router),
       TutorialSteps.trainAbout => state.inDungeon && !_onBossFloor(state),
       TutorialSteps.heroesAbout => true,
       TutorialSteps.ascendGainAll ||
@@ -45,8 +59,26 @@ abstract final class TutorialLessons {
         _backInTown(state) && state.highestFloorCleared > 0,
       TutorialSteps.campAbout || TutorialSteps.essenceAbout =>
         _backInTown(state) && MenuTabs.showCamp(state),
-      TutorialSteps.mapAbout =>
-        _backInTown(state) && MenuTabs.showGold(state),
+      TutorialSteps.mapAbout => _backInTown(state) && MenuTabs.showGold(state),
+      _ => false,
+    };
+  }
+
+  /// The building's own screen is up. A closed town does not chain these.
+  static bool _buildingOpen(String id, MenuRouter? router) {
+    if (router == null) return false;
+    return switch (id) {
+      TutorialSteps.townQuests =>
+        router.route == MenuRoute.more &&
+            router.moreSection == MoreSection.quests,
+      TutorialSteps.townCraft =>
+        router.route == MenuRoute.more &&
+            router.moreSection == MoreSection.craft,
+      TutorialSteps.townMarket =>
+        router.route == MenuRoute.gold && router.goldPanel == GoldPanel.market,
+      TutorialSteps.townInn =>
+        router.route == MenuRoute.gear && router.gearPanel == GearPanel.roster,
+      TutorialSteps.townVault => router.vaultLesson,
       _ => false,
     };
   }
@@ -54,8 +86,7 @@ abstract final class TutorialLessons {
   /// Already past this lesson, so an old save does not replay it.
   static bool passed(String id, GameState state) {
     return switch (id) {
-      TutorialSteps.bossCard ||
-      TutorialSteps.bossWipe =>
+      TutorialSteps.bossCard || TutorialSteps.bossWipe =>
         state.bossVictories > 0 || state.ascensionLevel > 0,
       TutorialSteps.townInn => state.ascensionLevel > 1,
       TutorialSteps.townReturn ||
@@ -128,7 +159,8 @@ abstract final class TutorialLessons {
       TutorialSteps.townReturn =>
         'Town square. Buildings have one job. ENTER goes back in.',
       TutorialSteps.townQuests => 'QUESTS: claim jobs that are already done.',
-      TutorialSteps.townCraft => 'Town forge is CRAFT: Apex craft and upgrades.',
+      TutorialSteps.townCraft =>
+        'Town forge is CRAFT: Apex craft and upgrades.',
       TutorialSteps.townMarket => 'MARKET: buy flasks and listed upgrades.',
       TutorialSteps.townInn => 'INN: choose who walks in the active party.',
       TutorialSteps.townVault => 'VAULT: Daily Vault. One clear, then claim.',
@@ -138,7 +170,7 @@ abstract final class TutorialLessons {
         'Ascend is ready after $bosses this run. '
             'Gain: AL$nextAl and Blessing $blessing. '
             'First Ascend unlocks party swaps and a fourth hero. '
-            'Essence: +${reward}e. You keep ${state.essence}e.',
+            'Essence: +${reward}e now. Essence is never lost on Ascend.',
       TutorialSteps.ascendReset =>
         'Lost: gold, forge tracks, market listings, loadouts, '
             'and this run\'s floors. '
