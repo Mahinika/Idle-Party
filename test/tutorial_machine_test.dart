@@ -130,7 +130,18 @@ void main() {
       synced.state.tutorialProgress.cohort,
       TutorialProgress.cohortExisting,
     );
-    expect(synced.state.tutorialProgress.status, TutorialStatus.completed);
+    expect(synced.state.tutorialProgress.status, TutorialStatus.active);
+    expect(synced.state.tutorialProgress.stepId, TutorialSteps.godHand);
+    expect(TutorialPresenter.card(synced.state)?.id, TutorialSteps.godHand);
+    expect(synced.state.tutorialProgress.holdSmash, 1);
+    final smashed = TutorialMachine.sync(
+      synced.state.copyWith(
+        metaDepth: synced.state.metaDepth.copyWith(godHandSmashCount: 2),
+      ),
+    );
+    expect(smashed.state.tutorialProgress.status, TutorialStatus.completed);
+    expect(smashed.walletGold, 0);
+    expect(smashed.state.gold, synced.state.gold);
     expect(
       synced.events.where((e) => e.name == 'earn_virtual_currency'),
       isEmpty,

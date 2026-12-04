@@ -20,6 +20,7 @@ class TutorialProgress {
     this.settled = const <String>[],
     this.shown = const <String>[],
     this.paid = const <String, int>{},
+    this.holdSmash = -1,
   });
 
   /// Brand-new game. Cohort `new`, still on step 1.
@@ -54,6 +55,10 @@ class TutorialProgress {
   /// Gold actually added to the wallet for that step. Historical steps store 0.
   final Map<String, int> paid;
 
+  /// Smash count already on the save when God Hand is the card we still
+  /// show. -1 means the step pays normally. Missing on old tutorial JSON.
+  final int holdSmash;
+
   bool get isActive => status == TutorialStatus.active;
 
   bool settledStep(String id) => settled.contains(id);
@@ -74,6 +79,7 @@ class TutorialProgress {
     List<String>? settled,
     List<String>? shown,
     Map<String, int>? paid,
+    int? holdSmash,
   }) {
     return TutorialProgress(
       version: version ?? this.version,
@@ -89,6 +95,7 @@ class TutorialProgress {
       settled: settled ?? this.settled,
       shown: shown ?? this.shown,
       paid: paid ?? this.paid,
+      holdSmash: holdSmash ?? this.holdSmash,
     );
   }
 
@@ -106,6 +113,7 @@ class TutorialProgress {
     'settled': settled,
     'shown': shown,
     'paid': paid,
+    'holdSmash': holdSmash,
   };
 
   /// Corrupt blobs, unknown step ids, and unknown versions do not throw.
@@ -140,6 +148,7 @@ class TutorialProgress {
         settled: _ids(map['settled']),
         shown: _ids(map['shown']),
         paid: _paid(map['paid']),
+        holdSmash: _holdSmash(map['holdSmash']),
       );
     } catch (_) {
       return _fresh(cohortIfMissing);
@@ -178,7 +187,7 @@ class TutorialProgress {
     return '$ledgerPrefix$version|${status.name}|$stepId|$cohort|'
         '${shopTipSeen ? 1 : 0}|${craftTipSeen ? 1 : 0}|$watchFightMs|'
         '${fastForwarded ? 1 : 0}|${started ? 1 : 0}|${farmOrPushDone ? 1 : 0}|'
-        '$settledIds|$shownIds|$paidBits';
+        '$settledIds|$shownIds|$paidBits|$holdSmash';
   }
 
   static TutorialProgress? _parseLedger(String body) {
@@ -208,6 +217,7 @@ class TutorialProgress {
         settled: _csvIds(parts[10], tips: true),
         shown: parts.length > 11 ? _csvIds(parts[11], tips: true) : const [],
         paid: parts.length > 12 ? _csvPaid(parts[12]) : const {},
+        holdSmash: parts.length > 13 ? _holdSmash(int.tryParse(parts[13])) : -1,
       );
     } catch (_) {
       return null;
@@ -217,6 +227,13 @@ class TutorialProgress {
   static TutorialProgress _fresh(String cohort) => cohort == cohortNew
       ? newGame
       : existingGame;
+
+  static int _holdSmash(Object? raw) {
+    final value = _int(raw, -1);
+    if (value < 0) return -1;
+    if (value > 1000000) return 1000000;
+    return value;
+  }
 
   static int _int(Object? raw, int fallback) {
     if (raw is int) return raw;
@@ -283,7 +300,8 @@ class TutorialProgress {
         farmOrPushDone == other.farmOrPushDone &&
         _sameList(settled, other.settled) &&
         _sameList(shown, other.shown) &&
-        _samePaid(paid, other.paid);
+        _samePaid(paid, other.paid) &&
+        holdSmash == other.holdSmash;
   }
 
   @override
@@ -301,6 +319,7 @@ class TutorialProgress {
     Object.hashAll(settled),
     Object.hashAll(shown),
     Object.hashAll(paid.entries),
+    holdSmash,
   );
 
   static bool _sameList(List<String> a, List<String> b) {

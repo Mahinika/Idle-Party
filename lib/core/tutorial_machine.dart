@@ -101,11 +101,19 @@ abstract final class TutorialMachine {
 
   static TutorialOutcome sync(GameState state) {
     if (!RemoteTune.tutorialEnabled) return TutorialOutcome.same(state);
-    final progress = state.tutorialProgress;
+    var progress = state.tutorialProgress;
     if (progress.status == TutorialStatus.skipped) {
       return TutorialOutcome.same(state);
     }
-    if (progress.status == TutorialStatus.completed) {
+    if (_unseenAutoFinish(progress)) {
+      // The previous build marked a played save finished before any card
+      // was shown. Open it again. Gold and the rest of the save stay.
+      progress = progress.copyWith(
+        status: TutorialStatus.active,
+        fastForwarded: false,
+      );
+      state = state.copyWith(tutorialProgress: progress);
+    } else if (progress.status == TutorialStatus.completed) {
       return TutorialOutcome.same(state);
     }
 
@@ -341,6 +349,19 @@ abstract final class TutorialMachine {
     return historical(stepId, state);
   }
 
+  /// A played save was marked finished with no card and no gold. That is
+  /// not a player SKIP or a walked tutorial.
+  static bool _unseenAutoFinish(TutorialProgress progress) {
+    if (progress.status != TutorialStatus.completed) return false;
+    if (progress.cohort != TutorialProgress.cohortExisting) return false;
+    if (!progress.fastForwarded) return false;
+    if (progress.shown.isNotEmpty) return false;
+    for (final amount in progress.paid.values) {
+      if (amount > 0) return false;
+    }
+    return true;
+  }
+
   /// Every step this save already satisfies, not only the prefix.
   ///
   /// A veteran who never bought TRAIN still has WEAR and the fist settled
@@ -356,6 +377,7 @@ abstract final class TutorialMachine {
     var next = progress;
     var goldState = state;
     for (final step in TutorialSteps.chain) {
+      if (step == TutorialSteps.godHand) continue;
       if (next.settledStep(step)) continue;
       if (!historical(step, goldState.copyWith(tutorialProgress: next))) {
         continue;
@@ -393,18 +415,61 @@ abstract final class TutorialMachine {
     }
     String? unmet;
     for (final step in TutorialSteps.chain) {
+      if (step == TutorialSteps.godHand) continue;
       if (!next.settledStep(step)) {
         unmet = step;
         break;
       }
     }
+    final fistLeft = !next.settledStep(TutorialSteps.godHand);
+    final fistDone = historical(
+      TutorialSteps.godHand,
+      goldState.copyWith(tutorialProgress: next),
+    );
+    if (unmet == null && fistLeft && !fistDone) {
+      unmet = TutorialSteps.godHand;
+    }
     if (unmet == null) {
+      // The save already did every chain step, including the boss. Do not
+      // send them back to Tap ENTER, and do not finish the tutorial before
+      // a card has been shown. God Hand stays up. It pays 0. A new smash
+      // or SKIP clears it. holdSmash is the count already on the save.
+      final settled = <String>[
+        for (final id in next.settled)
+          if (id != TutorialSteps.godHand) id,
+      ];
+      final paid = Map<String, int>.from(next.paid)
+        ..remove(TutorialSteps.godHand);
       next = next.copyWith(
-        status: TutorialStatus.completed,
+        status: TutorialStatus.active,
+        stepId: TutorialSteps.godHand,
         fastForwarded: true,
+        settled: settled,
+        paid: paid,
+        holdSmash: goldState.metaDepth.godHandSmashCount,
       );
     } else {
-      next = next.copyWith(stepId: unmet, fastForwarded: true);
+      if (!next.settledStep(TutorialSteps.godHand) &&
+          historical(
+            TutorialSteps.godHand,
+            goldState.copyWith(tutorialProgress: next),
+          )) {
+        final granted = _grantSide(
+          goldState,
+          next,
+          TutorialSteps.godHand,
+          amount: 0,
+          auto: true,
+          events: events,
+        );
+        goldState = granted.$1;
+        next = granted.$2;
+      }
+      next = next.copyWith(
+        stepId: unmet,
+        fastForwarded: true,
+        holdSmash: -1,
+      );
     }
     return (goldState, next, 0);
   }
@@ -428,8 +493,18 @@ abstract final class TutorialMachine {
         next = advanced;
         continue;
       }
+      // God Hand was already used before this tutorial. Leave the card up
+      // until a new smash. The old count must not clear it or pay gold.
+      if (step == TutorialSteps.godHand &&
+          next.holdSmash >= 0 &&
+          goldState.metaDepth.godHandSmashCount <= next.holdSmash) {
+        break;
+      }
       if (!live(step, goldState.copyWith(tutorialProgress: next))) break;
-      final amount = next.settledStep(step) ? 0 : TutorialRewards.table(step);
+      final heldFist = step == TutorialSteps.godHand && next.holdSmash >= 0;
+      final amount = next.settledStep(step) || heldFist
+          ? 0
+          : TutorialRewards.table(step);
       final granted = _grant(
         goldState,
         next,
