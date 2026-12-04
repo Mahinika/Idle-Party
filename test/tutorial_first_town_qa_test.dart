@@ -131,6 +131,246 @@ void main() {
     }
   });
 
+  test('after first TRAIN buy hub tips wait; burst allows two modals', () {
+    var state = GameLogic.createInitialState().copyWith(
+      highestFloorCleared: 1,
+      bossVictories: 1,
+      homeLayout: HomeLayout.home,
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        stepId: TutorialSteps.trainPower,
+        fastForwarded: true,
+        started: true,
+        settled: const [
+          TutorialSteps.enterCave,
+          TutorialSteps.watchFight,
+          TutorialSteps.reachBoss,
+          TutorialSteps.beatBoss,
+        ],
+      ),
+    );
+    state = TutorialMachine.sync(state).state;
+    state = TutorialMachine.dismissTip(state, TutorialSteps.townReturn).state;
+    state = TutorialMachine.acknowledgeCard(state, TutorialSteps.trainPower)
+        .state;
+    state = GameLogic.upgradeAttack(state.copyWith(gold: 50_000));
+    state = TutorialMachine.sync(state).state;
+    expect(GameLogic.hasForgePurchases(state), isTrue);
+
+    final market = MenuRouter()
+      ..open(MenuRoute.gold, gold: GoldPanel.market);
+    addTearDown(market.dispose);
+    market.close();
+
+    expect(
+      TutorialPresenter.card(state, router: market)?.id,
+      isNot(TutorialSteps.scrollsDaily),
+    );
+    expect(
+      TutorialPresenter.card(state, router: market)?.id,
+      isNot(TutorialSteps.farmStrength),
+    );
+    expect(
+      TutorialPresenter.card(state, router: market)?.id,
+      isNot(TutorialSteps.campAbout),
+    );
+
+    var shown = 0;
+    while (shown < 3) {
+      final card = TutorialPresenter.card(state, router: market);
+      if (card == null) break;
+      shown++;
+      expect(shown, lessThanOrEqualTo(2));
+      if (TutorialSteps.isLesson(card.id)) {
+        state = TutorialMachine.dismissTip(state, card.id).state;
+      } else {
+        state = TutorialMachine.acknowledgeCard(state, card.id).state;
+      }
+    }
+    expect(TutorialPresenter.card(state, router: market), isNull);
+
+    state = state.copyWith(
+      tutorialProgress: state.tutorialProgress.copyWith(
+        stepId: TutorialSteps.godHand,
+        settled: [
+          ...state.tutorialProgress.settled,
+          TutorialSteps.wearGear,
+          TutorialSteps.godHand,
+        ],
+      ),
+    );
+    state = TutorialMachine.notePromptCalm(state).state;
+    expect(
+      TutorialPresenter.card(state, router: market)?.id,
+      TutorialSteps.scrollsDaily,
+    );
+  });
+
+  testWidgets('closing MARKET after TRAIN buy shows at most two modals', (
+    tester,
+  ) async {
+    var state = GameLogic.enterDungeon(GameLogic.createInitialState());
+    state = GameLogic.completeCurrentRoom(
+      state,
+      goldGain: 0,
+      skipLootRoll: true,
+    );
+    state = state.copyWith(
+      gold: 50_000,
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        stepId: TutorialSteps.beatBoss,
+        fastForwarded: true,
+        started: true,
+        watchFightMs: TutorialMachine.watchFightMs,
+        settled: const [
+          TutorialSteps.enterCave,
+          TutorialSteps.watchFight,
+          TutorialSteps.reachBoss,
+        ],
+      ),
+    );
+    final director = GameDirector.preview(initialState: state);
+    final router = MenuRouter();
+    await director.boot(deferCombatLoop: true);
+    director.spatial!.awaitingExit = true;
+    director.spatial!.exitWaitTimer = 10;
+    await _pumpPlay(tester, director, router);
+    director.tickDungeonClock();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(director.state.inDungeon, isFalse);
+
+    if (find.text('OK').evaluate().isNotEmpty) {
+      await tester.tap(find.text('OK'));
+      await tester.pump();
+    }
+    if (find.text('OK').evaluate().isNotEmpty) {
+      await tester.tap(find.text('OK'));
+      await tester.pump();
+    }
+
+    final upgraded = TutorialMachine.sync(
+      GameLogic.upgradeAttack(director.state),
+    ).state;
+    director.debugHoldSave(upgraded);
+    expect(GameLogic.hasForgePurchases(director.state), isTrue);
+
+    router.open(MenuRoute.gold, gold: GoldPanel.market);
+    await tester.pump();
+    router.close();
+    await tester.pump();
+
+    var modals = 0;
+    String? previousId;
+    while (modals < 6) {
+      final card = TutorialPresenter.card(director.state, router: router);
+      if (card == null) break;
+      expect(card.id, isNot(previousId));
+      previousId = card.id;
+      expect(
+        card.id,
+        isNot(anyOf(
+          TutorialSteps.scrollsDaily,
+          TutorialSteps.farmStrength,
+          TutorialSteps.campAbout,
+        )),
+      );
+      modals++;
+      expect(modals, lessThanOrEqualTo(2));
+      if (TutorialSteps.isLesson(card.id)) {
+        director.dismissTutorialTip(card.id);
+      } else {
+        director.acknowledgeTutorialCard(card.id);
+      }
+      await tester.pump();
+    }
+    expect(modals, greaterThan(0));
+
+    director.dispose();
+    router.dispose();
+    await tester.pumpWidget(const SizedBox.shrink());
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+  });
+
+  test('new-game chain cards share one 5-step counter', () {
+    var train = GameLogic.createInitialState().copyWith(
+      homeLayout: HomeLayout.home,
+      bossVictories: 1,
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        stepId: TutorialSteps.trainPower,
+        fastForwarded: true,
+        started: true,
+        settled: const [
+          TutorialSteps.enterCave,
+          TutorialSteps.watchFight,
+          TutorialSteps.reachBoss,
+          TutorialSteps.beatBoss,
+        ],
+      ),
+    );
+    train = TutorialMachine.sync(train).state;
+    train = TutorialMachine.dismissTip(train, TutorialSteps.townReturn).state;
+    expect(TutorialPresenter.card(train)?.id, TutorialSteps.trainPower);
+    expect(
+      TutorialPresenter.card(train)?.counter,
+      '4/5',
+    );
+    final god = train.copyWith(
+      tutorialProgress: train.tutorialProgress.copyWith(
+        stepId: TutorialSteps.godHand,
+        settled: [
+          ...train.tutorialProgress.settled,
+          TutorialSteps.trainPower,
+          TutorialSteps.wearGear,
+        ],
+      ),
+    );
+    expect(
+      TutorialPresenter.card(god)?.counter,
+      '5/5',
+    );
+  });
+
+  test('town craft lesson does not repeat back-to-back or as craft tip', () {
+    var state = GameLogic.createInitialState().copyWith(
+      highestFloorCleared: 1,
+      bossVictories: 1,
+      homeLayout: HomeLayout.home,
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        stepId: TutorialSteps.godHand,
+        fastForwarded: true,
+        started: true,
+        settled: [
+          TutorialSteps.enterCave,
+          TutorialSteps.watchFight,
+          TutorialSteps.reachBoss,
+          TutorialSteps.beatBoss,
+          TutorialSteps.trainPower,
+          TutorialSteps.wearGear,
+        ],
+      ),
+    );
+    state = TutorialMachine.sync(state).state;
+    state = TutorialMachine.dismissTip(state, TutorialSteps.townReturn).state;
+    final craft = MenuRouter()
+      ..open(MenuRoute.more, more: MoreSection.craft);
+    addTearDown(craft.dispose);
+    expect(
+      TutorialPresenter.card(state, router: craft)?.id,
+      TutorialSteps.townCraft,
+    );
+    state = TutorialMachine.dismissTip(state, TutorialSteps.townCraft).state;
+    expect(
+      TutorialPresenter.card(state, router: craft)?.id,
+      isNot(TutorialSteps.townCraft),
+    );
+    expect(
+      TutorialPresenter.card(state, router: craft)?.id,
+      isNot(TutorialSteps.craftTip),
+    );
+  });
+
   test('legacy skip reopen keeps card dismissed until OK works again', () {
     var state = GameLogic.createInitialState().copyWith(
       bossVictories: 1,

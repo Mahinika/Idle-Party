@@ -116,6 +116,10 @@ extension GameDirectorTutorial on GameDirector {
     _commitTutorial(TutorialMachine.noteFloorClear(_state));
   }
 
+  void noteTutorialPromptCalm() {
+    _commitTutorial(TutorialMachine.notePromptCalm(_state));
+  }
+
   void deferAdConsentUntilCalm() {
     _pendingAdConsent = true;
   }

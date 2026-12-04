@@ -564,6 +564,9 @@ extension GameDirectorCombatLoop on GameDirector {
         // Boss clear leaves the cave in this same tick. Sync before the
         // shell paints, or town keeps the cave card and never shows TRAIN.
         _activateTutorial();
+        if (!_state.inDungeon) {
+          noteTutorialPromptCalm();
+        }
         _notifyShell();
         unawaited(_persistFlush());
         return;
