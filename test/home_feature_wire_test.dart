@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/game_logic.dart';
@@ -70,6 +71,17 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('CRAFT'), findsWidgets);
     expect(tester.takeException(), isNull);
+    // The town lesson wraps past the painter's two-line guess. The card
+    // grows to the laid-out paragraph so the line is not cut off.
+    final town = tester.renderObject<RenderParagraph>(
+      find.text('Town square. Buildings have one job. ENTER goes back in.'),
+    );
+    expect(
+      town.size.height + 1,
+      greaterThanOrEqualTo(
+        town.getMaxIntrinsicHeight(town.constraints.maxWidth),
+      ),
+    );
 
     router.open(MenuRoute.gold, gold: GoldPanel.market);
     expect(router.route, MenuRoute.gold);
