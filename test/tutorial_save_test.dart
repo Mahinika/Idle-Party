@@ -3,8 +3,27 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/game_logic.dart';
+import 'package:idle_party/core/game_state.dart';
 import 'package:idle_party/core/tutorial_machine.dart';
 import 'package:idle_party/core/tutorial_progress.dart';
+
+void _expectUntouched(GameState before, GameState after) {
+  final left = before.toJson();
+  final right = after.toJson();
+  left.remove(TutorialProgress.tutorialProgressKey);
+  right.remove(TutorialProgress.tutorialProgressKey);
+  left['seenTips'] = _withoutLedger(left['seenTips']);
+  right['seenTips'] = _withoutLedger(right['seenTips']);
+  expect(right, left);
+}
+
+List<Object?> _withoutLedger(Object? raw) {
+  final tips = (raw as List?) ?? const <Object?>[];
+  return [
+    for (final tip in tips)
+      if (!tip.toString().startsWith(TutorialProgress.ledgerPrefix)) tip,
+  ];
+}
 
 void main() {
   test('a save with no tutorial field loads as an active existing player', () {
@@ -148,6 +167,64 @@ void main() {
       synced.events.where((event) => event.name == 'earn_virtual_currency'),
       isEmpty,
     );
+  });
+
+  test('a pre-tutorial save starts the tutorial and keeps the rest', () {
+    final v1Raw =
+        jsonDecode(File('test/fixtures/save_v1.json').readAsStringSync())
+            as Map<String, dynamic>;
+    expect(v1Raw.containsKey('version'), isFalse);
+    expect(v1Raw.containsKey(TutorialProgress.tutorialProgressKey), isFalse);
+    final v1 = GameLogic.stateFromJson(v1Raw);
+    final v1Synced = TutorialMachine.sync(v1);
+    expect(TutorialPresenter.card(v1Synced.state), isNotNull);
+    expect(v1Synced.state.tutorialProgress.cohort, TutorialProgress.cohortExisting);
+    expect(v1Synced.state.tutorialProgress.status, TutorialStatus.active);
+    // Boss and TRAIN are already done, so the card is Wear better gear.
+    // The old weapon sits on the save, not on a hero, and the fist was
+    // never used. Do not restart at Tap ENTER.
+    expect(v1Synced.state.tutorialProgress.stepId, TutorialSteps.wearGear);
+    expect(
+      v1Synced.state.tutorialProgress.settledStep(TutorialSteps.beatBoss),
+      isTrue,
+    );
+    expect(
+      v1Synced.state.tutorialProgress.settledStep(TutorialSteps.trainPower),
+      isTrue,
+    );
+    expect(v1Synced.walletGold, 0);
+    _expectUntouched(v1, v1Synced.state);
+
+    final modern = jsonDecode(
+      File('test/fixtures/save_115_level5.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    expect(modern.containsKey(TutorialProgress.tutorialProgressKey), isFalse);
+    final loaded = GameLogic.stateFromJson(modern);
+    final synced = TutorialMachine.sync(loaded);
+    expect(TutorialPresenter.card(synced.state)?.id, TutorialSteps.reachBoss);
+    expect(synced.walletGold, 0);
+    _expectUntouched(loaded, synced.state);
+  });
+
+  test('an unseen auto-finish on an old save opens the tutorial again', () {
+    final raw =
+        jsonDecode(File('test/fixtures/save_v1.json').readAsStringSync())
+            as Map<String, dynamic>;
+    final loaded = GameLogic.stateFromJson(raw);
+    final closed = loaded.copyWith(
+      tutorialProgress: TutorialProgress.existingGame.copyWith(
+        status: TutorialStatus.completed,
+        fastForwarded: true,
+        started: true,
+        stepId: TutorialSteps.godHand,
+        settled: TutorialSteps.chain,
+        paid: {for (final id in TutorialSteps.chain) id: 0},
+      ),
+    );
+    final synced = TutorialMachine.sync(closed);
+    expect(TutorialPresenter.card(synced.state), isNotNull);
+    expect(synced.walletGold, 0);
+    _expectUntouched(closed, synced.state);
   });
 
   test('a v1 fixture still loads', () {
