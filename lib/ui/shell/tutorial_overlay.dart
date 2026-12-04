@@ -565,15 +565,23 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             : (hud.bottom + 8 > TutorialLayout.chromeTop
                   ? hud.bottom + 8
                   : TutorialLayout.chromeTop);
-        // The fight dock (FORGE / CAMP / MARKET) sits under the arena.
-        // A tall card must not lay SKIP on those tabs.
-        final dock = widget.director.state.inDungeon
-            ? Rect.fromLTWH(
-                0,
-                size.height - 120 * (textScale < 1 ? 1 : textScale),
-                size.width,
-                120 * (textScale < 1 ? 1 : textScale),
-              )
+        // Chrome under the fight: party row, SCROLLS, TRAIN / CAMP /
+        // MARKET, and the nav. A guessed 120 px strip left the card on
+        // that row, so MARKET, ×10, and SCROLLS could not be tapped.
+        final belowFight = widget.director.state.inDungeon
+            ? (arena == null
+                  ? Rect.fromLTWH(
+                      0,
+                      size.height - 120 * (textScale < 1 ? 1 : textScale),
+                      size.width,
+                      120 * (textScale < 1 ? 1 : textScale),
+                    )
+                  : Rect.fromLTWH(
+                      0,
+                      arena.bottom - 4,
+                      size.width,
+                      size.height - arena.bottom + 4,
+                    ))
             : null;
         // FARM / PUSH sit on the bottom of the cave. The card stays above
         // that row so the buttons stay visible and tappable.
@@ -584,7 +592,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         final enter = widget.director.state.inDungeon
             ? null
             : TutorialSpots.instance.of(TutorialAnchor.enter);
-        final keep = <Rect>[?hud, ?farmPicker, ?dock, ?actionRow, ?enter];
+        final keep = <Rect>[?hud, ?farmPicker, ?belowFight, ?actionRow, ?enter];
         // The step's target is on another screen. Do not dim or block.
         // Point at ENTER (town) so the player can walk to it.
         if (hole == null) {
