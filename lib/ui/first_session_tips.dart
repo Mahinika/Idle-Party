@@ -7,6 +7,7 @@ import '../core/home_layout.dart';
 import '../core/menu_alerts.dart';
 import '../core/remote_tune.dart';
 import '../core/tutorial_machine.dart';
+import '../core/tutorial_progress.dart';
 
 /// Where a one-line coach hint lives (the real control, not a GOT IT card).
 enum CoachTarget {
@@ -179,12 +180,24 @@ class FirstSessionTips extends StatelessWidget {
   static bool _deferUntilFirstBoss(GameState s) =>
       RemoteTune.firstClimbAutoContinue && GameLogic.firstBossPending(s);
 
-  static String? nextTipId(GameState s, {required bool inDungeon}) {
-    if (RemoteTune.tutorialEnabled &&
-        (TutorialPresenter.card(s) != null ||
-            TutorialPresenter.dismissedHint(s) != null)) {
-      return null;
+  /// Guided chain/lesson cards own the screen; shop/craft tips do not block coaches.
+  static bool _tutorialCardBlocksCoach(GameState s) {
+    if (!RemoteTune.tutorialEnabled) return false;
+    final card = TutorialPresenter.card(s);
+    if (card == null) return false;
+    if (card.id == TutorialSteps.shopTip || card.id == TutorialSteps.craftTip) {
+      return false;
     }
+    final progress = s.tutorialProgress;
+    if (progress.cohort != TutorialProgress.cohortNew || !progress.started) {
+      return false;
+    }
+    return TutorialSteps.chain.contains(card.id) ||
+        TutorialSteps.isLesson(card.id);
+  }
+
+  static String? nextTipId(GameState s, {required bool inDungeon}) {
+    if (_tutorialCardBlocksCoach(s)) return null;
     final seen = s.seenTips;
     final porch = leftPorch(s);
     final rewarded = earnedFirstReward(s);
