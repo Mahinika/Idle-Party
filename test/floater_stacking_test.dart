@@ -173,9 +173,7 @@ void main() {
         );
       }
       expect(
-        world.floaters
-            .where((f) => f.placement == CombatFloaterPlacement.unitPill)
-            .length,
+        world.floaters.where((f) => f.placement.isGutter).length,
         6,
       );
       SpatialCombat.spawnFloater(
@@ -191,7 +189,7 @@ void main() {
         world.floaters.any(
           (f) =>
               f.text.startsWith('ABSORB') &&
-              f.placement == CombatFloaterPlacement.unitPill,
+              f.placement == CombatFloaterPlacement.gutterParty,
         ),
         isTrue,
       );
@@ -234,10 +232,9 @@ void main() {
             .where((f) => f.text.startsWith('ABSORB'))
             .single
             .placement,
-        CombatFloaterPlacement.unitPill,
+        CombatFloaterPlacement.gutterEnemy,
       );
-      // spawnFloater also dedupes identical prio>=2 payoff words,
-      // so a second ELITE DOWN does not appear.
+      // Second ELITE DOWN within the merge window stacks as x2 in the gutter.
       SpatialCombat.spawnFloater(
         world,
         x: 8.2,
@@ -247,18 +244,26 @@ void main() {
         life: 1.15,
         priority: 2,
       );
-      expect(world.floaters.where((f) => f.text == 'ELITE DOWN').length, 1);
+      expect(
+        world.floaters.where((f) => f.text.startsWith('ELITE DOWN')).length,
+        1,
+      );
       expect(
         world.floaters
-            .where((f) => f.text == 'ELITE DOWN')
-            .single
+            .singleWhere((f) => f.text.startsWith('ELITE DOWN'))
+            .text,
+        'ELITE DOWN x2',
+      );
+      expect(
+        world.floaters
+            .singleWhere((f) => f.text.startsWith('ELITE DOWN'))
             .placement
             .isGutter,
         isTrue,
         reason: 'payoff words stay in a gutter',
       );
       expect(
-        world.floaters.where((f) => f.text == 'ELITE DOWN').single.x,
+        world.floaters.singleWhere((f) => f.text.startsWith('ELITE DOWN')).x,
         CombatFloaterLayout.laneLeftX,
       );
       expect(

@@ -106,3 +106,4 @@ checks that this file changed.
 ## [1.14.0] — 2026-11-21
 
 - Release 1.14.0: fight UI stack (role icons, roster slots, town, Copilot batches A–C). Includes the unreleased 1.13.18 dungeon crash, banner, resume, and large-text fixes.
+- Combat gutter: pack shouts and cast names stay separate; mitigation/payoff lines still coalesce within 3s.
