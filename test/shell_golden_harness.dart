@@ -6,6 +6,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/home_layout.dart';
+import 'package:idle_party/core/tutorial_machine.dart';
+import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/core/meta_systems.dart';
 import 'package:idle_party/core/game_state.dart';
 import 'package:idle_party/models/hero_spec.dart';
@@ -15,6 +17,7 @@ import 'package:idle_party/spatial/combat_floater_layout.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
 import 'package:idle_party/ui/meta/offline_welcome.dart';
 import 'package:idle_party/ui/confirm_dialogs.dart';
+import 'package:idle_party/ui/shell/home/upgrade_panel.dart';
 import 'package:idle_party/ui/theme.dart';
 
 import 'support/role_icons_fight_harness.dart';
@@ -191,6 +194,35 @@ Future<T> withShellGoldenWeek<T>(Future<T> Function() body) async {
     return await body();
   } finally {
     GameLogic.debugNow = prior;
+  }
+}
+
+/// Fight and sheet goldens are not tutorial shots — quiet the overlay.
+GameState shellGoldenWithoutTutorial(GameState s) => s.copyWith(
+  tutorialProgress: TutorialProgress.existingGame.copyWith(
+    status: TutorialStatus.skipped,
+    started: true,
+    fastForwarded: true,
+    settled: [...TutorialSteps.chain],
+  ),
+);
+
+/// SPLIT FORGE/CAMP/MARKET tabs expose [Semantics] labels — prefer over
+/// [find.text] so a 640px-tall view does not tap a covered label.
+Future<void> tapSemanticsLabel(WidgetTester tester, Pattern label) async {
+  final semanticsHandle = tester.ensureSemantics();
+  tester.semantics.tap(find.semantics.byLabel(label));
+  semanticsHandle.dispose();
+}
+
+Future<void> tapUpgradePanelTab(WidgetTester tester, String label) async {
+  // HomeShell mutes SPLIT fight/panel taps briefly after dungeon entry.
+  await tester.pump(const Duration(milliseconds: 400));
+  // Short SPLIT viewports: fight ink can cover tab faces; semantics tap matches
+  // TalkBack and still runs the tab's onTap.
+  await tapSemanticsLabel(tester, label);
+  for (var i = 0; i < 4; i++) {
+    await tester.pump(const Duration(milliseconds: 150));
   }
 }
 

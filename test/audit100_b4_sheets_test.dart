@@ -110,9 +110,9 @@ void main() {
         t,
       ) async {
         await a100Pump(t, size, scale, gold: 200000);
-        await t.tap(find.text('MARKET').first);
+        await tapUpgradePanelTab(t, 'MARKET');
         await a100Settle(t);
-        await t.tap(find.bySemanticsLabel('Flasks').first);
+        await tapSemanticsLabel(t, 'Flasks');
         await a100Settle(t);
         expect(find.text('MARKET · flasks'), findsOneWidget);
         expect(find.text('ALL GEAR'), findsNothing);

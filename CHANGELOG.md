@@ -8,6 +8,7 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- CI: SPLIT dock tests tap MARKET/CAMP/Flasks via semantics on 360×640; fight floater shell goldens refreshed after gutter coalesce.
 - Combat gutter: pack shouts and cast names stay separate; mitigation/payoff lines still coalesce within 3s. Tutorial tip cards skip arena-sized holes when nudging off spotlight targets.
 
 - Combat gutter: repeat lines on one side coalesce within 3s (counts or summed gold/XP), and each lane keeps the newest 12 lines.
