@@ -562,16 +562,19 @@ class _TutorialOverlayState extends State<TutorialOverlay>
           router: widget.router,
           hasAnchor: hasAnchor,
         );
-        // A menu sheet over fight or town must not keep the fist ring alive.
-        final sheetBlocksHint =
-            widget.router.homeGoldSheetOpen || widget.router.isOpen;
-        final ring = modal == null && !sheetBlocksHint
-            ? TutorialPresenter.ringHint(
-                state,
-                router: widget.router,
-                hasAnchor: hasAnchor,
-              )
-            : null;
+        final caveSheet = state.inDungeon && widget.router.isOpen;
+        TutorialCard? ring;
+        if (modal == null) {
+          ring = TutorialPresenter.ringHint(
+            state,
+            router: widget.router,
+            hasAnchor: hasAnchor,
+          );
+          if (ring?.id == TutorialSteps.godHand &&
+              (widget.router.isOpen || widget.router.homeGoldSheetOpen)) {
+            ring = null;
+          }
+        }
         final nudge = modal == null && ring == null
             ? TutorialPresenter.enterNudge(
                 state,
@@ -587,7 +590,8 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             modal == null &&
                 ring == null &&
                 nudge == null &&
-                !sheetBlocksHint
+                !widget.router.homeGoldSheetOpen &&
+                !caveSheet
             ? TutorialPresenter.recovery(
                 state,
                 router: widget.router,
