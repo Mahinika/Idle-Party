@@ -406,7 +406,23 @@ abstract final class MenuChrome {
     required List<Widget> tabs,
     ValueChanged<int>? onTap,
     bool? scrollable,
+    int? tutorialSpotIndex,
+    TutorialAnchor? tutorialSpotAnchor,
   }) {
+    List<Widget> railTabs(List<Widget> raw) {
+      if (tutorialSpotIndex == null || tutorialSpotAnchor == null) {
+        return raw;
+      }
+      return [
+        for (var i = 0; i < raw.length; i++)
+          _segmentWithTutorialSpot(
+            index: i,
+            tutorialSpotIndex: tutorialSpotIndex,
+            tutorialSpotAnchor: tutorialSpotAnchor,
+            child: raw[i],
+          ),
+      ];
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         // Always scroll on the shipping phone chrome so labels stay readable.
@@ -418,8 +434,9 @@ abstract final class MenuChrome {
         final rows = scroll
             ? _tabRows(context, tabs, constraints.maxWidth)
             : null;
+        final spotted = railTabs(tabs);
         if (rows != null) {
-          return _tabGrid(controller, onTap, tabs, rows);
+          return _tabGrid(controller, onTap, spotted, rows);
         }
         return Material(
           color: Colors.transparent,
@@ -434,7 +451,7 @@ abstract final class MenuChrome {
             // Scrolling rails fade at both ends, so a tab cut by the edge
             // (5 tabs at 1.45) reads as "more this way", not as clipped.
             child: !scroll
-                ? _tabBar(controller, onTap, scroll, tabs)
+                ? _tabBar(controller, onTap, scroll, spotted)
                 : ShaderMask(
                     key: tabRailFadeKey,
                     blendMode: BlendMode.dstIn,
@@ -447,7 +464,7 @@ abstract final class MenuChrome {
                       ],
                       stops: [0, 0.03, 0.97, 1],
                     ).createShader(rect),
-                    child: _tabBar(controller, onTap, scroll, tabs),
+                    child: _tabBar(controller, onTap, scroll, spotted),
                   ),
           ),
         );

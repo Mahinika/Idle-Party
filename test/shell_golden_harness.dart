@@ -43,6 +43,20 @@ void bindA56View(WidgetTester tester) {
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
+/// Test APK viewport: 1080×2340 physical ≈ 411×891 dp (Samsung A56 playtest).
+void bindA56PlaytestView(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1080, 2340);
+  tester.view.devicePixelRatio = 1080 / 411;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+MediaQueryData get a56PlaytestMedia => const MediaQueryData(
+  size: Size(411, 891),
+  textScaler: TextScaler.linear(1),
+  padding: EdgeInsets.only(top: 24, bottom: 24),
+);
+
 MediaQueryData get shellGoldenMedia => const MediaQueryData(
   size: Size(360, 780),
   textScaler: TextScaler.linear(1),

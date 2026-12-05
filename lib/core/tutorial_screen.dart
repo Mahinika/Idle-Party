@@ -100,7 +100,9 @@ abstract final class TutorialScreen {
       return !state.inDungeon;
     }
     if (stepId == TutorialSteps.godHand) {
-      return state.inDungeon && anchorRegistered;
+      return state.inDungeon &&
+          anchorRegistered &&
+          !state.isPartyDefeated;
     }
     if (TutorialSteps.bossLessons.contains(stepId)) {
       return state.inDungeon;
@@ -131,7 +133,10 @@ abstract final class TutorialScreen {
       TutorialSteps.townInn =>
         router.route == MenuRoute.gear &&
             router.gearPanel == GearPanel.roster,
-      TutorialSteps.townVault => router.vaultLesson && !router.homeGoldSheetOpen,
+      TutorialSteps.townVault =>
+        router.vaultLesson &&
+            !router.homeGoldSheetOpen &&
+            !router.isOpen,
       _ => false,
     };
   }

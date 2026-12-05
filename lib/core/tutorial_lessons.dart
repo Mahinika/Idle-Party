@@ -94,7 +94,8 @@ abstract final class TutorialLessons {
         router.route == MenuRoute.gold && router.goldPanel == GoldPanel.market,
       TutorialSteps.townInn =>
         router.route == MenuRoute.gear && router.gearPanel == GearPanel.roster,
-      TutorialSteps.townVault => router.vaultLesson,
+      TutorialSteps.townVault =>
+        router.vaultLesson && !router.isOpen && !router.homeGoldSheetOpen,
       _ => false,
     };
   }

@@ -595,6 +595,13 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             : null;
         final card = modal ?? ring ?? nudge;
         final ringOnly = modal == null && card != null;
+        final wipePause = widget.director.awaitingWipeChoice ||
+            (state.inDungeon && state.isPartyDefeated);
+        if (wipePause &&
+            (card?.id == TutorialSteps.godHand ||
+                recovery?.stepId == TutorialSteps.godHand)) {
+          return const SizedBox.shrink();
+        }
         if (card == null && recovery == null) return const SizedBox.shrink();
         final shownId = card?.id ?? recovery!.stepId;
         if (_impressed != shownId) {

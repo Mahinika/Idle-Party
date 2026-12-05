@@ -543,6 +543,8 @@ abstract final class TutorialMachine {
     if (!RemoteTune.tutorialEnabled) return false;
     if (!TutorialPromptQueue.firstSession(state)) return false;
     if (TutorialPresenter.card(state, router: router) != null) return true;
+    if (TutorialPresenter.ringHint(state, router: router) != null) return true;
+    if (TutorialPresenter.recovery(state, router: router) != null) return true;
     return !TutorialPromptQueue.modalGapOpen(
       state.tutorialProgress,
       state,
@@ -1025,21 +1027,22 @@ abstract final class TutorialPresenter {
         skipsTutorial: false,
       );
     }
-    final lesson = _dueLesson(state, router);
-    if (lesson != null) {
-      return _presentLesson(state, lesson, router: router, hasAnchor: hasAnchor);
-    }
     if (progress.status == TutorialStatus.active) {
       final step = chainStep(state);
       if (TutorialSteps.chain.contains(step) && !progress.settledStep(step)) {
-        return _present(
+        final chainCard = _present(
           state,
           step,
           router: router,
           hasAnchor: hasAnchor,
           skipsTutorial: false,
         );
+        if (chainCard != null) return chainCard;
       }
+    }
+    final lesson = _dueLesson(state, router);
+    if (lesson != null) {
+      return _presentLesson(state, lesson, router: router, hasAnchor: hasAnchor);
     }
     if (progress.status == TutorialStatus.skipped) return null;
     if (!progress.shopTipSeen && MenuTabs.showShop(state)) {
