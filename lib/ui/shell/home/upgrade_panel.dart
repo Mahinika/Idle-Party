@@ -314,21 +314,7 @@ class _UpgradePanelState extends State<UpgradePanel> {
     final label = _tabLabels[p.index];
     final face = _tabFace(p, selected, label);
     if (p != _Panel.forge) return face;
-    return Stack(
-      clipBehavior: Clip.none,
-      fit: StackFit.passthrough,
-      children: [
-        face,
-        Positioned.fill(
-          child: IgnorePointer(
-            child: TutorialSpot(
-              id: TutorialAnchor.train,
-              child: const SizedBox.expand(),
-            ),
-          ),
-        ),
-      ],
-    );
+    return TutorialSpot(id: TutorialAnchor.train, child: face);
   }
 
   Widget _tabFace(_Panel p, bool selected, String label) {

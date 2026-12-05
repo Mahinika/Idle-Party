@@ -788,7 +788,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
     bool ringOnly = false,
     String? banner,
   }) {
-    final ring = dim ? frame.hole : null;
+    final ring = frame.hole != null && (dim || ringOnly) ? frame.hole : null;
     return Stack(
       children: [
         if (dim && holes != null)

@@ -95,6 +95,7 @@ import 'blessing_constellation.dart';
 import 'god_hand_mastery.dart';
 import 'ad_consent_tutorial_gate.dart';
 import 'tutorial_machine.dart';
+import 'tutorial_prompt_queue.dart';
 import 'tutorial_progress.dart';
 import 'nav_intent.dart';
 import '../models/dungeon_def.dart';
@@ -284,6 +285,9 @@ class GameDirector extends ChangeNotifier {
 
   /// Boss "Next cave" line held until walk-home tutorial cards settle.
   String? _deferredBossCelebrate;
+
+  /// Achievement toast held while a tutorial modal or burst cap blocks it.
+  GameState? _deferredAchievementBefore;
 
   bool get vaultClaimHold {
     final until = _vaultCtaHoldUntil;
@@ -2851,6 +2855,40 @@ class GameDirector extends ChangeNotifier {
 
   void _announceAchievementUnlocks(GameState before, GameState after) {
     if (after.achievements.length <= before.achievements.length) return;
+    if (TutorialMachine.shouldDeferAchievementToast(after)) {
+      _deferredAchievementBefore ??= before;
+      return;
+    }
+    _presentAchievementUnlockToast(before, after);
+    if (TutorialPromptQueue.firstSession(_state)) {
+      _state = _state.copyWith(
+        tutorialProgress: TutorialPromptQueue.recordModalDismiss(
+          _state.tutorialProgress,
+          TutorialPromptQueue.achievementToastBurstId,
+          _state,
+        ),
+      );
+      _directorNotify();
+    }
+  }
+
+  void flushDeferredAchievementUnlocks() {
+    final before = _deferredAchievementBefore;
+    if (before == null) return;
+    if (TutorialMachine.shouldDeferAchievementToast(_state)) return;
+    _deferredAchievementBefore = null;
+    _presentAchievementUnlockToast(before, _state);
+    _state = _state.copyWith(
+      tutorialProgress: TutorialPromptQueue.recordModalDismiss(
+        _state.tutorialProgress,
+        TutorialPromptQueue.achievementToastBurstId,
+        _state,
+      ),
+    );
+    _directorNotify();
+  }
+
+  void _presentAchievementUnlockToast(GameState before, GameState after) {
     final known = before.achievements.toSet();
     var gain = 0;
     var fresh = 0;

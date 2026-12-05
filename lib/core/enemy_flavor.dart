@@ -9,7 +9,7 @@ enum PackJob { swarm, backline, elite, mixed }
 extension PackJobHud on PackJob {
   /// Plain English for the compact dungeon top line.
   String plainHudBit() => switch (this) {
-        PackJob.swarm => 'many foes',
+        PackJob.swarm => 'swarm',
         PackJob.backline => 'ranged back',
         PackJob.elite => 'elite',
         PackJob.mixed => 'mixed',

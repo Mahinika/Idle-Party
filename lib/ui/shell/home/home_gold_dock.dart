@@ -47,23 +47,20 @@ class HomeGoldDock extends StatelessWidget {
           top: 2,
           bottom: 2 + HomeNavBar.fightOverhang(context),
         ),
-        child: TutorialSpot(
-          id: TutorialAnchor.train,
-          child: MenuChrome.segmented(
-            dense: true,
-            // Short phone: hold the row at the 44 dp touch floor instead of
-            // growing with large text, so the fight keeps its rows (1.16 F1).
-            maxHeight: HomeGoldDock.shortScreen(context)
-                ? GameTheme.minTouch + 2 * GameTheme.chunkyRim
-                : null,
-            labels: const ['TRAIN', 'CAMP', 'MARKET'],
-            icons: UiIcon.goldDockSegment,
-            // Which rows have something to buy, like Brick (audit F022).
-            dots: dots(director.state),
-            locked: !MenuTabs.showGold(director.state),
-            selectedIndex: -1,
-            onSelect: (i) => _openSheet(context, HomeGoldPanel.values[i]),
-          ),
+        child: MenuChrome.segmented(
+          dense: true,
+          // Short phone: hold the row at the 44 dp touch floor instead of
+          // growing with large text, so the fight keeps its rows (1.16 F1).
+          maxHeight: HomeGoldDock.shortScreen(context)
+              ? GameTheme.minTouch + 2 * GameTheme.chunkyRim
+              : null,
+          labels: const ['TRAIN', 'CAMP', 'MARKET'],
+          icons: UiIcon.goldDockSegment,
+          // Which rows have something to buy, like Brick (audit F022).
+          dots: dots(director.state),
+          locked: !MenuTabs.showGold(director.state),
+          selectedIndex: -1,
+          onSelect: (i) => _openSheet(context, HomeGoldPanel.values[i]),
         ),
       ),
     );
@@ -151,6 +148,8 @@ class _HomeGoldSheetState extends State<HomeGoldSheet> {
                             dense: true,
                             labels: const ['TRAIN', 'CAMP', 'MARKET'],
                             icons: UiIcon.goldDockSegment,
+                            tutorialSpotIndex: 0,
+                            tutorialSpotAnchor: TutorialAnchor.train,
                             // Locked: padlocks, and no lit plum tab (F039).
                             locked: !MenuTabs.showGold(widget.director.state),
                             selectedIndex:

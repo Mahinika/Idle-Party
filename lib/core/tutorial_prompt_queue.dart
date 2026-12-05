@@ -7,6 +7,9 @@ abstract final class TutorialPromptQueue {
   static const int maxConsecutiveFirstSession = 2;
   static const int firstSessionChainTotal = 5;
 
+  /// Counts toward the two-in-a-row cap like a dismissed tutorial modal.
+  static const String achievementToastBurstId = '_achievement_toast';
+
   /// Brand-new cohort still walking the guided chain.
   static bool firstSession(GameState state) {
     final progress = state.tutorialProgress;
@@ -97,6 +100,7 @@ abstract final class TutorialPromptQueue {
   }
 
   static bool countsTowardBurst(String id) {
+    if (id == achievementToastBurstId) return true;
     // Every modal OK (tips, lessons, chain cards, shop/craft) counts toward
     // the two-in-a-row cap. Ring-only hints are not modals. Boss pair stays
     // with the climb card without eating the town-lesson budget.

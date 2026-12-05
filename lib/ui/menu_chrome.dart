@@ -8,6 +8,7 @@ import 'game_button.dart';
 import 'game_icon.dart';
 import 'game_theme.dart';
 import 'web_click_bridge.dart';
+import 'shell/tutorial_spot.dart';
 
 /// RUN / TODAY / ACCOUNT scope for section headers and chips.
 enum MenuScope { run, today, account }
@@ -677,6 +678,8 @@ abstract final class MenuChrome {
     double? maxHeight,
     List<bool>? dots,
     bool locked = false,
+    int? tutorialSpotIndex,
+    TutorialAnchor? tutorialSpotAnchor,
   }) {
     assert(labels.isNotEmpty);
     assert(dots == null || dots.length == labels.length);
@@ -724,22 +727,26 @@ abstract final class MenuChrome {
                 color: GameTheme.border.withValues(alpha: 0.45),
               ),
             Expanded(
-              child: WebClickScope(
-                label: labels[i],
-                onPressed: () => _segmentTap(onSelect, i),
-                child: Semantics(
-                  button: true,
-                  selected: i == selectedIndex,
-                  label: locked
-                      ? '${labels[i]}, locked'
-                      : dots?[i] == true
-                      ? '${labels[i]}, can buy'
-                      : labels[i],
-                  onTap: () => _segmentTap(onSelect, i),
-                  excludeSemantics: true,
-                  child: Material(
-                    color: Colors.transparent,
-                    child: Ink(
+              child: _segmentWithTutorialSpot(
+                index: i,
+                tutorialSpotIndex: tutorialSpotIndex,
+                tutorialSpotAnchor: tutorialSpotAnchor,
+                child: WebClickScope(
+                  label: labels[i],
+                  onPressed: () => _segmentTap(onSelect, i),
+                  child: Semantics(
+                    button: true,
+                    selected: i == selectedIndex,
+                    label: locked
+                        ? '${labels[i]}, locked'
+                        : dots?[i] == true
+                        ? '${labels[i]}, can buy'
+                        : labels[i],
+                    onTap: () => _segmentTap(onSelect, i),
+                    excludeSemantics: true,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: Ink(
                     decoration: i == selectedIndex
                         ? const BoxDecoration(
                             gradient: LinearGradient(
@@ -819,12 +826,25 @@ abstract final class MenuChrome {
                 ),
               ),
             ),
+            ),
           ],
         ],
       ),
     );
       },
     );
+  }
+
+  static Widget _segmentWithTutorialSpot({
+    required int index,
+    required int? tutorialSpotIndex,
+    required TutorialAnchor? tutorialSpotAnchor,
+    required Widget child,
+  }) {
+    if (tutorialSpotIndex == index && tutorialSpotAnchor != null) {
+      return TutorialSpot(id: tutorialSpotAnchor, child: child);
+    }
+    return child;
   }
 
   /// List / mission / shop row — same well as GEAR inset cards.

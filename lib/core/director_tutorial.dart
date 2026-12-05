@@ -92,11 +92,13 @@ extension GameDirectorTutorial on GameDirector {
   void acknowledgeTutorialCard(String id, {MenuRouter? router}) {
     _commitTutorial(TutorialMachine.acknowledgeCard(_state, id, router: router));
     flushDeferredBossCelebrate();
+    flushDeferredAchievementUnlocks();
   }
 
   void dismissTutorialTip(String tipId, {MenuRouter? router}) {
     _commitTutorial(TutorialMachine.dismissTip(_state, tipId, router: router));
     flushDeferredBossCelebrate();
+    flushDeferredAchievementUnlocks();
   }
 
   void deferBossCelebrate(String text) {
@@ -118,6 +120,7 @@ extension GameDirectorTutorial on GameDirector {
 
   void noteTutorialPromptCalm() {
     _commitTutorial(TutorialMachine.notePromptCalm(_state));
+    flushDeferredAchievementUnlocks();
   }
 
   void deferAdConsentUntilCalm() {

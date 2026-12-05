@@ -608,11 +608,18 @@ class _ApexHubPanelState extends State<ApexHubPanel> {
                 button: true,
                 selected: _apexSlot == slot,
                 label: chipValue == null ? chipLabel : '$chipLabel $chipValue',
-                child: MenuChrome.chip(
-                  label: chipLabel,
-                  value: chipValue,
-                  selected: _apexSlot == slot,
-                  onTap: () => _setCraftGoal(_apexClass, _apexRole, slot),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: GameTheme.minTouch,
+                    minHeight: GameTheme.minTouch,
+                  ),
+                  child: MenuChrome.chip(
+                    label: chipLabel,
+                    value: chipValue,
+                    selected: _apexSlot == slot,
+                    minWidth: GameTheme.minTouch,
+                    onTap: () => _setCraftGoal(_apexClass, _apexRole, slot),
+                  ),
                 ),
               );
               if (slot == next || (next == null && i == 0)) {

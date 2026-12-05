@@ -58,4 +58,66 @@ void main() {
       isFalse,
     );
   });
+
+  test('cave walk-home: train card, achievement toast, town TIP respect cap', () {
+    final router = MenuRouter();
+    addTearDown(router.dispose);
+    var state = GameLogic.createInitialState().copyWith(
+      inDungeon: false,
+      bossVictories: 1,
+      highestFloorCleared: 2,
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        started: true,
+        stepId: TutorialSteps.trainPower,
+        settled: const [
+          TutorialSteps.enterCave,
+          TutorialSteps.watchFight,
+          TutorialSteps.reachBoss,
+          TutorialSteps.beatBoss,
+        ],
+      ),
+    );
+    final trainCard = TutorialPresenter.card(state, router: router);
+    expect(trainCard?.id, TutorialSteps.trainPower);
+    state = TutorialMachine.acknowledgeCard(
+      state,
+      TutorialSteps.trainPower,
+      router: router,
+    ).state;
+    expect(state.tutorialProgress.lessonBurstCount, 1);
+
+    state = state.copyWith(
+      tutorialProgress: TutorialPromptQueue.recordModalDismiss(
+        state.tutorialProgress,
+        TutorialPromptQueue.achievementToastBurstId,
+        state,
+      ),
+    );
+    expect(state.tutorialProgress.lessonBurstCount, 2);
+    expect(TutorialPromptQueue.modalGapOpen(state.tutorialProgress, state), isFalse);
+    expect(
+      TutorialPresenter.card(state, router: router)?.id,
+      isNot(TutorialSteps.townReturn),
+    );
+
+    state = TutorialMachine.notePromptCalm(state).state;
+    expect(TutorialPromptQueue.modalGapOpen(state.tutorialProgress, state), isTrue);
+  });
+
+  test('achievement toast defers while train chain modal is on screen', () {
+    final state = GameLogic.createInitialState().copyWith(
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        started: true,
+        stepId: TutorialSteps.trainPower,
+        settled: const [
+          TutorialSteps.enterCave,
+          TutorialSteps.watchFight,
+          TutorialSteps.reachBoss,
+          TutorialSteps.beatBoss,
+        ],
+      ),
+    );
+    expect(TutorialPresenter.card(state), isNotNull);
+    expect(TutorialMachine.shouldDeferAchievementToast(state), isTrue);
+  });
 }

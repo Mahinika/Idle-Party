@@ -534,6 +534,21 @@ abstract final class TutorialMachine {
   }
 
   /// Boss-clear celebrate waits while the walk-home tutorial is still due.
+  /// Achievement toasts defer while a tutorial modal is up or the burst cap
+  /// is closed during the first-session chain.
+  static bool shouldDeferAchievementToast(
+    GameState state, {
+    MenuRouter? router,
+  }) {
+    if (!RemoteTune.tutorialEnabled) return false;
+    if (!TutorialPromptQueue.firstSession(state)) return false;
+    if (TutorialPresenter.card(state, router: router) != null) return true;
+    return !TutorialPromptQueue.modalGapOpen(
+      state.tutorialProgress,
+      state,
+    );
+  }
+
   static bool shouldDeferBossCelebrate(GameState state) {
     if (!RemoteTune.tutorialEnabled) return false;
     final progress = state.tutorialProgress;
@@ -1180,7 +1195,14 @@ abstract final class TutorialPresenter {
         step == TutorialSteps.watchFight ||
         step == TutorialSteps.reachBoss ||
         step == TutorialSteps.beatBoss) {
-      if (state.inDungeon && !sheet) {
+      if (state.inDungeon) {
+        if (sheet) {
+          return TutorialRecovery(
+            stepId: step,
+            text: 'Close this. Then stay with the fight.',
+            anchor: 'sheetClose',
+          );
+        }
         final anchor = step == TutorialSteps.godHand ? 'godHand' : 'fight';
         return TutorialRecovery(
           stepId: step,
@@ -1191,7 +1213,7 @@ abstract final class TutorialPresenter {
       if (sheet) {
         return TutorialRecovery(
           stepId: step,
-          text: 'Close this. Then enter the cave.',
+          text: 'Close this. Then tap ENTER DUNGEON.',
           anchor: 'sheetClose',
         );
       }
