@@ -2,7 +2,8 @@ name: CI
 
 # Tiers (see tool/ci/run_fast_tests.sh and docs/TEST_TIMING_BASELINE.md):
 # - Fast: analyze + fast tests (~3 min). Push to test/combined-** only.
-# - Full: analyze + sharded `flutter test --exclude-tags sim` (3 shards).
+# - Full: analyze + file-level test shards (`tool/ci/run_test_shard.sh`, 3 jobs).
+#   Do not use flutter --total-shards: it splits test *cases* and breaks within-file order.
 #   Non-draft PRs (opened/synchronize/ready_for_review) and pushes to main / release/**.
 # Draft PRs: skipped entirely (2026-12-04).
 on:
@@ -100,6 +101,8 @@ jobs:
             tier="full"
           elif [[ "${{ github.ref }}" == refs/heads/test/combined-* ]]; then
             tier="fast"
+          elif [ "${{ github.ref }}" = "refs/heads/ci/faster-tests" ]; then
+            tier="fast"
           fi
           echo "tier=$tier" >> "$GITHUB_OUTPUT"
           echo "Test tier: $tier"
@@ -156,7 +159,7 @@ jobs:
 
       - name: Test (full tier shard)
         if: steps.tier.outputs.tier == 'full'
-        run: flutter test --exclude-tags sim --total-shards 3 --shard-index 0
+        run: tool/ci/run_test_shard.sh 3 0
 
   analyze-test-shard-1:
     if: "!(github.event_name == 'pull_request' && github.event.pull_request.draft) && needs.analyze-test.outputs.test_tier == 'full'"
@@ -177,7 +180,7 @@ jobs:
       - name: Dependencies
         run: flutter pub get
       - name: Test shard 1/3
-        run: flutter test --exclude-tags sim --total-shards 3 --shard-index 1
+        run: tool/ci/run_test_shard.sh 3 1
 
   analyze-test-shard-2:
     if: "!(github.event_name == 'pull_request' && github.event.pull_request.draft) && needs.analyze-test.outputs.test_tier == 'full'"
@@ -198,7 +201,7 @@ jobs:
       - name: Dependencies
         run: flutter pub get
       - name: Test shard 2/3
-        run: flutter test --exclude-tags sim --total-shards 3 --shard-index 2
+        run: tool/ci/run_test_shard.sh 3 2
 
   # Compiles the Play snapshot channel. Does not assemble or upload an APK.
   compile-kotlin:
