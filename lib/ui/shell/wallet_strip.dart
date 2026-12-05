@@ -142,7 +142,7 @@ class _WalletChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final child = Container(
       padding: EdgeInsets.symmetric(
-        horizontal: dense ? 8 : 10,
+        horizontal: dense ? 7 : 10,
         vertical: dense ? 5 : 6,
       ),
       decoration: MenuChrome.cardBox(inset: true),

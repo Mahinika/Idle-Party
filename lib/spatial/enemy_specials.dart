@@ -49,10 +49,26 @@ void showAffixBanners(SpatialWorld world, {required bool reducedVfx}) {
   if (world.keystoneRunAffixes.isEmpty && world.gauntletAnomaly == null) {
     return;
   }
-  final leader = world.leader;
-  if (leader == null) return;
-  final x = leader.x;
-  final y = leader.y - 0.8;
+  SpatialActor? anchor = world.leader;
+  if (anchor == null || !anchor.isAlive) {
+    for (final h in world.heroes) {
+      if (h.isAlive) {
+        anchor = h;
+        break;
+      }
+    }
+  }
+  if (anchor == null) {
+    for (final e in world.enemies) {
+      if (e.hp > 0) {
+        anchor = e;
+        break;
+      }
+    }
+  }
+  if (anchor == null) return;
+  final x = anchor.x;
+  final y = anchor.y - 0.8;
   var row = 0.0;
   void banner(String text, int argb, {double life = 1.1}) {
     SpatialCombat.spawnFloater(
@@ -963,7 +979,7 @@ void _resolveBossTelegraph(
         _bossTell(
           world,
           enemy,
-          text: 'SLAM',
+          text: EnemyFlavor.bossTell(_bossFlavorId(world)),
           argb: 0xFFFFB040,
           radius: 1.5,
           reducedVfx: reducedVfx,

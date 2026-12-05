@@ -87,7 +87,7 @@ void main() {
     // The town lesson wraps past the painter's two-line guess. The card
     // grows to the laid-out paragraph so the line is not cut off.
     final town = tester.renderObject<RenderParagraph>(
-      find.text('Town square. Buildings have one job. ENTER goes back in.'),
+      find.textContaining('Town rests the party'),
     );
     expect(
       town.size.height + 1,

@@ -493,7 +493,9 @@ class _TutorialOverlayState extends State<TutorialOverlay>
     );
     if (card == null) return;
     if (card.id == TutorialSteps.shopTip &&
-        widget.router.route == MenuRoute.shop) {
+        (widget.router.route == MenuRoute.shop ||
+            widget.router.isOpen ||
+            widget.router.hubPowerupsSheetOpen)) {
       widget.director.dismissTutorialTip(TutorialSteps.shopTip);
     } else if (card.id == TutorialSteps.craftTip &&
         widget.router.route == MenuRoute.more) {
@@ -557,6 +559,9 @@ class _TutorialOverlayState extends State<TutorialOverlay>
           return TutorialSpots.instance.of(anchor) != null;
         }
 
+        if (widget.router.hubPowerupsSheetOpen) {
+          return const SizedBox.shrink();
+        }
         final modal = TutorialPresenter.card(
           state,
           router: widget.router,
@@ -847,10 +852,19 @@ class _TutorialOverlayState extends State<TutorialOverlay>
           ),
         if (banner != null)
           Positioned(
-            top: widget.director.state.inDungeon ? frame.card.top : null,
-            bottom: widget.director.state.inDungeon ? null : 148,
             left: 12,
             right: 12,
+            top: frame.hole != null
+                ? (frame.hole!.top - 52).clamp(
+                    TutorialLayout.chromeTop,
+                    frame.hole!.top - 8,
+                  )
+                : (widget.director.state.inDungeon
+                      ? frame.card.top
+                      : null),
+            bottom: frame.hole != null
+                ? null
+                : (widget.director.state.inDungeon ? null : 148),
             child: TutorialNextLine(text: banner),
           ),
       ],
@@ -863,6 +877,9 @@ class _TutorialOverlayState extends State<TutorialOverlay>
     required bool reduced,
     required double top,
   }) {
+    final lineTop = hole != null
+        ? (hole.bottom + 8).clamp(top, top + 200)
+        : top;
     return Stack(
       children: [
         if (hole != null)
@@ -873,7 +890,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             ),
           ),
         Positioned(
-          top: top,
+          top: lineTop,
           left: 12,
           right: 12,
           child: TutorialNextLine(text: text),

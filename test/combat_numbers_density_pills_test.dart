@@ -17,7 +17,7 @@ void main() {
     FloaterHold.reset();
   });
 
-  test('gutter labels keep the source initial; unit pills do not', () {
+  test('gutter labels omit hero initials; unit pills do not', () {
     expect(
       CombatFloaterLayout.formatLaneLabel(
         placement: CombatFloaterPlacement.gutterEnemy,
@@ -25,7 +25,7 @@ void main() {
         sourceInitial: 'A',
         isCrit: false,
       ),
-      'A 4',
+      '4',
     );
     expect(
       CombatFloaterLayout.formatLaneLabel(
@@ -34,7 +34,7 @@ void main() {
         sourceInitial: 'A',
         isCrit: false,
       ),
-      '4',
+      'A 4',
     );
   });
 

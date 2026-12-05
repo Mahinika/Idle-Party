@@ -137,7 +137,7 @@ void main() {
     );
     expect(
       FirstClimbCoach.line(ready, inDungeon: false),
-      'Tap CLAIM VAULT. The boss is on floor 2.',
+      'Daily Vault is ready. Tap CLAIM VAULT — boss on floor 2.',
     );
     expect(
       HubChase.forState(ready, now: now).kind,

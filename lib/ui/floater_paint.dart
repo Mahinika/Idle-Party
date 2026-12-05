@@ -569,7 +569,7 @@ void paintFloaterLabels({
                       leftLane: floater.placement.isLeftGutter,
                     )
                   : maxW),
-        maxLines: isGutter ? 1 : null,
+        maxLines: isGutter ? 2 : null,
       );
       pairs.add((fill: pair.fill, outline: pair.outline, floater: floater));
     }

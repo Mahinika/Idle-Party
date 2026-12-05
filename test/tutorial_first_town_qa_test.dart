@@ -5,6 +5,7 @@ import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/game_state.dart';
 import 'package:idle_party/core/home_layout.dart';
 import 'package:idle_party/core/menu_router.dart';
+import 'package:idle_party/core/tutorial_lessons.dart';
 import 'package:idle_party/core/tutorial_machine.dart';
 import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/ui/shell/play_shell.dart';
@@ -372,8 +373,9 @@ void main() {
     final craft = MenuRouter()
       ..open(MenuRoute.more, more: MoreSection.craft);
     addTearDown(craft.dispose);
+    expect(TutorialPresenter.card(state, router: craft), isNull);
     expect(
-      TutorialPresenter.card(state, router: craft)?.id,
+      TutorialLessons.inlineSheetLesson(state, craft)?.id,
       TutorialSteps.townCraft,
     );
     state = TutorialMachine.dismissTip(state, TutorialSteps.townCraft).state;

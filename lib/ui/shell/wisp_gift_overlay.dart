@@ -34,6 +34,8 @@ class WispGiftOverlay extends StatelessWidget {
       builder: (context, _) {
         if (!director.isWispVisible) return const SizedBox.shrink();
         if (director.wispMenuPaused) return const SizedBox.shrink();
+        final bossIntro = (director.spatial?.bossBannerTimer ?? 0) > 0 ||
+            (director.spatial?.beatCalloutTimer ?? 0) > 0;
         final minimal = director.state.vfxQuality == VfxQuality.minimal;
         final parked = director.state.metaDepth.roi2.goldLanternReady;
         final showTapHint =
@@ -58,7 +60,7 @@ class WispGiftOverlay extends StatelessWidget {
             // screen at text scale 1.45.
             final right = clearAd ? 160.0 : 8.0;
             return Padding(
-              padding: EdgeInsets.only(top: 8, right: right),
+              padding: EdgeInsets.only(top: bossIntro ? 40 : 8, right: right),
               child: Align(
                 alignment: Alignment.topRight,
                 child: _WispTapTarget(

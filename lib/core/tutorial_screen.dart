@@ -37,6 +37,7 @@ abstract final class TutorialScreen {
   }) {
     if (router == null) return true;
     if (router.homeGoldSheetOpen) return false;
+    if (router.hubPowerupsSheetOpen) return false;
     if (router.isOpen) return false;
     return true;
   }
@@ -142,7 +143,7 @@ abstract final class TutorialScreen {
       TutorialSteps.watchFight ||
       TutorialSteps.reachBoss ||
       TutorialSteps.beatBoss =>
-        'ENTER opens the cave for this tutorial step.',
+        'ENTER opens the cave — your party fights there for loot and floors.',
       _ => null,
     };
   }

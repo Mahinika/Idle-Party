@@ -522,10 +522,7 @@ class _DungeonTargetRow extends StatelessWidget {
       listenable: director.combatFrame,
       builder: (context, _) => LayoutBuilder(
         builder: (context, constraints) {
-          final compactQuest =
-              textScale >= GameTheme.typeScaleMax - 0.01 &&
-              questReady &&
-              constraints.maxWidth < 380;
+          final compactQuest = questReady && constraints.maxWidth < 396;
           final chip = MissionClaimChip(
             count: questCount,
             dense: true,

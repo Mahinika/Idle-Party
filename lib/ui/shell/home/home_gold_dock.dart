@@ -189,6 +189,10 @@ class _HomeGoldSheetState extends State<HomeGoldSheet> {
                       ],
                     ),
                   ),
+                  TutorialRecoveryBanner(
+                    director: widget.director,
+                    router: widget.router,
+                  ),
                   Expanded(
                     child: UpgradePanel(
                       director: widget.director,
@@ -197,15 +201,6 @@ class _HomeGoldSheetState extends State<HomeGoldSheet> {
                     ),
                   ),
                 ],
-              ),
-              Positioned(
-                left: 12,
-                right: 12,
-                bottom: 8,
-                child: TutorialRecoveryBanner(
-                  director: widget.director,
-                  router: widget.router,
-                ),
               ),
             ],
           ),

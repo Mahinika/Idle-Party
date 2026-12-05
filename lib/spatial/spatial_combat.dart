@@ -1059,7 +1059,8 @@ class SpatialWorld {
   double combatElapsed;
 
   /// Wall-clock throttle for gutter feed lines (not saved).
-  double gutterFeedLastAt = 0;
+  double gutterFeedLastAtLeft = 0;
+  double gutterFeedLastAtRight = 0;
 
   /// Fight stands already given out this step, so the next body
   /// does not take the same tile.
@@ -1601,19 +1602,6 @@ abstract final class SpatialCombat {
     final mitigationPill =
         CombatFloaterLayout.isMitigationWord(text) ||
         CombatFloaterLayout.isAbsorbWord(text);
-    if (placement.isGutter) {
-      final pace = _combatPace(world);
-      final gap = CombatFloaterLayout.gutterSpawnMinGapSec / pace;
-      final elapsed = world.combatElapsed - world.gutterFeedLastAt;
-      final routine =
-          priority < 2 &&
-          !mitigationPill &&
-          !CombatFloaterLayout.isPayoffBannerWord(text);
-      if (routine && world.gutterFeedLastAt > 0 && elapsed < gap) {
-        return;
-      }
-      world.gutterFeedLastAt = world.combatElapsed;
-    }
     final quality =
         vfxQuality ?? (world.reducedVfx ? VfxQuality.lite : VfxQuality.full);
     if (!CombatFloaterLayout.visibleAtQuality(
@@ -1703,6 +1691,13 @@ abstract final class SpatialCombat {
         if (newest == null || f.spawnAt > newest.spawnAt) newest = f;
       }
       if (newest != null &&
+          priority >= 2 &&
+          !hostileNumber &&
+          !healNumber &&
+          !mitigationPill) {
+        newest = null;
+      }
+      if (newest != null &&
           (hostileNumber || healNumber) &&
           mergeKey == null &&
           laneIdentity == null) {
@@ -1757,6 +1752,27 @@ abstract final class SpatialCombat {
           );
           return;
         }
+      }
+    }
+
+    if (placement.isGutter) {
+      final pace = _combatPace(world);
+      final gap = CombatFloaterLayout.gutterSpawnMinGapSec / pace;
+      final lastAt = placement.isLeftGutter
+          ? world.gutterFeedLastAtLeft
+          : world.gutterFeedLastAtRight;
+      final elapsed = world.combatElapsed - lastAt;
+      final routine =
+          priority < 2 &&
+          !mitigationPill &&
+          !CombatFloaterLayout.isPayoffBannerWord(text);
+      if (routine && lastAt > 0 && elapsed > 0 && elapsed < gap) {
+        return;
+      }
+      if (placement.isLeftGutter) {
+        world.gutterFeedLastAtLeft = world.combatElapsed;
+      } else {
+        world.gutterFeedLastAtRight = world.combatElapsed;
       }
     }
 

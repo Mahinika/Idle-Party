@@ -1008,7 +1008,7 @@ abstract final class TutorialPresenter {
     TutorialSteps.godHand:
         'God Hand steers in a pinch. Long-press the fight or tap the fist.',
     TutorialSteps.shopTip:
-        'SHOP has ad-free time and supporter packs.',
+        'SHOP: skip ads and grab time packs for longer sessions.',
     TutorialSteps.craftTip:
         'CRAFT in MENU makes Apex gear — open it when ready.',
   };
