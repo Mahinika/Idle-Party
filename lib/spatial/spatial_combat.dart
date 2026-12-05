@@ -24,6 +24,7 @@ import '../models/hero_spec.dart';
 import '../models/loot.dart';
 import '../models/spec_mastery.dart';
 import '../models/spell_bolt_style.dart';
+import '../models/combat_numbers_density.dart';
 import '../models/vfx_quality.dart';
 import '../assets/kenney_assets.dart';
 import '../visual/rig/rig_ability_clips.dart';
@@ -32,6 +33,7 @@ import '../core/film_capture_gate.dart';
 import '../core/film_runtime.dart';
 import 'combat_floater_layout.dart';
 import 'hideout_stash.dart';
+import 'loot_glow_hold.dart';
 import 'party_room_mark.dart';
 import 'room_beat_callout.dart';
 import 'room_happening.dart';
@@ -644,6 +646,8 @@ class GroundLoot {
     required this.drop,
     this.age = 0,
     this.chestSocket,
+    this.banked = false,
+    this.visualLinger = 0,
   });
 
   double x;
@@ -653,6 +657,12 @@ class GroundLoot {
 
   /// Index into `TileMap.lootChestPoints` when this came from a room chest.
   final int? chestSocket;
+
+  /// The drop is already in the bag. Runtime only: ground loot is not saved.
+  bool banked;
+
+  /// Seconds of on-ground picture left after [banked]. Zero means no picture.
+  double visualLinger;
 
   GroundLootKind get kind {
     if (drop.isEquipment) {
@@ -699,6 +709,10 @@ class SpatialFloater {
     this.initialLife = 0.55,
     this.isCrit = false,
     this.pillStackOffset = 0,
+    this.styleScale = 1.0,
+    this.gutterAmount,
+    this.gutterTargetMaxHp,
+    this.laneMergeIdentity,
   });
 
   double x;
@@ -724,6 +738,18 @@ class SpatialFloater {
   /// Vertical offset (tiles) above the follow anchor for unit pills. Kept when
   /// [_tickFloaters] tracks the anchor so stacked pills stay separated.
   double pillStackOffset;
+
+  /// Label scale (e.g. softer sub-threshold hits in Fewer mode).
+  double styleScale;
+
+  /// Raw merged combat value for density rules (pre-initial label).
+  int? gutterAmount;
+
+  /// Target max HP at spawn/merge for Fewer cap (matches [spawnFloater] threshold).
+  int? gutterTargetMaxHp;
+
+  /// Repeat key for gutter coalescing on one lane (display only).
+  String? laneMergeIdentity;
 }
 
 class SpatialBurst {
@@ -1285,6 +1311,7 @@ abstract final class SpatialCombat {
   static bool colorblindMode = false;
   static bool hideHealFloaters = false;
   static bool compactNumbers = false;
+  static CombatNumbersDensity combatNumbersDensity = CombatNumbersDensity.all;
   static bool alwaysShowEnemyHp = true;
 
   /// SETTINGS “Hide heal numbers” drops numeric heals only — not tell words.
@@ -1325,6 +1352,9 @@ abstract final class SpatialCombat {
   static int get _floaterGold => colorblindMode ? 0xFFE69F00 : 0xFFFFE08A;
   static int get _floaterEssence => colorblindMode ? 0xFF56B4E9 : 0xFF7EC8FF;
   static int get _floaterGear => colorblindMode ? 0xFF0072B2 : 0xFFB8E986;
+
+  /// Green gear spark at the moment a drop's picture ends.
+  static int get gearPickupSparkArgb => _floaterGear;
   static int get floaterHeal => colorblindMode ? 0xFFCC79A7 : 0xFF2EBEA0;
 
   /// Enemy ability tells (MEND / TOTEM) — not a heal amount.
@@ -1339,7 +1369,8 @@ abstract final class SpatialCombat {
     return false;
   }
 
-  static const int _maxFloaters = 8;
+  static const int _maxFloaters =
+      CombatFloaterLayout.maxGutterLaneFloaters * 2 + 4;
   static const int _maxBursts = 16;
   static const int _maxProjectiles = 36;
   static const int _maxGroundFx = 6;
@@ -1540,7 +1571,8 @@ abstract final class SpatialCombat {
       target: target,
     );
     if (placement.isGutter) {
-      life = math.max(life, CombatFloaterLayout.gutterLaneLifeSec);
+      final pace = _combatPace(world);
+      life = math.max(life, CombatFloaterLayout.gutterLaneLifeSec * pace);
     }
     final hostileNumber = CombatFloaterLayout.isHostileNumber(text);
     final healNumber = CombatFloaterLayout.isBeneficialNumber(
@@ -1576,6 +1608,13 @@ abstract final class SpatialCombat {
     )) {
       if (!mitigationPill) return;
     }
+    final targetMaxHp = targetActor?.effectiveMaxHp;
+    final rawText = text;
+    final incomingAmount = CombatFloaterLayout.parseSpawnAmount(
+      rawText,
+      argb: argb,
+      healArgb: floaterHeal,
+    );
 
     if (mergeKey == null && onActor != null) {
       final creditId = creditActor?.id ?? '';
@@ -1585,46 +1624,114 @@ abstract final class SpatialCombat {
         mergeKey = partyIncoming
             ? 'hurt:$creditId:${onActor.id}'
             : 'hit:$creditId:${onActor.id}';
-      } else if (mitigationPill) {
+      } else if (mitigationPill && !placement.isGutter) {
         mergeKey = 'mit:${text.trim().toUpperCase()}:${onActor.id}';
       }
     }
 
-    if (mergeKey != null &&
-        (placement.isGutter || placement == CombatFloaterPlacement.unitPill)) {
-      final window = CombatFloaterLayout.mergeWindowForPace(_combatPace(world));
-      for (final f in world.floaters) {
-        if (f.mergeKey != mergeKey || f.placement != placement) continue;
-        final age = world.combatElapsed - f.spawnAt;
-        if (age > window) continue;
-        final merged = CombatFloaterLayout.mergeLaneText(
-          f.text,
-          CombatFloaterLayout.formatLaneLabel(
+    final densityGoverned =
+        placement.isGutter || placement == CombatFloaterPlacement.unitPill;
+    if (densityGoverned &&
+        kind == SpatialFloaterKind.combat &&
+        combatNumbersDensity == CombatNumbersDensity.off &&
+        !mitigationPill &&
+        (hostileNumber || healNumber)) {
+      return;
+    }
+
+    var laneIdentity = CombatFloaterLayout.laneMergeIdentity(
+      rawText: rawText,
+      argb: argb,
+      priority: priority,
+      healArgb: floaterHeal,
+      hostileNumber: hostileNumber,
+      healNumber: healNumber,
+      mitigation: mitigationPill,
+    );
+    if (mitigationPill && placement.isGutter) {
+      laneIdentity = text.trim().toUpperCase();
+    }
+
+    final formattedIncoming =
+        placement.isGutter || placement == CombatFloaterPlacement.unitPill
+        ? CombatFloaterLayout.formatLaneLabel(
             placement: placement,
-            text: text,
+            text: rawText,
             sourceInitial: sourceInitial,
             isCrit: isCrit,
             partyIncoming: partyIncoming,
-          ),
-          hostile: hostileNumber,
-          signed: partyIncoming,
+          )
+        : rawText;
+
+    if (placement.isGutter &&
+        densityGoverned &&
+        kind == SpatialFloaterKind.combat) {
+      final window = CombatFloaterLayout.mergeWindowForPace(_combatPace(world));
+      SpatialFloater? newest;
+      for (final f in world.floaters) {
+        if (f.placement != placement) continue;
+        final age = world.combatElapsed - f.spawnAt;
+        if (age > window) continue;
+        final keyMatch = mergeKey != null && f.mergeKey == mergeKey;
+        final idMatch =
+            laneIdentity != null && f.laneMergeIdentity == laneIdentity;
+        if (!keyMatch && !idMatch) continue;
+        if (newest == null || f.spawnAt > newest.spawnAt) newest = f;
+      }
+      if (newest != null) {
+        final id = laneIdentity ?? newest.laneMergeIdentity ?? '';
+        final merged = CombatFloaterLayout.mergeGutterDisplay(
+          existing: newest.text,
+          incoming: formattedIncoming,
+          identity: id,
+          hostileNumber: hostileNumber,
+          healNumber: healNumber,
+          signedHostile: partyIncoming,
         );
         if (merged != null) {
-          f.text = merged;
-          f.life = life;
-          f.initialLife = life;
-          f.spawnAt = world.combatElapsed;
+          newest.text = merged;
+          newest.laneMergeIdentity = laneIdentity ?? newest.laneMergeIdentity;
+          newest.life = life;
+          newest.initialLife = life;
+          newest.spawnAt = world.combatElapsed;
           if (isCrit) {
-            f.isCrit = true;
-            f.argb = _floaterCrit;
+            newest.isCrit = true;
+            newest.argb = _floaterCrit;
           }
+          if (incomingAmount != null) {
+            newest.gutterAmount = (newest.gutterAmount ?? 0) + incomingAmount;
+          }
+          if (targetMaxHp != null) {
+            newest.gutterTargetMaxHp = targetMaxHp;
+          }
+          final mergeVisible = CombatFloaterLayout.visibleAtNumbersDensity(
+            density: combatNumbersDensity,
+            text: rawText,
+            argb: newest.argb,
+            priority: newest.priority,
+            healArgb: floaterHeal,
+            mitigationPill: mitigationPill,
+            isCrit: newest.isCrit,
+            targetMaxHp: targetMaxHp,
+            combatAmount: newest.gutterAmount,
+          );
+          if (!mergeVisible) {
+            return;
+          }
+          newest.styleScale = CombatFloaterLayout.fewerStyleScale(
+            density: combatNumbersDensity,
+            priority: newest.priority,
+            isCrit: newest.isCrit,
+            targetMaxHp: targetMaxHp,
+            combatAmount: newest.gutterAmount,
+          );
           return;
         }
       }
     }
 
     var laneCap = 0;
-    const maxLane = 6;
+    final maxLane = CombatFloaterLayout.maxGutterLaneFloaters;
     SpatialFloater? oldestLane;
     if (placement.isGutter) {
       for (final f in world.floaters) {
@@ -1641,20 +1748,36 @@ abstract final class SpatialCombat {
       }
     }
 
-    // One shoutout of the same payoff word (stops stacked OPEN / GO).
-    if (priority >= 2 && CombatFloaterLayout.isPayoffBannerWord(text)) {
-      for (final f in world.floaters) {
-        if (f.text == text && f.priority >= 2) {
-          return;
-        }
-      }
-    }
-
     var wx = anchorX;
     var wy = anchorY;
     var vx = 0.0;
     var vy = 0.0;
     var pillLife = life;
+
+    int? gutterAmount = incomingAmount;
+    if (densityGoverned && kind == SpatialFloaterKind.combat) {
+      final show = CombatFloaterLayout.visibleAtNumbersDensity(
+        density: combatNumbersDensity,
+        text: rawText,
+        argb: argb,
+        priority: priority,
+        healArgb: floaterHeal,
+        mitigationPill: mitigationPill,
+        isCrit: isCrit,
+        targetMaxHp: targetMaxHp,
+        combatAmount: gutterAmount,
+      );
+      if (!show) {
+        final mergeSeed =
+            combatNumbersDensity == CombatNumbersDensity.fewer &&
+            mergeKey != null &&
+            incomingAmount != null &&
+            (hostileNumber || healNumber);
+        if (!mergeSeed) {
+          return;
+        }
+      }
+    }
 
     if (placement.isGutter) {
       wx = placement.isLeftGutter
@@ -1663,13 +1786,7 @@ abstract final class SpatialCombat {
       wy = 0;
     }
     if (placement.isGutter || placement == CombatFloaterPlacement.unitPill) {
-      text = CombatFloaterLayout.formatLaneLabel(
-        placement: placement,
-        text: text,
-        sourceInitial: sourceInitial,
-        isCrit: isCrit,
-        partyIncoming: partyIncoming,
-      );
+      text = formattedIncoming;
     }
     if (placement == CombatFloaterPlacement.unitPill) {
       wx = anchorX;
@@ -1685,6 +1802,16 @@ abstract final class SpatialCombat {
     } else if (placement == CombatFloaterPlacement.speech) {
       vy = -0.55;
     }
+
+    final styleScale = densityGoverned
+        ? CombatFloaterLayout.fewerStyleScale(
+            density: combatNumbersDensity,
+            priority: priority,
+            isCrit: isCrit,
+            targetMaxHp: targetMaxHp,
+            combatAmount: gutterAmount,
+          )
+        : 1.0;
 
     world.floaters.add(
       SpatialFloater(
@@ -1706,6 +1833,12 @@ abstract final class SpatialCombat {
             ? pillLife
             : life,
         isCrit: isCrit,
+        styleScale: styleScale,
+        gutterAmount: gutterAmount,
+        gutterTargetMaxHp: densityGoverned && kind == SpatialFloaterKind.combat
+            ? targetMaxHp
+            : null,
+        laneMergeIdentity: placement.isGutter ? laneIdentity : null,
       ),
     );
     assert(() {
@@ -1820,6 +1953,7 @@ abstract final class SpatialCombat {
       y: floater.y,
       text: floater.text,
       isCrit: floater.isCrit,
+      styleScale: floater.styleScale,
     );
   }
 
@@ -3949,6 +4083,8 @@ abstract final class SpatialCombat {
     // Cleared: walk to exit. ONE living hero on the stairs clears the floor.
     // (Requiring the full party in a tight cluster soft-locks when someone jams.)
     if (world.awaitingExit) {
+      // Epic pictures keep counting while the party walks to the stairs.
+      combatTickLootPictures(world, state, dt);
       // Ensure every gate is open so the exit path can't soft-lock.
       for (final gate in world.map.gates) {
         world.openGateIds.add(gate.id);
@@ -4047,7 +4183,7 @@ abstract final class SpatialCombat {
             hero.y = pad.$2;
           }
         }
-        nextState = _vacuumGroundLoot(world, nextState);
+        nextState = _vacuumGroundLoot(world, nextState, endPictures: true);
         final gold = goldFromKills;
         return _stepResult(
           world,
@@ -4215,6 +4351,8 @@ abstract final class SpatialCombat {
               text: '$tickDmg',
               argb: 0xFFFF6030,
               life: 0.4,
+              onActor: enemy,
+              creditActor: caster,
             );
           }
           if (wasAlive && enemy.hp <= 0) {
@@ -4246,6 +4384,8 @@ abstract final class SpatialCombat {
                 text: '$dealt',
                 argb: 0xFFFF5020,
                 life: 0.45,
+                onActor: e,
+                creditActor: caster,
               );
             }
             if (wasAlive && e.hp <= 0) {
@@ -4299,6 +4439,8 @@ abstract final class SpatialCombat {
               text: '$tickDmg',
               argb: 0xFFC05050,
               life: 0.4,
+              onActor: enemy,
+              creditActor: caster,
             );
           }
           if (wasAlive && enemy.hp <= 0) {
@@ -4418,16 +4560,17 @@ abstract final class SpatialCombat {
           if (!reducedVfx) {
             spawnSlash(world, from: enemy, to: target, isCrit: false);
           }
-          spawnFloater(
-            world,
-            x: target.x,
-            y: target.y - 0.25,
-            text: '$dmg',
-            argb: floaterDamage,
-            life: 0.65,
-            onActor: target,
-          );
           if (dmg > 0) {
+            spawnFloater(
+              world,
+              x: target.x,
+              y: target.y - 0.25,
+              text: '$dmg',
+              argb: floaterDamage,
+              life: 0.65,
+              onActor: target,
+              creditActor: enemy,
+            );
             CombatPresence.onPulledAggro(world, target, reducedVfx: reducedVfx);
           }
         }
@@ -4966,6 +5109,20 @@ abstract final class SpatialCombat {
     final lootList = world.groundLoot;
     for (var i = 0; i < lootList.length; i++) {
       final loot = lootList[i];
+      if (loot.banked) {
+        loot.age += dt;
+        loot.visualLinger -= dt;
+        if (loot.visualLinger > 0) {
+          lootList[write++] = loot;
+        } else {
+          combatFinishLootPicture(
+            world,
+            loot,
+            reducedVfx: nextState.reducedVfx,
+          );
+        }
+        continue;
+      }
       loot.age += dt;
       final nearHero = world.heroes.any(
         (h) => h.hp > 0 && distPoint(loot.x, loot.y, h.x, h.y) < 2.35,
@@ -4999,6 +5156,17 @@ abstract final class SpatialCombat {
         final resolved = applied.resolved.isEmpty
             ? null
             : applied.resolved.first;
+        final keptInBag =
+            resolved != null &&
+            resolved.outcome == LootOutcome.stashed &&
+            resolved.essenceGained == 0;
+        // Credit is this tick. The picture stays; the spark waits 1.5s.
+        if (keptInBag && combatLootWantsPicture(world, loot)) {
+          combatBeginLootPicture(world, loot);
+          _noteFeelPickup(world);
+          lootList[write++] = loot;
+          continue;
+        }
         final salvaged =
             resolved != null &&
             resolved.outcome == LootOutcome.stashed &&
@@ -5421,6 +5589,8 @@ abstract final class SpatialCombat {
           text: '$petHit',
           argb: _floaterPet,
           life: 0.6,
+          onActor: target,
+          creditActor: pet,
         );
         if (wasAlive && target.hp <= 0) {
           final killed = onEnemyKilled(world, nextState, target, rng);
@@ -5516,6 +5686,7 @@ abstract final class SpatialCombat {
             argb: styleArgb,
             life: 0.75,
             priority: 2,
+            onActor: enemy,
           );
         }
         if (wasAlive && enemy.hp <= 0) {
@@ -5696,8 +5867,11 @@ abstract final class SpatialCombat {
 
   /// Apply any remaining ground loot into state and clear the pile.
   /// Used when exit starts early (AFK) or right before roomCleared.
-  static GameState _vacuumGroundLoot(SpatialWorld world, GameState state) =>
-      combatVacuumGroundLoot(world, state);
+  static GameState _vacuumGroundLoot(
+    SpatialWorld world,
+    GameState state, {
+    bool endPictures = false,
+  }) => combatVacuumGroundLoot(world, state, endPictures: endPictures);
 
   static ({int gold, GameState state}) onEnemyKilled(
     SpatialWorld world,
@@ -5822,6 +5996,7 @@ abstract final class SpatialCombat {
         bestGear = name.isEmpty ? item.name : name;
       }
     }
+    final nameRarity = bestRarity >= LootRarity.epic.index;
     final payoff = <String>[
       if (rewardGold > 0) '+${rewardGold}g',
       if (unit != null && payout.xp > 0) '+${payout.xp} XP',
@@ -5846,9 +6021,11 @@ abstract final class SpatialCombat {
         x: lx,
         y: ly,
         text: bestGear,
-        argb: _floaterGear,
-        life: 0.42,
-        priority: bestRarity >= LootRarity.epic.index ? 3 : 2,
+        argb: nameRarity
+            ? combatLootLabelArgb(LootRarity.values[bestRarity])
+            : _floaterGear,
+        life: nameRarity ? combatLootPictureSec : 0.42,
+        priority: nameRarity ? 3 : 2,
       );
     }
     if (payoff.isNotEmpty) {

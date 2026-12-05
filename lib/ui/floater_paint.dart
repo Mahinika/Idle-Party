@@ -410,6 +410,13 @@ void paintFloaterLabels({
     }
     leftLane.sort((a, b) => a.spawnOrder.compareTo(b.spawnOrder));
     rightLane.sort((a, b) => a.spawnOrder.compareTo(b.spawnOrder));
+    final cap = CombatFloaterLayout.maxGutterLaneFloaters;
+    if (leftLane.length > cap) {
+      leftLane.removeRange(0, leftLane.length - cap);
+    }
+    if (rightLane.length > cap) {
+      rightLane.removeRange(0, rightLane.length - cap);
+    }
 
     final viewWidthPx = viewWidthTiles * tile;
     final bottomInset = CombatFloaterLayout.gutterLaneBottomInsetPx(

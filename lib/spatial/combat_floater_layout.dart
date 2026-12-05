@@ -41,7 +41,11 @@ enum CombatFloaterPlacement {
 
 /// Central classification for [SpatialCombat.spawnFloater].
 abstract final class CombatFloaterLayout {
-  static const double mergeWindowSec = 0.4;
+  /// Wall-clock window to roll repeated gutter lines on one side.
+  static const double mergeWindowSec = 3.0;
+
+  /// Newest-only cap per gutter lane (paint may also trim).
+  static const int maxGutterLaneFloaters = 12;
 
   /// Sentinel [SpatialFloater.x] — left gutter (paint only).
   static const double laneLeftX = -900;
@@ -414,6 +418,93 @@ abstract final class CombatFloaterLayout {
     if (m != null) return int.tryParse(m.group(1)!);
     if (t.startsWith('+')) return int.tryParse(t.substring(1));
     return null;
+  }
+
+  /// Lane-local identity for repeat coalescing (per side, not per actor).
+  static String? laneMergeIdentity({
+    required String rawText,
+    required int argb,
+    required int priority,
+    required int healArgb,
+    required bool hostileNumber,
+    required bool healNumber,
+    required bool mitigation,
+  }) {
+    final raw = rawText.trim();
+    if (raw.isEmpty) return null;
+    if (hostileNumber || healNumber) return null;
+    if (mitigation || isMitigationWord(raw) || isAbsorbWord(raw)) {
+      return raw.toUpperCase();
+    }
+    if (_goldXpLine.hasMatch(raw)) return 'gold_xp';
+    if (isPayoffBannerWord(raw)) return raw.toUpperCase();
+    if (isAbilityOrStatusName(raw)) return raw.toUpperCase();
+    if (isLootPayout(raw, priority) && !hostileNumber && !healNumber) {
+      return raw.toUpperCase();
+    }
+    if (isPartyRewardOrEvent(raw, priority)) return raw.toUpperCase();
+    return null;
+  }
+
+  static final _goldXpLine = RegExp(
+    r'^\+(\d+)g\s*·\s*\+(\d+)\s*XP$',
+    caseSensitive: false,
+  );
+
+  static final _repeatCount = RegExp(r'^(.+?) x(\d+)$');
+
+  static (String base, int count) _stripRepeatCount(String text) {
+    final t = text.trim();
+    final m = _repeatCount.firstMatch(t);
+    if (m == null) return (t, 1);
+    final n = int.tryParse(m.group(2)!);
+    return (m.group(1)!.trim(), n == null || n < 1 ? 1 : n);
+  }
+
+  static String _withRepeatCount(String base, int count) =>
+      count <= 1 ? base : '$base x$count';
+
+  /// Merges two gutter labels on the same lane identity.
+  static String? mergeGutterDisplay({
+    required String existing,
+    required String incoming,
+    required String identity,
+    required bool hostileNumber,
+    required bool healNumber,
+    required bool signedHostile,
+  }) {
+    if (hostileNumber || healNumber) {
+      return mergeLaneText(
+        existing,
+        incoming,
+        hostile: hostileNumber,
+        signed: signedHostile,
+      );
+    }
+    if (identity == 'gold_xp') {
+      return _mergeGoldXp(existing, incoming);
+    }
+    final left = _stripRepeatCount(existing);
+    final right = _stripRepeatCount(incoming);
+    if (left.$1.toUpperCase() != right.$1.toUpperCase()) return null;
+    return _withRepeatCount(left.$1, left.$2 + right.$2);
+  }
+
+  static String? _mergeGoldXp(String a, String b) {
+    final pa = _parseGoldXp(a);
+    final pb = _parseGoldXp(b);
+    if (pa == null || pb == null) return null;
+    return '+${pa.$1 + pb.$1}g · +${pa.$2 + pb.$2} XP';
+  }
+
+  static (int gold, int xp)? _parseGoldXp(String text) {
+    final t = _stripRepeatCount(text).$1;
+    final m = _goldXpLine.firstMatch(t.trim());
+    if (m == null) return null;
+    final g = int.tryParse(m.group(1)!);
+    final x = int.tryParse(m.group(2)!);
+    if (g == null || x == null) return null;
+    return (g, x);
   }
 
   /// Wall-clock merge window stays [mergeWindowSec] at 1× and 2× pace.
