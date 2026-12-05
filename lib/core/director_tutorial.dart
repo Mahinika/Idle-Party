@@ -144,6 +144,7 @@ extension GameDirectorTutorial on GameDirector {
     }
     if (!_directorTutorialCalm()) return;
     if (TutorialPresenter.card(_state) != null) return;
+    if (!AdConsentTutorialGate.mayPresentConsent(_state)) return;
     _pendingAdConsent = false;
     _state = _state.copyWith(
       metaDepth: _state.metaDepth.copyWith(

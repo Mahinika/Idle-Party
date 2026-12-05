@@ -93,6 +93,7 @@ import 'wisp_gift.dart';
 import 'ashen_crown.dart';
 import 'blessing_constellation.dart';
 import 'god_hand_mastery.dart';
+import 'ad_consent_tutorial_gate.dart';
 import 'tutorial_machine.dart';
 import 'tutorial_progress.dart';
 import 'nav_intent.dart';

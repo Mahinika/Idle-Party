@@ -383,7 +383,9 @@ extension GameDirectorCombatLoop on GameDirector {
           if (!_state.metaDepth.roi2.consentPrompted) {
             final fighting =
                 _spatial?.enemies.any((e) => e.isAlive) ?? false;
-            if (TutorialPresenter.card(_state) != null || fighting) {
+            if (TutorialPresenter.card(_state) != null ||
+                fighting ||
+                !AdConsentTutorialGate.mayPresentConsent(_state)) {
               deferAdConsentUntilCalm();
             } else {
               _state = _state.copyWith(

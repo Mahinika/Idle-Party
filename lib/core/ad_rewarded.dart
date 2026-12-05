@@ -50,11 +50,15 @@ abstract final class AdRewarded {
     debugAdsAvailable = null;
     debugShowRewarded = null;
     _inFlight = 0;
+    presentConsentCalls = 0;
   }
 
   /// Times a visible offer asked for a load. Tests read this. The SDK no-ops
   /// off Android.
   static int prepareOfferCalls = 0;
+
+  /// Times [presentConsentIfNeeded] was invoked. Tests read this.
+  static int presentConsentCalls = 0;
 
   /// Preload the one rewarded unit when a button is about to show.
   /// Does not show a consent form.
@@ -97,5 +101,8 @@ abstract final class AdRewarded {
   static Future<void> showPrivacyOptions() => impl.showPrivacyOptions();
 
   /// UMP form. Called after the first fight and before a rewarded request.
-  static Future<void> presentConsentIfNeeded() => impl.presentConsentIfNeeded();
+  static Future<void> presentConsentIfNeeded() {
+    presentConsentCalls++;
+    return impl.presentConsentIfNeeded();
+  }
 }
