@@ -1019,7 +1019,7 @@ void main() {
         bossVictories: GameLogic.bossesRequiredForAscension(0),
         attackBonus: 1,
         tutorialProgress: TutorialProgress.newGame.copyWith(
-          status: TutorialStatus.completed,
+          status: TutorialStatus.active,
           stepId: TutorialSteps.godHand,
           fastForwarded: true,
           started: true,
@@ -1095,7 +1095,7 @@ void main() {
         highestFloorCleared: 2,
         bossVictories: 1,
         essence: 4,
-        offlineSecondsRecovered: 90,
+        offlineSecondsRecovered: 0,
         gearStash: const [
           EquipmentItem(
             id: 'drop_glow',
@@ -1105,12 +1105,14 @@ void main() {
           ),
         ],
         tutorialProgress: TutorialProgress.newGame.copyWith(
-          status: TutorialStatus.completed,
+          status: TutorialStatus.active,
+          stepId: TutorialSteps.godHand,
           fastForwarded: true,
           started: true,
           shopTipSeen: true,
           craftTipSeen: true,
           settled: [
+            ...TutorialSteps.chain,
             for (final id in TutorialSteps.lessons)
               if (id != TutorialSteps.offlineAway &&
                   id != TutorialSteps.legendaryDrop &&
@@ -1157,11 +1159,20 @@ void main() {
         }
         await tester.pump();
       }
-      final cave = GameLogic.enterDungeon(director.state);
-      director.debugHoldSave(cave);
-      director.debugAttachSpatial(SpatialCombat.build(cave));
+      director.noteTutorialPromptCalm();
+      final town = director.state.copyWith(
+        offlineSecondsRecovered: 120,
+        tutorialProgress: director.state.tutorialProgress.copyWith(
+          settled: [
+            ...TutorialSteps.chain,
+            for (final id in TutorialSteps.lessons)
+              if (id != TutorialSteps.offlineAway) id,
+          ],
+        ),
+      );
+      director.debugHoldSave(town);
+      director.debugAttachSpatial(null);
       await _pump(tester, director, router, textScale: scale);
-      await _waitForFloor(tester, director);
       expect(
         TutorialPresenter.card(director.state)?.id,
         TutorialSteps.offlineAway,
@@ -1178,79 +1189,6 @@ void main() {
 
     await walk(1, '1.0');
     await walk(1.45, '1.45');
-  });
-
-  testWidgets('offline card sits on the cave ceiling at 1.0 and 1.45', (
-    tester,
-  ) async {
-    for (final scale in [1.0, GameTheme.typeScaleMax]) {
-      final tag = scale == 1 ? '1.0' : '1.45';
-      var state = GameLogic.enterDungeon(GameLogic.createInitialState());
-      state = state.copyWith(
-        homeLayout: HomeLayout.home,
-        offlineSecondsRecovered: 90,
-        tutorialProgress: TutorialProgress.newGame.copyWith(
-          status: TutorialStatus.completed,
-          stepId: TutorialSteps.godHand,
-          fastForwarded: true,
-          started: true,
-          settled: [
-            ...TutorialSteps.chain,
-            for (final id in TutorialSteps.lessons)
-              if (id != TutorialSteps.offlineAway) id,
-          ],
-        ),
-      );
-      final director = _director(state);
-      director.debugAttachSpatial(SpatialCombat.build(state));
-      final router = MenuRouter();
-      await director.boot(deferCombatLoop: true);
-      await _pump(tester, director, router, textScale: scale);
-      await _waitForFloor(tester, director);
-      expect(
-        TutorialPresenter.card(director.state)?.id,
-        TutorialSteps.offlineAway,
-      );
-      final card = tester.getRect(
-        find.byKey(const ValueKey('tutorial-card-body')),
-      );
-      final arena = tester.getRect(
-        find.byKey(const ValueKey('tutorial-fight-arena')),
-      );
-      final band = Rect.fromLTWH(
-        arena.left,
-        arena.top + arena.height * 0.34,
-        arena.width,
-        arena.height * 0.46,
-      );
-      await _shot(tester, 'lesson-offline-cave-$tag.png');
-      for (final hero in ['Aegis', 'Vale', 'Blaze']) {
-        final mark = find.text(hero);
-        expect(mark, findsWidgets, reason: 'offline $tag $hero');
-        expect(
-          card.overlaps(tester.getRect(mark.first)),
-          isFalse,
-          reason: 'offline $tag $hero',
-        );
-      }
-      expect(card.bottom, lessThan(band.bottom), reason: 'offline $tag ceiling');
-      final hud = tester.getRect(find.byType(HomeTopBar));
-      expect(card.overlaps(hud), isFalse, reason: 'offline $tag hud');
-      expect(card.top, greaterThanOrEqualTo(hud.bottom - 1), reason: tag);
-      for (final label in ['FARM', 'PUSH']) {
-        expect(
-          card.overlaps(tester.getRect(find.text(label).first)),
-          isFalse,
-          reason: 'offline $tag $label',
-        );
-      }
-      await tester.pumpWidget(const SizedBox.shrink());
-      for (var i = 0; i < 12; i++) {
-        await tester.pump(const Duration(milliseconds: 20));
-      }
-      director.dispose();
-      router.dispose();
-    }
   });
 
   test('boss clear and leave sync TRAIN without an upgrade', () async {

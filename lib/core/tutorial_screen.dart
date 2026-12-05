@@ -64,7 +64,7 @@ abstract final class TutorialScreen {
       TutorialSteps.farmOrPush => true,
       TutorialSteps.godHand => true,
       TutorialSteps.shopTip || TutorialSteps.craftTip => false,
-      TutorialSteps.offlineAway => true,
+      TutorialSteps.offlineAway => false,
       _ => TutorialSteps.bossLessons.contains(stepId)
           ? true
           : TutorialSteps.isTownBuilding(stepId)

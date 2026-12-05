@@ -718,7 +718,7 @@ void main() {
     expect(result.gold, unit.rewardGold);
     expect(afterXp, greaterThan(beforeXp));
     expect(world.floaters.any((f) => f.text.contains('g')), isTrue);
-    expect(world.floaters.any((f) => f.text.contains('XP')), isTrue);
+    expect(world.floaters.any((f) => f.text.toLowerCase().contains('xp')), isTrue);
   });
 
   test('white-hit last-kill counts as a kill pop, not only God Hand', () {

@@ -432,9 +432,17 @@ abstract final class CombatFloaterLayout {
     if (isMitigationWord(base) || isAbsorbWord(base)) {
       return base.toUpperCase();
     }
+    if (RegExp(r'^(?:\w+ )?\+\d+$').hasMatch(base)) {
+      return base.toUpperCase();
+    }
+    if (RegExp(
+      r'^(?:\w+ )?(?:CRIT )?-?\d+$',
+      caseSensitive: false,
+    ).hasMatch(base)) {
+      return null;
+    }
     if (!RegExp(r'\d').hasMatch(base)) return base.toUpperCase();
-    final normalized = base.replaceAll(RegExp(r'\d+'), '#');
-    return 'disp:$normalized';
+    return null;
   }
 
   static String? laneMergeIdentity({

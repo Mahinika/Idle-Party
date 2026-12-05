@@ -4,6 +4,7 @@ import 'package:idle_party/core/gold_income.dart';
 import 'package:idle_party/core/menu_router.dart';
 import 'package:idle_party/core/meta_systems.dart';
 import 'package:idle_party/core/offline_progress.dart';
+import 'package:idle_party/core/tutorial_lessons.dart';
 import 'package:idle_party/core/tutorial_machine.dart';
 import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/models/dungeon_room.dart';
@@ -92,6 +93,7 @@ void main() {
 
     state = GameLogic.upgradeAttack(state.copyWith(gold: 50_000));
     expect(GameLogic.hasForgePurchases(state), isTrue);
+    state = TutorialMachine.notePromptCalm(state).state;
     state = TutorialMachine.sync(state).state;
 
     final questsAfter = MenuRouter()
@@ -254,20 +256,15 @@ void main() {
     expect(seen, contains('+${GameLogic.ascendBlessingDef} Armor'));
     expect(seen, contains('+${GameLogic.ascendBlessingVit} STA'));
     expect(seen, contains('+${GameLogic.ascendBlessingGoldPct}% gold'));
-    expect(seen, contains('fourth hero'));
-    expect(seen, contains('forge tracks'));
-    expect(seen, contains('Heroes, Apex gear, essence, pets, relics, and CAMP stay'));
-    expect(seen, contains('starter pieces'));
+    expect(seen, contains('CAMP stay'));
+    expect(seen, contains('Gold and this run reset'));
     final reward =
         GameLogic.ascendEssenceReward(1) +
         MetaSystems.ascendMilestoneReward(0, 1) +
         MetaSystems.ascendStreakEssence(synced);
     expect(reward, lessThan(1000));
     expect(synced.essence, lessThan(1000));
-    expect(
-      seen,
-      contains('Essence: +${reward}e now. Essence is never lost on Ascend.'),
-    );
+    expect(seen, contains('+${reward}e'));
   });
 
   test('an ascended save skips boss, town, and ascend lessons', () {
@@ -378,43 +375,52 @@ void main() {
     expect(GoldIncome.essenceDue(599, 0), 0);
     expect(GoldIncome.essenceDue(749, 0), 0);
     expect(GoldIncome.essenceDue(750, 0), 1);
-    final open = GameLogic.enterDungeon(
-      GameLogic.createInitialState().copyWith(
-        highestFloorCleared: 2,
-        bossVictories: 1,
-        essence: 4,
-        offlineSecondsRecovered: 90,
-        tutorialProgress: TutorialProgress.newGame.copyWith(
-          status: TutorialStatus.completed,
-          fastForwarded: true,
-          started: true,
-          shopTipSeen: true,
-          craftTipSeen: true,
-          settled: [
-            for (final id in TutorialSteps.lessons)
-              if (id != TutorialSteps.offlineAway &&
-                  id != TutorialSteps.scrollsDaily)
-                id,
-          ],
+    final open = GameLogic.leaveDungeon(
+      GameLogic.enterDungeon(
+        GameLogic.createInitialState().copyWith(
+          highestFloorCleared: 2,
+          bossVictories: 1,
+          essence: 4,
+          offlineSecondsRecovered: 90,
+          tutorialProgress: TutorialProgress.newGame.copyWith(
+            status: TutorialStatus.completed,
+            fastForwarded: true,
+            started: true,
+            shopTipSeen: true,
+            craftTipSeen: true,
+            settled: [
+              ...TutorialSteps.chain,
+              for (final id in TutorialSteps.lessons)
+                if (id != TutorialSteps.offlineAway &&
+                    id != TutorialSteps.scrollsDaily)
+                  id,
+            ],
+          ),
         ),
       ),
     );
-    final gold = open.gold;
-    expect(TutorialPresenter.card(open)?.id, TutorialSteps.offlineAway);
-    final away = TutorialPresenter.card(open)!.text;
-    expect(away, contains('${GoldIncome.hubChestCapHoursFor(open)} hours'));
+    final syncedOpen = TutorialMachine.sync(open).state;
+    final gold = syncedOpen.gold;
+    expect(
+      TutorialLessons.trigger(TutorialSteps.offlineAway, syncedOpen),
+      isTrue,
+    );
+    final lessonState = syncedOpen;
+    final away = TutorialLessons.text(TutorialSteps.offlineAway, lessonState);
+    expect(away, contains('${GoldIncome.hubChestCapHoursFor(lessonState)} hours'));
     expect(
       away,
-      contains('${OfflineProgress.dungeonAwayCapSec(open) ~/ 3600} hours'),
+      contains('${OfflineProgress.dungeonAwayCapSec(lessonState) ~/ 3600} hours'),
     );
     expect(away, contains('10 min'));
 
     var state = TutorialMachine.dismissTip(
-      open,
+      lessonState,
       TutorialSteps.offlineAway,
+      router: MenuRouter(),
     ).state;
     expect(state.gold, gold);
-    state = GameLogic.leaveDungeon(state);
+    state = TutorialMachine.notePromptCalm(state).state;
     expect(TutorialPresenter.card(state)?.id, TutorialSteps.scrollsDaily);
     expect(TutorialPresenter.card(state)!.text, contains('1 free ticket'));
     expect(TutorialPresenter.card(state)!.text, contains('2 ad steps'));

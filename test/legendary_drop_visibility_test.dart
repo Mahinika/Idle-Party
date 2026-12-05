@@ -184,7 +184,8 @@ void main() {
       expect(
         step.world.floaters.any(
           (floater) =>
-              floater.text.contains('g') && floater.text.contains('XP'),
+              floater.text.contains('g') &&
+                  floater.text.toLowerCase().contains('xp'),
         ),
         isTrue,
       );

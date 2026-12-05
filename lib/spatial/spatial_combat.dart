@@ -1686,6 +1686,12 @@ abstract final class SpatialCombat {
         if (!keyMatch && !idMatch) continue;
         if (newest == null || f.spawnAt > newest.spawnAt) newest = f;
       }
+      if (newest != null &&
+          (hostileNumber || healNumber) &&
+          mergeKey == null &&
+          laneIdentity == null) {
+        newest = null;
+      }
       if (newest != null) {
         final id = laneIdentity ?? newest.laneMergeIdentity ?? '';
         final merged = CombatFloaterLayout.mergeGutterDisplay(

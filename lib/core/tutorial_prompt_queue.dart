@@ -98,7 +98,9 @@ abstract final class TutorialPromptQueue {
 
   static bool countsTowardBurst(String id) {
     // Every modal OK (tips, lessons, chain cards, shop/craft) counts toward
-    // the two-in-a-row cap. Ring-only hints are not modals.
+    // the two-in-a-row cap. Ring-only hints are not modals. Boss pair stays
+    // with the climb card without eating the town-lesson budget.
+    if (TutorialSteps.bossLessons.contains(id)) return false;
     if (TutorialSteps.chain.contains(id) ||
         TutorialSteps.isLesson(id) ||
         id == TutorialSteps.shopTip ||

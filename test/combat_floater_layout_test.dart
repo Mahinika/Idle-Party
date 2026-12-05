@@ -400,6 +400,32 @@ void main() {
     expect(world.floaters.length, 2);
   });
 
+  test('sourced gutter hits past merge window stay separate', () {
+    final hero = _actor('Aegis', SpatialTeam.hero);
+    final enemy = _actor('Brute', SpatialTeam.enemy);
+    final world = _world(hero: hero, enemy: enemy);
+    SpatialCombat.spawnFloater(
+      world,
+      x: enemy.x,
+      y: enemy.y,
+      text: '8',
+      argb: SpatialCombat.floaterDamage,
+      onActor: enemy,
+      creditActor: hero,
+    );
+    world.combatElapsed = CombatFloaterLayout.mergeWindowSec + 0.01;
+    SpatialCombat.spawnFloater(
+      world,
+      x: enemy.x,
+      y: enemy.y,
+      text: '28',
+      argb: SpatialCombat.floaterDamage,
+      onActor: enemy,
+      creditActor: hero,
+    );
+    expect(world.floaters.length, 2);
+  });
+
   test('gutter sums matching gold and XP lines', () {
     final world = _emptyWorld();
     SpatialCombat.spawnFloater(
