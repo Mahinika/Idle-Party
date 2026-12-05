@@ -128,16 +128,32 @@ abstract final class TutorialLayout {
       height: height,
       floor: floor,
     );
-    if (hole != null && card.overlaps(hole)) {
+    // Small spotlight holes (CLAIM, CRAFT, …) must stay uncovered. Arena-sized
+    // holes are the fight picture — [_offTheParty] already parks on the ceiling.
+    if (hole != null &&
+        !_isArenaHole(screen, hole) &&
+        card.overlaps(hole)) {
+      var nudged = card;
       final above = hole.top - 12 - height;
       if (above >= floor) {
-        card = Rect.fromLTWH(left.toDouble(), above, width, height);
+        nudged = Rect.fromLTWH(left.toDouble(), above, width, height);
       } else {
         final below = hole.bottom + 12;
         if (below + height <= screen.height - 8) {
-          card = Rect.fromLTWH(left.toDouble(), below, width, height);
+          nudged = Rect.fromLTWH(left.toDouble(), below, width, height);
         }
       }
+      card = _offTheParty(
+        screen: screen,
+        card: nudged,
+        hole: hole,
+        arena: arena,
+        keepClear: keepClear,
+        left: left.toDouble(),
+        width: width,
+        height: height,
+        floor: floor,
+      );
     }
     if (hole == null || _isArenaHole(screen, hole)) {
       return TutorialFrame(

@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Combat gutter: pack shouts and cast names stay separate; mitigation/payoff lines still coalesce within 3s. Tutorial tip cards skip arena-sized holes when nudging off spotlight targets.
+
 - Combat gutter: repeat lines on one side coalesce within 3s (counts or summed gold/XP), and each lane keeps the newest 12 lines.
 - Tutorial tips: highlight rects follow the on-screen target (e.g. CLAIM QUESTS on the sheet) and the card no longer covers the ring.
 

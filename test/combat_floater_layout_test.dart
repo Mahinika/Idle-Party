@@ -299,6 +299,30 @@ void main() {
     expect(world.floaters.single.spawnAt, world.combatElapsed);
   });
 
+  test('pack shouts stay separate lines (awake + melee tell)', () {
+    final world = _emptyWorld();
+    SpatialCombat.spawnFloater(
+      world,
+      x: 5,
+      y: 5,
+      text: 'PILE',
+      argb: 0xFFFFC060,
+      life: 1.35,
+      priority: 3,
+    );
+    world.combatElapsed = 0.2;
+    SpatialCombat.spawnFloater(
+      world,
+      x: 5.2,
+      y: 5,
+      text: 'PILE',
+      argb: 0xFFFFA060,
+      life: 1.1,
+      priority: 3,
+    );
+    expect(world.floaters.where((f) => f.text == 'PILE').length, 2);
+  });
+
   test('gutter opens a new line after the merge window', () {
     final world = _emptyWorld();
     SpatialCombat.spawnFloater(

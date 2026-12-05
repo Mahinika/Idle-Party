@@ -438,11 +438,13 @@ abstract final class CombatFloaterLayout {
     }
     if (_goldXpLine.hasMatch(raw)) return 'gold_xp';
     if (isPayoffBannerWord(raw)) return raw.toUpperCase();
-    if (isAbilityOrStatusName(raw)) return raw.toUpperCase();
-    if (isLootPayout(raw, priority) && !hostileNumber && !healNumber) {
+    // Pack shouts and cast names stay separate lines (awake + melee tell).
+    if (isLootPayout(raw, priority) &&
+        !hostileNumber &&
+        !healNumber &&
+        !isAbilityOrStatusName(raw)) {
       return raw.toUpperCase();
     }
-    if (isPartyRewardOrEvent(raw, priority)) return raw.toUpperCase();
     return null;
   }
 
