@@ -1,10 +1,25 @@
 name: CI
 
+# Tiers (see tool/ci/run_fast_tests.sh and docs/TEST_TIMING_BASELINE.md):
+# - Fast: analyze + fast tests (~3 min). Push to test/combined-** only.
+# - Full: analyze + sharded `flutter test --exclude-tags sim` (3 shards).
+#   Non-draft PRs (opened/synchronize/ready_for_review) and pushes to main / release/**.
+# Draft PRs: skipped entirely (2026-12-04).
 on:
   push:
-    branches: [main, master, 'release/**', 'test/combined-**']
+    branches: [main, master, 'release/**', 'test/combined-**', 'ci/faster-tests']
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      test_tier:
+        description: 'Test tier (workflow_dispatch only)'
+        required: true
+        default: fast
+        type: choice
+        options:
+          - fast
+          - full
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -24,11 +39,6 @@ jobs:
           set -euo pipefail
           base="${{ github.event.pull_request.base.sha }}"
           head="${{ github.event.pull_request.head.sha }}"
-          # Three-dot is the merge-base. A branch behind main still has to
-          # change CHANGELOG.md itself. A merge commit as head still diffs
-          # only what that head added since the branches split.
-          # pull_request checkout is the merge commit. Diff that tree only
-          # when the head SHA is not readable as its own commit in this clone.
           if ! changed="$(git diff --name-only "$base...$head" 2>/dev/null)"; then
             changed="$(git diff --name-only "$base" HEAD)"
           fi
@@ -37,8 +47,6 @@ jobs:
             printf '%s\n' "$changed" >&2
             exit 1
           }
-          # Empty file list still fails. Docs-only PRs (every path under docs/
-          # or ending in .md, case-insensitive) do not need a CHANGELOG entry.
           if [ -z "$changed" ]; then
             fail_changelog
           fi
@@ -69,9 +77,32 @@ jobs:
     if: "!(github.event_name == 'pull_request' && github.event.pull_request.draft)"
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      test_tier: ${{ steps.tier.outputs.tier }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Decide test tier
+        id: tier
+        run: |
+          set -euo pipefail
+          tier="fast"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            tier="${{ github.event.inputs.test_tier }}"
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then
+            tier="full"
+          elif [ "${{ github.ref }}" = "refs/heads/main" ] || [ "${{ github.ref }}" = "refs/heads/master" ]; then
+            tier="full"
+          elif [[ "${{ github.ref }}" == refs/heads/release/* ]]; then
+            tier="full"
+          elif [[ "${{ github.ref }}" == refs/heads/test/combined-* ]]; then
+            tier="fast"
+          fi
+          echo "tier=$tier" >> "$GITHUB_OUTPUT"
+          echo "Test tier: $tier"
 
       - name: Read Flutter pin
         id: flutter-pin
@@ -84,15 +115,31 @@ jobs:
           flutter-version: ${{ steps.flutter-pin.outputs.version }}
           cache: true
 
+      - name: Paths (paper-doll)
+        id: paths
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            paperdoll:
+              - 'tool/paper_doll_classify.py'
+              - 'tool/check_paper_doll_facit.py'
+              - 'tool/facit/**'
+              - 'tool/paper_doll_paths.py'
+              - 'tool/paper_doll_manifest.py'
+              - 'assets/custom/**'
+
       - name: Set up Python
+        if: steps.paths.outputs.paperdoll == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
       - name: Python deps (paper-doll facit)
+        if: steps.paths.outputs.paperdoll == 'true'
         run: python -m pip install --quiet pillow
 
       - name: Paper-doll classify + facit
+        if: steps.paths.outputs.paperdoll == 'true'
         run: python tool/paper_doll_classify.py && python tool/check_paper_doll_facit.py
 
       - name: Dependencies
@@ -101,10 +148,57 @@ jobs:
       - name: Analyze
         run: flutter analyze lib test --no-fatal-infos
 
-      - name: Test
-        # Long Monte-Carlo sims are tagged `sim` and run in sim-nightly.yml.
-        # The live-light balance gate is untagged and still blocks merges.
-        run: flutter test --exclude-tags sim
+      - name: Test (fast tier)
+        if: steps.tier.outputs.tier == 'fast'
+        env:
+          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: tool/ci/run_fast_tests.sh
+
+      - name: Test (full tier shard)
+        if: steps.tier.outputs.tier == 'full'
+        run: flutter test --exclude-tags sim --total-shards 3 --shard-index 0
+
+  analyze-test-shard-1:
+    if: "!(github.event_name == 'pull_request' && github.event.pull_request.draft) && needs.analyze-test.outputs.test_tier == 'full'"
+    needs: analyze-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read Flutter pin
+        id: flutter-pin
+        run: echo "version=$(tr -d '[:space:]' < .flutter-version)" >> "$GITHUB_OUTPUT"
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ steps.flutter-pin.outputs.version }}
+          cache: true
+      - name: Dependencies
+        run: flutter pub get
+      - name: Test shard 1/3
+        run: flutter test --exclude-tags sim --total-shards 3 --shard-index 1
+
+  analyze-test-shard-2:
+    if: "!(github.event_name == 'pull_request' && github.event.pull_request.draft) && needs.analyze-test.outputs.test_tier == 'full'"
+    needs: analyze-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read Flutter pin
+        id: flutter-pin
+        run: echo "version=$(tr -d '[:space:]' < .flutter-version)" >> "$GITHUB_OUTPUT"
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ steps.flutter-pin.outputs.version }}
+          cache: true
+      - name: Dependencies
+        run: flutter pub get
+      - name: Test shard 2/3
+        run: flutter test --exclude-tags sim --total-shards 3 --shard-index 2
 
   # Compiles the Play snapshot channel. Does not assemble or upload an APK.
   compile-kotlin:

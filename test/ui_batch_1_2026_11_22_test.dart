@@ -1,9 +1,6 @@
-import 'dart:io';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/menu_router.dart';
@@ -149,44 +146,4 @@ void main() {
     });
   });
 
-  testWidgets('writes home fight top HUD artifact', (tester) async {
-    bindA56View(tester);
-    final director = await homeShellFightGoldenDirector();
-    final router = MenuRouter();
-    addTearDown(router.dispose);
-    final key = GlobalKey();
-    await tester.pumpWidget(
-      RepaintBoundary(
-        key: key,
-        child: MediaQuery(
-          data: shellGoldenMedia,
-          child: MaterialApp(
-            home: HomeShell(
-              director: director,
-              router: router,
-              onLeave: () {},
-            ),
-          ),
-        ),
-      ),
-    );
-    await waitForFightChrome(tester, director);
-    await tester.pump(const Duration(milliseconds: 600));
-    final boundary =
-        key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final image = await tester.runAsync(() => boundary.toImage(pixelRatio: 2));
-    final bytes = await tester.runAsync(
-      () => image!.toByteData(format: ui.ImageByteFormat.png),
-    );
-    image!.dispose();
-    final dir = Directory('/opt/cursor/artifacts');
-    dir.createSync(recursive: true);
-    File('${dir.path}/home_fight_top_hud_after.png').writeAsBytesSync(
-      bytes!.buffer.asUint8List(),
-    );
-    await tester.pump(const Duration(milliseconds: 400));
-    director.dispose();
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(milliseconds: 20));
-  });
 }
