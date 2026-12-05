@@ -91,6 +91,7 @@ class _HomePromptHostState extends State<HomePromptHost> {
     director.ensureMarketListings();
     director.armAwayPromise();
     await _maybeOffline();
+    if (_returnWaiting || _returnPending()) return;
     await _offer();
   }
 
@@ -98,7 +99,12 @@ class _HomePromptHostState extends State<HomePromptHost> {
     if (!mounted || !_started) return;
     if (_offlineShowing || _offlineFlight != null) return;
     if (_returnWaiting || _returnPending()) {
-      unawaited(_maybeOffline());
+      unawaited(_maybeOffline().then((_) {
+        if (!mounted || _returnWaiting || _returnPending()) return;
+        if (_offering) return;
+        if (!HomePrompts.calm(director) || router.isOpen) return;
+        unawaited(_offer());
+      }));
       if (_returnWaiting || _offlineShowing || _returnPending()) return;
     }
     if (_offering) return;
@@ -158,6 +164,7 @@ class _HomePromptHostState extends State<HomePromptHost> {
     if (cardOnly && _cardShown) return;
     if (_blocked()) {
       _returnWaiting = true;
+      director.pinOfflineWelcomeSummary();
       return;
     }
     _offlineShowing = true;
@@ -172,10 +179,12 @@ class _HomePromptHostState extends State<HomePromptHost> {
       await showOfflineProgressDialog(context, director, router: router);
     } finally {
       _offlineShowing = false;
+      director.releaseOfflineWelcomeSummary();
       _skipDiscordThisOffer = true;
       final newer = director.offlineSummary;
       if (mounted && newer != null && !identical(newer, _shownSummary)) {
         _returnWaiting = true;
+        director.pinOfflineWelcomeSummary();
       }
     }
   }

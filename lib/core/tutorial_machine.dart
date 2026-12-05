@@ -238,7 +238,11 @@ abstract final class TutorialMachine {
       auto: auto,
       events: events,
     );
-    return TutorialOutcome(granted.$1, events, walletGold: granted.$3);
+    return TutorialOutcome(
+      granted.$1.copyWith(tutorialProgress: granted.$2),
+      events,
+      walletGold: granted.$3,
+    );
   }
 
   /// FARM or PUSH tapped while the stuck card is up.

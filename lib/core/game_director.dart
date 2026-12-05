@@ -822,6 +822,13 @@ class GameDirector extends ChangeNotifier {
     notifyListeners();
   }
 
+  void pinOfflineWelcomeSummary() => uiFeedback.pinOfflineWelcomeSummary();
+
+  void releaseOfflineWelcomeSummary() {
+    uiFeedback.releaseOfflineWelcomeSummary();
+    notifyListeners();
+  }
+
   void _ensureUiTimer() {
     if (_uiTimer != null) return;
     _uiTimer = Timer.periodic(const Duration(milliseconds: 200), (_) {

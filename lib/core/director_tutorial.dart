@@ -19,6 +19,7 @@ extension GameDirectorTutorial on GameDirector {
         _commitTutorial(
           TutorialMachine.noteGodHandEngaged(_state, auto: true),
         );
+        _dismissGodHandCoachAfterSettle();
       }
     }
   }
@@ -142,7 +143,19 @@ extension GameDirectorTutorial on GameDirector {
     if (identical(outcome.state, _state)) return;
     _tutorialGodHandPendingMs = 0;
     _commitTutorial(outcome);
+    _dismissGodHandCoachAfterSettle();
   }
+
+  void _dismissGodHandCoachAfterSettle() {
+    if (!_state.tutorialProgress.settledStep(TutorialSteps.godHand)) return;
+    if (_state.seenTips.contains('godhand')) return;
+    final next = GameLogic.dismissTip(_state, 'godhand');
+    if (identical(next, _state)) return;
+    _applyUpgrade(next);
+  }
+
+  @visibleForTesting
+  void debugNoteTutorialFightMs(int ms) => _noteTutorialFightDt(ms);
 
   void deferAdConsentUntilCalm() {
     _pendingAdConsent = true;

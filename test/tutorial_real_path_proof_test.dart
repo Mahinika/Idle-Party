@@ -8,6 +8,7 @@ import 'package:idle_party/core/meta_systems.dart';
 import 'package:idle_party/core/tutorial_machine.dart';
 import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/core/tutorial_prompt_queue.dart';
+import 'package:idle_party/ui/first_session_tips.dart';
 import 'package:idle_party/ui/game_theme.dart';
 import 'package:idle_party/ui/shell/play_shell.dart';
 import 'package:idle_party/ui/shell/tutorial_spot.dart';
@@ -320,6 +321,54 @@ void main() {
     await tester.pump(const Duration(milliseconds: 80));
 
     expect(director.state.tutorialProgress.settledStep(TutorialSteps.godHand), isTrue);
+    expect(find.textContaining('Long-press the fight'), findsNothing);
+
+    director.dispose();
+    router.dispose();
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('proof 7: godHand coach clears when fight timer auto-settles',
+      (tester) async {
+    var state = GameLogic.enterDungeon(
+      GameLogic.createInitialState().copyWith(
+        tutorialProgress: TutorialProgress.newGame.copyWith(
+          stepId: TutorialSteps.godHand,
+          started: true,
+          fastForwarded: true,
+          watchFightMs: TutorialMachine.watchFightMs,
+          settled: const [
+            TutorialSteps.enterCave,
+            TutorialSteps.watchFight,
+            TutorialSteps.reachBoss,
+            TutorialSteps.beatBoss,
+            TutorialSteps.trainPower,
+            TutorialSteps.wearGear,
+          ],
+        ),
+      ),
+    );
+    state = TutorialMachine.acknowledgeCard(state, TutorialSteps.godHand).state;
+
+    final director = GameDirector.preview(initialState: state);
+    final router = MenuRouter();
+    director.debugHoldSave(state);
+    director.debugRebuildFight();
+
+    await _pumpPlaytestShell(tester, director, router);
+    expect(find.textContaining('Long-press the fight'), findsOneWidget);
+    expect(director.state.seenTips, isNot(contains('godhand')));
+
+    director.debugNoteTutorialFightMs(TutorialMachine.godHandFightMs);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    expect(director.state.tutorialProgress.settledStep(TutorialSteps.godHand), isTrue);
+    expect(director.state.seenTips, contains('godhand'));
+    expect(
+      FirstSessionTips.active(director.state, inDungeon: true),
+      isNull,
+    );
     expect(find.textContaining('Long-press the fight'), findsNothing);
 
     director.dispose();

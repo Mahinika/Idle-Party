@@ -317,6 +317,44 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'Welcome Back survives UI timer while another sheet blocks the dialog',
+    (tester) async {
+      final state = quietTown(boss: 1, floor: 2);
+      final director = GameDirector.preview(initialState: state);
+      final router = MenuRouter();
+      addTearDown(director.dispose);
+      addTearDown(router.dispose);
+      await pumpShell(tester, director, router);
+      router.open(MenuRoute.gold, gold: GoldPanel.tracks);
+      await tester.pump();
+      director.uiFeedback.presentOffline(
+        OfflineProgressResult(
+          state: state,
+          secondsApplied: 360,
+          secondsAway: 360,
+          goldGained: 40,
+          essenceGained: 5,
+          roomsCleared: 0,
+          highestFloorDelta: 0,
+          bossDelta: 0,
+          wasInDungeon: false,
+        ),
+      );
+      director.notifyListeners();
+      await tester.pump();
+      expect(find.text('WELCOME BACK'), findsNothing);
+      for (var i = 0; i < 80; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      expect(director.offlineSummary, isNotNull);
+      router.close();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('WELCOME BACK'), findsOneWidget);
+    },
+  );
+
   testWidgets('WATCH and WISP are not hub chips; SCROLLS still opens ads',
       (tester) async {
     final director = GameDirector.preview(

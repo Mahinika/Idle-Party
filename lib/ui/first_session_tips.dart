@@ -222,6 +222,7 @@ class FirstSessionTips extends StatelessWidget {
         return tip.id;
       }
       if (tip.id == 'godhand') {
+        if (s.tutorialProgress.settledStep(TutorialSteps.godHand)) continue;
         if (!inDungeon || !leftPorch(s)) continue;
         if (_deferUntilFirstBoss(s)) continue;
         // A later Ascend run already knows the fight.
