@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- CI: fast test tier on `test/combined-**` pushes (~3 min); full suite sharded (3 jobs) on main, release, and non-draft PRs; paper-doll classify only when art paths change; trimmed redundant golden/artifact tests.
+
 - CI skips draft pull requests. It still runs on pushes to `main`, `master`, `release/**`, and `test/combined-**`, and on pull requests marked ready for review.
 
 - Town: the smith's legs are redrawn from scratch as a 6-frame walk (contact, down, passing with the knee lifted and the foot off the ground, then the same for the other leg). The trousers and boots change silhouette every frame, the far leg is drawn darker, the legs swap front and back, and the arms swing opposite the legs. His head, torso, palette and standing pose are unchanged. `folk.png` is now 7 cells wide (only the smith uses cells 5-6). He steps every 100 ms with no code bob (the art dips 1 source px on the down frames) and paces at about 18 logical px/s so his planted foot does not skate. The innkeeper and gardener are unchanged. The three town walk goldens are regenerated.
