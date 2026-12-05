@@ -417,7 +417,7 @@ TutorialAnchor? tutorialAnchorFor(String id, GameState state) {
     TutorialSteps.ascendGainAll ||
     TutorialSteps.ascendReset ||
     TutorialSteps.ascendStay => TutorialAnchor.ascend,
-    TutorialSteps.offlineAway => TutorialAnchor.fight,
+    TutorialSteps.offlineAway => TutorialAnchor.enter,
     TutorialSteps.legendaryDrop => TutorialAnchor.heroes,
     TutorialSteps.farmStrength => TutorialAnchor.speed,
     TutorialSteps.mapAbout => TutorialAnchor.map,
@@ -668,6 +668,14 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             ? null
             : TutorialSpots.instance.of(TutorialAnchor.enter);
         final keep = <Rect>[?hud, ?farmPicker, ?belowFight, ?actionRow, ?enter];
+        if (card != null && card.id == TutorialSteps.townReturn && enter != null) {
+          keep.add(enter.inflate(6));
+        }
+        if (card != null && card.id == TutorialSteps.townCraft && hud != null) {
+          keep.add(
+            Rect.fromLTWH(0, hud.bottom + 4, size.width, 88 * textScale),
+          );
+        }
         // Off-screen target: only ENTER cave and the square lesson use ENTER.
         if (hole == null && card == null) {
           return _recoveryStack(
@@ -823,7 +831,8 @@ class _TutorialOverlayState extends State<TutorialOverlay>
           ),
         if (banner != null)
           Positioned(
-            top: frame.card.top,
+            top: widget.director.state.inDungeon ? frame.card.top : null,
+            bottom: widget.director.state.inDungeon ? null : 148,
             left: 12,
             right: 12,
             child: TutorialNextLine(text: banner),

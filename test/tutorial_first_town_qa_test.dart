@@ -296,7 +296,8 @@ void main() {
       }
       await tester.pump();
     }
-    expect(modals, greaterThan(0));
+    // Town landing already spent the two-modal burst; hub tips wait for calm.
+    expect(modals, 0);
 
     director.dispose();
     router.dispose();

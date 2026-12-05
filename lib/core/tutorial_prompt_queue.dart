@@ -1,3 +1,4 @@
+import 'remote_tune.dart';
 import 'game_state.dart';
 import 'tutorial_progress.dart';
 
@@ -15,9 +16,10 @@ abstract final class TutorialPromptQueue {
   }
 
   /// Up to two modals in a row, then wait for a calm moment (floor clear,
-  /// town visit, or the existing 20s gap).
+  /// town visit, or the existing 20s gap). Applies to every guided modal
+  /// (chain, lessons, shop/craft tips) while the tutorial is enabled.
   static bool modalGapOpen(TutorialProgress progress, GameState state) {
-    if (!firstSession(state)) return true;
+    if (!RemoteTune.tutorialEnabled) return true;
     if (progress.lessonBurstCount < maxConsecutiveFirstSession) return true;
     final elapsed =
         DateTime.now().millisecondsSinceEpoch - progress.lessonGapAnchorMs;
@@ -26,6 +28,15 @@ abstract final class TutorialPromptQueue {
       return true;
     }
     return false;
+  }
+
+  /// Hub startup cards (notify, discord, review) must not chain after tips.
+  static bool hubStartupModalAllowed(
+    TutorialProgress progress,
+    GameState state,
+  ) {
+    if (!modalGapOpen(progress, state)) return false;
+    return progress.lessonBurstCount == 0;
   }
 
   static bool repeatsBackToBack(String id, TutorialProgress progress) {
@@ -86,14 +97,16 @@ abstract final class TutorialPromptQueue {
   }
 
   static bool countsTowardBurst(String id) {
-    if (TutorialSteps.bossLessons.contains(id)) return false;
-    if (id == TutorialSteps.townReturn ||
-        id == TutorialSteps.trainAbout ||
-        id == TutorialSteps.heroesAbout) {
-      return false;
+    // Every modal OK (tips, lessons, chain cards, shop/craft) counts toward
+    // the two-in-a-row cap. Ring-only hints are not modals.
+    if (TutorialSteps.chain.contains(id) ||
+        TutorialSteps.isLesson(id) ||
+        id == TutorialSteps.shopTip ||
+        id == TutorialSteps.craftTip ||
+        id == TutorialSteps.farmOrPush) {
+      return true;
     }
-    if (TutorialSteps.isTownBuilding(id)) return false;
-    return true;
+    return false;
   }
 
   static TutorialProgress recordModalDismiss(
@@ -102,7 +115,7 @@ abstract final class TutorialPromptQueue {
     GameState state,
   ) {
     final tagged = progress.copyWith(lastModalCardId: id);
-    if (!firstSession(state)) return tagged;
+    if (!RemoteTune.tutorialEnabled) return tagged;
     if (!countsTowardBurst(id)) return tagged;
     final burst = progress.lessonBurstCount + 1;
     final now = DateTime.now().millisecondsSinceEpoch;

@@ -1320,45 +1320,47 @@ class _MenuFoldState extends State<_MenuFold> {
               constraints: const BoxConstraints(minHeight: GameTheme.minTouch),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Text(
-                          widget.title,
-                          style: GameTheme.section(color: GameTheme.torchHot),
-                        ),
-                        if (widget.subtitle != null) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            widget.subtitle!,
-                            style: GameTheme.hint(color: GameTheme.parchmentDim),
+                        Expanded(
+                          child: Text(
+                            widget.title,
+                            style:
+                                GameTheme.section(color: GameTheme.torchHot),
                           ),
-                        ],
+                        ),
+                        Text(
+                          _open ? widget.collapseLabel : widget.expandLabel,
+                          style: GameTheme.hint(color: GameTheme.parchmentDim),
+                        ),
+                        // ▸ closed, ▾ open (audit F087).
+                        const SizedBox(width: 4),
+                        RotatedBox(
+                          key: MenuChrome.foldChevronKey,
+                          quarterTurns: _open ? 1 : 0,
+                          child: const GameIcon.glyph(
+                            UiGlyph.next,
+                            size: 10,
+                            color: GameTheme.parchmentDim,
+                          ),
+                        ),
                       ],
                     ),
-                  ),
-                  Text(
-                    _open ? widget.collapseLabel : widget.expandLabel,
-                    style: GameTheme.hint(color: GameTheme.parchmentDim),
-                  ),
-                  // ▸ closed, ▾ open (audit F087).
-                  const SizedBox(width: 4),
-                  RotatedBox(
-                    key: MenuChrome.foldChevronKey,
-                    quarterTurns: _open ? 1 : 0,
-                    child: const GameIcon.glyph(
-                      UiGlyph.next,
-                      size: 10,
-                      color: GameTheme.parchmentDim,
-                    ),
-                  ),
-                ],
+                    if (widget.subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        widget.subtitle!,
+                        style:
+                            GameTheme.hint(color: GameTheme.parchmentDim),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ),
             ),
           ),
         ),

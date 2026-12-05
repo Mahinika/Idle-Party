@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/chase_contract.dart';
 import '../../../core/chase_dispatcher.dart';
 import '../../../core/first_climb_coach.dart';
 import '../../../core/return_week.dart';
@@ -336,18 +337,27 @@ class _HomeShellState extends State<HomeShell> {
     // Keep this row mounted while the first climb is on screen. Removing it
     // in the same build that opens HEROES marks the top bar dirty.
     if (sheet && climb == null) return const SizedBox.shrink();
+    final goal = ChaseContract.goalLine(state, inDungeon: state.inDungeon);
     final rawBack = climb == null && ReturnWeek.active(state)
         ? ReturnWeek.coachLine(state)
         : null;
+    final backLine = rawBack != null && rawBack == goal ? null : rawBack;
     // The town card owns "Tomorrow: …". This row is the sky above town.
-    final back = rawBack != null && rawBack.startsWith('Tomorrow:')
+    final back = backLine != null && backLine.startsWith('Tomorrow:')
         ? null
-        : rawBack;
-    final tip = !state.inDungeon && climb == null && back == null
+        : backLine;
+    final recovery = !state.inDungeon && climb == null
+        ? TutorialPresenter.recovery(state, router: router)
+        : null;
+    final tip = !state.inDungeon &&
+            climb == null &&
+            back == null &&
+            recovery == null
         ? FirstSessionTips.active(state, inDungeon: false)
         : null;
     final text =
         climb ??
+        recovery?.text ??
         back ??
         (tip == null ? null : FirstSessionTips.displayLine(tip, state));
     // The top bar already paints this chase title. A second copy steals

@@ -253,8 +253,11 @@ Rect gutterLabelRect({
   final maxTop = laneBottomPx - height;
   final cap = maxTop < laneTopPx ? laneTopPx : maxTop;
   final y = (laneBottomPx + yOff).clamp(laneTopPx, cap);
-  var x = leftLane ? inset : viewWidthPx - inset - width;
-  final maxX = viewWidthPx - inset - width;
+  final rightReserve = leftLane
+      ? 0.0
+      : CombatFloaterLayout.gutterLaneRightHudReservePx;
+  var x = leftLane ? inset : viewWidthPx - inset - rightReserve - width;
+  final maxX = viewWidthPx - inset - rightReserve - width;
   if (maxX < inset) {
     x = inset;
   } else {
@@ -508,7 +511,13 @@ void paintFloaterLabels({
           critScale *
           floater.styleScale;
       final snapped = (alpha * 10).round() / 10.0;
-      final color = Color(floater.argb).withValues(alpha: snapped);
+      final ink = isGutter
+          ? CombatFloaterLayout.gutterLabelArgb(
+              argb: floater.argb,
+              text: floater.text,
+            )
+          : floater.argb;
+      final color = Color(ink).withValues(alpha: snapped);
       final outline = GameTheme.lootInkShadow.withValues(alpha: snapped * 0.9);
       final pair = FloaterLabelCache.pair(
         text: floater.text,

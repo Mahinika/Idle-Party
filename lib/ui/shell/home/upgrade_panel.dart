@@ -230,7 +230,12 @@ class _UpgradePanelState extends State<UpgradePanel> {
       children: [
         for (final p in _Panel.values) ...[
           if (p.index > 0) const SizedBox(width: 4),
-          Expanded(child: _tab(p)),
+          Expanded(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: GameTheme.minTouch),
+              child: _tab(p),
+            ),
+          ),
         ],
         if (showQty) ...[
           const SizedBox(width: 8),
@@ -309,7 +314,21 @@ class _UpgradePanelState extends State<UpgradePanel> {
     final label = _tabLabels[p.index];
     final face = _tabFace(p, selected, label);
     if (p != _Panel.forge) return face;
-    return TutorialSpot(id: TutorialAnchor.train, child: face);
+    return Stack(
+      clipBehavior: Clip.none,
+      fit: StackFit.passthrough,
+      children: [
+        face,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: TutorialSpot(
+              id: TutorialAnchor.train,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _tabFace(_Panel p, bool selected, String label) {
@@ -333,6 +352,7 @@ class _UpgradePanelState extends State<UpgradePanel> {
             // grows into the margin instead of overflowing.
             child: ConstrainedBox(
               constraints: BoxConstraints(
+                minWidth: GameTheme.minTouch,
                 minHeight: MediaQuery.textScalerOf(context).scale(1) >
                         GameTheme.typeScaleMax - 0.01
                     ? GameTheme.minTouch

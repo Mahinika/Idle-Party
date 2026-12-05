@@ -55,7 +55,10 @@ abstract final class TutorialLessons {
             state.ascensionLevel == 0 &&
             GameLogic.canAscend(state),
       TutorialSteps.ascendReset || TutorialSteps.ascendStay => false,
-      TutorialSteps.offlineAway => state.offlineSecondsRecovered > 0,
+      TutorialSteps.offlineAway =>
+        _backInTown(state) &&
+            state.offlineSecondsRecovered > 0 &&
+            state.tutorialProgress.settledStep(TutorialSteps.godHand),
       TutorialSteps.legendaryDrop => _glowingInBag(state),
       TutorialSteps.scrollsDaily =>
         _backInTown(state) &&
@@ -182,13 +185,8 @@ abstract final class TutorialLessons {
       TutorialSteps.trainAbout => 'TRAIN spends gold on AP, Armor, and STA.',
       TutorialSteps.heroesAbout => 'HEROES wears loot from the fight.',
       TutorialSteps.ascendGainAll =>
-        'Ascend is ready after $bosses this run. '
-            'Gain: AL$nextAl and Blessing $blessing. '
-            'First Ascend unlocks party swaps and a fourth hero. '
-            'Essence: +${reward}e now. Essence is never lost on Ascend. '
-            'Lost: gold, forge tracks, market listings, loadouts, and this run\'s floors; '
-            'worn and stashed gear resets to starter pieces. '
-            'Heroes, Apex gear, essence, pets, relics, and CAMP stay.',
+        'Ascend after $bosses for AL$nextAl, +${reward}e, and $blessing. '
+            'Heroes, essence, and CAMP stay. Gold and this run reset.',
       TutorialSteps.ascendReset => '',
       TutorialSteps.ascendStay => '',
       TutorialSteps.offlineAway => _offlineText(state),

@@ -546,21 +546,8 @@ abstract final class TutorialMachine {
     return true;
   }
 
-  static bool lessonGapOpen(TutorialProgress progress, GameState state) {
-    if (TutorialPromptQueue.firstSession(
-      state.copyWith(tutorialProgress: progress),
-    )) {
-      return TutorialPromptQueue.modalGapOpen(progress, state);
-    }
-    if (progress.lessonBurstCount < 2) return true;
-    final elapsed =
-        DateTime.now().millisecondsSinceEpoch - progress.lessonGapAnchorMs;
-    if (elapsed >= 20000) return true;
-    if (state.highestFloorCleared > progress.lessonGapAnchorFloor) {
-      return true;
-    }
-    return false;
-  }
+  static bool lessonGapOpen(TutorialProgress progress, GameState state) =>
+      TutorialPromptQueue.modalGapOpen(progress, state);
 
   static bool _unseenAutoFinish(TutorialProgress progress) {
     if (progress.status != TutorialStatus.completed) return false;

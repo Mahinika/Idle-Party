@@ -342,14 +342,21 @@ Future<void> showOfflineProgressDialog(
                   final ready = director.state.missions
                       .where((m) => m.canClaim)
                       .length;
-                  if (ready == 0) return const SizedBox.shrink();
-                  // The prize is the main action here: amber go face (F042).
-                  return GameButton(
-                    key: OfflineWelcomeKeys.collectAll,
-                    label: 'COLLECT ALL',
-                    style: GameButtonStyle.go,
-                    primary: true,
-                    onPressed: director.claimAllReadyMissions,
+                  // Fixed slot so WATCH AD does not jump into COLLECT ALL's place.
+                  return SizedBox(
+                    height: GameTheme.minTouch + 4,
+                    child: ready == 0
+                        ? const SizedBox.shrink()
+                        : Align(
+                            alignment: Alignment.center,
+                            child: GameButton(
+                              key: OfflineWelcomeKeys.collectAll,
+                              label: 'COLLECT ALL',
+                              style: GameButtonStyle.go,
+                              primary: true,
+                              onPressed: director.claimAllReadyMissions,
+                            ),
+                          ),
                   );
                 },
               ),

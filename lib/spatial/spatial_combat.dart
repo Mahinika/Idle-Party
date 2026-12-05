@@ -1616,7 +1616,7 @@ abstract final class SpatialCombat {
       healArgb: floaterHeal,
     );
 
-    if (mergeKey == null && onActor != null) {
+    if (mergeKey == null && onActor != null && !placement.isGutter) {
       final creditId = creditActor?.id ?? '';
       if (healNumber) {
         mergeKey = 'heal:$creditId:${onActor.id}';
@@ -1624,7 +1624,7 @@ abstract final class SpatialCombat {
         mergeKey = partyIncoming
             ? 'hurt:$creditId:${onActor.id}'
             : 'hit:$creditId:${onActor.id}';
-      } else if (mitigationPill && !placement.isGutter) {
+      } else if (mitigationPill) {
         mergeKey = 'mit:${text.trim().toUpperCase()}:${onActor.id}';
       }
     }
@@ -1662,6 +1662,14 @@ abstract final class SpatialCombat {
             partyIncoming: partyIncoming,
           )
         : rawText;
+
+    if (placement.isGutter && laneIdentity == null) {
+      final disp =
+          CombatFloaterLayout.gutterDisplayIdentity(formattedIncoming);
+      if (disp != null && !CombatFloaterLayout.isLootPayout(rawText, priority)) {
+        laneIdentity = disp;
+      }
+    }
 
     if (placement.isGutter &&
         densityGoverned &&
@@ -5999,7 +6007,7 @@ abstract final class SpatialCombat {
     final nameRarity = bestRarity >= LootRarity.epic.index;
     final payoff = <String>[
       if (rewardGold > 0) '+${rewardGold}g',
-      if (unit != null && payout.xp > 0) '+${payout.xp} XP',
+      if (unit != null && payout.xp > 0) '+${payout.xp}xp',
     ];
     if (bestGear != null && bestGear.isNotEmpty) {
       // Loot label lane north of the party — not on bodies mid-fight.

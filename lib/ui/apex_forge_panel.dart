@@ -14,6 +14,7 @@ import 'game_icon.dart';
 import 'game_theme.dart';
 import 'kenney_button.dart';
 import 'menu_chrome.dart';
+import 'shell/tutorial_spot.dart';
 
 /// MORE → CRAFT: pick a hero, pick a slot, then CRAFT / UPGRADE.
 class ApexHubPanel extends StatefulWidget {
@@ -603,7 +604,7 @@ class _ApexHubPanelState extends State<ApexHubPanel> {
               final chipValue = rank > 0
                   ? 'R$rank'
                   : (slot == next ? 'NEXT' : null);
-              return Semantics(
+              final chip = Semantics(
                 button: true,
                 selected: _apexSlot == slot,
                 label: chipValue == null ? chipLabel : '$chipLabel $chipValue',
@@ -614,6 +615,10 @@ class _ApexHubPanelState extends State<ApexHubPanel> {
                   onTap: () => _setCraftGoal(_apexClass, _apexRole, slot),
                 ),
               );
+              if (slot == next || (next == null && i == 0)) {
+                return TutorialSpot(id: TutorialAnchor.craft, child: chip);
+              }
+              return chip;
             },
           ),
       ],

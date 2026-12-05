@@ -76,9 +76,12 @@ abstract final class CombatFloaterLayout {
   /// Minimum horizontal inset so gutter glyphs are not clipped at the edge.
   static const double gutterLaneEdgeInsetPx = 12;
 
+  /// Right gutter: keep ENRAGE / CRIT above the WATCH ad chip stack.
+  static const double gutterLaneRightHudReservePx = 58;
+
   /// A gutter may use at most this fraction of the view width, so labels
   /// stay in the margins and out of the scrum.
-  static const double gutterLaneMaxWidthFraction = 0.32;
+  static const double gutterLaneMaxWidthFraction = 0.36;
 
   /// Tile cap for gutter label width. Tall enough for "B CRIT 42".
   static const double gutterLaneMaxWidthTiles = 6.0;
@@ -421,6 +424,19 @@ abstract final class CombatFloaterLayout {
   }
 
   /// Lane-local identity for repeat coalescing (per side, not per actor).
+  /// Display identity for gutter coalescing (label/kind per side, not actor).
+  static String? gutterDisplayIdentity(String formatted) {
+    final base = _stripRepeatCount(formatted.trim()).$1;
+    if (base.isEmpty) return null;
+    if (_goldXpLine.hasMatch(base)) return 'gold_xp';
+    if (isMitigationWord(base) || isAbsorbWord(base)) {
+      return base.toUpperCase();
+    }
+    if (!RegExp(r'\d').hasMatch(base)) return base.toUpperCase();
+    final normalized = base.replaceAll(RegExp(r'\d+'), '#');
+    return 'disp:$normalized';
+  }
+
   static String? laneMergeIdentity({
     required String rawText,
     required int argb,
@@ -449,9 +465,26 @@ abstract final class CombatFloaterLayout {
   }
 
   static final _goldXpLine = RegExp(
-    r'^\+(\d+)g\s*·\s*\+(\d+)\s*XP$',
+    r'^\+(\d+)g(?:\s*·\s*|\s+)\+(\d+)\s*(?:XP|xp)$',
     caseSensitive: false,
   );
+
+  /// High-contrast gutter ink on dark cave backdrops (mitigation / heal / casts).
+  static int gutterLabelArgb({required int argb, required String text}) {
+    final t = text.trim();
+    if (isMitigationWord(t) ||
+        isAbsorbWord(t) ||
+        t.toUpperCase().startsWith('ABSORB')) {
+      return 0xFFF4E8D0;
+    }
+    if (RegExp(r'^([A-Za-z] )?\+').hasMatch(t)) {
+      return 0xFFB8F5E8;
+    }
+    if (isAbilityOrStatusName(t) || RegExp(r' x\d+$').hasMatch(t)) {
+      return 0xFFFFE4B5;
+    }
+    return argb;
+  }
 
   static final _repeatCount = RegExp(r'^(.+?) x(\d+)$');
 
@@ -496,7 +529,7 @@ abstract final class CombatFloaterLayout {
     final pa = _parseGoldXp(a);
     final pb = _parseGoldXp(b);
     if (pa == null || pb == null) return null;
-    return '+${pa.$1 + pb.$1}g · +${pa.$2 + pb.$2} XP';
+    return '+${pa.$1 + pb.$1}g +${pa.$2 + pb.$2}xp';
   }
 
   static (int gold, int xp)? _parseGoldXp(String text) {

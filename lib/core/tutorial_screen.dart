@@ -94,7 +94,7 @@ abstract final class TutorialScreen {
       return !state.inDungeon;
     }
     if (stepId == TutorialSteps.offlineAway) {
-      return state.inDungeon;
+      return !state.inDungeon;
     }
     if (stepId == TutorialSteps.legendaryDrop) {
       return !state.inDungeon;

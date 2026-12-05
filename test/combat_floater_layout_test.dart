@@ -299,6 +299,60 @@ void main() {
     expect(world.floaters.single.spawnAt, world.combatElapsed);
   });
 
+  test('gutter coalesces identical heal initials within the window', () {
+    final hero = _actor('Vex', SpatialTeam.hero);
+    final world = _world(hero: hero, enemy: _actor('Gnoll', SpatialTeam.enemy));
+    SpatialCombat.spawnFloater(
+      world,
+      x: hero.x,
+      y: hero.y,
+      text: '+83',
+      argb: SpatialCombat.floaterHeal,
+      priority: 1,
+      onActor: hero,
+      creditActor: hero,
+    );
+    world.combatElapsed = 0.5;
+    SpatialCombat.spawnFloater(
+      world,
+      x: hero.x,
+      y: hero.y,
+      text: '+83',
+      argb: SpatialCombat.floaterHeal,
+      priority: 1,
+      onActor: hero,
+      creditActor: hero,
+    );
+    expect(world.floaters.length, 1);
+    expect(world.floaters.single.text, 'V +166');
+  });
+
+  test('gutter coalesces duplicate ability names within the window', () {
+    final enemy = _actor('Brute', SpatialTeam.enemy);
+    final world = _world(hero: _actor('A', SpatialTeam.hero), enemy: enemy);
+    SpatialCombat.spawnFloater(
+      world,
+      x: enemy.x,
+      y: enemy.y,
+      text: 'SLAM',
+      argb: SpatialCombat.floaterDamage,
+      priority: 2,
+      onActor: enemy,
+    );
+    world.combatElapsed = 0.4;
+    SpatialCombat.spawnFloater(
+      world,
+      x: enemy.x,
+      y: enemy.y,
+      text: 'SLAM',
+      argb: SpatialCombat.floaterDamage,
+      priority: 2,
+      onActor: enemy,
+    );
+    expect(world.floaters.length, 1);
+    expect(world.floaters.single.text, 'SLAM x2');
+  });
+
   test('pack shouts stay separate lines (awake + melee tell)', () {
     final world = _emptyWorld();
     SpatialCombat.spawnFloater(
@@ -366,7 +420,7 @@ void main() {
       priority: 3,
     );
     expect(world.floaters.length, 1);
-    expect(world.floaters.single.text, '+8g · +22 XP');
+    expect(world.floaters.single.text, '+8g +22xp');
   });
 
   test('different gutter labels on one side stay separate', () {

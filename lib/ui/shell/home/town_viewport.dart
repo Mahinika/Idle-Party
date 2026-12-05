@@ -271,6 +271,11 @@ class _TownViewportState extends State<TownViewport> {
     final plan = ChaseDispatcher.plan(chase, state: state);
     final held = director.vaultClaimHold;
     final label = held ? 'CLAIM VAULT' : (plan.label ?? 'ENTER');
+    final tutorialEnter =
+        TutorialPresenter.card(state)?.id == TutorialSteps.enterCave ||
+        TutorialPresenter.ringHint(state)?.id == TutorialSteps.enterCave;
+    final dimVaultForTutorial =
+        tutorialEnter && label.toUpperCase().contains('CLAIM');
     final tomorrow = chase.title.startsWith('Tomorrow:')
         ? ReturnWeek.tomorrowRewardLine(state)
         : null;
@@ -436,8 +441,10 @@ class _TownViewportState extends State<TownViewport> {
                                   ? const ValueKey('tutorial-enter')
                                   : null,
                               label: label,
-                              style: GameButtonStyle.go,
-                              primary: true,
+                              style: dimVaultForTutorial
+                                  ? GameButtonStyle.brown
+                                  : GameButtonStyle.go,
+                              primary: !dimVaultForTutorial,
                               onPressed: held
                                   ? null
                                   : () => runChasePlan(

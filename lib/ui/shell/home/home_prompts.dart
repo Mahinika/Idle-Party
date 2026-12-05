@@ -16,6 +16,7 @@ import '../../meta/play_review_ask_overlay.dart';
 import '../discord_thanks_overlay.dart';
 import '../whats_new_overlay.dart';
 import '../../../core/tutorial_machine.dart';
+import '../../../core/tutorial_prompt_queue.dart';
 
 /// When a card may cover the fight. Bosses, wipes, KEY, and Ranked GR wait.
 abstract final class HomePrompts {
@@ -187,11 +188,24 @@ class _HomePromptHostState extends State<HomePromptHost> {
     }
     _offering = true;
     try {
+      final progress = director.state.tutorialProgress;
+      final modalOk = TutorialPromptQueue.hubStartupModalAllowed(
+        progress,
+        director.state,
+      );
+      if (TutorialPresenter.card(director.state, router: router) != null) {
+        _again = true;
+        return;
+      }
       director.maybePresentDeferredAdConsent();
       if (await _whatsNewCard()) return;
       if (await _playGamesProtectCard()) return;
       final budgeted = HomePromptBudget.applies(director.state);
       if (budgeted && !HomePromptBudget.canSpend(director.state)) return;
+      if (!modalOk) {
+        _again = true;
+        return;
+      }
       if (await _notifyCard(budgeted: budgeted)) return;
       if (await _discordCard(budgeted: budgeted)) return;
       await _reviewCard(budgeted: budgeted);
