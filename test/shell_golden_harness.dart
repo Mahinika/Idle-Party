@@ -6,7 +6,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/home_layout.dart';
-import 'package:idle_party/core/tutorial_machine.dart';
 import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/core/meta_systems.dart';
 import 'package:idle_party/core/game_state.dart';
@@ -17,7 +16,6 @@ import 'package:idle_party/spatial/combat_floater_layout.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
 import 'package:idle_party/ui/meta/offline_welcome.dart';
 import 'package:idle_party/ui/confirm_dialogs.dart';
-import 'package:idle_party/ui/shell/home/upgrade_panel.dart';
 import 'package:idle_party/ui/theme.dart';
 
 import 'support/role_icons_fight_harness.dart';
