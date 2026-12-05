@@ -1182,6 +1182,36 @@ class _DollShadowPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
+Widget _townBuildingFace({
+  required TownBuilding building,
+  required String assetPath,
+  required bool locked,
+  required bool badge,
+  required VoidCallback onTap,
+}) {
+  final face = InkWell(
+    key: ValueKey('town-${building.id.name}'),
+    onTap: onTap,
+    child: _TownBuildingArt(
+      assetPath: assetPath,
+      dimmed: locked,
+      badgeKey: badge ? ValueKey('town-alert-${building.id.name}') : null,
+    ),
+  );
+  // QUESTS highlights CLAIM on the sheet, not the guild sprite.
+  if (building.id == TownBuildingId.guild) return face;
+  return TutorialSpot(
+    id: switch (building.id) {
+      TownBuildingId.forge => TutorialAnchor.craft,
+      TownBuildingId.market => TutorialAnchor.market,
+      TownBuildingId.inn => TutorialAnchor.inn,
+      TownBuildingId.vault => TutorialAnchor.vault,
+      TownBuildingId.guild => TutorialAnchor.quests,
+    },
+    child: face,
+  );
+}
+
 class _TownBuildingButton extends StatelessWidget {
   const _TownBuildingButton({
     required this.building,
@@ -1210,25 +1240,12 @@ class _TownBuildingButton extends StatelessWidget {
         label: semantics,
         onTap: onTap,
         excludeSemantics: true,
-        child: TutorialSpot(
-          id: switch (building.id) {
-            TownBuildingId.guild => TutorialAnchor.quests,
-            TownBuildingId.forge => TutorialAnchor.craft,
-            TownBuildingId.market => TutorialAnchor.market,
-            TownBuildingId.inn => TutorialAnchor.inn,
-            TownBuildingId.vault => TutorialAnchor.vault,
-          },
-          child: InkWell(
-            key: ValueKey('town-${building.id.name}'),
-            onTap: onTap,
-            child: _TownBuildingArt(
-              assetPath: assetPath,
-              dimmed: locked,
-              badgeKey: badge
-                  ? ValueKey('town-alert-${building.id.name}')
-                  : null,
-            ),
-          ),
+        child: _townBuildingFace(
+          building: building,
+          assetPath: assetPath,
+          locked: locked,
+          badge: badge,
+          onTap: onTap,
         ),
       ),
     );

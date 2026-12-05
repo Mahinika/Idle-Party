@@ -11,6 +11,7 @@ import '../menu_chrome.dart';
 import 'home/director_select.dart';
 import 'shell_common.dart';
 import 'shell_layout.dart';
+import 'tutorial_spot.dart';
 
 class JobsOverlay extends StatelessWidget {
   const JobsOverlay({super.key, required this.director});
@@ -129,14 +130,17 @@ class JobsOverlay extends StatelessWidget {
           ],
           if (claimable > 0) ...[
             ShellLayout.gap(4),
-            GameButton(
-              label: claimable == 1
-                  ? 'CLAIM QUESTS'
-                  : 'CLAIM QUESTS ($claimable)',
-              onPressed: () => director.claimAllReadyMissions(),
-              // Claim is the go action: amber face (polish7 P001).
-              style: GameButtonStyle.go,
-              primary: true,
+            TutorialSpot(
+              id: TutorialAnchor.quests,
+              child: GameButton(
+                label: claimable == 1
+                    ? 'CLAIM QUESTS'
+                    : 'CLAIM QUESTS ($claimable)',
+                onPressed: () => director.claimAllReadyMissions(),
+                // Claim is the go action: amber face (polish7 P001).
+                style: GameButtonStyle.go,
+                primary: true,
+              ),
             ),
           ],
           ShellLayout.gap(2),
