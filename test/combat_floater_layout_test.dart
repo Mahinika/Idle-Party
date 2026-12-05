@@ -178,7 +178,7 @@ void main() {
     expect(floater.argb, SpatialCombat.floaterHeal);
   });
 
-  test('merge window stays 0.4s wall-clock at 2x pace', () {
+  test('merge window stays 3s wall-clock at 2x pace', () {
     expect(
       CombatFloaterLayout.mergeWindowForPace(1),
       CombatFloaterLayout.mergeWindowSec,
@@ -270,6 +270,124 @@ void main() {
       ),
       isTrue,
     );
+  });
+
+  test('gutter coalesces identical mitigation into a count within the window', () {
+    final hero = _actor('Aegis', SpatialTeam.hero);
+    final world = _world(hero: hero, enemy: _actor('Gnoll', SpatialTeam.enemy));
+    SpatialCombat.spawnFloater(
+      world,
+      x: hero.x,
+      y: hero.y,
+      text: 'BLOCK',
+      argb: SpatialCombat.floaterDamage,
+      priority: 2,
+      onActor: hero,
+    );
+    world.combatElapsed = 1.0;
+    SpatialCombat.spawnFloater(
+      world,
+      x: hero.x,
+      y: hero.y,
+      text: 'BLOCK',
+      argb: SpatialCombat.floaterDamage,
+      priority: 2,
+      onActor: hero,
+    );
+    expect(world.floaters.length, 1);
+    expect(world.floaters.single.text, 'BLOCK x2');
+    expect(world.floaters.single.spawnAt, world.combatElapsed);
+  });
+
+  test('gutter opens a new line after the merge window', () {
+    final world = _emptyWorld();
+    SpatialCombat.spawnFloater(
+      world,
+      x: 5,
+      y: 5,
+      text: 'ELITE DOWN',
+      argb: 0xFFFFE08A,
+      priority: 2,
+    );
+    world.combatElapsed =
+        CombatFloaterLayout.mergeWindowForPace(1) + 0.05;
+    SpatialCombat.spawnFloater(
+      world,
+      x: 5,
+      y: 5,
+      text: 'ELITE DOWN',
+      argb: 0xFFFFE08A,
+      priority: 2,
+    );
+    expect(world.floaters.length, 2);
+  });
+
+  test('gutter sums matching gold and XP lines', () {
+    final world = _emptyWorld();
+    SpatialCombat.spawnFloater(
+      world,
+      x: 5,
+      y: 5,
+      text: '+4g · +11 XP',
+      argb: 0xFFFFE08A,
+      priority: 3,
+    );
+    world.combatElapsed = 0.5;
+    SpatialCombat.spawnFloater(
+      world,
+      x: 5,
+      y: 5,
+      text: '+4g · +11 XP',
+      argb: 0xFFFFE08A,
+      priority: 3,
+    );
+    expect(world.floaters.length, 1);
+    expect(world.floaters.single.text, '+8g · +22 XP');
+  });
+
+  test('different gutter labels on one side stay separate', () {
+    final world = _emptyWorld();
+    SpatialCombat.spawnFloater(
+      world,
+      x: 5,
+      y: 5,
+      text: 'BLOCK',
+      argb: SpatialCombat.floaterDamage,
+      priority: 2,
+      onActor: _actor('A', SpatialTeam.hero),
+    );
+    world.combatElapsed = 0.2;
+    SpatialCombat.spawnFloater(
+      world,
+      x: 5,
+      y: 5,
+      text: 'DODGE',
+      argb: SpatialCombat.floaterDamage,
+      priority: 2,
+      onActor: _actor('A', SpatialTeam.hero),
+    );
+    expect(world.floaters.length, 2);
+  });
+
+  test('gutter lane keeps only the newest twelve floaters', () {
+    final world = _emptyWorld();
+    for (var i = 0; i < 14; i++) {
+      world.combatElapsed = i * 4.0;
+      SpatialCombat.spawnFloater(
+        world,
+        x: 5,
+        y: 5,
+        text: 'Mace $i',
+        argb: 0xFFFFE08A,
+        priority: 3,
+      );
+    }
+    final lane = world.floaters
+        .where((f) => f.placement.isLeftGutter)
+        .toList();
+    expect(lane.length, 12);
+    expect(lane.first.text, 'Mace 2');
+    expect(lane.last.text, 'Mace 13');
   });
 
   test('spawnFloater merges rapid hits on same target', () {
