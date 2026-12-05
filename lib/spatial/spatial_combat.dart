@@ -1415,8 +1415,9 @@ abstract final class SpatialCombat {
   /// Re-layout floaters that were inserted without [spawnFloater] (e.g. goldens).
   static void reconcileWorldFloaters(SpatialWorld world) {
     for (final f in world.floaters) {
-      if (f.x == CombatFloaterLayout.laneLeftX ||
-          f.x == CombatFloaterLayout.laneRightX) {
+      if (f.placement.isGutter &&
+          (f.x == CombatFloaterLayout.laneLeftX ||
+              f.x == CombatFloaterLayout.laneRightX)) {
         continue;
       }
       final speech = f.kind == SpatialFloaterKind.speech;
@@ -1689,13 +1690,6 @@ abstract final class SpatialCombat {
             laneIdentity != null && f.laneMergeIdentity == laneIdentity;
         if (!keyMatch && !idMatch) continue;
         if (newest == null || f.spawnAt > newest.spawnAt) newest = f;
-      }
-      if (newest != null &&
-          priority >= 2 &&
-          !hostileNumber &&
-          !healNumber &&
-          !mitigationPill) {
-        newest = null;
       }
       if (newest != null &&
           (hostileNumber || healNumber) &&

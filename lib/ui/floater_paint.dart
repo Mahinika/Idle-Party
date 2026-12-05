@@ -34,9 +34,9 @@ class HeldFloater {
   String text;
   int argb;
   final int priority;
-  final bool speech;
-  final CombatFloaterPlacement placement;
-  final bool isCrit;
+  bool speech;
+  CombatFloaterPlacement placement;
+  bool isCrit;
   final double initialLife;
   final int spawnOrder;
   double x;
@@ -113,6 +113,9 @@ abstract final class FloaterHold {
         held.text = floater.text;
         held.argb = floater.argb;
         held.styleScale = floater.styleScale;
+        held.placement = floater.placement;
+        held.isCrit = floater.isCrit;
+        held.speech = floater.kind == SpatialFloaterKind.speech;
       }
     }
     live.removeWhere((id, held) {
@@ -354,8 +357,6 @@ List<({SpatialFloater floater, Rect rect})> layoutGutterLabelRects({
         ),
       ),
       textDirection: TextDirection.ltr,
-      maxLines: 1,
-      ellipsis: '\u2026',
     )..layout(maxWidth: gutterMaxW);
     return Size(tp.width, tp.height);
   }
@@ -445,20 +446,25 @@ void paintFloaterLabels({
         Offset(originX + tx * tile, originY + ty * tile);
 
     final maxW = tile * 3.2;
+    bool isLaneHeld(HeldFloater f) =>
+        f.placement.isGutter ||
+        f.x == CombatFloaterLayout.laneLeftX ||
+        f.x == CombatFloaterLayout.laneRightX;
+
     final visible = <HeldFloater>[];
     for (final floater in FloaterHold.live.values) {
       final mitigation =
           CombatFloaterLayout.isMitigationWord(floater.text) ||
           CombatFloaterLayout.isAbsorbWord(floater.text);
       final rare = floater.priority >= 3;
+      final lane = isLaneHeld(floater);
       if (vfxQuality == VfxQuality.minimal && !mitigation && !rare) continue;
       if (!showBursts &&
           floater.placement == CombatFloaterPlacement.gutterEnemy &&
           floater.priority < 2) {
         continue;
       }
-      if (floater.placement.isGutter ||
-          floater.placement == CombatFloaterPlacement.speech) {
+      if (lane || floater.placement == CombatFloaterPlacement.speech) {
         visible.add(floater);
         continue;
       }
@@ -469,9 +475,11 @@ void paintFloaterLabels({
     final leftLane = <HeldFloater>[];
     final rightLane = <HeldFloater>[];
     for (final f in visible) {
-      if (f.placement.isLeftGutter) {
+      if (f.placement.isLeftGutter ||
+          f.x == CombatFloaterLayout.laneLeftX) {
         leftLane.add(f);
-      } else if (f.placement.isRightGutter) {
+      } else if (f.placement.isRightGutter ||
+          f.x == CombatFloaterLayout.laneRightX) {
         rightLane.add(f);
       }
     }
@@ -520,7 +528,7 @@ void paintFloaterLabels({
         lifeFrac: lifeFrac,
       );
       final isPill = floater.placement == CombatFloaterPlacement.unitPill;
-      final isGutter = floater.placement.isGutter;
+      final isGutter = isLaneHeld(floater);
       final textTile = isGutter
           ? CombatFloaterLayout.gutterTextTile(
               tile: tile,
@@ -566,10 +574,10 @@ void paintFloaterLabels({
                   ? gutterLaneMaxWidthPx(
                       tile: tile,
                       viewWidthPx: viewWidthPx,
-                      leftLane: floater.placement.isLeftGutter,
+                      leftLane: floater.placement.isLeftGutter ||
+                          floater.x == CombatFloaterLayout.laneLeftX,
                     )
                   : maxW),
-        maxLines: isGutter ? 2 : null,
       );
       pairs.add((fill: pair.fill, outline: pair.outline, floater: floater));
     }
@@ -634,8 +642,10 @@ void paintFloaterLabels({
       final alpha = (1 - age).clamp(0.0, 1.0);
       final rise = gutterLaneRise(age: age, span: floater.span, tile: tile);
       late Offset anchor;
-      if (floater.placement.isGutter) {
-        final left = floater.placement.isLeftGutter;
+      final lanePaint = isLaneHeld(floater);
+      if (lanePaint) {
+        final left = floater.placement.isLeftGutter ||
+            floater.x == CombatFloaterLayout.laneLeftX;
         final lane = left ? leftLane : rightLane;
         final idx = lane.indexOf(floater);
         final rect = gutterLabelRect(

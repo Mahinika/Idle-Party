@@ -36,10 +36,7 @@ abstract final class TutorialScreen {
     String? stepId,
   }) {
     if (router == null) return true;
-    if (router.homeGoldSheetOpen) return false;
-    if (router.hubPowerupsSheetOpen) return false;
-    if (router.isOpen) return false;
-    return true;
+    return !router.tutorialModalBlocked(state);
   }
 
   /// Chain step belongs on cave vs hub.

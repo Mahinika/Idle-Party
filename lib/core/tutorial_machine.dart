@@ -1219,18 +1219,25 @@ abstract final class TutorialPresenter {
           anchor: 'train',
         );
       }
+      if (state.inDungeon) {
+        if (sheet) {
+          return const TutorialRecovery(
+            stepId: TutorialSteps.trainPower,
+            text: 'Close this sheet. Then open TRAIN.',
+            anchor: 'sheetClose',
+          );
+        }
+        return const TutorialRecovery(
+          stepId: TutorialSteps.trainPower,
+          text: 'Leave the cave. Then open TRAIN.',
+          anchor: 'fight',
+        );
+      }
       if (sheet) {
         return const TutorialRecovery(
           stepId: TutorialSteps.trainPower,
           text: 'Close this sheet. Then open TRAIN.',
           anchor: 'sheetClose',
-        );
-      }
-      if (state.inDungeon) {
-        return const TutorialRecovery(
-          stepId: TutorialSteps.trainPower,
-          text: 'Leave the cave. Then open TRAIN.',
-          anchor: 'fight',
         );
       }
       return const TutorialRecovery(

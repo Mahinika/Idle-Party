@@ -492,13 +492,10 @@ class _TutorialOverlayState extends State<TutorialOverlay>
       router: widget.router,
     );
     if (card == null) return;
-    if (card.id == TutorialSteps.shopTip &&
-        (widget.router.route == MenuRoute.shop ||
-            widget.router.isOpen ||
-            widget.router.hubPowerupsSheetOpen)) {
+    final blocked = widget.router.tutorialModalBlocked(widget.director.state);
+    if (card.id == TutorialSteps.shopTip && blocked) {
       widget.director.dismissTutorialTip(TutorialSteps.shopTip);
-    } else if (card.id == TutorialSteps.craftTip &&
-        widget.router.route == MenuRoute.more) {
+    } else if (card.id == TutorialSteps.craftTip && blocked) {
       widget.director.dismissTutorialTip(TutorialSteps.craftTip);
     }
   }
@@ -559,7 +556,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
           return TutorialSpots.instance.of(anchor) != null;
         }
 
-        if (widget.router.hubPowerupsSheetOpen) {
+        if (widget.router.tutorialModalBlocked(state)) {
           return const SizedBox.shrink();
         }
         final modal = TutorialPresenter.card(

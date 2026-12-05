@@ -195,6 +195,18 @@ class MenuRouter extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Menus, town sheets, hub scrolls, and the fight upgrade drawer (ENTER /
+  /// SCROLLS / ASCEND) — modal tips must wait until all of these close.
+  bool tutorialModalBlocked(GameState state) {
+    if (isOpen ||
+        homeGoldSheetOpen ||
+        hubPowerupsSheetOpen ||
+        vaultLesson) {
+      return true;
+    }
+    return state.homePanelFull;
+  }
+
   /// 0 TRAIN, 1 CAMP, 2 MARKET. Memory only, not a save field.
   int _homeGoldTab = 0;
 

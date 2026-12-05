@@ -522,7 +522,24 @@ class _DungeonTargetRow extends StatelessWidget {
       listenable: director.combatFrame,
       builder: (context, _) => LayoutBuilder(
         builder: (context, constraints) {
-          final compactQuest = questReady && constraints.maxWidth < 396;
+          final needFull = questReady
+              ? MissionClaimChip.layoutWidth(
+                  context,
+                  questCount,
+                  dense: true,
+                  compact: false,
+                )
+              : 0.0;
+          final showDps = textScale <= GameTheme.typeScaleMax;
+          final trailingFull =
+              GameTheme.minTouch +
+              gap +
+              (showDps ? 56.0 : 0) +
+              gap +
+              needFull;
+          final stripMin = TargetCornerHud.minLayoutWidth(context);
+          final compactQuest =
+              questReady && stripMin + trailingFull > constraints.maxWidth;
           final chip = MissionClaimChip(
             count: questCount,
             dense: true,

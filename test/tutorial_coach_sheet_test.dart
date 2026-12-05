@@ -4,6 +4,7 @@ import 'package:idle_party/core/home_layout.dart';
 import 'package:idle_party/core/menu_router.dart';
 import 'package:idle_party/core/tutorial_lessons.dart';
 import 'package:idle_party/core/tutorial_machine.dart';
+import 'package:idle_party/core/tutorial_screen.dart';
 import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/ui/first_session_tips.dart';
 
@@ -30,6 +31,75 @@ void main() {
     expect(
       TutorialPresenter.enterNudge(state, router: router)?.text,
       contains('ENTER'),
+    );
+  });
+
+  test('train recovery in cave without a sheet says leave the cave', () {
+    final state = GameLogic.createInitialState().copyWith(
+      inDungeon: true,
+      homeLayout: HomeLayout.home,
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        started: true,
+        stepId: TutorialSteps.trainPower,
+        settled: [
+          for (final s in TutorialSteps.chain)
+            if (s != TutorialSteps.trainPower) s,
+        ],
+      ),
+    );
+    final router = MenuRouter();
+    addTearDown(router.dispose);
+    final line = TutorialPresenter.recovery(state, router: router);
+    expect(line?.text, contains('Leave the cave'));
+    expect(line?.text, isNot(contains('Close this sheet')));
+  });
+
+  test('shop tip card schedules after the upgrade drawer closes', () {
+    final state = GameLogic.createInitialState().copyWith(
+      inDungeon: true,
+      homePanelFull: true,
+      bossVictories: 1,
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        status: TutorialStatus.completed,
+        shopTipSeen: false,
+        craftTipSeen: true,
+      ),
+    );
+    final router = MenuRouter();
+    addTearDown(router.dispose);
+    expect(TutorialPresenter.card(state, router: router), isNull);
+    expect(
+      TutorialPresenter.card(
+        state.copyWith(homePanelFull: false),
+        router: router,
+      ),
+      isNotNull,
+    );
+  });
+
+  test('modal tips wait while the upgrade drawer is open', () {
+    final state = GameLogic.createInitialState().copyWith(
+      inDungeon: true,
+      homePanelFull: true,
+    );
+    final router = MenuRouter();
+    addTearDown(router.dispose);
+    expect(router.tutorialModalBlocked(state), isTrue);
+    expect(
+      TutorialScreen.modalChromeClear(
+        state,
+        router: router,
+        stepId: TutorialSteps.shopTip,
+      ),
+      isFalse,
+    );
+    expect(
+      TutorialScreen.modalChromeClear(
+        state.copyWith(homePanelFull: false),
+        router: router,
+        stepId: TutorialSteps.shopTip,
+      ),
+      isTrue,
     );
   });
 
