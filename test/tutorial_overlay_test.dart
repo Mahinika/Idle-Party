@@ -173,6 +173,64 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('QUESTS lesson ring matches CLAIM QUESTS and card stays clear', (
+    tester,
+  ) async {
+    final clock = DateTime.now().toUtc();
+    var state = GameLogic.createInitialState(now: clock);
+    final bounty = state.missions[1];
+    state = state.copyWith(
+      homeLayout: HomeLayout.home,
+      homePanelFull: true,
+      bossVictories: 1,
+      highestFloorCleared: 2,
+      missions: [
+        state.missions[0],
+        bounty.copyWith(progress: bounty.target),
+        ...state.missions.skip(2),
+      ],
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        stepId: TutorialSteps.godHand,
+        fastForwarded: true,
+        started: true,
+        settled: const [
+          TutorialSteps.enterCave,
+          TutorialSteps.watchFight,
+          TutorialSteps.reachBoss,
+          TutorialSteps.beatBoss,
+          TutorialSteps.trainPower,
+          TutorialSteps.wearGear,
+          ...TutorialSteps.bossLessons,
+          TutorialSteps.townReturn,
+        ],
+        shown: const [TutorialSteps.townReturn],
+      ),
+    );
+    final director = _director(state);
+    final router = MenuRouter();
+    addTearDown(director.dispose);
+    addTearDown(router.dispose);
+    await _pump(tester, director, router);
+    _openQuests(router);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(
+      TutorialPresenter.card(director.state, router: router)?.id,
+      TutorialSteps.townQuests,
+    );
+    final spot = TutorialSpots.instance.of(TutorialAnchor.quests);
+    expect(spot, isNotNull);
+    final ring = tester.getRect(
+      find.byKey(const ValueKey('tutorial-ring-pulse')),
+    );
+    _expectSameRect(ring, spot!);
+    final card = tester.getRect(
+      find.byKey(const ValueKey('tutorial-next-action')),
+    );
+    expect(card.overlaps(spot), isFalse);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('wear gear ring is the HEROES face and does not cut FIGHT', (
     tester,
   ) async {

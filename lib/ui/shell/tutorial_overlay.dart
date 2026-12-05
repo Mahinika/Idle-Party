@@ -128,6 +128,17 @@ abstract final class TutorialLayout {
       height: height,
       floor: floor,
     );
+    if (hole != null && card.overlaps(hole)) {
+      final above = hole.top - 12 - height;
+      if (above >= floor) {
+        card = Rect.fromLTWH(left.toDouble(), above, width, height);
+      } else {
+        final below = hole.bottom + 12;
+        if (below + height <= screen.height - 8) {
+          card = Rect.fromLTWH(left.toDouble(), below, width, height);
+        }
+      }
+    }
     if (hole == null || _isArenaHole(screen, hole)) {
       return TutorialFrame(
         card: card,
