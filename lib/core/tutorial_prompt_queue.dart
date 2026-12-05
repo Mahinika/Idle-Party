@@ -61,6 +61,14 @@ abstract final class TutorialPromptQueue {
     return true;
   }
 
+  /// Boss TIPs wait until the first TRAIN detour is done. That keeps the
+  /// cave→town walk to two modals (4/5 TRAIN, then town square TIP).
+  static bool deferBossLessonsUntilTrainDetour(GameState state, String id) {
+    if (!TutorialSteps.bossLessons.contains(id)) return false;
+    if (!firstSession(state)) return false;
+    return !state.tutorialProgress.settledStep(TutorialSteps.trainPower);
+  }
+
   static bool deferLessonUntilChainSettled(String id, GameState state) {
     if (!firstSession(state)) return false;
     if (TutorialSteps.bossLessons.contains(id)) return false;

@@ -95,6 +95,7 @@ class HomeTopBar extends StatelessWidget {
         goal != null &&
         goal.isNotEmpty &&
         !vaultClaimInCave &&
+        climbCoach != goal &&
         !(compactTop && climbCoach != null);
     final chase = showBarGoal ? NavCopy.playerText(goal, HomeLayout.home) : '';
     // Split fight: the plate kicker already names the zone and gate job.

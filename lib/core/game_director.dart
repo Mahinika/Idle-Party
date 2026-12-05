@@ -321,6 +321,7 @@ class GameDirector extends ChangeNotifier {
   /// Watch-the-fight milliseconds not yet written into the save.
   /// Background wall-clock is not added. A pause flushes what was fought.
   int _tutorialFightPendingMs = 0;
+  int _tutorialGodHandPendingMs = 0;
   bool _pendingAdConsent = false;
 
   /// UMP / consent waits for a calm home moment; pings defer while this is up.

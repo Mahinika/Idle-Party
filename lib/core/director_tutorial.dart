@@ -7,9 +7,20 @@ extension GameDirectorTutorial on GameDirector {
     if (dtMs <= 0 || _appPaused || filmCaptureActive) return;
     final progress = _state.tutorialProgress;
     if (!progress.isActive) return;
-    if (progress.stepId != TutorialSteps.watchFight) return;
-    if (progress.settledStep(TutorialSteps.watchFight)) return;
-    _tutorialFightPendingMs += dtMs;
+    if (progress.stepId == TutorialSteps.watchFight &&
+        !progress.settledStep(TutorialSteps.watchFight)) {
+      _tutorialFightPendingMs += dtMs;
+    }
+    if (progress.stepId == TutorialSteps.godHand &&
+        !progress.settledStep(TutorialSteps.godHand)) {
+      _tutorialGodHandPendingMs += dtMs;
+      if (_tutorialGodHandPendingMs >= TutorialMachine.godHandFightMs) {
+        _tutorialGodHandPendingMs = 0;
+        _commitTutorial(
+          TutorialMachine.noteGodHandEngaged(_state, auto: true),
+        );
+      }
+    }
   }
 
   /// Writes the fight clock into the save. [force] keeps a partial second
@@ -121,6 +132,16 @@ extension GameDirectorTutorial on GameDirector {
   void noteTutorialPromptCalm() {
     _commitTutorial(TutorialMachine.notePromptCalm(_state));
     flushDeferredAchievementUnlocks();
+  }
+
+  void _noteTutorialGodHandEngaged() {
+    final progress = _state.tutorialProgress;
+    if (!progress.isActive || progress.stepId != TutorialSteps.godHand) return;
+    if (progress.settledStep(TutorialSteps.godHand)) return;
+    final outcome = TutorialMachine.noteGodHandEngaged(_state);
+    if (identical(outcome.state, _state)) return;
+    _tutorialGodHandPendingMs = 0;
+    _commitTutorial(outcome);
   }
 
   void deferAdConsentUntilCalm() {

@@ -562,7 +562,10 @@ class _TutorialOverlayState extends State<TutorialOverlay>
           router: widget.router,
           hasAnchor: hasAnchor,
         );
-        final ring = modal == null
+        // A menu sheet over fight or town must not keep the fist ring alive.
+        final sheetBlocksHint =
+            widget.router.homeGoldSheetOpen || widget.router.isOpen;
+        final ring = modal == null && !sheetBlocksHint
             ? TutorialPresenter.ringHint(
                 state,
                 router: widget.router,
@@ -580,13 +583,11 @@ class _TutorialOverlayState extends State<TutorialOverlay>
         // A menu sheet over the cave already fills the picture: a line here
         // is the full-screen layer, so it covers the doll and wins the hit
         // test. The line comes back when that sheet closes.
-        final caveSheet = state.inDungeon && widget.router.isOpen;
         final recovery =
             modal == null &&
                 ring == null &&
                 nudge == null &&
-                !widget.router.homeGoldSheetOpen &&
-                !caveSheet
+                !sheetBlocksHint
             ? TutorialPresenter.recovery(
                 state,
                 router: widget.router,
@@ -599,6 +600,7 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             (state.inDungeon && state.isPartyDefeated);
         if (wipePause &&
             (card?.id == TutorialSteps.godHand ||
+                ring?.id == TutorialSteps.godHand ||
                 recovery?.stepId == TutorialSteps.godHand)) {
           return const SizedBox.shrink();
         }

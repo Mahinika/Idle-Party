@@ -49,6 +49,10 @@ abstract final class TutorialRewards {
 /// completes on its own.
 const Duration tutorialWatchFight = Duration(milliseconds: 3500);
 
+/// God Hand step 5/5 settles after this much fight time if the player has
+/// not long-pressed or tapped the fist yet.
+const Duration tutorialGodHandFight = Duration(milliseconds: 6500);
+
 class TutorialEvent {
   const TutorialEvent(this.name, this.params);
 
@@ -94,6 +98,7 @@ abstract final class TutorialAnalyticsParams {
 /// Pure tutorial rules. Credit and progress land on one [GameState].
 abstract final class TutorialMachine {
   static const watchFightMs = 3500;
+  static const godHandFightMs = 6500;
 
   /// Wallet only. Does not call [GameLogic.creditCombatGold] and does not
   /// touch [GameState.lifetimeGoldEarned], so `first_reward` and the
@@ -209,6 +214,31 @@ abstract final class TutorialMachine {
       ),
     );
     return sync(stamped);
+  }
+
+  /// Fist tap or long-press during step 5/5. Pays once and hides the hint.
+  static TutorialOutcome noteGodHandEngaged(
+    GameState state, {
+    bool auto = false,
+  }) {
+    if (!RemoteTune.tutorialEnabled) return TutorialOutcome.same(state);
+    final progress = state.tutorialProgress;
+    if (!progress.isActive || progress.stepId != TutorialSteps.godHand) {
+      return TutorialOutcome.same(state);
+    }
+    if (progress.settledStep(TutorialSteps.godHand)) {
+      return TutorialOutcome.same(state);
+    }
+    final events = <TutorialEvent>[];
+    final granted = _grant(
+      state,
+      progress,
+      TutorialSteps.godHand,
+      amount: TutorialRewards.table(TutorialSteps.godHand),
+      auto: auto,
+      events: events,
+    );
+    return TutorialOutcome(granted.$1, events, walletGold: granted.$3);
   }
 
   /// FARM or PUSH tapped while the stuck card is up.
@@ -1385,6 +1415,9 @@ abstract final class TutorialPresenter {
       if (TutorialPromptQueue.deferTownSquareLesson(state, progress)) {
         if (id == TutorialSteps.townReturn) continue;
       }
+      if (TutorialPromptQueue.deferBossLessonsUntilTrainDetour(state, id)) {
+        continue;
+      }
       if (!TutorialLessons.trigger(id, state, router: router)) continue;
       if (!_lessonCoversChain(id, state)) continue;
       if (TutorialPromptQueue.repeatsBackToBack(id, progress)) continue;
@@ -1414,7 +1447,12 @@ abstract final class TutorialPresenter {
   /// card may sit in front of Buy a TRAIN power. A building card can
   /// cover that step once its door is open.
   static bool _lessonCoversChain(String id, GameState state) {
-    if (TutorialSteps.bossLessons.contains(id)) return true;
+    if (TutorialSteps.bossLessons.contains(id)) {
+      if (TutorialPromptQueue.deferBossLessonsUntilTrainDetour(state, id)) {
+        return false;
+      }
+      return true;
+    }
     final progress = state.tutorialProgress;
     if (progress.status != TutorialStatus.active) return true;
     final step = chainStep(state);

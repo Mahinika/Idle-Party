@@ -8,6 +8,7 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Guided tutorial: boss TIPs wait until TRAIN is done (≤2 modals cave→town); God Hand 5/5 completes on fist tap or ~6.5s fight time and hides on wipe/sheets; duplicate first-climb HUD line deduped.
 - CI: SPLIT dock tests tap MARKET/CAMP/Flasks via semantics on 360×640; fight floater shell goldens refreshed after gutter coalesce.
 - Combat gutter: pack shouts and cast names stay separate; mitigation/payoff lines still coalesce within 3s. Tutorial tip cards skip arena-sized holes when nudging off spotlight targets.
 

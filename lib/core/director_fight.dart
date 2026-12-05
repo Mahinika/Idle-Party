@@ -481,6 +481,9 @@ extension GameDirectorFight on GameDirector {
 
   /// God Hand aimed at the nearest live enemy to the party, else party center.
   void godHandAtFocus() {
+    if (_state.inDungeon && !_state.isPartyDefeated) {
+      _noteTutorialGodHandEngaged();
+    }
     final spatial = _spatial;
     if (spatial == null) return;
     final aliveHeroes = spatial.heroes.where((h) => h.hp > 0).toList();
@@ -523,6 +526,7 @@ extension GameDirectorFight on GameDirector {
         _state.isPartyDefeated) {
       return;
     }
+    _noteTutorialGodHandEngaged();
     if (_spatial!.godHandCooldown > 0) {
       GameAudio.uiDeny();
       SpatialCombat.spawnRing(

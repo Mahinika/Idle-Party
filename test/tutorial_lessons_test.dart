@@ -32,6 +32,16 @@ void main() {
       ),
     );
     final gold = state.gold;
+    expect(TutorialPresenter.card(state)?.id, TutorialSteps.beatBoss);
+
+    state = state.copyWith(
+      tutorialProgress: state.tutorialProgress.copyWith(
+        settled: [
+          ...state.tutorialProgress.settled,
+          TutorialSteps.trainPower,
+        ],
+      ),
+    );
     final first = TutorialPresenter.card(state)!.text;
     expect(TutorialPresenter.card(state)?.id, TutorialSteps.bossCard);
     expect(first, contains('This floor is a boss'));
@@ -361,6 +371,7 @@ void main() {
           TutorialSteps.enterCave,
           TutorialSteps.watchFight,
           TutorialSteps.reachBoss,
+          TutorialSteps.trainPower,
           TutorialSteps.bossWhat,
         ],
       ),

@@ -7,6 +7,7 @@ import 'package:idle_party/core/menu_router.dart';
 import 'package:idle_party/core/meta_systems.dart';
 import 'package:idle_party/core/tutorial_machine.dart';
 import 'package:idle_party/core/tutorial_progress.dart';
+import 'package:idle_party/core/tutorial_prompt_queue.dart';
 import 'package:idle_party/ui/game_theme.dart';
 import 'package:idle_party/ui/shell/play_shell.dart';
 import 'package:idle_party/ui/shell/tutorial_spot.dart';
@@ -203,6 +204,123 @@ void main() {
 
     final vaultCard = TutorialPresenter.card(director.state, router: router);
     expect(vaultCard?.id, TutorialSteps.townVault);
+
+    director.dispose();
+    router.dispose();
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  test('proof 5: boss walk-home never queues three modals in one burst', () {
+    final router = MenuRouter();
+    addTearDown(router.dispose);
+    var state = GameLogic.enterDungeon(GameLogic.createInitialState());
+    state = state.copyWith(
+      currentRoom: state.currentRoom.copyWith(
+        floorNumber: GameLogic.firstBossFloor,
+      ),
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        started: true,
+        stepId: TutorialSteps.beatBoss,
+        fastForwarded: true,
+        watchFightMs: TutorialMachine.watchFightMs,
+        settled: const [
+          TutorialSteps.enterCave,
+          TutorialSteps.watchFight,
+          TutorialSteps.reachBoss,
+        ],
+      ),
+    );
+    expect(
+      TutorialPresenter.card(state, router: router)?.id,
+      isNot(TutorialSteps.bossCard),
+    );
+
+    var consecutive = 0;
+    for (var pass = 0; pass < 6; pass++) {
+      final card = TutorialPresenter.card(state, router: router);
+      if (card == null) break;
+      consecutive++;
+      expect(consecutive, lessThanOrEqualTo(2));
+      if (TutorialSteps.isLesson(card.id) ||
+          card.id == TutorialSteps.shopTip ||
+          card.id == TutorialSteps.craftTip) {
+        state = TutorialMachine.dismissTip(state, card.id, router: router).state;
+      } else {
+        state = TutorialMachine.acknowledgeCard(
+          state,
+          card.id,
+          router: router,
+        ).state;
+      }
+      if (consecutive >= 2) {
+        expect(
+          TutorialPromptQueue.modalGapOpen(state.tutorialProgress, state),
+          isFalse,
+        );
+        state = TutorialMachine.notePromptCalm(state).state;
+        consecutive = 0;
+      }
+    }
+
+    state = GameLogic.leaveDungeon(state);
+    state = TutorialMachine.notePromptCalm(state).state;
+    consecutive = 0;
+    for (var pass = 0; pass < 4; pass++) {
+      final card = TutorialPresenter.card(state, router: router);
+      if (card == null) break;
+      consecutive++;
+      expect(consecutive, lessThanOrEqualTo(2));
+      if (TutorialSteps.isLesson(card.id)) {
+        state = TutorialMachine.dismissTip(state, card.id, router: router).state;
+      } else {
+        state = TutorialMachine.acknowledgeCard(
+          state,
+          card.id,
+          router: router,
+        ).state;
+      }
+    }
+    expect(
+      TutorialPresenter.card(state, router: router)?.id,
+      isNot(TutorialSteps.bossCard),
+    );
+  });
+
+  testWidgets('proof 6: godHand hint clears on fist tap', (tester) async {
+    var state = GameLogic.enterDungeon(
+      GameLogic.createInitialState().copyWith(
+        tutorialProgress: TutorialProgress.newGame.copyWith(
+          stepId: TutorialSteps.godHand,
+          started: true,
+          fastForwarded: true,
+          watchFightMs: TutorialMachine.watchFightMs,
+          settled: const [
+            TutorialSteps.enterCave,
+            TutorialSteps.watchFight,
+            TutorialSteps.reachBoss,
+            TutorialSteps.beatBoss,
+            TutorialSteps.trainPower,
+            TutorialSteps.wearGear,
+          ],
+        ),
+      ),
+    );
+    state = TutorialMachine.acknowledgeCard(state, TutorialSteps.godHand).state;
+
+    final director = GameDirector.preview(initialState: state);
+    final router = MenuRouter();
+    director.debugHoldSave(state);
+    director.debugRebuildFight();
+
+    await _pumpPlaytestShell(tester, director, router);
+    expect(find.textContaining('Long-press the fight'), findsOneWidget);
+
+    director.godHandAtFocus();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+
+    expect(director.state.tutorialProgress.settledStep(TutorialSteps.godHand), isTrue);
+    expect(find.textContaining('Long-press the fight'), findsNothing);
 
     director.dispose();
     router.dispose();

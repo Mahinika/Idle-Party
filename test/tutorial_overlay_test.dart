@@ -731,6 +731,7 @@ void main() {
           TutorialSteps.enterCave,
           TutorialSteps.watchFight,
           TutorialSteps.reachBoss,
+          TutorialSteps.trainPower,
         ],
       ),
     );
@@ -980,6 +981,7 @@ void main() {
             TutorialSteps.enterCave,
             TutorialSteps.watchFight,
             TutorialSteps.reachBoss,
+            TutorialSteps.trainPower,
           ],
         ),
       );
