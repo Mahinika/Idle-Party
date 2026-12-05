@@ -6,13 +6,11 @@ import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/menu_router.dart';
 import 'package:idle_party/core/tutorial_machine.dart';
 import 'package:idle_party/core/tutorial_progress.dart';
-import 'package:idle_party/ui/apex_forge_panel.dart';
 import 'package:idle_party/ui/game_theme.dart';
 import 'package:idle_party/ui/menu_chrome.dart';
 import 'package:idle_party/ui/shell/home/upgrade_panel.dart';
 import 'package:idle_party/ui/web_click_bridge.dart';
 import 'package:idle_party/ui/shell/dungeon_target_hud.dart';
-import 'package:idle_party/ui/shell/tutorial_overlay.dart';
 import 'package:idle_party/ui/shell/tutorial_spot.dart';
 import 'package:idle_party/core/enemy_flavor.dart';
 
