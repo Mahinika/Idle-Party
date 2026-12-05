@@ -1616,7 +1616,7 @@ abstract final class SpatialCombat {
       healArgb: floaterHeal,
     );
 
-    if (mergeKey == null && onActor != null && !placement.isGutter) {
+    if (mergeKey == null && onActor != null) {
       final creditId = creditActor?.id ?? '';
       if (healNumber) {
         mergeKey = 'heal:$creditId:${onActor.id}';
@@ -1784,7 +1784,6 @@ abstract final class SpatialCombat {
       if (!show) {
         final mergeSeed =
             combatNumbersDensity == CombatNumbersDensity.fewer &&
-            mergeKey != null &&
             incomingAmount != null &&
             (hostileNumber || healNumber);
         if (!mergeSeed) {
