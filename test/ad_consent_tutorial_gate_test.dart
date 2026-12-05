@@ -22,7 +22,7 @@ void main() {
 
   test('fresh save blocks consent until tutorial completed and God Hand settled',
       () {
-    final mid = _town(
+    final mid = townState(
       tutorialProgress: TutorialProgress.newGame.copyWith(
         status: TutorialStatus.active,
         stepId: TutorialSteps.beatBoss,
@@ -32,7 +32,7 @@ void main() {
     expect(AdConsentTutorialGate.guidedTutorialFinished(mid), isFalse);
     expect(AdConsentTutorialGate.mayPresentConsent(mid), isFalse);
 
-    final done = _town(
+    final done = townState(
       tutorialProgress: TutorialProgress.newGame.copyWith(
         status: TutorialStatus.completed,
         started: true,
@@ -44,7 +44,7 @@ void main() {
   });
 
   test('new-game consent waits for burst 0 on calm hub', () {
-    final done = _town(
+    final done = townState(
       tutorialProgress: TutorialProgress.newGame.copyWith(
         status: TutorialStatus.completed,
         settled: [...TutorialSteps.chain],
@@ -56,7 +56,7 @@ void main() {
   });
 
   test('existing cohort is not held for first-session completion', () {
-    final veteran = _town(
+    final veteran = townState(
       tutorialProgress: TutorialProgress.existingGame.copyWith(
         status: TutorialStatus.active,
         stepId: TutorialSteps.enterCave,
@@ -101,7 +101,7 @@ void main() {
   });
 
   test('skipped tutorial allows consent like a finished save', () {
-    final skipped = _town(
+    final skipped = townState(
       tutorialProgress: TutorialProgress.newGame.copyWith(
         status: TutorialStatus.skipped,
         skippedViaSettings: true,
