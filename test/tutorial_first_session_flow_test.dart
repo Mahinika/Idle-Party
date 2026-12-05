@@ -85,7 +85,10 @@ void main() {
     expect(router.route, MenuRoute.gold);
     expect(router.goldPanel, GoldPanel.market);
     expect(director.state.tutorialProgress.stepId, TutorialSteps.trainPower);
-    expect(find.text('Tap TRAIN and buy a power.'), findsOneWidget);
+    expect(
+      find.text('TRAIN spends gold on power. Tap TRAIN and buy one.'),
+      findsOneWidget,
+    );
     expect(
       tester.getRect(find.byKey(const ValueKey('tutorial-next-action'))).overlaps(
         tester.getRect(
@@ -112,7 +115,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(router.goldPanel, GoldPanel.tracks);
-    expect(find.text('Buy a TRAIN power.'), findsOneWidget);
+    expect(find.text('Buy a TRAIN power with gold.'), findsOneWidget);
     expect(find.byKey(const ValueKey('tutorial-scrim')), findsNothing);
     _expectOneNext(tester, director);
     await tester.tap(find.text('CLOSE').hitTestable().first);
@@ -224,13 +227,13 @@ void main() {
     expect(TutorialPresenter.card(state, router: market), isNull);
     expect(
       TutorialPresenter.recovery(state, router: market)?.text,
-      'Tap TRAIN and buy a power.',
+      'TRAIN spends gold on power. Tap TRAIN and buy one.',
     );
     expect(_hintId(state, market), TutorialSteps.trainPower);
     market.open(MenuRoute.gold, gold: GoldPanel.tracks);
     expect(
       TutorialPresenter.recovery(state, router: market)?.text,
-      'Buy a TRAIN power.',
+      'Buy a TRAIN power with gold.',
     );
     final gear = MenuRouter()..open(MenuRoute.gear, gear: GearPanel.gear);
     addTearDown(gear.dispose);

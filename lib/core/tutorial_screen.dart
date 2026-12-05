@@ -37,14 +37,7 @@ abstract final class TutorialScreen {
   }) {
     if (router == null) return true;
     if (router.homeGoldSheetOpen) return false;
-    if (router.isOpen) {
-      if (stepId != null &&
-          TutorialSteps.isTownBuilding(stepId) &&
-          _buildingIsForeground(stepId, router)) {
-        return true;
-      }
-      return false;
-    }
+    if (router.isOpen) return false;
     return true;
   }
 
@@ -149,7 +142,7 @@ abstract final class TutorialScreen {
       TutorialSteps.watchFight ||
       TutorialSteps.reachBoss ||
       TutorialSteps.beatBoss =>
-        'Enter the cave to continue.',
+        'ENTER opens the cave for this tutorial step.',
       _ => null,
     };
   }

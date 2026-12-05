@@ -191,6 +191,7 @@ class _UpgradePanelState extends State<UpgradePanel> {
       case _Panel.market:
         return MarketOverlay(
           director: widget.director,
+          router: widget.router,
           inlineUnderFight: inline,
           expandedTrackList: embedded,
           controlsInHeader: inline,

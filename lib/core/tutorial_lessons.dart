@@ -17,6 +17,24 @@ import 'tutorial_progress.dart';
 /// They are not links in the 8-step chain. OK dismisses one card.
 /// None of them add gold.
 abstract final class TutorialLessons {
+  /// Non-modal copy for an open building sheet (no overlay card).
+  static ({String id, String text})? inlineSheetLesson(
+    GameState state,
+    MenuRouter router,
+  ) {
+    if (!router.isOpen) return null;
+    final progress = state.tutorialProgress;
+    if (progress.status == TutorialStatus.skipped) return null;
+    for (final id in TutorialSteps.lessons) {
+      if (!TutorialSteps.isTownBuilding(id)) continue;
+      if (progress.settledStep(id)) continue;
+      if (passed(id, state)) continue;
+      if (!trigger(id, state, router: router)) continue;
+      return (id: id, text: text(id, state));
+    }
+    return null;
+  }
+
   static bool trigger(String id, GameState state, {MenuRouter? router}) {
     return switch (id) {
       TutorialSteps.bossCard || TutorialSteps.bossWipe => _onBossFloor(state),
@@ -171,20 +189,26 @@ abstract final class TutorialLessons {
         '+${GameLogic.ascendBlessingGoldPct}% gold';
     return switch (id) {
       TutorialSteps.bossCard =>
-        'This floor is a boss. PUSH clear returns to town.',
+        'Boss floors hit harder and pay better. Clear to continue.',
       TutorialSteps.bossWipe =>
-        'Wipe retries in ${GameLogic.wipeRetrySeconds} seconds. '
+        'A wipe retries in ${GameLogic.wipeRetrySeconds} seconds. '
             '${GameLogic.pushWipesBeforeFarm} wipes farm down a floor.',
       TutorialSteps.townReturn =>
-        'Town square. Buildings have one job. ENTER goes back in.',
-      TutorialSteps.townQuests => 'QUESTS: claim jobs that are already done.',
+        'Town rests the party between runs. ENTER goes back to the cave.',
+      TutorialSteps.townQuests =>
+        'QUESTS pay essence for jobs you finish. Claim when ready.',
       TutorialSteps.townCraft =>
-        'Town forge is CRAFT: Apex craft and upgrades.',
-      TutorialSteps.townMarket => 'MARKET: buy flasks and listed upgrades.',
-      TutorialSteps.townInn => 'INN: choose who walks in the active party.',
-      TutorialSteps.townVault => 'VAULT: Daily Vault. One clear, then claim.',
-      TutorialSteps.trainAbout => 'TRAIN spends gold on AP, Armor, and STA.',
-      TutorialSteps.heroesAbout => 'HEROES wears loot from the fight.',
+        'CRAFT makes Apex gear from embers. Open under MENU.',
+      TutorialSteps.townMarket =>
+        'MARKET sells flasks and gear listings — tap one to buy.',
+      TutorialSteps.townInn =>
+        'INN swaps who walks in the active party. Tap a hero to bench.',
+      TutorialSteps.townVault =>
+        'Daily Vault pays once per day. Clear it, then tap CLAIM.',
+      TutorialSteps.trainAbout =>
+        'TRAIN spends gold on AP, Armor, and STA for this run.',
+      TutorialSteps.heroesAbout =>
+        'HEROES equips loot you picked up in the cave.',
       TutorialSteps.ascendGainAll =>
         'Ascend after $bosses for AL$nextAl, +${reward}e, and $blessing. '
             'Heroes, essence, and CAMP stay. Gold and this run reset.',

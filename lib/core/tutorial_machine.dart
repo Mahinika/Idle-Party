@@ -991,16 +991,26 @@ class TutorialCard {
 
 abstract final class TutorialPresenter {
   static const copy = <String, String>{
-    TutorialSteps.enterCave: 'Tap ENTER DUNGEON.',
-    TutorialSteps.watchFight: 'Watch the fight.',
-    TutorialSteps.reachBoss: 'Stay on PUSH until floor 2.',
-    TutorialSteps.beatBoss: 'Beat this boss.',
-    TutorialSteps.trainPower: 'Open MARKET and buy a TRAIN power.',
-    TutorialSteps.wearGear: 'Tap HEROES and wear better gear.',
-    TutorialSteps.farmOrPush: 'Tap FARM or PUSH.',
-    TutorialSteps.godHand: 'Long-press the fight or tap the fist.',
-    TutorialSteps.shopTip: 'SHOP is open.',
-    TutorialSteps.craftTip: 'CRAFT is under MENU.',
+    TutorialSteps.enterCave:
+        'ENTER starts the cave run. Tap ENTER DUNGEON.',
+    TutorialSteps.watchFight:
+        'Your party fights on its own. Watch the cave.',
+    TutorialSteps.reachBoss:
+        'PUSH climbs to new floors for loot. Stay on PUSH until floor 2.',
+    TutorialSteps.beatBoss:
+        'Boss floors pay better loot. Clear this boss.',
+    TutorialSteps.trainPower:
+        'TRAIN spends gold on run power. Open MARKET and buy a TRAIN power.',
+    TutorialSteps.wearGear:
+        'Better gear raises stats. Tap HEROES and equip it.',
+    TutorialSteps.farmOrPush:
+        'PUSH climbs for loot. FARM repeats this floor for gold.',
+    TutorialSteps.godHand:
+        'God Hand steers in a pinch. Long-press the fight or tap the fist.',
+    TutorialSteps.shopTip:
+        'SHOP has ad-free time and supporter packs.',
+    TutorialSteps.craftTip:
+        'CRAFT in MENU makes Apex gear — open it when ready.',
   };
 
   /// Ring-only hint after OK, only while the target is on this screen.
@@ -1130,6 +1140,9 @@ abstract final class TutorialPresenter {
     bool Function(String stepId)? hasAnchor,
   }) {
     if (state.inDungeon) return null;
+    if (router != null && (router.isOpen || router.homeGoldSheetOpen)) {
+      return null;
+    }
     final progress = state.tutorialProgress;
     if (progress.status != TutorialStatus.active) return null;
     final step = chainStep(state);
@@ -1195,34 +1208,34 @@ abstract final class TutorialPresenter {
       if (gold && !onTrain) {
         return const TutorialRecovery(
           stepId: TutorialSteps.trainPower,
-          text: 'Tap TRAIN and buy a power.',
+          text: 'TRAIN spends gold on power. Tap TRAIN and buy one.',
           anchor: 'train',
         );
       }
       if (gold && onTrain) {
         return const TutorialRecovery(
           stepId: TutorialSteps.trainPower,
-          text: 'Buy a TRAIN power.',
+          text: 'Buy a TRAIN power with gold.',
           anchor: 'train',
         );
       }
       if (sheet) {
         return const TutorialRecovery(
           stepId: TutorialSteps.trainPower,
-          text: 'Close this. Then open TRAIN.',
+          text: 'Close this sheet. Then open TRAIN.',
           anchor: 'sheetClose',
         );
       }
       if (state.inDungeon) {
         return const TutorialRecovery(
           stepId: TutorialSteps.trainPower,
-          text: 'Leave the cave, then open TRAIN.',
+          text: 'Leave the cave. Then open TRAIN.',
           anchor: 'fight',
         );
       }
       return const TutorialRecovery(
         stepId: TutorialSteps.trainPower,
-        text: 'Open TRAIN and buy a power.',
+        text: 'Open TRAIN under the fight and buy a power.',
         anchor: 'market',
       );
     }

@@ -344,7 +344,7 @@ class _TownViewportState extends State<TownViewport> {
               children: [
                 // Town tier and cave on one line, so the town scene keeps
                 // more height above the card (Robert, "Fixa resten" item 5).
-                if (!TownEnterCoach.active(state))
+                if (!TownEnterCoach.active(state, router: router))
                   TutorialSpot(
                     id: TutorialAnchor.zone,
                     child: Row(
@@ -417,7 +417,7 @@ class _TownViewportState extends State<TownViewport> {
                       CoachPulse(
                         key: TownEnterCoach.pulseKey,
                         active:
-                            TownEnterCoach.active(state) &&
+                            TownEnterCoach.active(state, router: router) &&
                             TutorialPresenter.card(state)?.id !=
                                 TutorialSteps.enterCave,
                         child: WebClickScope(
@@ -1487,9 +1487,12 @@ class _TownLockedNote extends StatelessWidget {
 abstract final class TownEnterCoach {
   static const Key pulseKey = ValueKey('town-enter-coach');
 
-  static bool active(GameState state) {
+  static bool active(GameState state, {MenuRouter? router}) {
     if (state.inDungeon) return false;
-    final tip = FirstSessionTips.active(state, inDungeon: false);
+    if (router != null && (router.isOpen || router.homeGoldSheetOpen)) {
+      return false;
+    }
+    final tip = FirstSessionTips.active(state, inDungeon: false, router: router);
     if (tip?.target == CoachTarget.enter) return true;
     final climb = FirstClimbCoach.line(state, inDungeon: false);
     if (climb != null && climb.contains('ENTER')) return true;

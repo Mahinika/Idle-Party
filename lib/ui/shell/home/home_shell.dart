@@ -336,7 +336,11 @@ class _HomeShellState extends State<HomeShell> {
     }
     // Keep this row mounted while the first climb is on screen. Removing it
     // in the same build that opens HEROES marks the top bar dirty.
-    if (sheet && climb == null) return const SizedBox.shrink();
+    if (sheet &&
+        (climb == null ||
+            (climb.contains('Tap ENTER') && climb.contains('ENTER')))) {
+      return const SizedBox.shrink();
+    }
     final goal = ChaseContract.goalLine(state, inDungeon: state.inDungeon);
     final rawBack = climb == null && ReturnWeek.active(state)
         ? ReturnWeek.coachLine(state)
@@ -353,7 +357,7 @@ class _HomeShellState extends State<HomeShell> {
             climb == null &&
             back == null &&
             recovery == null
-        ? FirstSessionTips.active(state, inDungeon: false)
+        ? FirstSessionTips.active(state, inDungeon: false, router: router)
         : null;
     final text =
         climb ??

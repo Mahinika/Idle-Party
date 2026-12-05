@@ -54,7 +54,14 @@ abstract final class CombatFloaterLayout {
   static const double laneRightX = -901;
 
   /// Minimum on-screen life for heal/hit gutter numbers (readability).
-  static const double gutterLaneLifeSec = 1.20;
+  static const double gutterLaneLifeSec = 1.85;
+
+  /// Centre scrum band (matches fight golden tests on 360-wide phones).
+  static const double scrumBandLeftFraction = 0.34;
+  static const double scrumBandRightFraction = 0.66;
+
+  /// Max new gutter lines per second per lane (feeds stay readable).
+  static const double gutterSpawnMinGapSec = 0.28;
 
   /// Routine hits at or below this absolute value may hide in [fewer] mode.
   static const int fewerAbsoluteCap = 2;
@@ -81,7 +88,7 @@ abstract final class CombatFloaterLayout {
 
   /// A gutter may use at most this fraction of the view width, so labels
   /// stay in the margins and out of the scrum.
-  static const double gutterLaneMaxWidthFraction = 0.36;
+  static const double gutterLaneMaxWidthFraction = 0.28;
 
   /// Tile cap for gutter label width. Tall enough for "B CRIT 42".
   static const double gutterLaneMaxWidthTiles = 6.0;
@@ -318,11 +325,11 @@ abstract final class CombatFloaterLayout {
         isAbilityOrStatusName(raw)) {
       return raw;
     }
-    // Unit pills tint by hero and keep no letter prefix (F5). Gutter
-    // labels still carry the source initial.
-    final initial = placement.isGutter && sourceInitial.trim().isNotEmpty
-        ? '${sourceInitial.trim()} '
-        : '';
+    // Hero tint is on [argb]. Initials on gutter text read as stray "A"
+    // glyphs on pixel fonts — pills keep initials; gutters do not.
+    final initial = placement.isGutter || sourceInitial.trim().isEmpty
+        ? ''
+        : '${sourceInitial.trim()} ';
     if (partyIncoming && isHostileNumber(raw)) {
       final crit = isCrit || isCritText(raw);
       var body = raw.replaceFirst(

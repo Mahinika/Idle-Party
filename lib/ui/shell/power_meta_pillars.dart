@@ -14,6 +14,7 @@ import 'craft_overlay.dart';
 import 'jobs_overlay.dart';
 import 'settings_overlay.dart';
 import 'shell_common.dart';
+import 'tutorial_sheet_lesson.dart';
 
 /// MORE list: INFO / Settings / Credits plus QUESTS / Craft as tabs (like GEAR).
 class MoreList extends StatefulWidget {
@@ -36,6 +37,7 @@ class MoreList extends StatefulWidget {
     this.initialInfoPane = 0,
     this.showSectionRail = true,
     this.showPatchNotes = true,
+    this.router,
   });
 
   /// Home: the MENU grid already lists every section, so the sheet shows its
@@ -53,6 +55,8 @@ class MoreList extends StatefulWidget {
 
   /// 0 guide, 1 codex, 2 trophies. The hub CODEX button asks for 1.
   final int initialInfoPane;
+
+  final MenuRouter? router;
 
   @override
   State<MoreList> createState() => _MoreListState();
@@ -134,6 +138,12 @@ class _MoreListState extends State<MoreList> with TickerProviderStateMixin {
 
   Widget _body(BuildContext context, MoreSection section) {
     final d = widget.director;
+    Widget lessonLine() {
+      final router = widget.router;
+      if (router == null) return const SizedBox.shrink();
+      return TutorialSheetLessonLine(director: d, router: router);
+    }
+
     return switch (section) {
       MoreSection.info => _infoBody(d),
       MoreSection.settings => SettingsOverlay(
@@ -141,10 +151,27 @@ class _MoreListState extends State<MoreList> with TickerProviderStateMixin {
         onClose: widget.onClose,
       ),
       MoreSection.credits => const _CreditsPane(),
-      MoreSection.craft => CraftOverlay(director: d),
-      MoreSection.quests => SingleChildScrollView(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: JobsOverlay(director: d),
+      MoreSection.craft => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          lessonLine(),
+          Expanded(child: CraftOverlay(director: d)),
+        ],
+      ),
+      MoreSection.quests => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
+            child: lessonLine(),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: JobsOverlay(director: d),
+            ),
+          ),
+        ],
       ),
     };
   }

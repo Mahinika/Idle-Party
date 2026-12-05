@@ -20,12 +20,15 @@ import 'home/nav_clearance.dart';
 import 'power_upgrade_row.dart';
 import 'shell_common.dart';
 import 'shell_layout.dart';
+import 'tutorial_sheet_lesson.dart';
+import '../../core/menu_router.dart';
 
 /// GOLD → MARKET — few controls: flask, upgrades/all, tap listing to buy.
 class MarketOverlay extends StatefulWidget {
   const MarketOverlay({
     super.key,
     required this.director,
+    this.router,
     this.inlineUnderFight = false,
     this.expandedTrackList = false,
     this.controlsInHeader = false,
@@ -33,6 +36,7 @@ class MarketOverlay extends StatefulWidget {
     this.onUpgradesOnlyChanged,
   });
   final GameDirector director;
+  final MenuRouter? router;
   final bool inlineUnderFight;
   final bool expandedTrackList;
 
@@ -110,6 +114,11 @@ class _MarketOverlayState extends State<MarketOverlay> {
               8 + NavClearance.of(context),
             ),
             children: [
+              if (widget.router != null)
+                TutorialSheetLessonLine(
+                  director: director,
+                  router: widget.router!,
+                ),
               if (!widget.controlsInHeader) ...[
                 _marketTopControls(state, director, compact: true),
                 ShellLayout.gap(4),
@@ -324,6 +333,11 @@ class _MarketOverlayState extends State<MarketOverlay> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (widget.router != null)
+            TutorialSheetLessonLine(
+              director: director,
+              router: widget.router!,
+            ),
           _marketTopControls(state, director, compact: compactControls),
           if (!compactControls) ...[
             ShellLayout.gap(6),

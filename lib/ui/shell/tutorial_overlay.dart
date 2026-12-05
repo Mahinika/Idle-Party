@@ -575,7 +575,10 @@ class _TutorialOverlayState extends State<TutorialOverlay>
             ring = null;
           }
         }
-        final nudge = modal == null && ring == null
+        final nudge = modal == null &&
+                ring == null &&
+                !widget.router.isOpen &&
+                !widget.router.homeGoldSheetOpen
             ? TutorialPresenter.enterNudge(
                 state,
                 router: widget.router,

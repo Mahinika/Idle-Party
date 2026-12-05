@@ -19,11 +19,13 @@ class GoldDock extends StatefulWidget {
     required this.director,
     required this.panel,
     required this.onPanelChanged,
+    this.router,
   });
 
   final GameDirector director;
   final GoldPanel panel;
   final ValueChanged<GoldPanel> onPanelChanged;
+  final MenuRouter? router;
 
   @override
   State<GoldDock> createState() => _GoldDockState();
@@ -94,7 +96,10 @@ class _GoldDockState extends State<GoldDock> with TickerProviderStateMixin {
           ),
           GoldPanel.market => (
             label: 'MARKET',
-            body: MarketOverlay(director: widget.director),
+            body: MarketOverlay(
+              director: widget.director,
+              router: widget.router,
+            ),
           ),
         },
     ];

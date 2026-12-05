@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
@@ -89,7 +91,10 @@ abstract final class FloaterHold {
       if (held == null) {
         live[id] = HeldFloater(
           born: frame,
-          span: _spanFor(floater.life),
+          span: _spanFor(
+            floater.life,
+            gutter: floater.placement.isGutter,
+          ),
           text: floater.text,
           argb: floater.argb,
           priority: floater.priority,
@@ -116,8 +121,12 @@ abstract final class FloaterHold {
     });
   }
 
-  static int _spanFor(double life) {
-    final span = (life * 60).round();
+  static int _spanFor(double life, {required bool gutter}) {
+    final hold = gutter
+        ? math.max(life, CombatFloaterLayout.gutterLaneLifeSec)
+        : life;
+    var span = (hold * 60).round();
+    if (gutter && span < 90) span = 90;
     return span < 8 ? 8 : span;
   }
 }
@@ -220,14 +229,23 @@ double gutterLaneEdgeInset(double tile) {
 double gutterLaneMaxWidthPx({
   required double tile,
   required double viewWidthPx,
+  required bool leftLane,
 }) {
   final inset = gutterLaneEdgeInset(tile);
   final byFrac = viewWidthPx * CombatFloaterLayout.gutterLaneMaxWidthFraction;
   final byTile = tile * CombatFloaterLayout.gutterLaneMaxWidthTiles;
   final cap = byFrac < byTile ? byFrac : byTile;
-  final room = viewWidthPx * 0.5 - inset - tile * 0.25;
-  if (room <= tile) return tile;
-  return cap < room ? cap : room;
+  final scrumL =
+      viewWidthPx * CombatFloaterLayout.scrumBandLeftFraction;
+  final scrumR =
+      viewWidthPx * CombatFloaterLayout.scrumBandRightFraction;
+  final rightReserve =
+      CombatFloaterLayout.gutterLaneRightHudReservePx;
+  final laneRoom = leftLane
+      ? (scrumL - inset - 6).clamp(tile, viewWidthPx)
+      : (viewWidthPx - inset - rightReserve - scrumR - 6)
+          .clamp(tile, viewWidthPx);
+  return cap < laneRoom ? cap : laneRoom;
 }
 
 /// Top-left rectangle of a gutter label, clamped fully inside the view.
@@ -263,7 +281,25 @@ Rect gutterLabelRect({
   } else {
     x = x.clamp(inset, maxX);
   }
-  return Rect.fromLTWH(x, y, width, height);
+  final scrumL =
+      viewWidthPx * CombatFloaterLayout.scrumBandLeftFraction;
+  final scrumR =
+      viewWidthPx * CombatFloaterLayout.scrumBandRightFraction;
+  var w = width;
+  if (leftLane) {
+    final maxRight = scrumL - 6;
+    if (x + w > maxRight) {
+      w = (maxRight - x).clamp(0.0, w);
+    }
+  } else {
+    final minLeft = scrumR + 6;
+    if (x < minLeft) {
+      final shift = minLeft - x;
+      x += shift;
+      w = (w - shift).clamp(0.0, w);
+    }
+  }
+  return Rect.fromLTWH(x, y, w, height);
 }
 
 /// Screen-space rectangles for gutter labels, matching [paintFloaterLabels]
@@ -284,10 +320,14 @@ List<({SpatialFloater floater, Rect rect})> layoutGutterLabelRects({
   );
   final laneBottomPx = viewHeightPx - bottomInset;
   final laneTopPx = tile * 1.1;
-  final gutterMaxW = gutterLaneMaxWidthPx(tile: tile, viewWidthPx: viewWidthPx);
   final minLineH = tile * CombatFloaterLayout.gutterLaneLineTiles;
 
-  Size measure(SpatialFloater floater) {
+  Size measure(SpatialFloater floater, {required bool leftLane}) {
+    final gutterMaxW = gutterLaneMaxWidthPx(
+      tile: tile,
+      viewWidthPx: viewWidthPx,
+      leftLane: leftLane,
+    );
     final lifeFrac = floater.initialLife <= 0
         ? 1.0
         : (floater.life / floater.initialLife);
@@ -327,7 +367,7 @@ List<({SpatialFloater floater, Rect rect})> layoutGutterLabelRects({
     var tallest = minLineH;
     final sizes = <Size>[];
     for (final floater in lane) {
-      final size = measure(floater);
+      final size = measure(floater, leftLane: left);
       sizes.add(size);
       final h = size.height + CombatFloaterLayout.gutterLaneRowGapPx;
       if (h > tallest) tallest = h;
@@ -461,10 +501,6 @@ void paintFloaterLabels({
         ? originY + minLabelTop * tile + tile * 0.9
         : tile * 1.0;
     final minLineH = tile * CombatFloaterLayout.gutterLaneLineTiles;
-    final gutterMaxW = gutterLaneMaxWidthPx(
-      tile: tile,
-      viewWidthPx: viewWidthPx,
-    );
 
     final pairs =
         <({TextPainter fill, TextPainter outline, HeldFloater floater})>[];
@@ -524,7 +560,15 @@ void paintFloaterLabels({
         size: size < GameTheme.hudPixel ? GameTheme.hudPixel : size,
         color: color,
         outline: outline,
-        maxWidth: isPill ? pillMaxW : (isGutter ? gutterMaxW : maxW),
+        maxWidth: isPill
+            ? pillMaxW
+            : (isGutter
+                  ? gutterLaneMaxWidthPx(
+                      tile: tile,
+                      viewWidthPx: viewWidthPx,
+                      leftLane: floater.placement.isLeftGutter,
+                    )
+                  : maxW),
         maxLines: isGutter ? 1 : null,
       );
       pairs.add((fill: pair.fill, outline: pair.outline, floater: floater));

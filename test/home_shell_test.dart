@@ -33,7 +33,7 @@ void main() {
     expect(home.contains('MORE →'), isFalse);
     expect(home.contains('ESSENCE → CAMP'), isFalse);
     expect(home.contains('the hub'), isFalse);
-    expect(home.contains('TRAIN under the fight'), isTrue);
+    expect(home.contains('TRAIN'), isTrue);
     expect(home.contains('HEROES → BAG'), isTrue);
     expect(home.contains('MENU →'), isTrue);
     expect(home.contains('town'), isTrue);

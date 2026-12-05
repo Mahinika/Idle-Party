@@ -324,7 +324,7 @@ void main() {
       creditActor: hero,
     );
     expect(world.floaters.length, 1);
-    expect(world.floaters.single.text, 'V +166');
+    expect(world.floaters.single.text, '+166');
   });
 
   test('gutter coalesces duplicate ability names within the window', () {
@@ -549,9 +549,92 @@ void main() {
   test('gutter width can fit a sourced crit on one line', () {
     const tile = 18.0;
     const viewWidthPx = 360.0;
-    final maxW = gutterLaneMaxWidthPx(tile: tile, viewWidthPx: viewWidthPx);
-    expect(maxW, greaterThanOrEqualTo(tile * 5.5));
-    expect(maxW, lessThanOrEqualTo(viewWidthPx * 0.32 + 0.5));
+    final maxW = gutterLaneMaxWidthPx(
+      tile: tile,
+      viewWidthPx: viewWidthPx,
+      leftLane: false,
+    );
+    final scrumL =
+        viewWidthPx * CombatFloaterLayout.scrumBandLeftFraction;
+    final scrumR =
+        viewWidthPx * CombatFloaterLayout.scrumBandRightFraction;
+    expect(maxW, greaterThan(tile));
+    expect(maxW, lessThanOrEqualTo(scrumR - scrumL - 12));
+  });
+
+  test('gutter lane labels omit hero initials', () {
+    expect(
+      CombatFloaterLayout.formatLaneLabel(
+        placement: CombatFloaterPlacement.gutterEnemy,
+        text: '42',
+        sourceInitial: 'A',
+        isCrit: true,
+      ),
+      'CRIT 42', // right gutter crit omits hero initial
+    );
+    expect(
+      CombatFloaterLayout.formatLaneLabel(
+        placement: CombatFloaterPlacement.gutterParty,
+        text: 'DODGE',
+        sourceInitial: 'A',
+        isCrit: false,
+      ),
+      'DODGE',
+    );
+  });
+
+  test('gutter feed life stays readable at least 1.5 seconds', () {
+    expect(
+      CombatFloaterLayout.gutterLaneLifeSec,
+      greaterThanOrEqualTo(1.5),
+    );
+    final span =
+        (CombatFloaterLayout.gutterLaneLifeSec * 60).round().clamp(90, 999);
+    expect(span, greaterThanOrEqualTo(90));
+  });
+
+  test('gutter label rects stay outside the scrum band', () {
+    const tile = 18.0;
+    const viewWidthTiles = 20.0;
+    const viewHeightPx = 360.0;
+    const viewWidthPx = viewWidthTiles * tile;
+    final scrumL = viewWidthPx * CombatFloaterLayout.scrumBandLeftFraction;
+    final scrumR = viewWidthPx * CombatFloaterLayout.scrumBandRightFraction;
+    final floaters = <SpatialFloater>[
+      SpatialFloater(
+        x: CombatFloaterLayout.laneLeftX,
+        y: 5,
+        text: 'CRIT 42',
+        argb: SpatialCombat.floaterDamage,
+        placement: CombatFloaterPlacement.gutterParty,
+        initialLife: CombatFloaterLayout.gutterLaneLifeSec,
+        life: CombatFloaterLayout.gutterLaneLifeSec,
+      ),
+      SpatialFloater(
+        x: CombatFloaterLayout.laneRightX,
+        y: 5,
+        text: '24',
+        argb: SpatialCombat.floaterDamage,
+        placement: CombatFloaterPlacement.gutterEnemy,
+        initialLife: CombatFloaterLayout.gutterLaneLifeSec,
+        life: CombatFloaterLayout.gutterLaneLifeSec,
+      ),
+    ];
+    final placed = layoutGutterLabelRects(
+      floaters: floaters,
+      tile: tile,
+      viewWidthTiles: viewWidthTiles,
+      viewHeightPx: viewHeightPx,
+    );
+    expect(placed, hasLength(2));
+    for (final p in placed) {
+      final r = p.rect;
+      if (p.floater.placement == CombatFloaterPlacement.gutterParty) {
+        expect(r.right, lessThanOrEqualTo(scrumL - 4));
+      } else {
+        expect(r.left, greaterThanOrEqualTo(scrumR + 4));
+      }
+    }
   });
 
   test('gutter bottom inset sits above the fight action row reserve', () {

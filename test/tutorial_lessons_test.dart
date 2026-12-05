@@ -44,8 +44,8 @@ void main() {
     );
     final first = TutorialPresenter.card(state)!.text;
     expect(TutorialPresenter.card(state)?.id, TutorialSteps.bossCard);
-    expect(first, contains('This floor is a boss'));
-    expect(first, contains('PUSH clear returns to town'));
+    expect(first, contains('Boss'));
+    expect(first.toLowerCase(), contains('pay better'));
 
     state = TutorialMachine.dismissTip(state, TutorialSteps.bossCard).state;
     expect(state.gold, gold);
@@ -108,8 +108,9 @@ void main() {
 
     final questsAfter = MenuRouter()
       ..open(MenuRoute.more, more: MoreSection.quests);
+    expect(TutorialPresenter.card(state, router: questsAfter), isNull);
     expect(
-      TutorialPresenter.card(state, router: questsAfter)?.id,
+      TutorialLessons.inlineSheetLesson(state, questsAfter)?.id,
       TutorialSteps.townQuests,
     );
     questsAfter.dispose();
@@ -144,14 +145,10 @@ void main() {
     state = TutorialMachine.sync(state).state;
     final inn = MenuRouter()..open(MenuRoute.gear, gear: GearPanel.roster);
     addTearDown(inn.dispose);
-    expect(
-      TutorialPresenter.card(state, router: inn)?.id,
-      TutorialSteps.townInn,
-    );
-    expect(
-      TutorialPresenter.card(state, router: inn)?.text,
-      contains('active party'),
-    );
+    expect(TutorialPresenter.card(state, router: inn), isNull);
+    final innLine = TutorialLessons.inlineSheetLesson(state, inn);
+    expect(innLine?.id, TutorialSteps.townInn);
+    expect(innLine!.text, contains('active party'));
     final gold = state.gold;
     state = TutorialMachine.dismissTip(state, TutorialSteps.townInn).state;
     expect(state.gold, gold);

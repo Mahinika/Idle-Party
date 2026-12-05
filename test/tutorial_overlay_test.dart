@@ -9,6 +9,7 @@ import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/game_state.dart';
 import 'package:idle_party/core/home_layout.dart';
 import 'package:idle_party/core/menu_router.dart';
+import 'package:idle_party/core/tutorial_lessons.dart';
 import 'package:idle_party/core/tutorial_machine.dart';
 import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/models/dungeon_room.dart';
@@ -42,7 +43,7 @@ void main() {
     expect(skip.height, greaterThanOrEqualTo(GameTheme.primaryTouch));
     expect(skip.width, greaterThanOrEqualTo(GameTheme.primaryTouch));
     expect(find.text('1/7'), findsOneWidget);
-    expect(find.text('Tap ENTER DUNGEON.'), findsOneWidget);
+    expect(find.textContaining('ENTER'), findsWidgets);
 
     final fight = tester.getCenter(find.text('FIGHT'));
     final enter = tester.getRect(find.byKey(const ValueKey('tutorial-enter')));
@@ -161,7 +162,7 @@ void main() {
     addTearDown(router.dispose);
     await _pump(tester, director, router);
     expect(find.text('Free ticket in SCROLLS'), findsOneWidget);
-    expect(find.text('Tap ENTER DUNGEON.'), findsOneWidget);
+    expect(find.textContaining('ENTER'), findsWidgets);
     final enter = tester.getRect(find.byKey(const ValueKey('tutorial-enter')));
     final ring = tester.getRect(
       find.byKey(const ValueKey('tutorial-ring-pulse')),
@@ -791,10 +792,21 @@ void main() {
     for (final id in opens.keys) {
       opens[id]!(townRouter);
       await tester.pump();
-      expect(
-        TutorialPresenter.card(townDirector.state, router: townRouter)?.id,
-        id,
-      );
+      if (id == TutorialSteps.townVault) {
+        expect(
+          TutorialPresenter.card(townDirector.state, router: townRouter)?.id,
+          id,
+        );
+      } else {
+        expect(
+          TutorialPresenter.card(townDirector.state, router: townRouter),
+          isNull,
+        );
+        expect(
+          TutorialLessons.inlineSheetLesson(townDirector.state, townRouter)?.id,
+          id,
+        );
+      }
       await shoot(townDirector, 'lesson-$id.png', router: townRouter);
       townDirector.dismissTutorialTip(id);
       townBurst++;

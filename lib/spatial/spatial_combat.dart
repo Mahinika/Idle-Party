@@ -1058,6 +1058,9 @@ class SpatialWorld {
   /// Seconds of active combat this floor (for DPS meter).
   double combatElapsed;
 
+  /// Wall-clock throttle for gutter feed lines (not saved).
+  double gutterFeedLastAt = 0;
+
   /// Fight stands already given out this step, so the next body
   /// does not take the same tile.
   final List<(double, double)> fightClaims = <(double, double)>[];
@@ -1598,6 +1601,19 @@ abstract final class SpatialCombat {
     final mitigationPill =
         CombatFloaterLayout.isMitigationWord(text) ||
         CombatFloaterLayout.isAbsorbWord(text);
+    if (placement.isGutter) {
+      final pace = _combatPace(world);
+      final gap = CombatFloaterLayout.gutterSpawnMinGapSec / pace;
+      final elapsed = world.combatElapsed - world.gutterFeedLastAt;
+      final routine =
+          priority < 2 &&
+          !mitigationPill &&
+          !CombatFloaterLayout.isPayoffBannerWord(text);
+      if (routine && world.gutterFeedLastAt > 0 && elapsed < gap) {
+        return;
+      }
+      world.gutterFeedLastAt = world.combatElapsed;
+    }
     final quality =
         vfxQuality ?? (world.reducedVfx ? VfxQuality.lite : VfxQuality.full);
     if (!CombatFloaterLayout.visibleAtQuality(

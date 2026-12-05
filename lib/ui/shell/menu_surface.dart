@@ -268,6 +268,7 @@ class _MenuSurfaceState extends State<MenuSurface> {
           director: d,
           panel: router.goldPanel,
           onPanelChanged: (panel) => router.goldPanel = panel,
+          router: router,
         ),
         MenuRoute.shop => ShopDock(director: d, homeCompact: widget.home),
         MenuRoute.essence =>
@@ -298,6 +299,7 @@ class _MenuSurfaceState extends State<MenuSurface> {
                   initialInfoPane: router.moreInfoPane,
                   showSectionRail: !widget.home,
                   showPatchNotes: !widget.home,
+                  router: router,
                   onSectionChanged: (sec) => router.moreSection = sec,
                   onOpenWhatsNew: () => WhatsNewOverlay.show(context, d),
                   onClose: router.close,
