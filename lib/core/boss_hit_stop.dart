@@ -22,3 +22,20 @@ abstract final class BossHitStop {
     return true;
   }
 }
+
+/// 1–2 frame punch on a crit. Skips reduced-motion / 2× pace, like [BossHitStop].
+abstract final class CombatHitStop {
+  static const double critSeconds = 0.032;
+
+  static bool allowCrit({
+    required int pace,
+    required double debugScale,
+    required VfxQuality vfx,
+    required int steps,
+  }) => BossHitStop.allow(
+    pace: pace,
+    debugScale: debugScale,
+    vfx: vfx,
+    steps: steps,
+  );
+}

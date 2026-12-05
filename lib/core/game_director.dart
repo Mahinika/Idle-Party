@@ -16,9 +16,11 @@ import '../models/loot.dart';
 import '../models/market_listing.dart';
 import '../models/meta_depth.dart';
 import '../models/pet.dart';
+import '../models/combat_numbers_density.dart';
 import '../models/vfx_quality.dart';
 import '../spatial/floor_blueprint.dart';
 import '../spatial/spatial_combat.dart';
+import '../visual/lpc/lpc_warrior_flags.dart';
 import 'game_audio.dart';
 import 'ad_boost.dart';
 import 'ad_offer.dart';
@@ -53,6 +55,7 @@ import 'home_layout.dart';
 import 'gold_income.dart';
 import 'logic_notices.dart';
 import 'menu_alerts.dart';
+import 'menu_router.dart';
 import 'meta_systems.dart';
 import 'mission_board.dart';
 import 'party_name_filter.dart';
@@ -90,6 +93,10 @@ import 'wisp_gift.dart';
 import 'ashen_crown.dart';
 import 'blessing_constellation.dart';
 import 'god_hand_mastery.dart';
+import 'ad_consent_tutorial_gate.dart';
+import 'tutorial_machine.dart';
+import 'tutorial_prompt_queue.dart';
+import 'tutorial_progress.dart';
 import 'nav_intent.dart';
 import '../models/dungeon_def.dart';
 
@@ -103,6 +110,7 @@ part 'director_save.dart';
 part 'director_fight.dart';
 part 'director_platform.dart';
 part 'director_capture_bridge.dart';
+part 'director_tutorial.dart';
 
 enum EquipFromStashResult { equipped, notInStash, cannotEquip }
 
@@ -275,6 +283,12 @@ class GameDirector extends ChangeNotifier {
   DateTime? _vaultCtaHoldUntil;
   Timer? _vaultCtaHoldTimer;
 
+  /// Boss "Next cave" line held until walk-home tutorial cards settle.
+  String? _deferredBossCelebrate;
+
+  /// Achievement toast held while a tutorial modal or burst cap blocks it.
+  GameState? _deferredAchievementBefore;
+
   bool get vaultClaimHold {
     final until = _vaultCtaHoldUntil;
     return until != null && DateTime.now().isBefore(until);
@@ -303,6 +317,18 @@ class GameDirector extends ChangeNotifier {
 
   /// Hard pause while the app is backgrounded (separate from menu [uiPaused]).
   bool _appPaused = false;
+
+  /// Watch-the-fight milliseconds not yet written into the save.
+  /// Background wall-clock is not added. A pause flushes what was fought.
+  int _tutorialFightPendingMs = 0;
+  int _tutorialGodHandPendingMs = 0;
+  bool _pendingAdConsent = false;
+
+  /// UMP / consent waits for a calm home moment; pings defer while this is up.
+  bool get pendingAdConsent => _pendingAdConsent;
+
+  /// Stops a save from folding the tutorial into itself.
+  bool _tutorialPersistGuard = false;
 
   /// Resume is replaying the gap. Combat and hub idle wait so they cannot
   /// spend the same seconds twice.
@@ -613,6 +639,16 @@ class GameDirector extends ChangeNotifier {
     setDebugTimeScale(_debugTimeScale >= 9.5 ? 1 : 10);
   }
 
+  void debugSetLpcWarriorPaperdoll(bool enabled) {
+    assert(kDebugMode);
+    LpcWarriorPaperdollFlags.setDebugSession(enabled);
+    showToast(
+      enabled ? 'LPC warrior paperdoll on' : 'LPC warrior paperdoll off',
+      life: 1.4,
+    );
+    notifyListeners();
+  }
+
   /// Debug builds: freeze the fight so a phone shot can catch the first frame.
   bool _debugHoldCombat = false;
   bool get debugHoldCombat => _debugHoldCombat;
@@ -783,6 +819,13 @@ class GameDirector extends ChangeNotifier {
 
   void dismissOfflineSummary() {
     uiFeedback.dismissOfflineSummary();
+    notifyListeners();
+  }
+
+  void pinOfflineWelcomeSummary() => uiFeedback.pinOfflineWelcomeSummary();
+
+  void releaseOfflineWelcomeSummary() {
+    uiFeedback.releaseOfflineWelcomeSummary();
     notifyListeners();
   }
 
@@ -1028,6 +1071,14 @@ class GameDirector extends ChangeNotifier {
     _applyUpgrade(_state.copyWith(compactCombatNumbers: value));
   }
 
+  void cycleCombatNumbersDensity() {
+    _applyUpgrade(
+      _state.copyWith(
+        combatNumbersDensity: _state.combatNumbersDensity.next,
+      ),
+    );
+  }
+
   void setAlwaysShowEnemyHp(bool value) {
     _applyUpgrade(_state.copyWith(alwaysShowEnemyHp: value));
   }
@@ -1080,6 +1131,7 @@ class GameDirector extends ChangeNotifier {
         colorblindMode: false,
         hideHealFloaters: false,
         compactCombatNumbers: false,
+        combatNumbersDensity: CombatNumbersDensity.fewer,
         alwaysShowEnemyHp: false,
         screenShake: true,
         hapticsEnabled: true,
@@ -1175,8 +1227,7 @@ class GameDirector extends ChangeNotifier {
     _state = GameLogic.startApexTrial(_state);
     notifyListeners();
     showToast(
-      'Craft Trial — every active hero Lv${GameLogic.maxHeroLevel} · '
-      'non-Apex gear ignored',
+      'Craft Trial · party Lv${GameLogic.maxHeroLevel} · Apex gear only',
       life: 2.6,
     );
   }
@@ -1349,8 +1400,8 @@ class GameDirector extends ChangeNotifier {
     }
     _syncHubIdleTimer();
     showToast(
-      'Farm Rift R${_state.riftTier} · Stormwake · '
-      '${_state.riftKillTarget} kills · ${Rift.formatTimer(_state.riftParMs)}',
+      'Farm Rift R${_state.riftTier} · ${_state.riftKillTarget} kills · '
+      '${Rift.formatTimer(_state.riftParMs)}',
       life: 3.0,
     );
     notifyListeners();
@@ -1385,8 +1436,8 @@ class GameDirector extends ChangeNotifier {
     }
     _syncHubIdleTimer();
     showToast(
-      'Ranked GR${_state.grTier} · Mothveil · no mid-run gear · '
-      '${_state.grKillTarget} kills · ${GreaterRift.formatTimer(_state.grParMs)}',
+      'Ranked GR${_state.grTier} · ${_state.grKillTarget} kills · '
+      '${GreaterRift.formatTimer(_state.grParMs)}',
       life: 3.0,
     );
     notifyListeners();
@@ -2312,10 +2363,7 @@ class GameDirector extends ChangeNotifier {
   /// Rewarded ad: one free level on the cheapest CAMP track. Five a day.
   Future<void> watchCampAd() async {
     if (GameLogic.campAdClaimsToday(_state) >= GameLogic.campAdDailyCap) {
-      _logDailyCap(
-        AnalyticsEvents.placementCampAd,
-        GameLogic.campAdDailyCap,
-      );
+      _logDailyCap(AnalyticsEvents.placementCampAd, GameLogic.campAdDailyCap);
       showToast(
         '${GameLogic.campAdDailyCap}/${GameLogic.campAdDailyCap} free CAMP levels used today',
         life: 2.0,
@@ -2373,10 +2421,7 @@ class GameDirector extends ChangeNotifier {
     };
     final left = GameLogic.campAdDailyCap - GameLogic.campAdClaimsToday(next);
     if (left <= 0) {
-      _logDailyCap(
-        AnalyticsEvents.placementCampAd,
-        GameLogic.campAdDailyCap,
-      );
+      _logDailyCap(AnalyticsEvents.placementCampAd, GameLogic.campAdDailyCap);
     }
     showToast(
       left > 0
@@ -2400,10 +2445,7 @@ class GameDirector extends ChangeNotifier {
     _applyUpgrade(next);
     GameAudio.ui();
     final used = ScrollWell.extraAdsToday(next.metaDepth);
-    showToast(
-      'Ad Ticket +1 · extra $used/${ScrollWell.extraAdCap}',
-      life: 2.2,
-    );
+    showToast('Ad Ticket +1 · extra $used/${ScrollWell.extraAdCap}', life: 2.2);
     if (used >= ScrollWell.extraAdCap) {
       _logDailyCap(AnalyticsEvents.placementPowerups, ScrollWell.extraAdCap);
     }
@@ -2419,10 +2461,7 @@ class GameDirector extends ChangeNotifier {
     final extraAd = !wellAd && ScrollWell.ladderComplete(_state.metaDepth);
     if (extraAd && !ScrollWell.canWatchExtraAd(_state.metaDepth)) {
       if (!_state.metaDepth.adFree) {
-        _logDailyCap(
-          AnalyticsEvents.placementPowerups,
-          ScrollWell.extraAdCap,
-        );
+        _logDailyCap(AnalyticsEvents.placementPowerups, ScrollWell.extraAdCap);
         showToast(ScrollWell.extraAdsLine(_state.metaDepth), life: 2.0);
       }
       return;
@@ -2725,6 +2764,9 @@ class GameDirector extends ChangeNotifier {
     if (_isLoading || identical(updated, _state)) {
       return;
     }
+    final folded = TutorialMachine.sync(updated);
+    updated = folded.state;
+    _emitTutorial(folded);
 
     final before = _state;
     _state = GameLogic.ensureShopHubOffer(updated);
@@ -2760,6 +2802,7 @@ class GameDirector extends ChangeNotifier {
     SpatialCombat.colorblindMode = _state.colorblindMode;
     SpatialCombat.hideHealFloaters = _state.hideHealFloaters;
     SpatialCombat.compactNumbers = _state.compactCombatNumbers;
+    SpatialCombat.combatNumbersDensity = _state.combatNumbersDensity;
     GameAudio.coalesceLightHaptics = _state.vfxQuality != VfxQuality.full;
     SpatialCombat.alwaysShowEnemyHp = _state.alwaysShowEnemyHp;
     unawaited(
@@ -2820,6 +2863,40 @@ class GameDirector extends ChangeNotifier {
 
   void _announceAchievementUnlocks(GameState before, GameState after) {
     if (after.achievements.length <= before.achievements.length) return;
+    if (TutorialMachine.shouldDeferAchievementToast(after)) {
+      _deferredAchievementBefore ??= before;
+      return;
+    }
+    _presentAchievementUnlockToast(before, after);
+    if (TutorialPromptQueue.firstSession(_state)) {
+      _state = _state.copyWith(
+        tutorialProgress: TutorialPromptQueue.recordModalDismiss(
+          _state.tutorialProgress,
+          TutorialPromptQueue.achievementToastBurstId,
+          _state,
+        ),
+      );
+      _directorNotify();
+    }
+  }
+
+  void flushDeferredAchievementUnlocks() {
+    final before = _deferredAchievementBefore;
+    if (before == null) return;
+    if (TutorialMachine.shouldDeferAchievementToast(_state)) return;
+    _deferredAchievementBefore = null;
+    _presentAchievementUnlockToast(before, _state);
+    _state = _state.copyWith(
+      tutorialProgress: TutorialPromptQueue.recordModalDismiss(
+        _state.tutorialProgress,
+        TutorialPromptQueue.achievementToastBurstId,
+        _state,
+      ),
+    );
+    _directorNotify();
+  }
+
+  void _presentAchievementUnlockToast(GameState before, GameState after) {
     final known = before.achievements.toSet();
     var gain = 0;
     var fresh = 0;
@@ -2842,6 +2919,14 @@ class GameDirector extends ChangeNotifier {
     _state = state;
     _hasExistingSave = true;
     _isLoading = false;
+  }
+
+  /// Build the live fight for [debugHoldSave] without starting the clock.
+  @visibleForTesting
+  void debugRebuildFight() {
+    _isLoading = false;
+    if (!_state.inDungeon) return;
+    _rebuildSpatial();
   }
 
   @visibleForTesting

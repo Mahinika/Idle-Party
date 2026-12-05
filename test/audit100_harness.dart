@@ -68,6 +68,9 @@ Future<GameDirector> a100Director({
   if (adTickets != null) {
     s = s.copyWith(metaDepth: s.metaDepth.copyWith(adTickets: adTickets));
   }
+  if (!fresh) {
+    s = shellGoldenWithoutTutorial(s);
+  }
   final d = GameDirector.preview(initialState: s);
   await d.boot(deferCombatLoop: true);
   d.dismissOfflineSummary();

@@ -156,7 +156,11 @@ class MenuRouter extends ChangeNotifier {
 
   bool _mapEndgame = false;
 
+  /// The player opened the town vault. Not a save field. The vault lesson
+  /// shows until OK, then this stays true and the settled id hides it.
+  bool _vaultLesson = false;
 
+  int _homeGoldSheetDepth = 0;
 
   MenuRoute get route => _route;
 
@@ -172,6 +176,40 @@ class MenuRouter extends ChangeNotifier {
   EssencePanel? get essenceHubLit => _essencePicked ? _essencePanel : null;
 
   MoreSection get moreSection => _moreSection;
+
+  bool get vaultLesson => _vaultLesson;
+
+  bool get homeGoldSheetOpen => _homeGoldSheetDepth > 0;
+
+  /// 0 TRAIN, 1 CAMP, 2 MARKET. Memory only, not a save field.
+  int _homeGoldTab = 0;
+
+  int get homeGoldTab => _homeGoldTab;
+
+  void noteHomeGoldSheetOpened({int tab = 0}) {
+    _homeGoldSheetDepth++;
+    _homeGoldTab = tab;
+    notifyListeners();
+  }
+
+  void noteHomeGoldTab(int tab) {
+    if (_homeGoldTab == tab) return;
+    _homeGoldTab = tab;
+    if (_homeGoldSheetDepth > 0) notifyListeners();
+  }
+
+  void noteHomeGoldSheetClosed() {
+    if (_homeGoldSheetDepth <= 0) return;
+    _homeGoldSheetDepth--;
+    notifyListeners();
+  }
+
+  /// Town VAULT has no menu route. The tap itself opens the lesson.
+  void noteVaultOpened() {
+    if (_vaultLesson) return;
+    _vaultLesson = true;
+    notifyListeners();
+  }
 
   int get moreInfoPane => _moreInfoPane;
 

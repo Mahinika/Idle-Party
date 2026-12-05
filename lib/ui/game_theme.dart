@@ -28,6 +28,14 @@ abstract final class GameTheme {
   static const Color rarityRare = Color(0xFF5090E0);
   static const Color rarityLegendary = Color(0xFFFF8C40);
 
+  /// Dark plate behind an epic or legendary name on the ground.
+  static const Color lootNamePlate = Color(0xE6100C08);
+
+  /// Floor pool for an epic drop, and the ground-name purple. Brighter
+  /// than [tooltipEpic] so the pool reads on sand and the name clears
+  /// 4.5:1 on [lootNamePlate]. The bag tooltip stays [tooltipEpic].
+  static const Color lootGlowEpic = Color(0xFFCC77FF);
+
   /// Bag equip-chip fills (upgrade / blocked / neutral).
   static const Color equipChipBlocked = Color(0xFF2A241C);
   static const Color equipChipUpgrade = Color(0xFF2A3A1C);
@@ -289,6 +297,8 @@ abstract final class GameTheme {
   static const Color navKey = Color(0xFF6A4420);
   static const Color navMore = Color(0xFF334050);
   static const Color navLeave = Color(0xFF8A3830);
+  static const Color townLawnDusk = Color(0x593C2D57);
+  static const Color townDollShadow = Color(0x66000000);
 
   /// Clearance above bottom nav for floating combat HUD.
   static const double hudAboveNav = clusterGap + 6;

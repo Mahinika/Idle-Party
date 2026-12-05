@@ -65,6 +65,13 @@ list is marked done and emits nothing.
 | `notify_prompt_shown` | — | Away-reminder opt-in card shown. |
 | `notify_later` | — | Player tapped LATER on that card. |
 | `coach_step` | `tip_id` | First-session coach tip completed (`dismissTip`). |
+| `tutorial_start` | `step_id`, `step_index`, `cohort` | Tutorial becomes active. Once per save slot. |
+| `tutorial_step_shown` | `step_id`, `step_index`, `cohort` | A step card is shown. Once per step. |
+| `tutorial_step_complete` | `step_id`, `step_index`, `cohort`, `reward_amount`, `auto` | Step settled. `reward_amount` is always present, including 0. `auto` is 1 when the step completed itself. |
+| `tutorial_skip` | `step_id`, `step_index`, `cohort`, `reward_amount` | SKIP ends the tutorial. `reward_amount` is 0. |
+| `tutorial_complete` | `step_id`, `step_index`, `cohort` | The chain finished. |
+| `tutorial_tip_shown` | `step_id`, `step_index`, `cohort`, `tip_id` | SHOP or CRAFT tip card. |
+| `earn_virtual_currency` | `virtual_currency_name`, `value`, `source`, `step_id` | Tutorial gold only on this path when `source` is `tutorial`. Once per paid step per save slot. Unsampled. |
 
 ## Welcome Back & rewarded ads
 

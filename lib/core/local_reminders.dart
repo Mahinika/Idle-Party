@@ -73,7 +73,7 @@ abstract final class LocalReminders {
       state.metaDepth.lifetimeFloorClears >= 1 ||
       state.bossVictories > 0;
 
-  /// Hub card after the first cleared floor, once they have left the cave.
+  /// Hub card after the second dungeon visit, on a calm screen.
   /// Never on install, never on first loot, never in a fight.
   static bool shouldOfferOptIn(GameState state) {
     if (state.inDungeon) return false;
@@ -81,7 +81,21 @@ abstract final class LocalReminders {
     if (state.metaDepth.notifyPrompted || state.metaDepth.notifyOptIn) {
       return false;
     }
-    return _playedAFloor(state);
+    if (!_playedAFloor(state)) return false;
+    return _dungeonEntersEligible(state) >= 2;
+  }
+
+  /// Counts hub → cave trips. Pre-count saves with a boss under their belt
+  /// already passed the first-return moment.
+  static int _dungeonEntersEligible(GameState state) {
+    final count = state.metaDepth.dungeonEnterCount;
+    if (count >= 2) return count;
+    if (count > 0) return count;
+    if (state.bossVictories >= 1 &&
+        FunnelAnalytics.has(state, FunnelAnalytics.firstEnter)) {
+      return 2;
+    }
+    return count;
   }
 
   /// Same ask when a later floor is clear. The first floor's stairs still

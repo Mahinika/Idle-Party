@@ -280,7 +280,7 @@ extension GameDirectorFight on GameDirector {
         MetaSystems.isActiveDailyRun(_state)) {
       return;
     }
-    wipeAutoSeconds.value = 3;
+    wipeAutoSeconds.value = GameLogic.wipeRetrySeconds;
     _wipeAutoTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       final next = wipeAutoSeconds.value - 1;
       if (next > 0) {
@@ -481,6 +481,9 @@ extension GameDirectorFight on GameDirector {
 
   /// God Hand aimed at the nearest live enemy to the party, else party center.
   void godHandAtFocus() {
+    if (_state.inDungeon && !_state.isPartyDefeated) {
+      _noteTutorialGodHandEngaged();
+    }
     final spatial = _spatial;
     if (spatial == null) return;
     final aliveHeroes = spatial.heroes.where((h) => h.hp > 0).toList();
@@ -523,6 +526,7 @@ extension GameDirectorFight on GameDirector {
         _state.isPartyDefeated) {
       return;
     }
+    _noteTutorialGodHandEngaged();
     if (_spatial!.godHandCooldown > 0) {
       GameAudio.uiDeny();
       SpatialCombat.spawnRing(
@@ -578,7 +582,9 @@ extension GameDirectorFight on GameDirector {
       'god_hand',
       'kills${result.kills}',
     );
+    _activateTutorial();
     _directorNotify();
+    unawaited(_persistFlush());
   }
 
   /// Welcome Back in a failed push: farm the floor they can clear.
@@ -620,6 +626,11 @@ extension GameDirectorFight on GameDirector {
       ),
       persist: false,
     );
+    _state = _state.copyWith(
+      metaDepth: _state.metaDepth.copyWith(
+        dungeonEnterCount: _state.metaDepth.dungeonEnterCount + 1,
+      ),
+    );
     _lastStashLen = _state.gearStash.length;
     _autosaveAccum = 0;
     _beginRunIncomeSession();
@@ -642,6 +653,7 @@ extension GameDirectorFight on GameDirector {
       ),
     );
     _syncMeasurementContext();
+    _activateTutorial();
     _directorNotify();
     unawaited(_persistFlush());
     _syncSituationMusic();
@@ -688,6 +700,8 @@ extension GameDirectorFight on GameDirector {
     );
     _syncMeasurementContext();
     _syncHubIdleTimer();
+    _activateTutorial();
+    noteTutorialPromptCalm();
     final payoffs = LogicNotices.takeMetaPayoffs();
     final bagLine = LogicNotices.takeBagCleanup().combatLine;
     final leaveHints = <String>[...payoffs, ?bagLine];
@@ -719,7 +733,10 @@ extension GameDirectorFight on GameDirector {
 
   void setDungeonMode(DungeonMode mode) {
     final before = _state.dungeonMode;
-    _applyUpgrade(GameLogic.setDungeonMode(_state, mode));
+    final next = GameLogic.setDungeonMode(_state, mode);
+    final farm = TutorialMachine.noteFarmChoice(next);
+    _emitTutorial(farm);
+    _applyUpgrade(farm.state);
     if (_state.dungeonMode != before) {
       GameAudio.uiTab();
       showToast(

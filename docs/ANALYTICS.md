@@ -50,6 +50,8 @@ of the chain has an install day.
 | First open | `first_open` | Firebase automatic. Not sent by our code. |
 | Tutorial | `boot_intro_shown`, `start_menu_shown`, `new_game_shown`, `new_game_confirmed` | Once per install, before a save exists. |
 | Playable | `app_ready` | Once, when a new game is ready. |
+| Guided tutorial | `tutorial_start`, `tutorial_step_shown`, `tutorial_step_complete`, `tutorial_skip`, `tutorial_complete`, `tutorial_tip_shown` | Once per save slot. Params `step_id`, `step_index`, `cohort` (`new` or `existing`). `tutorial_step_complete` always has `reward_amount` (0 when a step was already done, on replay, or after SKIP). `watch_fight` sends `auto=1`. Tips send `tutorial_tip_shown` with `tip_id`. Not sent from a debug or capture build. |
+| Tutorial gold | `earn_virtual_currency` | One event per paid step per save slot, unsampled. `source` is `tutorial`, `virtual_currency_name` is `gold`, `value` is the wallet grant. A 0 grant sends no earn event. This is not combat income and does not use the 1-in-10 gold sample. |
 | First fight | `first_enter`, `time_to_combat` | Per save. The install funnel adds `step_index` 2 on the first `first_enter` only. `seconds` on `time_to_combat`. `first_enter` also carries `seconds_to_combat` and `dungeon_id`. |
 | First TRAIN | `first_upgrade` | First forge gold spend. Per save. `step_index` 3 on the first one this install. |
 | First gold | `first_reward` | Once per save. |

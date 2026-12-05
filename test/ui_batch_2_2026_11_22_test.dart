@@ -149,7 +149,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.textContaining('Need'), findsWidgets);
+    expect(find.textContaining('Need'), findsNothing);
     expect(find.byType(PowerUpgradePriceChip), findsWidgets);
     expect(tester.takeException(), isNull);
   });
@@ -191,7 +191,9 @@ void main() {
     );
   });
 
-  testWidgets('FULL fight after TRAIN shows LIST and gold dock', (tester) async {
+  testWidgets('FULL fight after TRAIN shows LIST and gold dock', (
+    tester,
+  ) async {
     bindA56View(tester);
     var state = await roleIconsArtifactFightState();
     state = state.copyWith(homePanelFull: true, gold: 80000);
@@ -212,11 +214,13 @@ void main() {
     await tester.pump();
     expect(director.state.homePanelFull, isTrue);
     expect(find.byType(HomeGoldDock), findsOneWidget);
-    expect(find.text('LIST'), findsOneWidget);
+    expect(find.text('UPGRADES'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('speed chip is plain 1× without arrow glyph', (tester) async {
+  testWidgets('speed chip is plain PACE 1× without arrow glyph', (
+    tester,
+  ) async {
     final seeded = GameLogic.enterDungeon(
       GameLogic.createInitialState(now: DateTime(2026, 11, 22)).copyWith(
         homeLayout: HomeLayout.home,
@@ -236,6 +240,7 @@ void main() {
     );
     await tester.pump();
     expect(find.text('▸'), findsNothing);
+    expect(find.text('PACE'), findsOneWidget);
     expect(find.text('1×'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

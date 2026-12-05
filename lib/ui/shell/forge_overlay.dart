@@ -365,7 +365,11 @@ class _ForgeOverlayState extends State<ForgeOverlay> {
         primary: primaryBuy,
         quantity: onPressed == null ? null : buys,
         onPressed: onPressed,
-        caption: shortGold > 0 ? 'Need ${formatGold(shortGold)} more' : null,
+        caption: PowerUpgradePriceChip.needMoreCaption(
+          cost: cost,
+          have: state.gold,
+          format: formatGold,
+        ),
         footnote: shortGold > 0 && director.runGoldPerMinute > 0
             ? '+${GoldIncome.perMinuteLabel(director.runGoldPerMinute)}'
             : null,

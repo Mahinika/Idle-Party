@@ -316,29 +316,31 @@ Future<void> _pumpHome({
   addTearDown(tester.view.resetDevicePixelRatio);
   final base = GameLogic.createInitialState(now: shellGoldenNow);
   final director = GameDirector.preview(
-    initialState: base.copyWith(
-      inDungeon: false,
-      homeLayout: HomeLayout.home,
-      bossVictories: 1,
-      highestFloorCleared: 2,
-      ascensionLevel: 1,
-      vfxQuality: vfx,
-      seenChangelogVersion: MetaSystems.currentVersion,
-      seenTips: const [
-        'first_run',
-        'discord_thanks',
-        'hub_enter',
-        'godhand',
-        'farm_push',
-        'kit_abilities',
-        'bag',
-        'forge',
-        'sanctuary',
-      ],
-      metaDepth: base.metaDepth.copyWith(
-        reviewPrompted: true,
-        notifyPrompted: true,
-        notifyOptIn: true,
+    initialState: shellGoldenWithoutTutorial(
+      base.copyWith(
+        inDungeon: false,
+        homeLayout: HomeLayout.home,
+        bossVictories: 1,
+        highestFloorCleared: 2,
+        ascensionLevel: 1,
+        vfxQuality: vfx,
+        seenChangelogVersion: MetaSystems.currentVersion,
+        seenTips: const [
+          'first_run',
+          'discord_thanks',
+          'hub_enter',
+          'godhand',
+          'farm_push',
+          'kit_abilities',
+          'bag',
+          'forge',
+          'sanctuary',
+        ],
+        metaDepth: base.metaDepth.copyWith(
+          reviewPrompted: true,
+          notifyPrompted: true,
+          notifyOptIn: true,
+        ),
       ),
     ),
   );

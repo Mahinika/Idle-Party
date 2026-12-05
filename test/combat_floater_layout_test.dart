@@ -1,11 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:idle_party/models/combat_numbers_density.dart';
 import 'package:idle_party/models/vfx_quality.dart';
 import 'package:idle_party/spatial/combat_floater_layout.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
 import 'package:idle_party/spatial/tile_map.dart';
 import 'package:idle_party/ui/floater_paint.dart';
+import 'package:idle_party/ui/game_theme.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   test('classifies mitigation, heals, and hostile numbers', () {
     expect(
       CombatFloaterLayout.classify(
@@ -174,14 +178,45 @@ void main() {
     expect(floater.argb, SpatialCombat.floaterHeal);
   });
 
-  test('merge window tightens at 2x pace', () {
+  test('merge window stays 3s wall-clock at 2x pace', () {
     expect(
       CombatFloaterLayout.mergeWindowForPace(1),
       CombatFloaterLayout.mergeWindowSec,
     );
     expect(
       CombatFloaterLayout.mergeWindowForPace(2),
-      CombatFloaterLayout.mergeWindowSec / 2,
+      CombatFloaterLayout.mergeWindowSec * 2,
+    );
+  });
+
+  test('Fewer uses combatAmount not initial-prefixed gutter text', () {
+    expect(
+      CombatFloaterLayout.visibleAtNumbersDensity(
+        density: CombatNumbersDensity.fewer,
+        text: 'A 4',
+        argb: SpatialCombat.floaterDamage,
+        priority: 0,
+        healArgb: SpatialCombat.floaterHeal,
+        mitigationPill: false,
+        isCrit: false,
+        targetMaxHp: 400,
+        combatAmount: 4,
+      ),
+      isFalse,
+    );
+    expect(
+      CombatFloaterLayout.visibleAtNumbersDensity(
+        density: CombatNumbersDensity.fewer,
+        text: 'A 4',
+        argb: SpatialCombat.floaterDamage,
+        priority: 0,
+        healArgb: SpatialCombat.floaterHeal,
+        mitigationPill: false,
+        isCrit: false,
+        targetMaxHp: 400,
+        combatAmount: null,
+      ),
+      isTrue,
     );
   });
 
@@ -235,6 +270,228 @@ void main() {
       ),
       isTrue,
     );
+  });
+
+  test('gutter coalesces identical mitigation into a count within the window', () {
+    final hero = _actor('Aegis', SpatialTeam.hero);
+    final world = _world(hero: hero, enemy: _actor('Gnoll', SpatialTeam.enemy));
+    SpatialCombat.spawnFloater(
+      world,
+      x: hero.x,
+      y: hero.y,
+      text: 'BLOCK',
+      argb: SpatialCombat.floaterDamage,
+      priority: 2,
+      onActor: hero,
+    );
+    world.combatElapsed = 1.0;
+    SpatialCombat.spawnFloater(
+      world,
+      x: hero.x,
+      y: hero.y,
+      text: 'BLOCK',
+      argb: SpatialCombat.floaterDamage,
+      priority: 2,
+      onActor: hero,
+    );
+    expect(world.floaters.length, 1);
+    expect(world.floaters.single.text, 'BLOCK x2');
+    expect(world.floaters.single.spawnAt, world.combatElapsed);
+  });
+
+  test('gutter coalesces identical heal initials within the window', () {
+    final hero = _actor('Vex', SpatialTeam.hero);
+    final world = _world(hero: hero, enemy: _actor('Gnoll', SpatialTeam.enemy));
+    SpatialCombat.spawnFloater(
+      world,
+      x: hero.x,
+      y: hero.y,
+      text: '+83',
+      argb: SpatialCombat.floaterHeal,
+      priority: 1,
+      onActor: hero,
+      creditActor: hero,
+    );
+    world.combatElapsed = 0.5;
+    SpatialCombat.spawnFloater(
+      world,
+      x: hero.x,
+      y: hero.y,
+      text: '+83',
+      argb: SpatialCombat.floaterHeal,
+      priority: 1,
+      onActor: hero,
+      creditActor: hero,
+    );
+    expect(world.floaters.length, 1);
+    expect(world.floaters.single.text, '+166');
+  });
+
+  test('gutter coalesces duplicate ability names within the window', () {
+    final enemy = _actor('Brute', SpatialTeam.enemy);
+    final world = _world(hero: _actor('A', SpatialTeam.hero), enemy: enemy);
+    SpatialCombat.spawnFloater(
+      world,
+      x: enemy.x,
+      y: enemy.y,
+      text: 'SLAM',
+      argb: SpatialCombat.floaterDamage,
+      priority: 2,
+      onActor: enemy,
+    );
+    world.combatElapsed = 0.4;
+    SpatialCombat.spawnFloater(
+      world,
+      x: enemy.x,
+      y: enemy.y,
+      text: 'SLAM',
+      argb: SpatialCombat.floaterDamage,
+      priority: 2,
+      onActor: enemy,
+    );
+    expect(world.floaters.length, 1);
+    expect(world.floaters.single.text, 'SLAM x2');
+  });
+
+  test('pack shouts stay separate lines (awake + melee tell)', () {
+    final world = _emptyWorld();
+    SpatialCombat.spawnFloater(
+      world,
+      x: 5,
+      y: 5,
+      text: 'PILE',
+      argb: 0xFFFFC060,
+      life: 1.35,
+      priority: 3,
+    );
+    world.combatElapsed = 0.2;
+    SpatialCombat.spawnFloater(
+      world,
+      x: 5.2,
+      y: 5,
+      text: 'PILE',
+      argb: 0xFFFFA060,
+      life: 1.1,
+      priority: 3,
+    );
+    expect(world.floaters.where((f) => f.text == 'PILE').length, 2);
+  });
+
+  test('gutter opens a new line after the merge window', () {
+    final world = _emptyWorld();
+    SpatialCombat.spawnFloater(
+      world,
+      x: 5,
+      y: 5,
+      text: 'ELITE DOWN',
+      argb: 0xFFFFE08A,
+      priority: 2,
+    );
+    world.combatElapsed =
+        CombatFloaterLayout.mergeWindowForPace(1) + 0.05;
+    SpatialCombat.spawnFloater(
+      world,
+      x: 5,
+      y: 5,
+      text: 'ELITE DOWN',
+      argb: 0xFFFFE08A,
+      priority: 2,
+    );
+    expect(world.floaters.length, 2);
+  });
+
+  test('sourced gutter hits past merge window stay separate', () {
+    final hero = _actor('Aegis', SpatialTeam.hero);
+    final enemy = _actor('Brute', SpatialTeam.enemy);
+    final world = _world(hero: hero, enemy: enemy);
+    SpatialCombat.spawnFloater(
+      world,
+      x: enemy.x,
+      y: enemy.y,
+      text: '8',
+      argb: SpatialCombat.floaterDamage,
+      onActor: enemy,
+      creditActor: hero,
+    );
+    world.combatElapsed = CombatFloaterLayout.mergeWindowSec + 0.01;
+    SpatialCombat.spawnFloater(
+      world,
+      x: enemy.x,
+      y: enemy.y,
+      text: '28',
+      argb: SpatialCombat.floaterDamage,
+      onActor: enemy,
+      creditActor: hero,
+    );
+    expect(world.floaters.length, 2);
+  });
+
+  test('gutter sums matching gold and XP lines', () {
+    final world = _emptyWorld();
+    SpatialCombat.spawnFloater(
+      world,
+      x: 5,
+      y: 5,
+      text: '+4g · +11 XP',
+      argb: 0xFFFFE08A,
+      priority: 3,
+    );
+    world.combatElapsed = 0.5;
+    SpatialCombat.spawnFloater(
+      world,
+      x: 5,
+      y: 5,
+      text: '+4g · +11 XP',
+      argb: 0xFFFFE08A,
+      priority: 3,
+    );
+    expect(world.floaters.length, 1);
+    expect(world.floaters.single.text, '+8g +22xp');
+  });
+
+  test('different gutter labels on one side stay separate', () {
+    final world = _emptyWorld();
+    SpatialCombat.spawnFloater(
+      world,
+      x: 5,
+      y: 5,
+      text: 'BLOCK',
+      argb: SpatialCombat.floaterDamage,
+      priority: 2,
+      onActor: _actor('A', SpatialTeam.hero),
+    );
+    world.combatElapsed = 0.2;
+    SpatialCombat.spawnFloater(
+      world,
+      x: 5,
+      y: 5,
+      text: 'DODGE',
+      argb: SpatialCombat.floaterDamage,
+      priority: 2,
+      onActor: _actor('A', SpatialTeam.hero),
+    );
+    expect(world.floaters.length, 2);
+  });
+
+  test('gutter lane keeps only the newest twelve floaters', () {
+    final world = _emptyWorld();
+    for (var i = 0; i < 14; i++) {
+      world.combatElapsed = i * 4.0;
+      SpatialCombat.spawnFloater(
+        world,
+        x: 5,
+        y: 5,
+        text: 'Mace $i',
+        argb: 0xFFFFE08A,
+        priority: 3,
+      );
+    }
+    final lane = world.floaters
+        .where((f) => f.placement.isLeftGutter)
+        .toList();
+    expect(lane.length, 12);
+    expect(lane.first.text, 'Mace 2');
+    expect(lane.last.text, 'Mace 13');
   });
 
   test('spawnFloater merges rapid hits on same target', () {
@@ -292,9 +549,92 @@ void main() {
   test('gutter width can fit a sourced crit on one line', () {
     const tile = 18.0;
     const viewWidthPx = 360.0;
-    final maxW = gutterLaneMaxWidthPx(tile: tile, viewWidthPx: viewWidthPx);
-    expect(maxW, greaterThanOrEqualTo(tile * 5.5));
-    expect(maxW, lessThanOrEqualTo(viewWidthPx * 0.32 + 0.5));
+    final maxW = gutterLaneMaxWidthPx(
+      tile: tile,
+      viewWidthPx: viewWidthPx,
+      leftLane: false,
+    );
+    final scrumL =
+        viewWidthPx * CombatFloaterLayout.scrumBandLeftFraction;
+    final scrumR =
+        viewWidthPx * CombatFloaterLayout.scrumBandRightFraction;
+    expect(maxW, greaterThan(tile));
+    expect(maxW, lessThanOrEqualTo(scrumR - scrumL - 12));
+  });
+
+  test('gutter lane labels omit hero initials', () {
+    expect(
+      CombatFloaterLayout.formatLaneLabel(
+        placement: CombatFloaterPlacement.gutterEnemy,
+        text: '42',
+        sourceInitial: 'A',
+        isCrit: true,
+      ),
+      'CRIT 42', // right gutter crit omits hero initial
+    );
+    expect(
+      CombatFloaterLayout.formatLaneLabel(
+        placement: CombatFloaterPlacement.gutterParty,
+        text: 'DODGE',
+        sourceInitial: 'A',
+        isCrit: false,
+      ),
+      'DODGE',
+    );
+  });
+
+  test('gutter feed life stays readable at least 1.5 seconds', () {
+    expect(
+      CombatFloaterLayout.gutterLaneLifeSec,
+      greaterThanOrEqualTo(1.5),
+    );
+    final span =
+        (CombatFloaterLayout.gutterLaneLifeSec * 60).round().clamp(90, 999);
+    expect(span, greaterThanOrEqualTo(90));
+  });
+
+  test('gutter label rects stay outside the scrum band', () {
+    const tile = 18.0;
+    const viewWidthTiles = 20.0;
+    const viewHeightPx = 360.0;
+    const viewWidthPx = viewWidthTiles * tile;
+    final scrumL = viewWidthPx * CombatFloaterLayout.scrumBandLeftFraction;
+    final scrumR = viewWidthPx * CombatFloaterLayout.scrumBandRightFraction;
+    final floaters = <SpatialFloater>[
+      SpatialFloater(
+        x: CombatFloaterLayout.laneLeftX,
+        y: 5,
+        text: 'CRIT 42',
+        argb: SpatialCombat.floaterDamage,
+        placement: CombatFloaterPlacement.gutterParty,
+        initialLife: CombatFloaterLayout.gutterLaneLifeSec,
+        life: CombatFloaterLayout.gutterLaneLifeSec,
+      ),
+      SpatialFloater(
+        x: CombatFloaterLayout.laneRightX,
+        y: 5,
+        text: '24',
+        argb: SpatialCombat.floaterDamage,
+        placement: CombatFloaterPlacement.gutterEnemy,
+        initialLife: CombatFloaterLayout.gutterLaneLifeSec,
+        life: CombatFloaterLayout.gutterLaneLifeSec,
+      ),
+    ];
+    final placed = layoutGutterLabelRects(
+      floaters: floaters,
+      tile: tile,
+      viewWidthTiles: viewWidthTiles,
+      viewHeightPx: viewHeightPx,
+    );
+    expect(placed, hasLength(2));
+    for (final p in placed) {
+      final r = p.rect;
+      if (p.floater.placement == CombatFloaterPlacement.gutterParty) {
+        expect(r.right, lessThanOrEqualTo(scrumL - 4));
+      } else {
+        expect(r.left, greaterThanOrEqualTo(scrumR + 4));
+      }
+    }
   });
 
   test('gutter bottom inset sits above the fight action row reserve', () {
@@ -307,6 +647,35 @@ void main() {
     );
     expect(inset, reserve + CombatFloaterLayout.gutterHudGapPx);
     expect(inset, greaterThan(reserve));
+  });
+
+  test('unit pill labels never ellipsize at 1.0 and 1.45 text scale', () {
+    const baseTile = 18.0;
+    const labels = [
+      'CRIT 9999',
+      'CRIT -12345',
+      'DODGE',
+      'BLOCK',
+      'PARRY',
+    ];
+    for (final scale in [1.0, GameTheme.typeScaleMax]) {
+      final tile = baseTile * scale;
+      for (final label in labels) {
+        final formatted = CombatFloaterLayout.formatLaneLabel(
+          placement: CombatFloaterPlacement.unitPill,
+          text: label,
+          sourceInitial: 'A',
+          isCrit: label.contains('CRIT'),
+        );
+        final painter = layoutUnitPillLabelPainter(
+          text: formatted,
+          tile: tile,
+          isCrit: label.contains('CRIT'),
+        );
+        expect(painter.text!.toPlainText(), isNot(contains('…')));
+        expect(painter.didExceedMaxLines, isFalse);
+      }
+    }
   });
 }
 

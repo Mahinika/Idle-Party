@@ -8,6 +8,7 @@ import 'game_button.dart';
 import 'game_icon.dart';
 import 'game_theme.dart';
 import 'web_click_bridge.dart';
+import 'shell/tutorial_spot.dart';
 
 /// RUN / TODAY / ACCOUNT scope for section headers and chips.
 enum MenuScope { run, today, account }
@@ -405,7 +406,23 @@ abstract final class MenuChrome {
     required List<Widget> tabs,
     ValueChanged<int>? onTap,
     bool? scrollable,
+    int? tutorialSpotIndex,
+    TutorialAnchor? tutorialSpotAnchor,
   }) {
+    List<Widget> railTabs(List<Widget> raw) {
+      if (tutorialSpotIndex == null || tutorialSpotAnchor == null) {
+        return raw;
+      }
+      return [
+        for (var i = 0; i < raw.length; i++)
+          _segmentWithTutorialSpot(
+            index: i,
+            tutorialSpotIndex: tutorialSpotIndex,
+            tutorialSpotAnchor: tutorialSpotAnchor,
+            child: raw[i],
+          ),
+      ];
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         // Always scroll on the shipping phone chrome so labels stay readable.
@@ -417,8 +434,9 @@ abstract final class MenuChrome {
         final rows = scroll
             ? _tabRows(context, tabs, constraints.maxWidth)
             : null;
+        final spotted = railTabs(tabs);
         if (rows != null) {
-          return _tabGrid(controller, onTap, tabs, rows);
+          return _tabGrid(controller, onTap, spotted, rows);
         }
         return Material(
           color: Colors.transparent,
@@ -433,7 +451,7 @@ abstract final class MenuChrome {
             // Scrolling rails fade at both ends, so a tab cut by the edge
             // (5 tabs at 1.45) reads as "more this way", not as clipped.
             child: !scroll
-                ? _tabBar(controller, onTap, scroll, tabs)
+                ? _tabBar(controller, onTap, scroll, spotted)
                 : ShaderMask(
                     key: tabRailFadeKey,
                     blendMode: BlendMode.dstIn,
@@ -446,7 +464,7 @@ abstract final class MenuChrome {
                       ],
                       stops: [0, 0.03, 0.97, 1],
                     ).createShader(rect),
-                    child: _tabBar(controller, onTap, scroll, tabs),
+                    child: _tabBar(controller, onTap, scroll, spotted),
                   ),
           ),
         );
@@ -677,6 +695,8 @@ abstract final class MenuChrome {
     double? maxHeight,
     List<bool>? dots,
     bool locked = false,
+    int? tutorialSpotIndex,
+    TutorialAnchor? tutorialSpotAnchor,
   }) {
     assert(labels.isNotEmpty);
     assert(dots == null || dots.length == labels.length);
@@ -724,22 +744,26 @@ abstract final class MenuChrome {
                 color: GameTheme.border.withValues(alpha: 0.45),
               ),
             Expanded(
-              child: WebClickScope(
-                label: labels[i],
-                onPressed: () => _segmentTap(onSelect, i),
-                child: Semantics(
-                  button: true,
-                  selected: i == selectedIndex,
-                  label: locked
-                      ? '${labels[i]}, locked'
-                      : dots?[i] == true
-                      ? '${labels[i]}, can buy'
-                      : labels[i],
-                  onTap: () => _segmentTap(onSelect, i),
-                  excludeSemantics: true,
-                  child: Material(
-                    color: Colors.transparent,
-                    child: Ink(
+              child: _segmentWithTutorialSpot(
+                index: i,
+                tutorialSpotIndex: tutorialSpotIndex,
+                tutorialSpotAnchor: tutorialSpotAnchor,
+                child: WebClickScope(
+                  label: labels[i],
+                  onPressed: () => _segmentTap(onSelect, i),
+                  child: Semantics(
+                    button: true,
+                    selected: i == selectedIndex,
+                    label: locked
+                        ? '${labels[i]}, locked'
+                        : dots?[i] == true
+                        ? '${labels[i]}, can buy'
+                        : labels[i],
+                    onTap: () => _segmentTap(onSelect, i),
+                    excludeSemantics: true,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: Ink(
                     decoration: i == selectedIndex
                         ? const BoxDecoration(
                             gradient: LinearGradient(
@@ -819,12 +843,25 @@ abstract final class MenuChrome {
                 ),
               ),
             ),
+            ),
           ],
         ],
       ),
     );
       },
     );
+  }
+
+  static Widget _segmentWithTutorialSpot({
+    required int index,
+    required int? tutorialSpotIndex,
+    required TutorialAnchor? tutorialSpotAnchor,
+    required Widget child,
+  }) {
+    if (tutorialSpotIndex == index && tutorialSpotAnchor != null) {
+      return TutorialSpot(id: tutorialSpotAnchor, child: child);
+    }
+    return child;
   }
 
   /// List / mission / shop row — same well as GEAR inset cards.
@@ -1320,45 +1357,47 @@ class _MenuFoldState extends State<_MenuFold> {
               constraints: const BoxConstraints(minHeight: GameTheme.minTouch),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Text(
-                          widget.title,
-                          style: GameTheme.section(color: GameTheme.torchHot),
-                        ),
-                        if (widget.subtitle != null) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            widget.subtitle!,
-                            style: GameTheme.hint(color: GameTheme.parchmentDim),
+                        Expanded(
+                          child: Text(
+                            widget.title,
+                            style:
+                                GameTheme.section(color: GameTheme.torchHot),
                           ),
-                        ],
+                        ),
+                        Text(
+                          _open ? widget.collapseLabel : widget.expandLabel,
+                          style: GameTheme.hint(color: GameTheme.parchmentDim),
+                        ),
+                        // ▸ closed, ▾ open (audit F087).
+                        const SizedBox(width: 4),
+                        RotatedBox(
+                          key: MenuChrome.foldChevronKey,
+                          quarterTurns: _open ? 1 : 0,
+                          child: const GameIcon.glyph(
+                            UiGlyph.next,
+                            size: 10,
+                            color: GameTheme.parchmentDim,
+                          ),
+                        ),
                       ],
                     ),
-                  ),
-                  Text(
-                    _open ? widget.collapseLabel : widget.expandLabel,
-                    style: GameTheme.hint(color: GameTheme.parchmentDim),
-                  ),
-                  // ▸ closed, ▾ open (audit F087).
-                  const SizedBox(width: 4),
-                  RotatedBox(
-                    key: MenuChrome.foldChevronKey,
-                    quarterTurns: _open ? 1 : 0,
-                    child: const GameIcon.glyph(
-                      UiGlyph.next,
-                      size: 10,
-                      color: GameTheme.parchmentDim,
-                    ),
-                  ),
-                ],
+                    if (widget.subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        widget.subtitle!,
+                        style:
+                            GameTheme.hint(color: GameTheme.parchmentDim),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ),
             ),
           ),
         ),

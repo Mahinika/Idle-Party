@@ -43,7 +43,8 @@ Future<void> showOfflineProgressDialog(
   final summary = director.offlineSummary;
   final rewardState = summary?.state ?? director.state;
   final now = DateTime.now();
-  final firstReturnTeach = summary != null &&
+  final firstReturnTeach =
+      summary != null &&
       RemoteTune.welcomeBackFirstReturnShort &&
       summary.secondsAway < OfflineProgress.autoCaveMinSec &&
       GameLogic.firstBossPending(rewardState) &&
@@ -51,9 +52,7 @@ Future<void> showOfflineProgressDialog(
           summary.roomsCleared > 0 ||
           summary.bossDelta > 0 ||
           (summary.wasInDungeon && summary.secondsApplied >= 20));
-  if (summary != null &&
-      summary.secondsAway < 5 * 60 &&
-      !firstReturnTeach) {
+  if (summary != null && summary.secondsAway < 5 * 60 && !firstReturnTeach) {
     return;
   }
   if (summary == null && !GameLogic.returnCardWaiting(rewardState, now)) {
@@ -142,13 +141,12 @@ Future<void> showOfflineProgressDialog(
   final canBuy = gainLine.contains(GameLogic.returnCanBuy);
   final campBuy = gainLine.contains(GameLogic.returnCampBuy);
   final showCheckIn = checkInLine.isNotEmpty && !canBuy;
-  final longAwayUpsell = summary != null &&
+  final longAwayUpsell =
+      summary != null &&
       summary.hubChestStopped &&
       !rewardState.metaDepth.shopLongAway;
-  final openGold = canSpend &&
-      MenuTabs.showGold(rewardState) &&
-      canBuy &&
-      !campBuy;
+  final openGold =
+      canSpend && MenuTabs.showGold(rewardState) && canBuy && !campBuy;
   final openEssence = canSpend && MenuTabs.showCamp(rewardState) && campBuy;
   final shownGain = _welcomeGainVisible(
     welcome: summary?.welcomeLead ?? '',
@@ -215,261 +213,271 @@ Future<void> showOfflineProgressDialog(
           ),
       ];
       return MenuChrome.dialog(
-      title: 'WELCOME BACK',
-      // The dialog scrolls. A fixed 55% cap clipped Check-in on a
-      // 1080×1920 phone (360×640 logical).
-      scrollable: true,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (summary != null) ...[
-            Text(
-              'Away for '
-              '${OfflineProgressResult.formatOfflineDuration(summary.awayForSeconds)}'
-              ' · ${summary.welcomeLead}',
-              style: GameTheme.readable(color: GameTheme.torchHot),
-            ),
-          ],
-          if (shownGain.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              shownGain,
-              style: GameTheme.readable(color: GameTheme.parchment),
-            ),
-          ],
-          if (summary != null) ...[
-            if (summary.materialsLine.isNotEmpty) ...[
-              const SizedBox(height: 6),
+        title: 'WELCOME BACK',
+        // The dialog scrolls. A fixed 55% cap clipped Check-in on a
+        // 1080×1920 phone (360×640 logical).
+        scrollable: true,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (summary != null) ...[
               Text(
-                summary.materialsLine,
-                style: GameTheme.section(color: GameTheme.torchHot),
+                'Away for '
+                '${OfflineProgressResult.formatOfflineDuration(summary.awayForSeconds)}'
+                ' · ${summary.welcomeLead}',
+                style: GameTheme.readable(color: GameTheme.torchHot),
               ),
             ],
-            if (summary.bestDrop.isNotEmpty) ...[
+            if (shownGain.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(
-                'Best find: ${summary.bestDrop}',
-                style: GameTheme.section(color: GameTheme.parchment),
+                shownGain,
+                style: GameTheme.readable(color: GameTheme.parchment),
               ),
             ],
-          ],
-          if (chestLine.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              chestLine,
-              style: GameTheme.readable(color: GameTheme.torchHot),
-            ),
-          ],
-          if (longAwayUpsell) ...[
-            const SizedBox(height: 6),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: ShellLayout.hint(
-                    'Chest filled at 12h. Long Away fills 24h.',
-                    maxLines: 2,
-                  ),
+            if (summary != null) ...[
+              if (summary.materialsLine.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  summary.materialsLine,
+                  style: GameTheme.section(color: GameTheme.torchHot),
                 ),
-                if (canSpend)
-                  GameButton(
-                    label: 'SHOP',
-                    style: GameButtonStyle.ghost,
-                    expanded: false,
-                    dense: true,
-                    onPressed: () {
-                      director.claimReturnRewards();
-                      director.dismissOfflineSummary();
-                      Navigator.pop(ctx);
-                      if (home) {
-                        menu.open(MenuRoute.shop);
-                      } else if (nav != null) {
-                        nav.router.open(MenuRoute.shop);
-                      } else {
-                        menu.open(MenuRoute.shop);
-                      }
-                    },
-                  ),
               ],
-            ),
-          ],
-          if (petLine.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(petLine, style: GameTheme.readable(color: GameTheme.torchHot)),
-          ],
-          if (showCheckIn) ...[
-            const SizedBox(height: 6),
-            Text(
-              checkInLine,
-              style: GameTheme.readable(color: GameTheme.torchHot),
-            ),
-          ],
-          if (upNext.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              upNext,
-              style: GameTheme.section(color: GameTheme.torchHot),
-            ),
-          ],
-          if (summary != null && showWatch) ...[
-            const SizedBox(height: 8),
-            Text(
-              _watchLootLine(
-                gold: AdOffer.welcomeExtraGold(
-                  rewardState,
-                  summary.goldGained,
-                  minutesAway: summary.secondsAway ~/ 60,
+              if (summary.bestDrop.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Best find: ${summary.bestDrop}',
+                  style: GameTheme.section(color: GameTheme.parchment),
                 ),
-                essence: AdOffer.welcomeExtraEssence(summary.essenceGained),
-                stateGold: rewardState.gold,
-                stateEssence: rewardState.essence,
+              ],
+            ],
+            if (chestLine.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                chestLine,
+                style: GameTheme.readable(color: GameTheme.torchHot),
               ),
-              style: GameTheme.readable(color: GameTheme.parchment),
-            ),
-          ],
-          if (rows.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            for (final row in rows.take(OfflineProgressResult.maxHighlightRows))
-              if (!_lootAlreadySaid(row.$1))
-                MenuChrome.statRow(label: row.$1, value: row.$2),
-          ],
-          if (director.state.missions.any((m) => m.canClaim)) ...[
-            const SizedBox(height: 8),
-            ListenableBuilder(
-              listenable: director,
-              builder: (context, _) {
-                final ready = director.state.missions
-                    .where((m) => m.canClaim)
-                    .length;
-                if (ready == 0) return const SizedBox.shrink();
-                // The prize is the main action here: amber go face (F042).
-                return GameButton(
-                  key: OfflineWelcomeKeys.collectAll,
-                  label: 'COLLECT ALL',
-                  style: GameButtonStyle.go,
-                  primary: true,
-                  onPressed: director.claimAllReadyMissions,
-                );
-              },
-            ),
-          ],
-          if (summary != null)
-            StatefulBuilder(
-              builder: (context, setLocal) {
-                if (showWatch && !offerPrepared) {
-                  offerPrepared = true;
-                  unawaited(
-                    AdRewarded.prepareOffer(
-                      placement: AnalyticsEvents.placementWelcomeBack,
+            ],
+            if (longAwayUpsell) ...[
+              const SizedBox(height: 6),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: ShellLayout.hint(
+                      'Chest filled at 12h. Long Away fills 24h.',
+                      maxLines: 2,
                     ),
+                  ),
+                  if (canSpend)
+                    GameButton(
+                      label: 'SHOP',
+                      style: GameButtonStyle.ghost,
+                      expanded: false,
+                      dense: true,
+                      onPressed: () {
+                        director.claimReturnRewards();
+                        director.dismissOfflineSummary();
+                        Navigator.pop(ctx);
+                        if (home) {
+                          menu.open(MenuRoute.shop);
+                        } else if (nav != null) {
+                          nav.router.open(MenuRoute.shop);
+                        } else {
+                          menu.open(MenuRoute.shop);
+                        }
+                      },
+                    ),
+                ],
+              ),
+            ],
+            if (petLine.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                petLine,
+                style: GameTheme.readable(color: GameTheme.torchHot),
+              ),
+            ],
+            if (showCheckIn) ...[
+              const SizedBox(height: 6),
+              Text(
+                checkInLine,
+                style: GameTheme.readable(color: GameTheme.torchHot),
+              ),
+            ],
+            if (upNext.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(upNext, style: GameTheme.section(color: GameTheme.torchHot)),
+            ],
+            if (summary != null && showWatch) ...[
+              const SizedBox(height: 8),
+              Text(
+                _watchLootLine(
+                  gold: AdOffer.welcomeExtraGold(
+                    rewardState,
+                    summary.goldGained,
+                    minutesAway: summary.secondsAway ~/ 60,
+                  ),
+                  essence: AdOffer.welcomeExtraEssence(summary.essenceGained),
+                  stateGold: rewardState.gold,
+                  stateEssence: rewardState.essence,
+                ),
+                style: GameTheme.readable(color: GameTheme.parchment),
+              ),
+            ],
+            if (rows.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              for (final row in rows.take(
+                OfflineProgressResult.maxHighlightRows,
+              ))
+                if (!_lootAlreadySaid(row.$1))
+                  MenuChrome.statRow(label: row.$1, value: row.$2),
+            ],
+            if (director.state.missions.any((m) => m.canClaim)) ...[
+              const SizedBox(height: 8),
+              ListenableBuilder(
+                listenable: director,
+                builder: (context, _) {
+                  final ready = director.state.missions
+                      .where((m) => m.canClaim)
+                      .length;
+                  // Fixed slot so WATCH AD does not jump into COLLECT ALL's place.
+                  return SizedBox(
+                    height: GameTheme.minTouch + 4,
+                    child: ready == 0
+                        ? const SizedBox.shrink()
+                        : Align(
+                            alignment: Alignment.center,
+                            child: GameButton(
+                              key: OfflineWelcomeKeys.collectAll,
+                              label: 'COLLECT ALL',
+                              style: GameButtonStyle.go,
+                              primary: true,
+                              onPressed: director.claimAllReadyMissions,
+                            ),
+                          ),
                   );
-                }
-                if (adNote.isNotEmpty) {
+                },
+              ),
+            ],
+            if (summary != null)
+              StatefulBuilder(
+                builder: (context, setLocal) {
+                  if (showWatch && !offerPrepared) {
+                    offerPrepared = true;
+                    unawaited(
+                      AdRewarded.prepareOffer(
+                        placement: AnalyticsEvents.placementWelcomeBack,
+                      ),
+                    );
+                  }
+                  if (adNote.isNotEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        adNote,
+                        style: GameTheme.readable(color: GameTheme.torchHot),
+                      ),
+                    );
+                  }
+                  if (!showWatch) return const SizedBox.shrink();
                   return Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    child: Text(
-                      adNote,
-                      style: GameTheme.readable(color: GameTheme.torchHot),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ShellLayout.hint(
+                          'Optional. Watch an ad and this trip\'s gold and essence are tripled (at least 30 minutes of hub gold).',
+                          maxLines: 3,
+                        ),
+                        const SizedBox(height: 6),
+                        GameButton(
+                          label: watchBusy
+                              ? 'LOADING AD…'
+                              : summary.welcomeBackAdLabel,
+                          style: GameButtonStyle.grey,
+                          icon: UiIcon.watchAd,
+                          onPressed: watchBusy
+                              ? null
+                              : () async {
+                                  setLocal(() => watchBusy = true);
+                                  final beforeGold = director.state.gold;
+                                  final beforeEssence = director.state.essence;
+                                  final ok = await director
+                                      .watchWelcomeBackGoldAd(
+                                        summary.goldGained,
+                                        baseEssence: summary.essenceGained,
+                                        secondsAway: summary.awayForSeconds,
+                                      );
+                                  if (!context.mounted) return;
+                                  setLocal(() {
+                                    watchBusy = false;
+                                    if (ok) {
+                                      showWatch = false;
+                                      final gold =
+                                          director.state.gold - beforeGold;
+                                      final essence =
+                                          director.state.essence -
+                                          beforeEssence;
+                                      final parts = <String>[
+                                        if (gold > 0) '$gold gold',
+                                        if (essence > 0) '$essence essence',
+                                      ];
+                                      adNote = parts.isEmpty
+                                          ? 'Offline loot ×3.'
+                                          : 'Ad tripled ${parts.join(' and ')}.';
+                                    }
+                                  });
+                                },
+                        ),
+                      ],
                     ),
                   );
+                },
+              ),
+            if (crowded)
+              for (final button in greyActions) ...[
+                const SizedBox(height: 8),
+                button,
+              ],
+          ],
+        ),
+        actions: [
+          if (!crowded) ...greyActions,
+          GameButton(
+            key: OfflineWelcomeKeys.enter,
+            label: returnLabel,
+            expanded: false,
+            style: GameButtonStyle.go,
+            // COLLECT ALL leads while quests wait; the fight comes after (F042).
+            primary: !director.state.missions.any((m) => m.canClaim),
+            onPressed: () {
+              director.claimReturnRewards();
+              director.dismissOfflineSummary();
+              Navigator.pop(ctx);
+              if (director.state.inDungeon) {
+                director.continueClearableFloor();
+                return;
+              }
+              final id = GameLogic.recommendedDungeonId(director.state);
+              // Home already enters from the shell. PlayNav on that tree must
+              // not skip the unlock check the camp button uses.
+              if (home) {
+                if (ChaseDispatcher.zoneUnlocked(director.state, id)) {
+                  director.enterDungeon(dungeonId: id);
                 }
-                if (!showWatch) return const SizedBox.shrink();
-                return Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      ShellLayout.hint(
-                        'Optional. Watch an ad and this trip\'s gold and essence are tripled (at least 30 minutes of hub gold).',
-                        maxLines: 3,
-                      ),
-                      const SizedBox(height: 6),
-                      GameButton(
-                        label: watchBusy
-                            ? 'LOADING AD…'
-                            : summary.welcomeBackAdLabel,
-                        style: GameButtonStyle.grey,
-                        icon: UiIcon.watchAd,
-                        onPressed: watchBusy
-                            ? null
-                            : () async {
-                                setLocal(() => watchBusy = true);
-                                final beforeGold = director.state.gold;
-                                final beforeEssence = director.state.essence;
-                                final ok = await director
-                                    .watchWelcomeBackGoldAd(
-                                      summary.goldGained,
-                                      baseEssence: summary.essenceGained,
-                                      secondsAway: summary.awayForSeconds,
-                                    );
-                                if (!context.mounted) return;
-                                setLocal(() {
-                                  watchBusy = false;
-                                  if (ok) {
-                                    showWatch = false;
-                                    final gold =
-                                        director.state.gold - beforeGold;
-                                    final essence =
-                                        director.state.essence - beforeEssence;
-                                    final parts = <String>[
-                                      if (gold > 0) '$gold gold',
-                                      if (essence > 0) '$essence essence',
-                                    ];
-                                    adNote = parts.isEmpty
-                                        ? 'Offline loot ×3.'
-                                        : 'Ad tripled ${parts.join(' and ')}.';
-                                  }
-                                });
-                              },
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          if (crowded)
-            for (final button in greyActions) ...[
-              const SizedBox(height: 8),
-              button,
-            ],
-        ],
-      ),
-      actions: [
-        if (!crowded) ...greyActions,
-        GameButton(
-          key: OfflineWelcomeKeys.enter,
-          label: returnLabel,
-          expanded: false,
-          style: GameButtonStyle.brown,
-          // COLLECT ALL leads while quests wait; the fight comes after (F042).
-          primary: !director.state.missions.any((m) => m.canClaim),
-          onPressed: () {
-            director.claimReturnRewards();
-            director.dismissOfflineSummary();
-            Navigator.pop(ctx);
-            if (director.state.inDungeon) {
-              director.continueClearableFloor();
-              return;
-            }
-            final id = GameLogic.recommendedDungeonId(director.state);
-            // Home already enters from the shell. PlayNav on that tree must
-            // not skip the unlock check the camp button uses.
-            if (home) {
-              if (ChaseDispatcher.zoneUnlocked(director.state, id)) {
+                return;
+              }
+              if (nav != null) {
+                nav.onEnterDungeon(id);
+              } else if (ChaseDispatcher.zoneUnlocked(director.state, id)) {
                 director.enterDungeon(dungeonId: id);
               }
-              return;
-            }
-            if (nav != null) {
-              nav.onEnterDungeon(id);
-            } else if (ChaseDispatcher.zoneUnlocked(director.state, id)) {
-              director.enterDungeon(dungeonId: id);
-            }
-          },
-        ),
-      ],
-    );
+            },
+          ),
+        ],
+      );
     },
   ).whenComplete(WebClickBridge.popLayer);
 }

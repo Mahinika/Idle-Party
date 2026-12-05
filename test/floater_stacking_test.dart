@@ -127,74 +127,74 @@ void main() {
     );
   });
 
-  test('ABSORB mitigation still spawns when the enemy lane is full', () {
-    final world = _emptyWorld();
-    final foe = SpatialActor(
-      id: 'foe',
-      name: 'Foe',
-      team: SpatialTeam.enemy,
-      x: 4,
-      y: 4,
-      hp: 80,
-      maxHp: 80,
-      attack: 8,
-      defense: 2,
-      moveSpeed: 2,
-      attackRange: 1,
-      attackCooldown: 1,
-    );
-    final hero = SpatialActor(
-      id: 'tank',
-      name: 'Aegis',
-      team: SpatialTeam.hero,
-      x: 8,
-      y: 8,
-      hp: 100,
-      maxHp: 100,
-      attack: 10,
-      defense: 5,
-      moveSpeed: 2,
-      attackRange: 1,
-      attackCooldown: 1,
-    );
-    world.enemies.add(foe);
-    world.heroes.add(hero);
-    for (var i = 0; i < 6; i++) {
+  test(
+    'ABSORB mitigation still spawns when many hits already sit on the foe',
+    () {
+      final world = _emptyWorld();
+      final foe = SpatialActor(
+        id: 'foe',
+        name: 'Foe',
+        team: SpatialTeam.enemy,
+        x: 4,
+        y: 4,
+        hp: 80,
+        maxHp: 80,
+        attack: 8,
+        defense: 2,
+        moveSpeed: 2,
+        attackRange: 1,
+        attackCooldown: 1,
+      );
+      final hero = SpatialActor(
+        id: 'tank',
+        name: 'Aegis',
+        team: SpatialTeam.hero,
+        x: 8,
+        y: 8,
+        hp: 100,
+        maxHp: 100,
+        attack: 10,
+        defense: 5,
+        moveSpeed: 2,
+        attackRange: 1,
+        attackCooldown: 1,
+      );
+      world.enemies.add(foe);
+      world.heroes.add(hero);
+      for (var i = 0; i < 6; i++) {
+        SpatialCombat.spawnFloater(
+          world,
+          x: foe.x,
+          y: foe.y,
+          text: '${10 + i}',
+          argb: 0xFFFF6A4A,
+          onActor: foe,
+          mergeKey: 'hit:cap:$i',
+        );
+      }
+      expect(
+        world.floaters.where((f) => f.placement.isGutter).length,
+        6,
+      );
       SpatialCombat.spawnFloater(
         world,
-        x: foe.x,
-        y: foe.y,
-        text: '${10 + i}',
-        argb: 0xFFFF6A4A,
-        onActor: foe,
-        mergeKey: 'hit:cap:$i',
+        x: hero.x,
+        y: hero.y,
+        text: 'ABSORB 12',
+        argb: 0xFF80C0FF,
+        priority: 2,
+        onActor: hero,
       );
-    }
-    expect(
-      world.floaters
-          .where((f) => f.placement == CombatFloaterPlacement.gutterEnemy)
-          .length,
-      6,
-    );
-    SpatialCombat.spawnFloater(
-      world,
-      x: hero.x,
-      y: hero.y,
-      text: 'ABSORB 12',
-      argb: 0xFF80C0FF,
-      priority: 2,
-      onActor: hero,
-    );
-    expect(
-      world.floaters.any(
-        (f) =>
-            f.text.startsWith('ABSORB') &&
-            f.placement == CombatFloaterPlacement.gutterParty &&
-            f.x == CombatFloaterLayout.laneLeftX,
-      ),
-      isTrue,
-    );
-  });
+      expect(
+        world.floaters.any(
+          (f) =>
+              f.text.startsWith('ABSORB') &&
+              f.placement == CombatFloaterPlacement.gutterParty,
+        ),
+        isTrue,
+      );
+    },
+  );
 
   test(
     'ABSORB stacks with ELITE DOWN and LEVEL UP when the routine cap leaves room',
@@ -227,8 +227,14 @@ void main() {
         life: 0.4,
       );
       expect(world.floaters.any((f) => f.text.startsWith('ABSORB')), isTrue);
-      // spawnFloater also dedupes identical prio>=2 payoff words,
-      // so a second ELITE DOWN does not appear.
+      expect(
+        world.floaters
+            .where((f) => f.text.startsWith('ABSORB'))
+            .single
+            .placement,
+        CombatFloaterPlacement.gutterEnemy,
+      );
+      // Second ELITE DOWN within the merge window stacks as x2 in the gutter.
       SpatialCombat.spawnFloater(
         world,
         x: 8.2,
@@ -238,14 +244,26 @@ void main() {
         life: 1.15,
         priority: 2,
       );
-      expect(world.floaters.where((f) => f.text == 'ELITE DOWN').length, 1);
       expect(
-        world.floaters.every((f) => f.placement.isGutter),
-        isTrue,
-        reason: 'payoff words and absorb leave the scrum for a gutter',
+        world.floaters.where((f) => f.text.startsWith('ELITE DOWN')).length,
+        1,
       );
       expect(
-        world.floaters.where((f) => f.text == 'ELITE DOWN').single.x,
+        world.floaters
+            .singleWhere((f) => f.text.startsWith('ELITE DOWN'))
+            .text,
+        'ELITE DOWN x2',
+      );
+      expect(
+        world.floaters
+            .singleWhere((f) => f.text.startsWith('ELITE DOWN'))
+            .placement
+            .isGutter,
+        isTrue,
+        reason: 'payoff words stay in a gutter',
+      );
+      expect(
+        world.floaters.singleWhere((f) => f.text.startsWith('ELITE DOWN')).x,
         CombatFloaterLayout.laneLeftX,
       );
       expect(

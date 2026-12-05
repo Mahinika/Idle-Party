@@ -401,6 +401,7 @@ class MetaDepthState {
     this.reviewAskCount = 0,
     this.reviewSnoozeUntilMs = 0,
     this.sessionCount = 0,
+    this.dungeonEnterCount = 0,
     this.awayFightTipSeen = false,
     this.awayPromiseUtc = '',
     this.friendCode = '',
@@ -868,6 +869,9 @@ class MetaDepthState {
   /// once the first boss is already down.
   final int sessionCount;
 
+  /// Dungeon enters this install (hub → cave). Quiet-ping waits for the second.
+  final int dungeonEnterCount;
+
   /// True after the one-time "they keep fighting if you close the app" line.
   /// Survives Ascend. Old saves default to false and can still see it.
   final bool awayFightTipSeen;
@@ -1102,6 +1106,7 @@ class MetaDepthState {
     int? reviewAskCount,
     int? reviewSnoozeUntilMs,
     int? sessionCount,
+    int? dungeonEnterCount,
     bool? awayFightTipSeen,
     String? awayPromiseUtc,
     String? friendCode,
@@ -1320,6 +1325,7 @@ class MetaDepthState {
       reviewAskCount: reviewAskCount ?? this.reviewAskCount,
       reviewSnoozeUntilMs: reviewSnoozeUntilMs ?? this.reviewSnoozeUntilMs,
       sessionCount: sessionCount ?? this.sessionCount,
+      dungeonEnterCount: dungeonEnterCount ?? this.dungeonEnterCount,
       awayFightTipSeen: awayFightTipSeen ?? this.awayFightTipSeen,
       awayPromiseUtc: awayPromiseUtc ?? this.awayPromiseUtc,
       friendCode: friendCode ?? this.friendCode,
@@ -1517,6 +1523,7 @@ class MetaDepthState {
     'reviewAskCount': reviewAskCount,
     'reviewSnoozeUntilMs': reviewSnoozeUntilMs,
     'sessionCount': sessionCount,
+    if (dungeonEnterCount > 0) 'dungeonEnterCount': dungeonEnterCount,
     'awayFightTipSeen': awayFightTipSeen,
     'awayPromiseUtc': awayPromiseUtc,
     'friendCode': friendCode,
@@ -1858,6 +1865,7 @@ class MetaDepthState {
       reviewAskCount: (json['reviewAskCount'] as num?)?.toInt() ?? 0,
       reviewSnoozeUntilMs: (json['reviewSnoozeUntilMs'] as num?)?.toInt() ?? 0,
       sessionCount: (json['sessionCount'] as num?)?.toInt() ?? 0,
+      dungeonEnterCount: (json['dungeonEnterCount'] as num?)?.toInt() ?? 0,
       awayFightTipSeen: (json['awayFightTipSeen'] as bool?) ?? false,
       awayPromiseUtc: json['awayPromiseUtc'] as String? ?? '',
       friendCode: _friendCode(json['friendCode'] as String?),

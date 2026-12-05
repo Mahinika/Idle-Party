@@ -41,6 +41,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('UI text scale'), findsOneWidget);
     expect(find.text('Colorblind-friendly combat numbers'), findsOneWidget);
+    expect(find.text('Combat numbers: Fewer'), findsOneWidget);
     expect(find.text('Mute all sound'), findsNothing);
 
     await tester.tap(_tab('BAG'));

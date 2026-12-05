@@ -20,12 +20,15 @@ import 'home/nav_clearance.dart';
 import 'power_upgrade_row.dart';
 import 'shell_common.dart';
 import 'shell_layout.dart';
+import 'tutorial_sheet_lesson.dart';
+import '../../core/menu_router.dart';
 
 /// GOLD → MARKET — few controls: flask, upgrades/all, tap listing to buy.
 class MarketOverlay extends StatefulWidget {
   const MarketOverlay({
     super.key,
     required this.director,
+    this.router,
     this.inlineUnderFight = false,
     this.expandedTrackList = false,
     this.controlsInHeader = false,
@@ -33,6 +36,7 @@ class MarketOverlay extends StatefulWidget {
     this.onUpgradesOnlyChanged,
   });
   final GameDirector director;
+  final MenuRouter? router;
   final bool inlineUnderFight;
   final bool expandedTrackList;
 
@@ -68,7 +72,12 @@ class _MarketOverlayState extends State<MarketOverlay> {
   @override
   void initState() {
     super.initState();
-    widget.director.ensureMarketListings();
+    // Listing refresh notifies the director. Doing that here marks the shell
+    // dirty in the middle of this build, so the tutorial line never lands.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      widget.director.ensureMarketListings();
+    });
   }
 
   bool get _boundedList => widget.inlineUnderFight || widget.expandedTrackList;
@@ -105,6 +114,11 @@ class _MarketOverlayState extends State<MarketOverlay> {
               8 + NavClearance.of(context),
             ),
             children: [
+              if (widget.router != null)
+                TutorialSheetLessonLine(
+                  director: director,
+                  router: widget.router!,
+                ),
               if (!widget.controlsInHeader) ...[
                 _marketTopControls(state, director, compact: true),
                 ShellLayout.gap(4),
@@ -319,6 +333,11 @@ class _MarketOverlayState extends State<MarketOverlay> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (widget.router != null)
+            TutorialSheetLessonLine(
+              director: director,
+              router: widget.router!,
+            ),
           _marketTopControls(state, director, compact: compactControls),
           if (!compactControls) ...[
             ShellLayout.gap(6),
@@ -359,8 +378,16 @@ class _MarketOverlayState extends State<MarketOverlay> {
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Column(
                 children: [
+                  const GameIcon.asset(
+                    UiIcon.shop,
+                    size: 36,
+                    color: GameTheme.parchmentDim,
+                  ),
+                  const SizedBox(height: 8),
                   Text(
-                    _upgradesOnly ? 'No upgrades in stock.' : 'No listings.',
+                    _upgradesOnly
+                        ? 'No upgrades in stock.'
+                        : 'The market is empty.',
                     textAlign: TextAlign.center,
                     style: GameTheme.readable(color: GameTheme.parchmentDim),
                   ),
@@ -391,11 +418,13 @@ class _MarketOverlayState extends State<MarketOverlay> {
           else
             for (final listing in listings)
               _listingCard(state, director, listing),
-          ShellLayout.gap(8),
-          ShellLayout.hint(
-            'Tap a listing to buy · this-run gear only',
-            maxLines: 2,
-          ),
+          if (listings.isNotEmpty) ...[
+            ShellLayout.gap(8),
+            ShellLayout.hint(
+              'Tap a listing to buy · this-run gear only',
+              maxLines: 2,
+            ),
+          ],
         ],
       ),
     );
@@ -478,9 +507,11 @@ class _MarketOverlayState extends State<MarketOverlay> {
               label: price,
               primary: showUpgradeBadge,
               onPressed: canBuy ? buy : null,
-              caption: canBuy
-                  ? null
-                  : 'Need ${formatGold(listing.priceGold - state.gold)} more',
+              caption: PowerUpgradePriceChip.needMoreCaption(
+                cost: listing.priceGold,
+                have: state.gold,
+                format: formatGold,
+              ),
             ),
           ),
         ),

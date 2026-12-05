@@ -4,7 +4,6 @@ import '../../core/game_director.dart';
 import '../../core/menu_alerts.dart';
 import '../apex_forge_panel.dart';
 import 'shell_layout.dart';
-
 /// MORE → CRAFT — lasting Apex station.
 class CraftOverlay extends StatelessWidget {
   const CraftOverlay({super.key, required this.director});

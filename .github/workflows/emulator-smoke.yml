@@ -109,7 +109,9 @@ jobs:
           python3 tool/ci/patch_android_test_apk.py apply
           flutter build apk --release --flavor prod \
             --target-platform android-x64 \
-            --dart-define=GIT_SHA="$(git rev-parse HEAD)"
+            --dart-define=GIT_SHA="$(git rev-parse HEAD)" \
+            --dart-define=IDLE_TEST_PACKAGE=true \
+            --dart-define=IDLE_PACKAGE_NAME=com.idleparty.app.test
           cp build/app/outputs/flutter-apk/app-x86_64-prod-release.apk apk/idle-party-test-x86_64.apk
           python3 tool/ci/patch_android_test_apk.py restore
 

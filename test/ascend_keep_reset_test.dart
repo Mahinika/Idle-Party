@@ -48,6 +48,7 @@ const ascendKeepKeys = <String>{
   'colorblindMode',
   'hideHealFloaters',
   'compactCombatNumbers',
+  'combatNumbersDensity',
   'alwaysShowEnemyHp',
   'uiTextScale',
   'hapticsEnabled',

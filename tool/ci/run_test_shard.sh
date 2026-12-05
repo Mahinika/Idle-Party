@@ -24,4 +24,4 @@ if ((${#BUCKET[@]} == 0)); then
   exit 0
 fi
 
-flutter test --exclude-tags sim "${BUCKET[@]}"
+flutter test --exclude-tags sim,artifact "${BUCKET[@]}"

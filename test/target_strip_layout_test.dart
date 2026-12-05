@@ -18,10 +18,7 @@ import 'package:idle_party/ui/shell/market_overlay.dart';
 import 'package:idle_party/ui/feedback_toast.dart';
 import 'package:idle_party/ui/shell/play_shell.dart';
 
-const _sizes = <Size>[
-  Size(360, 780),
-  Size(360, 640),
-];
+const _sizes = <Size>[Size(360, 780), Size(360, 640)];
 const _scales = [1.0, 1.45];
 
 void main() {
@@ -90,16 +87,18 @@ void main() {
     }
   }
 
-  testWidgets('boss banner clears target strip at max text scale', (tester) async {
+  testWidgets('boss banner clears target strip at max text scale', (
+    tester,
+  ) async {
     const scale = 1.45;
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
           builder: (context) {
             return MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                textScaler: const TextScaler.linear(scale),
-              ),
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: const TextScaler.linear(scale)),
               child: Column(
                 children: [
                   SizedBox(
@@ -191,10 +190,7 @@ void main() {
     final title = tester.widget<Text>(find.byKey(TargetCornerHud.titleKey));
     expect(title.data, isNot(matches(RegExp(r'^ME\.\.\.'))));
     expect(title.data!.length, greaterThan(4));
-    expect(
-      find.textContaining(RegExp(r'(QUESTS ·|Q ·)')),
-      findsOneWidget,
-    );
+    expect(find.textContaining(RegExp(r'(QUESTS ·|Q ·)')), findsOneWidget);
     final chip = find.ancestor(
       of: find.textContaining(RegExp(r'(QUESTS ·|Q ·)')),
       matching: find.byType(InkWell),
@@ -238,15 +234,19 @@ void main() {
       ),
     );
     await tester.pump();
-    final chaseTitle =
-        NavCopy.playerText(HubChase.forState(state).title, HomeLayout.home);
-  expect(chaseTitle, isNotEmpty);
+    final chaseTitle = NavCopy.playerText(
+      HubChase.forState(state).title,
+      HomeLayout.home,
+    );
+    expect(chaseTitle, isNotEmpty);
     // Split cave: the chase title is not duplicated under the target strip
     // (the plate kicker carries zone / gate context after boot).
     expect(find.text(chaseTitle), findsNothing);
   });
 
-  testWidgets('quest chip inlines on wide phone with one claimable', (tester) async {
+  testWidgets('quest chip inlines on wide phone with one claimable', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(411, 891);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -295,7 +295,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       if (director.dungeonTilesReady &&
           find.byKey(TargetCornerHud.stripKey).evaluate().isNotEmpty &&
-          find.textContaining(RegExp(r'(QUESTS ·|Q ·)')).evaluate().isNotEmpty) {
+          find
+              .textContaining(RegExp(r'(QUESTS ·|Q ·)'))
+              .evaluate()
+              .isNotEmpty) {
         break;
       }
     }
@@ -320,7 +323,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 20));
   });
 
-  testWidgets('quest chase moves beside floor badge, not under it', (tester) async {
+  testWidgets('quest chase moves beside floor badge, not under it', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(360, 780);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -370,18 +375,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Claim quest reward'), findsNothing);
-    expect(
-      find.textContaining(RegExp(r'(QUESTS ·|Q ·)')),
-      findsOneWidget,
-    );
+    expect(find.textContaining(RegExp(r'(QUESTS ·|Q ·)')), findsOneWidget);
     final hex = tester.getRect(
       find.bySemanticsLabel(
         'Floor ${director.state.currentRoom.floorNumber}, open floor list',
       ),
     );
-    final chip = tester.getRect(
-      find.textContaining(RegExp(r'(QUESTS ·|Q ·)')),
-    );
+    final chip = tester.getRect(find.textContaining(RegExp(r'(QUESTS ·|Q ·)')));
     expect(
       (chip.top - hex.top).abs(),
       lessThan(20),
@@ -395,11 +395,23 @@ void main() {
   });
 
   for (final spec in [
-    (size: const Size(411, 891), scale: 1.0, name: 'ELITE RAID SLIME'),
-    (size: const Size(411, 891), scale: 1.0, name: 'THRONE WARDEN'),
-    (size: const Size(360, 640), scale: GameTheme.typeScaleMax, name: 'SOUL SPITTER'),
-    (size: const Size(360, 640), scale: GameTheme.typeScaleMax, name: 'EYE PRIEST'),
-    (size: const Size(360, 640), scale: GameTheme.typeScaleMax, name: 'EARTH KRAKEN'),
+    (size: const Size(411, 891), scale: 1.0, name: 'Elite Raid Slime'),
+    (size: const Size(411, 891), scale: 1.0, name: 'Throne Warden'),
+    (
+      size: const Size(360, 640),
+      scale: GameTheme.typeScaleMax,
+      name: 'Soul Spitter',
+    ),
+    (
+      size: const Size(360, 640),
+      scale: GameTheme.typeScaleMax,
+      name: 'Eye Priest',
+    ),
+    (
+      size: const Size(360, 640),
+      scale: GameTheme.typeScaleMax,
+      name: 'Earth Kraken',
+    ),
   ]) {
     testWidgets(
       'target name ${spec.name} whole at ${spec.size} @ ${spec.scale}',
@@ -411,9 +423,9 @@ void main() {
 
         final director = await _fightDirectorPinned(
           name: spec.name,
-          role: spec.name == 'EARTH KRAKEN'
+          role: spec.name == 'Earth Kraken'
               ? EnemyRole.boss
-              : spec.name.startsWith('ELITE') || spec.name == 'THRONE WARDEN'
+              : spec.name.startsWith('ELITE') || spec.name == 'Throne Warden'
               ? EnemyRole.elite
               : EnemyRole.normal,
         );
@@ -443,8 +455,8 @@ void main() {
           if (find.byKey(TargetCornerHud.titleKey).evaluate().isNotEmpty) break;
         }
         final title = tester.widget<Text>(find.byKey(TargetCornerHud.titleKey));
-        if (spec.name == 'SOUL SPITTER') {
-          expect(title.data, contains('SOUL SPITTER'));
+        if (spec.name == 'Soul Spitter') {
+          expect(title.data, contains('Soul Spitter'));
           expect(title.data, contains('×'));
           expect(find.byKey(TargetCornerHud.roleTagKey), findsOneWidget);
         } else {
@@ -507,11 +519,13 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('achievement toast wraps without clip at 360 and 411', (tester) async {
+  testWidgets('achievement toast wraps without clip at 360 and 411', (
+    tester,
+  ) async {
     const msg = 'Achievement unlocked · +18e · Bulwark Thrown on';
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     for (final width in [360.0, 411.0]) {
       tester.view.physicalSize = Size(width, 800);
       await tester.pumpWidget(
@@ -524,9 +538,7 @@ void main() {
             child: child!,
           ),
           home: Scaffold(
-            body: Center(
-              child: FeedbackToast(message: msg, maxLines: 2),
-            ),
+            body: Center(child: FeedbackToast(message: msg, maxLines: 2)),
           ),
         ),
       );
@@ -536,7 +548,10 @@ void main() {
       final toastText = tester.widget<Text>(textFinder);
       expect(toastText.maxLines, 2);
       expect(toastText.softWrap, isTrue);
-      expect(tester.getSize(find.byType(FeedbackToast)).width, lessThanOrEqualTo(width + 1));
+      expect(
+        tester.getSize(find.byType(FeedbackToast)).width,
+        lessThanOrEqualTo(width + 1),
+      );
     }
   });
 }
@@ -563,7 +578,7 @@ Future<GameDirector> _fightDirectorPinned({
     attackRange: template.attackRange,
     attackCooldown: template.attackCooldown,
     role: role,
-    archetype: name == 'SOUL SPITTER'
+    archetype: name == 'Soul Spitter'
         ? EnemyArchetype.swarm
         : EnemyArchetype.brute,
   );

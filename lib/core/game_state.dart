@@ -13,6 +13,7 @@ import '../models/market_listing.dart';
 import '../models/meta_depth.dart';
 import '../models/mission.dart';
 import '../models/pet.dart';
+import '../models/combat_numbers_density.dart';
 import '../models/vfx_quality.dart';
 import 'ad_boost.dart';
 import 'home_layout.dart';
@@ -23,6 +24,7 @@ import 'party_name_filter.dart';
 import 'party_role_slots.dart';
 import 'relics.dart';
 import 'run_bag.dart';
+import 'tutorial_progress.dart';
 
 /// New-game music and effects. A save that already stored a volume, or
 /// never had the keys, keeps [kLegacySfxVolume] / [kLegacyMusicVolume].
@@ -168,6 +170,7 @@ class GameState {
     this.homePanelFull = true,
     this.hideHealFloaters = false,
     this.compactCombatNumbers = false,
+    this.combatNumbersDensity = CombatNumbersDensity.fewer,
     this.alwaysShowEnemyHp = false,
     this.uiTextScale = 1.0,
     this.dungeonZoom = DungeonZoom.normal,
@@ -187,6 +190,7 @@ class GameState {
     this.wipeScanLine = '',
     this.sessionTelemetryOptIn = false,
     this.sessionTelemetryLog = const <String>[],
+    this.tutorialProgress = TutorialProgress.newGame,
   }) : run = RunBag(
          gold: gold,
          attackBonus: attackBonus,
@@ -414,6 +418,9 @@ class GameState {
   /// Dismissed first-run tip ids (survives Ascend).
   final List<String> seenTips;
 
+  /// Guided tutorial for this save slot. Survives Ascend. Missing on old saves.
+  final TutorialProgress tutorialProgress;
+
   /// Up to 3 saved gear presets (LOADOUTS UI hidden; cleared on Ascend).
   List<GearLoadout> get loadouts => run.loadouts;
 
@@ -534,6 +541,9 @@ class GameState {
 
   /// Show combat numbers as K/M when large.
   final bool compactCombatNumbers;
+
+  /// Gutter combat number density (all / fewer / off). Survives Ascend.
+  final CombatNumbersDensity combatNumbersDensity;
 
   /// Draw enemy HP bars even at full health.
   final bool alwaysShowEnemyHp;
@@ -1252,6 +1262,7 @@ class GameState {
     bool? homePanelFull,
     bool? hideHealFloaters,
     bool? compactCombatNumbers,
+    CombatNumbersDensity? combatNumbersDensity,
     bool? alwaysShowEnemyHp,
     double? uiTextScale,
     DungeonZoom? dungeonZoom,
@@ -1272,6 +1283,7 @@ class GameState {
     String? wipeScanLine,
     bool? sessionTelemetryOptIn,
     List<String>? sessionTelemetryLog,
+    TutorialProgress? tutorialProgress,
     bool clearEquipped = false,
     bool clearActivePet = false,
     bool clearSoulboundItem = false,
@@ -1411,6 +1423,8 @@ class GameState {
       homePanelFull: homePanelFull ?? this.homePanelFull,
       hideHealFloaters: hideHealFloaters ?? this.hideHealFloaters,
       compactCombatNumbers: compactCombatNumbers ?? this.compactCombatNumbers,
+      combatNumbersDensity:
+          combatNumbersDensity ?? this.combatNumbersDensity,
       alwaysShowEnemyHp: alwaysShowEnemyHp ?? this.alwaysShowEnemyHp,
       uiTextScale: uiTextScale ?? this.uiTextScale,
       dungeonZoom: dungeonZoom ?? this.dungeonZoom,
@@ -1433,6 +1447,7 @@ class GameState {
       sessionTelemetryOptIn:
           sessionTelemetryOptIn ?? this.sessionTelemetryOptIn,
       sessionTelemetryLog: sessionTelemetryLog ?? this.sessionTelemetryLog,
+      tutorialProgress: tutorialProgress ?? this.tutorialProgress,
     );
   }
 
@@ -1559,7 +1574,6 @@ class GameState {
     'autoDisassembleMaxIlvl': autoDisassembleMaxIlvl,
     'autoDisassembleMaxRarity': autoDisassembleMaxRarity,
     'rogueUnlocked': rogueUnlocked,
-    'seenTips': seenTips,
     'loadouts': loadouts.map((l) => l.toJson()).toList(),
     'achievements': achievements,
     'codexEnemies': codexEnemies,
@@ -1600,6 +1614,7 @@ class GameState {
     'homePanelFull': homePanelFull,
     'hideHealFloaters': hideHealFloaters,
     'compactCombatNumbers': compactCombatNumbers,
+    'combatNumbersDensity': combatNumbersDensity.name,
     'alwaysShowEnemyHp': alwaysShowEnemyHp,
     'uiTextScale': uiTextScale,
     'dungeonZoom': dungeonZoom.name,
@@ -1619,6 +1634,12 @@ class GameState {
     'wipeScanLine': wipeScanLine,
     'sessionTelemetryOptIn': sessionTelemetryOptIn,
     'sessionTelemetryLog': sessionTelemetryLog,
+    'tutorialProgress': tutorialProgress.toJson(),
+    'seenTips': <String>[
+      for (final tip in seenTips)
+        if (!tip.startsWith(TutorialProgress.ledgerPrefix)) tip,
+      tutorialProgress.toLedger(),
+    ],
   };
 
   static bool jsonHasForgePurchases(Map<String, dynamic> json) {
@@ -1750,6 +1771,21 @@ class GameState {
       maxSlots: maxPartySlots,
     );
 
+    final seenTipRaw =
+        (json['seenTips'] as List<dynamic>?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        const <String>[];
+    final tutorialProgress = TutorialProgress.decodeSave(
+      field: json[TutorialProgress.tutorialProgressKey],
+      seenTips: seenTipRaw,
+      fieldPresent: json.containsKey(TutorialProgress.tutorialProgressKey),
+    );
+    final seenTips = <String>[
+      for (final tip in seenTipRaw)
+        if (!tip.startsWith(TutorialProgress.ledgerPrefix)) tip,
+    ];
+
     return GameState(
       heroRoster: heroRoster,
       activeHeroIds: activeHeroIds,
@@ -1866,11 +1902,8 @@ class GameState {
         2,
       ).clamp(0, 4),
       rogueUnlocked: rogueUnlocked,
-      seenTips:
-          (json['seenTips'] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .toList() ??
-          const <String>[],
+      seenTips: seenTips,
+      tutorialProgress: tutorialProgress,
       loadouts:
           (json['loadouts'] as List<dynamic>?)
               ?.map((e) => GearLoadout.fromJson(e as Map<String, dynamic>))
@@ -1942,6 +1975,9 @@ class GameState {
           GameState.defaultHomePanelFullFromJson(json),
       hideHealFloaters: (json['hideHealFloaters'] as bool?) ?? false,
       compactCombatNumbers: (json['compactCombatNumbers'] as bool?) ?? false,
+      combatNumbersDensity: CombatNumbersDensity.fromJson(
+        json['combatNumbersDensity'],
+      ),
       alwaysShowEnemyHp: (json['alwaysShowEnemyHp'] as bool?) ?? false,
       uiTextScale: ((json['uiTextScale'] as num?)?.toDouble() ?? 1.0).clamp(
         kUiTextScaleMin,

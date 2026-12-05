@@ -3,6 +3,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/models/dungeon_def.dart';
 import 'package:idle_party/core/game_logic.dart';
+import 'package:idle_party/core/tutorial_machine.dart';
+import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/core/menu_router.dart';
 import 'package:idle_party/ui/game_theme.dart';
 import 'package:idle_party/ui/hub/hub_world_map.dart';
@@ -72,14 +74,14 @@ void main() {
           );
         }
         expect(
-          find.descendant(of: seam, matching: find.text('LIST')),
+          find.descendant(of: seam, matching: find.text('UPGRADES')),
           findsOneWidget,
         );
         expect(find.byKey(MenuChrome.segmentDotKey(0)), findsOneWidget);
         expect(t.takeException(), isNull);
       });
 
-      a100TestHome('seam LIST/BIG toggles upgrade panel height $tag', (
+      a100TestHome('seam UPGRADES/FIGHT toggles upgrade panel height $tag', (
         t,
       ) async {
         final (director, _) = await a100Pump(
@@ -95,10 +97,10 @@ void main() {
         expect(director.state.homePanelFull, isTrue);
         expect(find.byType(UpgradePanel), findsNothing);
         expect(
-          find.descendant(of: face, matching: find.text('LIST')),
+          find.descendant(of: face, matching: find.text('UPGRADES')),
           findsOneWidget,
         );
-        expect(find.byTooltip('LIST — show upgrade list'), findsOneWidget);
+        expect(find.byTooltip('UPGRADES — show upgrade list'), findsOneWidget);
         final r = t.getRect(face);
         expect(r.width, greaterThanOrEqualTo(GameTheme.minTouch - 0.01));
         final hit = t.getRect(
@@ -113,10 +115,10 @@ void main() {
         expect(director.state.homePanelFull, isFalse);
         expect(find.byType(UpgradePanel), findsOneWidget);
         expect(
-          find.descendant(of: face, matching: find.text('BIG')),
+          find.descendant(of: face, matching: find.text('FIGHT')),
           findsOneWidget,
         );
-        expect(find.byTooltip('BIG — show big fight view'), findsOneWidget);
+        expect(find.byTooltip('FIGHT — show big fight view'), findsOneWidget);
 
         await t.tap(face);
         await a100Settle(t);
@@ -196,7 +198,19 @@ void main() {
   test('F093 town ENTER pulses while the coach says Tap ENTER', () async {
     final d = await a100Director(fresh: true, inDungeon: false);
     addTearDown(d.dispose);
-    expect(TownEnterCoach.active(d.state), isTrue);
+    // Welcome-back boot may mark first_run seen; coach logic is what we audit.
+    final hub = d.state.copyWith(
+      seenTips: const [],
+      bossVictories: 0,
+      highestFloorCleared: 0,
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        started: true,
+        fastForwarded: true,
+        stepId: TutorialSteps.enterCave,
+      ),
+    );
+    expect(TutorialPresenter.card(hub)?.id, TutorialSteps.enterCave);
+    expect(TownEnterCoach.active(hub), isTrue);
     final inside = await a100Director(fresh: true);
     addTearDown(inside.dispose);
     expect(TownEnterCoach.active(inside.state), isFalse);

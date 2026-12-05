@@ -40,8 +40,11 @@ Future<GameDirector> _director() => withShellGoldenWeek(() async {
       lifetimeFloorClears: 6,
     ),
   );
+  final quiet = shellGoldenWithoutTutorial(s);
   final d = GameDirector.preview(
-    initialState: MarketListingsService.regenerate(GameLogic.enterDungeon(s)),
+    initialState: MarketListingsService.regenerate(
+      GameLogic.enterDungeon(quiet),
+    ),
   );
   await d.boot(deferCombatLoop: true);
   d.dismissOfflineSummary();
@@ -75,10 +78,7 @@ void main() {
           ),
         );
         await tester.pump();
-        await tester.tap(find.text('MARKET').first);
-        for (var i = 0; i < 4; i++) {
-          await tester.pump(const Duration(milliseconds: 150));
-        }
+        await tapUpgradePanelTab(tester, 'MARKET');
         expect(tester.takeException(), isNull);
         expect(director.state.marketListings, isNotEmpty);
 
@@ -204,17 +204,7 @@ void main() {
             ),
           );
           await tester.pump();
-          await tester.tap(
-            find
-                .descendant(
-                  of: find.byType(UpgradePanel),
-                  matching: find.text(tab),
-                )
-                .first,
-          );
-          for (var i = 0; i < 4; i++) {
-            await tester.pump(const Duration(milliseconds: 150));
-          }
+          await tapUpgradePanelTab(tester, tab);
           expect(tester.takeException(), isNull);
 
           final body = find.byType(

@@ -66,7 +66,10 @@ void main() {
     }
 
     // Dunes together; veil is a far eastern land.
-    expect(dist(at('sandy'), at('goblin')), lessThan(dist(at('sandy'), at('veil'))));
+    expect(
+      dist(at('sandy'), at('goblin')),
+      lessThan(dist(at('sandy'), at('veil'))),
+    );
     // Frost is north of the dune coast.
     expect(at('crystal').dy, lessThan(at('sandy').dy));
     expect(at('rime').dy, lessThan(at('sandy').dy));
@@ -110,37 +113,41 @@ void main() {
     expect(HubEndgameAct.nodes.length, 4);
     expect(HubScreen.endgameMapMarkerCount, 4);
     expect(HubScreen.endgameMapMarkerCount, HubEndgameAct.nodes.length);
-    final ys = HubScreen.endgameMapMarkerNorm.map((o) => o.dy).toList()
-      ..sort();
+    final ys = HubScreen.endgameMapMarkerNorm.map((o) => o.dy).toList()..sort();
     expect(
       ys.last - ys.first,
       greaterThan(0.4),
       reason: 'ENDGAME nodes spread on their own map, not a footer row',
     );
+    expect(HubEndgameAct.nodes.map((n) => n.hunt).toSet(), {
+      HubEndgameHunt.gauntlet,
+      HubEndgameHunt.rankedGr,
+      HubEndgameHunt.farmRift,
+      HubEndgameHunt.ashen,
+    });
+    expect(HubEndgameAct.nodes.map((n) => n.portraitDungeonId).toSet(), {
+      'crystal',
+      'veil',
+      'storm',
+      'ember',
+    });
     expect(
-      HubEndgameAct.nodes.map((n) => n.hunt).toSet(),
-      {
-        HubEndgameHunt.gauntlet,
-        HubEndgameHunt.rankedGr,
-        HubEndgameHunt.farmRift,
-        HubEndgameHunt.ashen,
-      },
+      HubEndgameAct.huntForChase(HubChaseKind.riftMilestone),
+      HubEndgameHunt.farmRift,
     );
-    expect(
-      HubEndgameAct.nodes.map((n) => n.portraitDungeonId).toSet(),
-      {'crystal', 'veil', 'storm', 'ember'},
-    );
-    expect(HubEndgameAct.huntForChase(HubChaseKind.riftMilestone), HubEndgameHunt.farmRift);
     expect(HubEndgameAct.huntForChase(HubChaseKind.keystone), isNull);
     expect(HubEndgameAct.pathTabLabel, 'PATH');
     expect(HubEndgameAct.mapTitle, 'ENDGAME');
     expect(HubEndgameAct.mapUnlockLine.toUpperCase(), contains('PATH'));
     expect(HubEndgameAct.mapUnlockLine.toUpperCase(), contains('KEY'));
     expect(HubEndgameAct.mapUnlockLine.toLowerCase(), contains('harder'));
-    expect(HubEndgameAct.mapUnlockLine.toLowerCase(), contains('not a 16th cave'));
+    expect(
+      HubEndgameAct.mapUnlockLine.toLowerCase(),
+      contains('not a 16th cave'),
+    );
     expect(
       HubEndgameAct.nodeFor(HubEndgameHunt.gauntlet).blurb.toLowerCase(),
-      contains('not a 16th cave'),
+      contains('boss'),
     );
   });
 
@@ -185,42 +192,48 @@ void main() {
       );
     }
 
-    expect(
-      DungeonCatalog.unlockHeroLevel(DungeonCatalog.byId('veil')),
-      100,
-    );
+    expect(DungeonCatalog.unlockHeroLevel(DungeonCatalog.byId('veil')), 100);
   });
 
-  test('gold does not open a cave, and floor jumps stay on the cleared path', () {
-    final rich = GameLogic.createInitialState(
-      now: DateTime.utc(2026, 9, 27),
-    ).copyWith(gold: 50000000, lifetimeGoldEarned: 50000000);
-    expect(rich.lifetimeGoldEarned, greaterThan(DungeonCatalog.byId('veil').unlockPrice));
-    expect(GameLogic.enterDungeon(rich, dungeonId: 'goblin').inDungeon, isFalse);
+  test(
+    'gold does not open a cave, and floor jumps stay on the cleared path',
+    () {
+      final rich = GameLogic.createInitialState(
+        now: DateTime.utc(2026, 9, 27),
+      ).copyWith(gold: 50000000, lifetimeGoldEarned: 50000000);
+      expect(
+        rich.lifetimeGoldEarned,
+        greaterThan(DungeonCatalog.byId('veil').unlockPrice),
+      );
+      expect(
+        GameLogic.enterDungeon(rich, dungeonId: 'goblin').inDungeon,
+        isFalse,
+      );
 
-    final sandy = GameLogic.enterDungeon(rich, dungeonId: 'sandy');
-    expect(sandy.inDungeon, isTrue);
-    expect(GameLogic.canTravelToFloor(sandy, 2), isFalse);
+      final sandy = GameLogic.enterDungeon(rich, dungeonId: 'sandy');
+      expect(sandy.inDungeon, isTrue);
+      expect(GameLogic.canTravelToFloor(sandy, 2), isFalse);
 
-    final progressed = sandy.copyWith(highestFloorCleared: 3);
-    expect(GameLogic.canTravelToFloor(progressed, 1), isTrue);
-    expect(GameLogic.canTravelToFloor(progressed, 4), isTrue);
-    expect(GameLogic.canTravelToFloor(progressed, 5), isFalse);
+      final progressed = sandy.copyWith(highestFloorCleared: 3);
+      expect(GameLogic.canTravelToFloor(progressed, 1), isTrue);
+      expect(GameLogic.canTravelToFloor(progressed, 4), isTrue);
+      expect(GameLogic.canTravelToFloor(progressed, 5), isFalse);
 
-    final farm = GameLogic.travelToFloor(
-      GameLogic.setDungeonMode(progressed, DungeonMode.farm),
-      1,
-    );
-    expect(farm.currentRoom.floorNumber, 1);
-    expect(farm.dungeonMode, DungeonMode.farm);
+      final farm = GameLogic.travelToFloor(
+        GameLogic.setDungeonMode(progressed, DungeonMode.farm),
+        1,
+      );
+      expect(farm.currentRoom.floorNumber, 1);
+      expect(farm.dungeonMode, DungeonMode.farm);
 
-    final push = GameLogic.travelToFloor(
-      GameLogic.setDungeonMode(progressed, DungeonMode.push),
-      4,
-    );
-    expect(push.currentRoom.floorNumber, 4);
-    expect(push.dungeonMode, DungeonMode.push);
-  });
+      final push = GameLogic.travelToFloor(
+        GameLogic.setDungeonMode(progressed, DungeonMode.push),
+        4,
+      );
+      expect(push.currentRoom.floorNumber, 4);
+      expect(push.dungeonMode, DungeonMode.push);
+    },
+  );
 
   test('push boss clear opens the next cave and names it', () {
     final bossFloor = DungeonGenerator.bossFloorFor(0);
@@ -230,15 +243,14 @@ void main() {
       dungeonId: 'sandy',
     );
     final bossRoom = floor.first;
-    final initial = GameLogic.createInitialState(
-      now: DateTime.utc(2026, 9, 27),
-    ).copyWith(
-      dungeonId: 'sandy',
-      dungeonMode: DungeonMode.push,
-      inDungeon: true,
-      currentRoom: bossRoom,
-      dungeonFloor: floor,
-    );
+    final initial = GameLogic.createInitialState(now: DateTime.utc(2026, 9, 27))
+        .copyWith(
+          dungeonId: 'sandy',
+          dungeonMode: DungeonMode.push,
+          inDungeon: true,
+          currentRoom: bossRoom,
+          dungeonFloor: floor,
+        );
     final cleared = GameLogic.completeCurrentRoom(
       initial,
       goldGain: 10,
@@ -246,10 +258,16 @@ void main() {
     );
     expect(cleared.inDungeon, isFalse);
     expect(cleared.highestDungeonCleared, 0);
-    expect(DungeonCatalog.isUnlocked('goblin', 1, cleared.highestDungeonCleared), isTrue);
+    expect(
+      DungeonCatalog.isUnlocked('goblin', 1, cleared.highestDungeonCleared),
+      isTrue,
+    );
     expect(StoryLore.unlockedNextZone('goblin'), contains("Goblin's Hideout"));
     expect(StoryLore.dungeonCleared('sandy'), contains('quiet'));
-    expect(DungeonCatalog.byId('crystal').blurb.toLowerCase(), isNot(contains('endless for those')));
+    expect(
+      DungeonCatalog.byId('crystal').blurb.toLowerCase(),
+      isNot(contains('endless for those')),
+    );
     expect(DungeonCatalog.byId('veil').number, DungeonCatalog.all.length - 1);
   });
 
@@ -321,35 +339,41 @@ void main() {
     expect(market.body.toLowerCase(), isNot(contains('clean bag')));
   });
 
-  test('Gauntlet / KEY / Rift gates use party max level and What’s New version is non-empty', () {
-    expect(GameLogic.maxHeroLevel, 100);
-    expect(GameLogic.endgameUnlocked(GameLogic.createInitialState()), isFalse);
-    expect(MenuTabs.showKey(GameLogic.createInitialState()), isFalse);
-    final maxed = GameLogic.createInitialState().copyWith(
-      heroRoster: [
-        for (final h in GameLogic.createInitialState().heroRoster)
-          h.copyWith(level: GameLogic.maxHeroLevel, xp: 0),
-      ],
-    );
-    expect(GameLogic.endgameUnlocked(maxed), isTrue);
-    expect(MenuTabs.showKey(maxed), isTrue);
-    expect(Keystone.maxForState(maxed), Keystone.campaignCap);
-    expect(MetaSystems.currentVersion, isNotEmpty);
-    expect(MetaSystems.releases.first.version, MetaSystems.currentVersion);
-    expect(MetaSystems.releases.first.bullets, isNotEmpty);
-    expect(
-      MetaSystems.releases.first.bullets.join(' ').toUpperCase(),
-      contains('RANKED GR'),
-    );
-    expect(
-      MetaSystems.releases.first.bullets.join(' '),
-      contains('Rebuild your bag'),
-    );
-    expect(
-      MetaSystems.releases.first.bullets.join(' ').toUpperCase(),
-      contains('REBORN'),
-    );
-  });
+  test(
+    'Gauntlet / KEY / Rift gates use party max level and What’s New version is non-empty',
+    () {
+      expect(GameLogic.maxHeroLevel, 100);
+      expect(
+        GameLogic.endgameUnlocked(GameLogic.createInitialState()),
+        isFalse,
+      );
+      expect(MenuTabs.showKey(GameLogic.createInitialState()), isFalse);
+      final maxed = GameLogic.createInitialState().copyWith(
+        heroRoster: [
+          for (final h in GameLogic.createInitialState().heroRoster)
+            h.copyWith(level: GameLogic.maxHeroLevel, xp: 0),
+        ],
+      );
+      expect(GameLogic.endgameUnlocked(maxed), isTrue);
+      expect(MenuTabs.showKey(maxed), isTrue);
+      expect(Keystone.maxForState(maxed), Keystone.campaignCap);
+      expect(MetaSystems.currentVersion, isNotEmpty);
+      expect(MetaSystems.releases.first.version, MetaSystems.currentVersion);
+      expect(MetaSystems.releases.first.bullets, isNotEmpty);
+      expect(
+        MetaSystems.releases.first.bullets.join(' ').toUpperCase(),
+        contains('RANKED GR'),
+      );
+      expect(
+        MetaSystems.releases.first.bullets.join(' '),
+        contains('Rebuild your bag'),
+      );
+      expect(
+        MetaSystems.releases.first.bullets.join(' ').toUpperCase(),
+        contains('REBORN'),
+      );
+    },
+  );
 
   test('guides and Ascend roadmap stay honest for TODAY chase', () {
     final vault = GameGuides.topics.firstWhere((t) => t.id == 'weekly');
@@ -421,7 +445,9 @@ void main() {
     expect(pets.body.toLowerCase(), contains('same species + rarity'));
     expect(pets.body.toLowerCase(), contains('survive ascend'));
 
-    final combinator = GameGuides.topics.firstWhere((t) => t.id == 'combinator');
+    final combinator = GameGuides.topics.firstWhere(
+      (t) => t.id == 'combinator',
+    );
     expect(combinator.body.toLowerCase(), contains('charm'));
     expect(combinator.body.toLowerCase(), contains('gold'));
 
@@ -478,11 +504,9 @@ void main() {
 
   test('bottom bar stays GEAR and MORE until the first boss', () {
     final now = DateTime.utc(2026, 8, 8, 12);
-    final early = GameLogic.createInitialState(now: now).copyWith(
-      highestFloorCleared: 3,
-      lifetimeGoldEarned: 30,
-      essence: 3,
-    );
+    final early = GameLogic.createInitialState(
+      now: now,
+    ).copyWith(highestFloorCleared: 3, lifetimeGoldEarned: 30, essence: 3);
     expect(MenuTabs.showGold(early), isFalse);
     expect(MenuTabs.showCamp(early), isFalse);
     expect(MenuTabs.showShop(early), isFalse);

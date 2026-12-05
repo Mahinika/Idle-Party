@@ -66,7 +66,7 @@ String _packJobBit(SpatialWorld? world) {
   if (awake.isEmpty && sleep <= 0) {
     return room != null ? ' · $room' : _floorMoodBit(world);
   }
-  final next = sleep > 0 ? ' · $sleep to gate' : '';
+  final next = sleep > 0 ? ' · $sleep to the door' : '';
   if (awake.isEmpty) {
     return room != null ? ' · $room$next' : '${_floorMoodBit(world)}$next';
   }
@@ -113,10 +113,7 @@ String _keyAffixBit(GameState state) {
 
 String _zoneShortWord(String dungeonName) {
   final parts = dungeonName.split(RegExp(r"[\s']+"));
-  final word = parts.firstWhere(
-    (p) => p.isNotEmpty,
-    orElse: () => dungeonName,
-  );
+  final word = parts.firstWhere((p) => p.isNotEmpty, orElse: () => dungeonName);
   return word.length > 10 ? word.substring(0, 10) : word;
 }
 
@@ -155,10 +152,7 @@ String homeFightPlateKicker({
         break;
       }
     }
-    var line = GauntletAnomalies.climbPlaceLine(
-      floor,
-      liveBossName: bossName,
-    );
+    var line = GauntletAnomalies.climbPlaceLine(floor, liveBossName: bossName);
     final pact = GauntletPacts.parse(state.gauntletPact);
     if (pact != null) line = '$line · ${GauntletPacts.title(pact)}';
     return line;
@@ -325,7 +319,7 @@ class DungeonTopHud extends StatelessWidget {
         world != null &&
         (alive ||
             world.combatElapsed > 1.0 ||
-            world.groundLoot.isNotEmpty ||
+            world.groundLoot.any((loot) => !loot.banked) ||
             world.enemies.any((e) => e.hp < e.maxHp));
     if (!midFloor) {
       director.travelToFloor(target);
@@ -876,7 +870,7 @@ class DungeonTopHud extends StatelessWidget {
                 ],
                 Expanded(
                   child: DungeonModeChip(
-                    label: state.combatPace >= 2 ? '2×' : '1×',
+                    label: state.combatPace >= 2 ? 'PACE 2×' : 'PACE 1×',
                     selected: state.combatPace >= 2,
                     prominent: true,
                     expand: true,

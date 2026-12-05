@@ -40,9 +40,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(scale),
-          ),
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
         home: HomeShell(director: director, router: router, onLeave: () {}),
@@ -54,15 +54,19 @@ void main() {
   }
 
   Finder lockSemantics(String label) => find.byWidgetPredicate(
-    (w) => w is Semantics && (w.properties.label ?? '').startsWith('$label locked'),
+    (w) =>
+        w is Semantics &&
+        (w.properties.label ?? '').startsWith('$label locked'),
   );
 
-  testWidgets('locked tabs stay hidden until the boss opens them', (tester) async {
+  testWidgets('locked tabs stay ghosted until the boss opens them', (
+    tester,
+  ) async {
     await pumpShell(tester, unlocked: false);
     expect(tester.takeException(), isNull);
     for (final tab in ['ESSENCE', 'MAP', 'SHOP']) {
-      expect(lockSemantics(tab), findsNothing, reason: tab);
-      expect(find.text(tab), findsNothing, reason: tab);
+      expect(lockSemantics(tab), findsOneWidget, reason: tab);
+      expect(find.text(tab), findsOneWidget, reason: tab);
     }
     expect(find.text('HEROES'), findsOneWidget);
     expect(find.text('FIGHT'), findsOneWidget);
@@ -92,14 +96,20 @@ void main() {
     expect(circle.top, lessThan(nav.top));
     expect(nav.top - circle.top, closeTo(HomeNavBar.fightLift, 0.5));
     // Tappable part stays inside the bar and above the 48 dp floor.
-    expect(circle.bottom - nav.top, greaterThanOrEqualTo(GameTheme.primaryTouch));
+    expect(
+      circle.bottom - nav.top,
+      greaterThanOrEqualTo(GameTheme.primaryTouch),
+    );
 
     await tester.tap(find.text('HEROES'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(router.route, MenuRoute.gear);
     // The open tab keeps its name (audit F045).
-    expect(find.bySemanticsLabel(HomeNavBar.tabSemantics('HEROES', selected: true)), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(HomeNavBar.tabSemantics('HEROES', selected: true)),
+      findsOneWidget,
+    );
     await tester.tapAt(Offset(circle.center.dx, nav.top + 20));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
@@ -118,8 +128,8 @@ void main() {
       greaterThanOrEqualTo(label.getMaxIntrinsicWidth(1e9) - 0.5),
       reason: 'FIGHT is whole at 1.45',
     );
-    expect(lockSemantics('SHOP'), findsNothing);
-    expect(find.text('SHOP'), findsNothing);
+    expect(lockSemantics('SHOP'), findsOneWidget);
+    expect(find.text('SHOP'), findsOneWidget);
     expect(find.byType(FittedBox), findsNothing);
   });
 }

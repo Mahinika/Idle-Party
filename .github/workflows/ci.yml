@@ -316,3 +316,6 @@ jobs:
 
       - name: Verify release AAB has no capture fingerprints
         run: bash tool/ci/check_release_no_capture.sh
+
+      - name: Verify LPC warrior frames ship in release AAB
+        run: bash tool/lpc_warrior/verify_aab_lpc_frames.sh

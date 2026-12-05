@@ -18,6 +18,7 @@ import '../dungeon_top_hud.dart';
 import '../../chunky_face.dart';
 import '../../game_icon.dart';
 import '../../game_theme.dart';
+import '../tutorial_spot.dart';
 import '../../hub/hub_header.dart';
 import '../../menu_chrome.dart';
 import '../../web_click_bridge.dart';
@@ -27,6 +28,7 @@ import 'home_catalog.dart';
 import 'al_ascension_sheet.dart';
 import 'floor_jump_sheet.dart';
 import 'hud_pills.dart';
+import 'gold_count_pop.dart';
 
 /// AL, essence, gold, a context currency, speed, and MENU.
 class HomeTopBar extends StatelessWidget {
@@ -77,32 +79,28 @@ class HomeTopBar extends StatelessWidget {
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final compactTop = state.homeLayout == HomeLayout.home && state.inDungeon;
     final shortViewport = MediaQuery.sizeOf(context).height < 680;
-    final tightWallet = !state.inDungeon &&
+    final tightWallet =
+        !state.inDungeon &&
         shortViewport &&
         textScale >= GameTheme.typeScaleMax - 0.01;
     final chaseHub = HubChase.forState(state);
     final questReady = chaseHub.kind == HubChaseKind.claimMissions;
     final goal = questReady
         ? null
-        : ChaseContract.goalLine(
-            state,
-            inDungeon: state.inDungeon,
-          );
-    final climbCoach = FirstClimbCoach.line(
-      state,
-      inDungeon: state.inDungeon,
-    );
+        : ChaseContract.goalLine(state, inDungeon: state.inDungeon);
+    final climbCoach = FirstClimbCoach.line(state, inDungeon: state.inDungeon);
     final vaultClaimInCave =
         state.inDungeon && GameLogic.canClaimDailyVault(state);
-    final showBarGoal = goal != null &&
+    final showBarGoal =
+        goal != null &&
         goal.isNotEmpty &&
         !vaultClaimInCave &&
+        climbCoach != goal &&
         !(compactTop && climbCoach != null);
-    final chase = showBarGoal
-        ? NavCopy.playerText(goal, HomeLayout.home)
-        : '';
+    final chase = showBarGoal ? NavCopy.playerText(goal, HomeLayout.home) : '';
     // Split fight: the plate kicker already names the zone and gate job.
-    final suppressDungeonChase = compactTop &&
+    final suppressDungeonChase =
+        compactTop &&
         state.inDungeon &&
         !state.isPartyDefeated &&
         !director.awaitingWipeChoice;
@@ -112,8 +110,8 @@ class HomeTopBar extends StatelessWidget {
     final goldHasSub = perMin > 0;
     final alSub = alPillSubLine(state);
     final showMeta = HomeTopBar.showsMetaPills(state);
-    final showMetaPills = showMeta &&
-        !(compactTop && textScale > GameTheme.typeScaleMax);
+    final showMetaPills =
+        showMeta && !(compactTop && textScale > GameTheme.typeScaleMax);
     final menuCaption = textScale <= GameTheme.typeScaleMax;
     final menuCaptionTight = textScale <= 1.1;
     final tightChrome = compactTop && textScale > 1.9;
@@ -189,13 +187,16 @@ class HomeTopBar extends StatelessWidget {
                     onTap: () => _openGold(context, state),
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: HudPill(
-                        icon: UiIcon.gold,
-                        text: formatGold(state.gold),
-                        sub: perMin > 0 && !tightWallet
-                            ? '+${GoldIncome.perMinuteLabel(perMin)}'
-                            : null,
-                        edge: GameTheme.buyGoldBottom,
+                      child: GoldCountPop(
+                        gold: state.gold,
+                        child: HudPill(
+                          icon: UiIcon.gold,
+                          text: formatGold(state.gold),
+                          sub: perMin > 0 && !tightWallet
+                              ? '+${GoldIncome.perMinuteLabel(perMin)}'
+                              : null,
+                          edge: GameTheme.buyGoldBottom,
+                        ),
                       ),
                     ),
                   ),
@@ -215,80 +216,98 @@ class HomeTopBar extends StatelessWidget {
                 if (state.inDungeon) ...[
                   const SizedBox(width: 4),
                   _tap(
-                    label: fast ? 'SPEED 2×' : 'SPEED 1×',
+                    label: fast ? 'PACE 2×' : 'PACE 1×',
                     onTap: director.cycleCombatPace,
                     child: ChunkyFace(
                       tone: fast ? ChunkyTone.orange : ChunkyTone.stone,
                       minWidth: 40,
-                      minHeight: GameTheme.chunkyFaceDense,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: textScale > GameTheme.typeScaleMax ? 4 : 6,
+                      minHeight: GameTheme.chunkyFaceDense * textScale,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 1,
                       ),
-                      child: Text(
-                        fast ? '2×' : '1×',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GameTheme.button(
-                          size: GameTheme.typeButtonDense,
-                          color: fast
-                              ? ChunkyFace.textOn(ChunkyTone.orange)
-                              : GameTheme.parchment,
-                        ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'PACE',
+                            maxLines: 1,
+                            style: GameTheme.hint(
+                              color: fast
+                                  ? ChunkyFace.textOn(ChunkyTone.orange)
+                                  : GameTheme.parchment,
+                            ).copyWith(height: 1),
+                          ),
+                          Text(
+                            fast ? '2×' : '1×',
+                            maxLines: 1,
+                            style: GameTheme.button(
+                              size: GameTheme.typeButtonDense,
+                              color: fast
+                                  ? ChunkyFace.textOn(ChunkyTone.orange)
+                                  : GameTheme.parchment,
+                            ).copyWith(height: 1),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ],
                 const SizedBox(width: 4),
-                _tap(
+                TutorialSpot(
+                  id: TutorialAnchor.menu,
+                  child: _tap(
                   label: menuDot ? 'MENU, ready' : 'MENU',
                   onTap: () => router.toggle(MenuRoute.more),
                   child: _withDot(
                     menuDot,
                     ChunkyFace(
-                    tone: ChunkyTone.stone,
-                    minWidth: 36,
-                    minHeight: GameTheme.chunkyFaceDense,
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: menuCaption
-                        ? Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              GameIcon.asset(UiIcon.menu, size: 14),
-                              // At 1.0 the caption stays in a 28 dp slot so
-                              // the face keeps its 36 dp minimum. Up to
-                              // 1.45 the word is allowed to take its own
-                              // width — no FittedBox, no shrink.
-                              ExcludeSemantics(
-                                child: menuCaptionTight
-                                    ? SizedBox(
-                                        width: 28,
-                                        child: Text(
+                      tone: ChunkyTone.stone,
+                      minWidth: 36,
+                      minHeight: GameTheme.chunkyFaceDense,
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: menuCaption
+                          ? Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                GameIcon.asset(UiIcon.menu, size: 14),
+                                // At 1.0 the caption stays in a 28 dp slot so
+                                // the face keeps its 36 dp minimum. Up to
+                                // 1.45 the word is allowed to take its own
+                                // width — no FittedBox, no shrink.
+                                ExcludeSemantics(
+                                  child: menuCaptionTight
+                                      ? SizedBox(
+                                          width: 28,
+                                          child: Text(
+                                            'MENU',
+                                            maxLines: 1,
+                                            softWrap: false,
+                                            overflow: TextOverflow.clip,
+                                            textAlign: TextAlign.center,
+                                            style: GameTheme.hint(
+                                              color: GameTheme.parchment,
+                                            ).copyWith(height: 1),
+                                          ),
+                                        )
+                                      : Text(
                                           'MENU',
                                           maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                           softWrap: false,
-                                          overflow: TextOverflow.clip,
                                           textAlign: TextAlign.center,
                                           style: GameTheme.hint(
                                             color: GameTheme.parchment,
                                           ).copyWith(height: 1),
                                         ),
-                                      )
-                                    : Text(
-                                        'MENU',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        softWrap: false,
-                                        textAlign: TextAlign.center,
-                                        style: GameTheme.hint(
-                                          color: GameTheme.parchment,
-                                        ).copyWith(height: 1),
-                                      ),
-                              ),
-                            ],
-                          )
-                        : GameIcon.asset(UiIcon.menu, size: 20),
+                                ),
+                              ],
+                            )
+                          : GameIcon.asset(UiIcon.menu, size: 20),
                     ),
                   ),
+                ),
                 ),
               ],
             ),
@@ -324,10 +343,14 @@ class HomeTopBar extends StatelessWidget {
                         ? const SizedBox.shrink()
                         : Text(
                             chase,
-                            maxLines: textScale <= GameTheme.typeScaleMax ? 2 : 1,
+                            maxLines: textScale <= GameTheme.typeScaleMax
+                                ? 2
+                                : 1,
                             softWrap: true,
                             overflow: TextOverflow.ellipsis,
-                            style: GameTheme.hint(color: GameTheme.parchmentDim),
+                            style: GameTheme.hint(
+                              color: GameTheme.parchmentDim,
+                            ),
                           ),
                   ),
                 ],
@@ -499,7 +522,8 @@ class _DungeonTargetRow extends StatelessWidget {
       listenable: director.combatFrame,
       builder: (context, _) => LayoutBuilder(
         builder: (context, constraints) {
-          final compactQuest = textScale >= GameTheme.typeScaleMax - 0.01 &&
+          final compactQuest =
+              textScale >= GameTheme.typeScaleMax - 0.01 &&
               questReady &&
               constraints.maxWidth < 380;
           final chip = MissionClaimChip(
@@ -515,10 +539,7 @@ class _DungeonTargetRow extends StatelessWidget {
             const SizedBox(width: gap),
             if (textScale <= GameTheme.typeScaleMax)
               HudDpsPill(director: director),
-            if (questReady) ...[
-              const SizedBox(width: gap),
-              chip,
-            ],
+            if (questReady) ...[const SizedBox(width: gap), chip],
           ];
           return ListenableBuilder(
             listenable: director.combatFrame,
@@ -526,14 +547,12 @@ class _DungeonTargetRow extends StatelessWidget {
               director: director,
               edgeInset: false,
               hpRowTrailing: trailing,
-              plateKicker: state.isPartyDefeated ||
+              plateKicker:
+                  state.isPartyDefeated ||
                       director.awaitingWipeChoice ||
                       director.spatial == null
                   ? null
-                  : homeFightPlateKicker(
-                      state: state,
-                      director: director,
-                    ),
+                  : homeFightPlateKicker(state: state, director: director),
             ),
           );
         },

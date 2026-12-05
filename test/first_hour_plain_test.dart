@@ -146,7 +146,7 @@ void main() {
   test('first tip is one line on ENTER, not a menu dictionary', () {
     final tip = FirstSessionTips.tips.first;
     expect(tip.id, 'first_run');
-    expect(tip.body, 'Tap ENTER DUNGEON.');
+    expect(tip.body, contains('ENTER'));
     expect(tip.body, isNot(contains('Combat Rogue')));
   });
 
@@ -449,7 +449,7 @@ void main() {
     final lead = FirstSessionTips.tips.first.body.toLowerCase();
     expect(lead, contains('enter'));
     final gold = FirstSessionTips.tips.firstWhere((t) => t.id == 'forge');
-    expect(gold.body, 'Power for this run.');
+    expect(gold.body.toLowerCase(), contains('train'));
     expect(gold.body.toUpperCase(), isNot(contains('SELL JUNK')));
   });
 

@@ -31,6 +31,7 @@ import '../models/loot.dart';
 import '../models/vfx_quality.dart';
 import '../spatial/floor_blueprint.dart';
 import '../spatial/floor_theme.dart';
+import '../spatial/loot_glow_hold.dart';
 import '../spatial/spatial_combat.dart';
 import '../spatial/tile_map.dart';
 import '../visual/body_family.dart';
@@ -41,6 +42,10 @@ import '../visual/owned_gear_assets.dart';
 import '../visual/rig/hero_rig_library.dart';
 import '../visual/rig/hero_rig_painter.dart';
 import '../visual/hero_anim_state.dart';
+import '../visual/lpc/lpc_warrior_body_art.dart';
+import '../visual/lpc/lpc_warrior_catalog.dart';
+import '../visual/lpc/lpc_warrior_flags.dart';
+import '../visual/lpc/lpc_warrior_painter.dart';
 import '../assets/custom_assets.dart';
 import '../assets/kenney_assets.dart';
 import 'decoded_image_cache.dart';
@@ -58,6 +63,7 @@ part 'dungeon_paint_projectiles.dart';
 part 'dungeon_paint_actors.dart';
 part 'dungeon_paint_floaters.dart';
 part 'dungeon_paint_spell_fx.dart';
+part 'dungeon_paint_loot_linger.dart';
 part 'dungeon_floor_layer.dart';
 part 'dungeon_ambient_particles.dart';
 
@@ -159,6 +165,7 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
   /// Zone floor/enemy decode finished (partial OK — never block forever).
   bool _zoneArtReady = false;
   int _loadGen = 0;
+  int _lpcArtGen = 0;
   int _artEpoch = 0;
   bool _artReloadQueued = false;
 
@@ -191,6 +198,61 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
     )..value = 1;
     widget.director.setDungeonTilesReady(false);
     _loadImages(widget.director.state.dungeonId);
+    LpcWarriorPaperdollFlags.listenable.addListener(_onLpcFlagChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && LpcWarriorPaperdollFlags.enabled) {
+        unawaited(_mergeLpcFramesIfNeeded());
+      }
+    });
+  }
+
+  void _onLpcFlagChanged() {
+    if (!mounted) return;
+    if (LpcWarriorPaperdollFlags.enabled) {
+      unawaited(_mergeLpcFramesIfNeeded());
+    } else {
+      setState(() {});
+    }
+  }
+
+  /// Loads LPC composite PNGs into [_bodyByPath] when the flag turns on after
+  /// the dungeon already cached rig-only paths.
+  Future<void> _mergeLpcFramesIfNeeded() async {
+    if (!LpcWarriorPaperdollFlags.enabled) return;
+    final heroes = widget.director.state.heroes;
+    if (!LpcWarriorBodyArt.partyNeedsLpc(heroes)) return;
+    final missing = LpcWarriorBodyArt.pathsMissingFrom(
+      _bodyByPath,
+      heroes,
+      idleOnly: true,
+    );
+    if (missing.isEmpty) return;
+
+    final gen = ++_lpcArtGen;
+    Future<ui.Image?> loadSoft(String path, {int targetWidth = 128}) async {
+      try {
+        return await DecodedImageCache.load(path, targetWidth: targetWidth);
+      } catch (e, st) {
+        if (kDebugMode) {
+          debugPrint('LPC frame load failed ($path): $e\n$st');
+        }
+        return null;
+      }
+    }
+
+    final merged = Map<String, ui.Image>.from(_bodyByPath);
+    final added = await LpcWarriorBodyArt.loadMissingInto(
+      merged,
+      heroes,
+      load: loadSoft,
+      idleOnly: true,
+    );
+    if (!mounted || gen != _lpcArtGen || added == 0) return;
+    setState(() {
+      _bodyByPath
+        ..clear()
+        ..addAll(merged);
+    });
   }
 
   @override
@@ -212,6 +274,7 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
 
   @override
   void dispose() {
+    LpcWarriorPaperdollFlags.listenable.removeListener(_onLpcFlagChanged);
     WidgetsBinding.instance.removeObserver(this);
     _floorFade.dispose();
     _pinchCols.dispose();
@@ -684,6 +747,8 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
     final bodyPaths = [
       ...BodyFamilyCatalog.allAssetPaths,
       ...OwnedGearAssets.dollOverlayPaths,
+      if (LpcWarriorPaperdollFlags.enabled)
+        ...LpcWarriorCatalog.pathsForParty(widget.director.state.heroes),
     ];
     final bodyImages = await _loadInSlices(
       gen,
@@ -923,6 +988,27 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
                               _liveCamX = shaken.x;
                               _liveCamY = shaken.y;
                               _liveTile = target.tileSize;
+                              final glowOriginX = -shaken.x * target.tileSize;
+                              final glowOriginY = -shaken.y * target.tileSize;
+                              final glowTile = target.tileSize;
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (!mounted) return;
+                                final box =
+                                    context.findRenderObject() as RenderBox?;
+                                if (box == null ||
+                                    !box.attached ||
+                                    !box.hasSize) {
+                                  return;
+                                }
+                                final top = box.localToGlobal(Offset.zero);
+                                LootGlowHold.noteViewport(
+                                  globalX: top.dx,
+                                  globalY: top.dy,
+                                  originX: glowOriginX,
+                                  originY: glowOriginY,
+                                  tile: glowTile,
+                                );
+                              });
                               final camera = _TileCamera(
                                 camX: shaken.x,
                                 camY: shaken.y,

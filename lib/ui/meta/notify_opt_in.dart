@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import '../../core/app_analytics.dart';
 import '../../core/game_director.dart';
 import '../../core/local_reminders.dart';
+import '../../core/tutorial_machine.dart';
+import '../../core/tutorial_prompt_queue.dart';
 import '../game_theme.dart';
 import '../kenney_button.dart';
 import '../menu_chrome.dart';
@@ -17,8 +19,17 @@ class NotifyOptInOverlay extends StatelessWidget {
 
   final GameDirector director;
 
-  static bool shouldOffer(GameDirector director) =>
-      LocalReminders.shouldOfferOptIn(director.state);
+  static bool shouldOffer(GameDirector director) {
+    if (!LocalReminders.shouldOfferOptIn(director.state)) return false;
+    if (director.pendingAdConsent) return false;
+    if (TutorialPresenter.card(director.state) != null) return false;
+    if (TutorialPresenter.dismissedHint(director.state) != null) return false;
+    final state = director.state;
+    return TutorialPromptQueue.hubStartupModalAllowed(
+      state.tutorialProgress,
+      state,
+    );
+  }
 
   static Future<void> show(BuildContext context, GameDirector director) {
     WebClickBridge.pushLayer();

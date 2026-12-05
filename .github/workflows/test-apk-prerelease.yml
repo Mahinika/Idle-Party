@@ -123,7 +123,9 @@ jobs:
           flutter build apk --release --flavor prod \
             --split-per-abi \
             --target-platform android-arm64,android-x64 \
-            --dart-define=GIT_SHA="${{ github.sha }}"
+            --dart-define=GIT_SHA="${{ github.sha }}" \
+            --dart-define=IDLE_TEST_PACKAGE=true \
+            --dart-define=IDLE_PACKAGE_NAME=com.idleparty.app.test
           test -f build/app/outputs/flutter-apk/app-arm64-v8a-prod-release.apk
           test -f build/app/outputs/flutter-apk/app-x86_64-prod-release.apk
           cp build/app/outputs/flutter-apk/app-arm64-v8a-prod-release.apk idle-party-test-arm64.apk

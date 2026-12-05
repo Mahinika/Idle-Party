@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
@@ -24,6 +26,7 @@ class HeldFloater {
     required this.x,
     required this.y,
     required this.spawnOrder,
+    this.styleScale = 1.0,
   });
 
   final int born;
@@ -38,6 +41,7 @@ class HeldFloater {
   final int spawnOrder;
   double x;
   double y;
+  double styleScale;
 }
 
 /// Syncs world floaters into a short-lived paint hold.
@@ -62,13 +66,35 @@ abstract final class FloaterHold {
     }
     final seen = <int>{};
     for (final floater in floaters) {
+      if ((floater.placement.isGutter ||
+              floater.placement == CombatFloaterPlacement.unitPill) &&
+          floater.kind == SpatialFloaterKind.combat &&
+          floater.gutterAmount != null &&
+          !CombatFloaterLayout.visibleAtNumbersDensity(
+            density: SpatialCombat.combatNumbersDensity,
+            text: floater.text,
+            argb: floater.argb,
+            priority: floater.priority,
+            healArgb: SpatialCombat.floaterHeal,
+            mitigationPill:
+                CombatFloaterLayout.isMitigationWord(floater.text) ||
+                CombatFloaterLayout.isAbsorbWord(floater.text),
+            isCrit: floater.isCrit,
+            targetMaxHp: floater.gutterTargetMaxHp,
+            combatAmount: floater.gutterAmount,
+          )) {
+        continue;
+      }
       final id = identityHashCode(floater);
       seen.add(id);
       final held = live[id];
       if (held == null) {
         live[id] = HeldFloater(
           born: frame,
-          span: _spanFor(floater.life),
+          span: _spanFor(
+            floater.life,
+            gutter: floater.placement.isGutter,
+          ),
           text: floater.text,
           argb: floater.argb,
           priority: floater.priority,
@@ -79,12 +105,14 @@ abstract final class FloaterHold {
           spawnOrder: _spawnSeq++,
           x: floater.x,
           y: floater.y,
+          styleScale: floater.styleScale,
         );
       } else {
         held.x = floater.x;
         held.y = floater.y;
         held.text = floater.text;
         held.argb = floater.argb;
+        held.styleScale = floater.styleScale;
       }
     }
     live.removeWhere((id, held) {
@@ -93,8 +121,12 @@ abstract final class FloaterHold {
     });
   }
 
-  static int _spanFor(double life) {
-    final span = (life * 60).round();
+  static int _spanFor(double life, {required bool gutter}) {
+    final hold = gutter
+        ? math.max(life, CombatFloaterLayout.gutterLaneLifeSec)
+        : life;
+    var span = (hold * 60).round();
+    if (gutter && span < 90) span = 90;
     return span < 8 ? 8 : span;
   }
 }
@@ -119,7 +151,10 @@ Offset floaterLabelAnchor({
   bool pill = false,
 }) {
   if (pill) {
-    return Offset(center.dx - width / 2, center.dy - height / 2 + tile * 0.16);
+    return Offset(
+      center.dx - width / 2,
+      center.dy - height / 2 + tile * CombatFloaterLayout.unitPillFootTiles,
+    );
   }
   return speech
       ? Offset(center.dx - width / 2, center.dy - height / 2)
@@ -194,14 +229,23 @@ double gutterLaneEdgeInset(double tile) {
 double gutterLaneMaxWidthPx({
   required double tile,
   required double viewWidthPx,
+  required bool leftLane,
 }) {
   final inset = gutterLaneEdgeInset(tile);
   final byFrac = viewWidthPx * CombatFloaterLayout.gutterLaneMaxWidthFraction;
   final byTile = tile * CombatFloaterLayout.gutterLaneMaxWidthTiles;
   final cap = byFrac < byTile ? byFrac : byTile;
-  final room = viewWidthPx * 0.5 - inset - tile * 0.25;
-  if (room <= tile) return tile;
-  return cap < room ? cap : room;
+  final scrumL =
+      viewWidthPx * CombatFloaterLayout.scrumBandLeftFraction;
+  final scrumR =
+      viewWidthPx * CombatFloaterLayout.scrumBandRightFraction;
+  final rightReserve =
+      CombatFloaterLayout.gutterLaneRightHudReservePx;
+  final laneRoom = leftLane
+      ? (scrumL - inset - 6).clamp(tile, viewWidthPx)
+      : (viewWidthPx - inset - rightReserve - scrumR - 6)
+          .clamp(tile, viewWidthPx);
+  return cap < laneRoom ? cap : laneRoom;
 }
 
 /// Top-left rectangle of a gutter label, clamped fully inside the view.
@@ -227,14 +271,35 @@ Rect gutterLabelRect({
   final maxTop = laneBottomPx - height;
   final cap = maxTop < laneTopPx ? laneTopPx : maxTop;
   final y = (laneBottomPx + yOff).clamp(laneTopPx, cap);
-  var x = leftLane ? inset : viewWidthPx - inset - width;
-  final maxX = viewWidthPx - inset - width;
+  final rightReserve = leftLane
+      ? 0.0
+      : CombatFloaterLayout.gutterLaneRightHudReservePx;
+  var x = leftLane ? inset : viewWidthPx - inset - rightReserve - width;
+  final maxX = viewWidthPx - inset - rightReserve - width;
   if (maxX < inset) {
     x = inset;
   } else {
     x = x.clamp(inset, maxX);
   }
-  return Rect.fromLTWH(x, y, width, height);
+  final scrumL =
+      viewWidthPx * CombatFloaterLayout.scrumBandLeftFraction;
+  final scrumR =
+      viewWidthPx * CombatFloaterLayout.scrumBandRightFraction;
+  var w = width;
+  if (leftLane) {
+    final maxRight = scrumL - 6;
+    if (x + w > maxRight) {
+      w = (maxRight - x).clamp(0.0, w);
+    }
+  } else {
+    final minLeft = scrumR + 6;
+    if (x < minLeft) {
+      final shift = minLeft - x;
+      x += shift;
+      w = (w - shift).clamp(0.0, w);
+    }
+  }
+  return Rect.fromLTWH(x, y, w, height);
 }
 
 /// Screen-space rectangles for gutter labels, matching [paintFloaterLabels]
@@ -255,11 +320,21 @@ List<({SpatialFloater floater, Rect rect})> layoutGutterLabelRects({
   );
   final laneBottomPx = viewHeightPx - bottomInset;
   final laneTopPx = tile * 1.1;
-  final gutterMaxW = gutterLaneMaxWidthPx(tile: tile, viewWidthPx: viewWidthPx);
   final minLineH = tile * CombatFloaterLayout.gutterLaneLineTiles;
 
-  Size measure(SpatialFloater floater) {
-    final critScale = floater.isCrit ? 1.12 : 1.0;
+  Size measure(SpatialFloater floater, {required bool leftLane}) {
+    final gutterMaxW = gutterLaneMaxWidthPx(
+      tile: tile,
+      viewWidthPx: viewWidthPx,
+      leftLane: leftLane,
+    );
+    final lifeFrac = floater.initialLife <= 0
+        ? 1.0
+        : (floater.life / floater.initialLife);
+    final critScale = CombatFloaterLayout.critScale(
+      isCrit: floater.isCrit,
+      lifeFrac: lifeFrac,
+    );
     final raw =
         CombatFloaterLayout.gutterTextTile(
           tile: tile,
@@ -267,7 +342,8 @@ List<({SpatialFloater floater, Rect rect})> layoutGutterLabelRects({
         ) *
         0.30 *
         SpatialCombat.floaterReadScale(floater.priority) *
-        critScale;
+        critScale *
+        floater.styleScale;
     final size = raw < GameTheme.hudPixel ? GameTheme.hudPixel : raw;
     final tp = TextPainter(
       text: TextSpan(
@@ -291,7 +367,7 @@ List<({SpatialFloater floater, Rect rect})> layoutGutterLabelRects({
     var tallest = minLineH;
     final sizes = <Size>[];
     for (final floater in lane) {
-      final size = measure(floater);
+      final size = measure(floater, leftLane: left);
       sizes.add(size);
       final h = size.height + CombatFloaterLayout.gutterLaneRowGapPx;
       if (h > tallest) tallest = h;
@@ -401,6 +477,13 @@ void paintFloaterLabels({
     }
     leftLane.sort((a, b) => a.spawnOrder.compareTo(b.spawnOrder));
     rightLane.sort((a, b) => a.spawnOrder.compareTo(b.spawnOrder));
+    final cap = CombatFloaterLayout.maxGutterLaneFloaters;
+    if (leftLane.length > cap) {
+      leftLane.removeRange(0, leftLane.length - cap);
+    }
+    if (rightLane.length > cap) {
+      rightLane.removeRange(0, rightLane.length - cap);
+    }
 
     final viewWidthPx = viewWidthTiles * tile;
     final bottomInset = CombatFloaterLayout.gutterLaneBottomInsetPx(
@@ -418,10 +501,6 @@ void paintFloaterLabels({
         ? originY + minLabelTop * tile + tile * 0.9
         : tile * 1.0;
     final minLineH = tile * CombatFloaterLayout.gutterLaneLineTiles;
-    final gutterMaxW = gutterLaneMaxWidthPx(
-      tile: tile,
-      viewWidthPx: viewWidthPx,
-    );
 
     final pairs =
         <({TextPainter fill, TextPainter outline, HeldFloater floater})>[];
@@ -430,37 +509,67 @@ void paintFloaterLabels({
       final speech = floater.speech;
       final age = (visualFrame - floater.born) / floater.span;
       final alpha = (1 - age).clamp(0.0, 1.0);
-      final critScale = floater.isCrit ? 1.12 : 1.0;
+      final lifeFrac = floater.span <= 0
+          ? 1.0
+          : (1.0 - ((visualFrame - floater.born) / floater.span)).clamp(
+              0.0,
+              1.0,
+            );
+      final critScale = CombatFloaterLayout.critScale(
+        isCrit: floater.isCrit,
+        lifeFrac: lifeFrac,
+      );
       final isPill = floater.placement == CombatFloaterPlacement.unitPill;
       final isGutter = floater.placement.isGutter;
-      final pillMaxW =
-          tile *
-          (CombatFloaterLayout.isMitigationWord(floater.text)
-              ? 2.65
-              : (CombatFloaterLayout.isAbilityOrStatusName(floater.text)
-                    ? 2.05
-                    : 1.35));
       final textTile = isGutter
           ? CombatFloaterLayout.gutterTextTile(
               tile: tile,
               viewWidthPx: viewWidthPx,
             )
           : tile;
+      final pillMaxW = isPill
+          ? CombatFloaterLayout.unitPillLabelMaxWidth(
+              tile: textTile,
+              text: floater.text,
+            )
+          : tile *
+                (CombatFloaterLayout.isMitigationWord(floater.text)
+                    ? 2.65
+                    : (CombatFloaterLayout.isAbilityOrStatusName(floater.text)
+                          ? 2.05
+                          : 1.35));
       final size =
           textTile *
-          (speech ? 0.28 : (isPill ? 0.22 : 0.30)) *
+          (speech
+              ? 0.28
+              : (isPill ? CombatFloaterLayout.unitPillFontTiles : 0.30)) *
           (isPill ? 1.0 : SpatialCombat.floaterReadScale(floater.priority)) *
-          critScale;
+          critScale *
+          floater.styleScale;
       final snapped = (alpha * 10).round() / 10.0;
-      final color = Color(floater.argb).withValues(alpha: snapped);
+      final ink = isGutter
+          ? CombatFloaterLayout.gutterLabelArgb(
+              argb: floater.argb,
+              text: floater.text,
+            )
+          : floater.argb;
+      final color = Color(ink).withValues(alpha: snapped);
       final outline = GameTheme.lootInkShadow.withValues(alpha: snapped * 0.9);
       final pair = FloaterLabelCache.pair(
         text: floater.text,
         size: size < GameTheme.hudPixel ? GameTheme.hudPixel : size,
         color: color,
         outline: outline,
-        maxWidth: isPill ? pillMaxW : (isGutter ? gutterMaxW : maxW),
-        maxLines: isPill || isGutter ? 1 : null,
+        maxWidth: isPill
+            ? pillMaxW
+            : (isGutter
+                  ? gutterLaneMaxWidthPx(
+                      tile: tile,
+                      viewWidthPx: viewWidthPx,
+                      leftLane: floater.placement.isLeftGutter,
+                    )
+                  : maxW),
+        maxLines: isGutter ? 1 : null,
       );
       pairs.add((fill: pair.fill, outline: pair.outline, floater: floater));
     }
@@ -553,9 +662,9 @@ void paintFloaterLabels({
         final c = center(floater.x, displayY);
         final pill = floater.placement == CombatFloaterPlacement.unitPill;
         if (pill) {
-          final padX = tile * 0.08;
-          final padY = tile * 0.04;
-          final footDy = tile * 0.16;
+          final padX = tile * CombatFloaterLayout.unitPillPadXTiles;
+          final padY = tile * CombatFloaterLayout.unitPillPadYTiles;
+          final footDy = tile * CombatFloaterLayout.unitPillFootTiles;
           final bubble = RRect.fromRectAndRadius(
             Rect.fromLTWH(
               c.dx - tp.width / 2 - padX,
@@ -612,4 +721,33 @@ void paintFloaterLabels({
   } finally {
     FloaterLabelCache.endFrame();
   }
+}
+
+/// Mirrors unit-pill label layout in [paintGutterFloaters] for regression tests.
+@visibleForTesting
+TextPainter layoutUnitPillLabelPainter({
+  required String text,
+  required double tile,
+  bool isCrit = false,
+}) {
+  FloaterLabelCache.beginFrame();
+  final rawSize = CombatFloaterLayout.unitPillFontPx(
+    tilePx: tile,
+    isCrit: isCrit,
+  );
+  final size = rawSize < GameTheme.hudPixel ? GameTheme.hudPixel : rawSize;
+  final maxW = CombatFloaterLayout.unitPillLabelMaxWidth(
+    tile: tile,
+    text: text,
+  );
+  final painter = FloaterLabelCache.pair(
+    text: text,
+    size: size,
+    color: const Color(0xFFFFFFFF),
+    outline: GameTheme.lootInkShadow,
+    maxWidth: maxW,
+    maxLines: null,
+  ).fill;
+  FloaterLabelCache.endFrame();
+  return painter;
 }

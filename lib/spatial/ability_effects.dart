@@ -2015,6 +2015,8 @@ abstract final class AbilityEffectRunner {
             text: '$dealt',
             argb: SpatialCombat.floaterDamage,
             life: 0.45,
+            onActor: e,
+            creditActor: hero,
           );
         }
         if (wasAlive && e.hp <= 0) {
@@ -2277,6 +2279,8 @@ abstract final class AbilityEffectRunner {
             argb: SpatialCombat.floaterDamage,
             life: 0.4,
             priority: 0,
+            onActor: e,
+            creditActor: hero,
           );
         }
       }
