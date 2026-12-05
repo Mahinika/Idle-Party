@@ -1027,22 +1027,43 @@ abstract final class TutorialPresenter {
         skipsTutorial: false,
       );
     }
-    if (progress.status == TutorialStatus.active) {
-      final step = chainStep(state);
-      if (TutorialSteps.chain.contains(step) && !progress.settledStep(step)) {
-        final chainCard = _present(
+    final step = chainStep(state);
+    final chainActive =
+        progress.status == TutorialStatus.active &&
+        TutorialSteps.chain.contains(step) &&
+        !progress.settledStep(step);
+    if (chainActive && step == TutorialSteps.trainPower) {
+      final scene = TutorialScreen.sceneKey(state, router: router);
+      if (!TutorialScreen.modalHiddenOnScene(progress, step, scene)) {
+        final trainCard = _present(
           state,
           step,
           router: router,
           hasAnchor: hasAnchor,
           skipsTutorial: false,
         );
-        if (chainCard != null) return chainCard;
+        if (trainCard != null) return trainCard;
       }
     }
     final lesson = _dueLesson(state, router);
     if (lesson != null) {
-      return _presentLesson(state, lesson, router: router, hasAnchor: hasAnchor);
+      final lessonCard = _presentLesson(
+        state,
+        lesson,
+        router: router,
+        hasAnchor: hasAnchor,
+      );
+      if (lessonCard != null) return lessonCard;
+    }
+    if (chainActive) {
+      final chainCard = _present(
+        state,
+        step,
+        router: router,
+        hasAnchor: hasAnchor,
+        skipsTutorial: false,
+      );
+      if (chainCard != null) return chainCard;
     }
     if (progress.status == TutorialStatus.skipped) return null;
     if (!progress.shopTipSeen && MenuTabs.showShop(state)) {

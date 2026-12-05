@@ -223,9 +223,7 @@ GameState _caveStep(String stepId) {
 }
 
 bool _expectsHubModal(String stepId) =>
-    stepId == TutorialSteps.trainPower ||
-    stepId == TutorialSteps.enterCave ||
-    stepId == TutorialSteps.wearGear;
+    stepId == TutorialSteps.trainPower || stepId == TutorialSteps.enterCave;
 
 bool _expectsCaveModal(String stepId) =>
     stepId == TutorialSteps.watchFight ||
