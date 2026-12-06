@@ -632,11 +632,97 @@ void main() {
         expect(r.right, lessThanOrEqualTo(scrumL - 4));
       } else {
         final inset = gutterLaneEdgeInset(tile);
-        final rightEdge =
-            viewWidthPx - inset - CombatFloaterLayout.gutterLaneRightHudReservePx;
-        expect(r.right, closeTo(rightEdge, 2));
+        final rightEdge = viewWidthPx - inset;
+        expect(r.right, closeTo(rightEdge, 4));
       }
     }
+  });
+
+  test('right gutter labels hug the screen edge on a 473 dp fight', () {
+    const viewWidthPx = 473.0;
+    const viewHeightPx = 915.0;
+    const tile = viewWidthPx / 16;
+    final floaters = <SpatialFloater>[
+      for (var i = 0; i < 4; i++)
+        SpatialFloater(
+          x: CombatFloaterLayout.laneRightX,
+          y: 5,
+          text: switch (i) {
+            0 => 'ENRAGE x3',
+            1 => 'CRIT 157',
+            2 => 'HEAL',
+            _ => 'Trinket',
+          },
+          argb: SpatialCombat.floaterDamage,
+          placement: CombatFloaterPlacement.gutterEnemy,
+          initialLife: CombatFloaterLayout.gutterLaneLifeSec,
+          life: CombatFloaterLayout.gutterLaneLifeSec,
+        ),
+    ];
+    final placed = layoutGutterLabelRects(
+      floaters: floaters,
+      tile: tile,
+      viewWidthTiles: 16,
+      viewHeightPx: viewHeightPx,
+    );
+    final inset = gutterLaneEdgeInset(tile);
+    final rightEdge = viewWidthPx - inset;
+    for (final p in placed) {
+      expect(p.floater.placement.isRightGutter, isTrue);
+      expect(p.rect.right, closeTo(rightEdge, 4));
+    }
+  });
+
+  test('gutter stack reserves measured height for wrapped lines', () {
+    const tile = 18.0;
+    const viewWidthPx = 360.0;
+    const viewHeightPx = 640.0;
+    final texts = <String>[
+      'POWER WORD: SHIELD',
+      'DODGE',
+      'ABSORB 119',
+      '+1g • +3xp',
+      'CRIT 22',
+      'BLOCK',
+      'HEW',
+      'Fort',
+      'Wrist',
+      'Demo',
+      'Neck',
+      'ABSORB 4',
+    ];
+    final floaters = <SpatialFloater>[
+      for (var i = 0; i < texts.length; i++)
+        SpatialFloater(
+          x: CombatFloaterLayout.laneLeftX,
+          y: 5,
+          text: texts[i],
+          argb: SpatialCombat.floaterDamage,
+          placement: CombatFloaterPlacement.gutterParty,
+          initialLife: CombatFloaterLayout.gutterLaneLifeSec,
+          life: CombatFloaterLayout.gutterLaneLifeSec,
+        ),
+    ];
+    final placed = layoutGutterLabelRects(
+      floaters: floaters,
+      tile: tile,
+      viewWidthTiles: viewWidthPx / tile,
+      viewHeightPx: viewHeightPx,
+    );
+    expect(placed.length, lessThanOrEqualTo(CombatFloaterLayout.maxGutterLaneFloaters));
+    for (var i = 0; i < placed.length; i++) {
+      for (var j = i + 1; j < placed.length; j++) {
+        expect(
+          placed[i].rect.overlaps(placed[j].rect),
+          isFalse,
+          reason: '${placed[i].floater.text} vs ${placed[j].floater.text}',
+        );
+      }
+    }
+    final shields =
+        placed.where((p) => p.floater.text.contains('POWER WORD')).toList();
+    expect(shields, isNotEmpty);
+    expect(shields.first.rect.height, greaterThan(tile * 0.5));
   });
 
   test('gutter bottom inset sits above the fight action row reserve', () {

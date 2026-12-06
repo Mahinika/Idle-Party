@@ -70,9 +70,10 @@ void main() {
     }
     // Locked art keeps hue, is dimmed/desaturated, and stays opaque.
     final c = at(20, 20);
-    expect(c[0], greaterThan(c[1] + 60), reason: 'hue kept: $c');
+    expect(c[0], greaterThan(c[1] + 35), reason: 'hue kept: $c');
     expect(c[1], greaterThan(c[2] - 4), reason: 'hue kept: $c');
-    expect(c[0], inInclusiveRange(100, 150), reason: 'dimmed/desaturated: $c');
+    expect(c[0], inInclusiveRange(70, 115), reason: 'dimmed/desaturated: $c');
+    expect(c[1] - c[2], lessThan(25), reason: 'grey, not hue: $c');
     expect(c[3], 255);
   });
 }

@@ -34,6 +34,29 @@ void main() {
     );
   });
 
+  test('train recovery in cave ignores vaultLesson latch without a sheet', () {
+    final state = GameLogic.createInitialState().copyWith(
+      inDungeon: true,
+      homeLayout: HomeLayout.home,
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        started: true,
+        stepId: TutorialSteps.trainPower,
+        settled: [
+          for (final s in TutorialSteps.chain)
+            if (s != TutorialSteps.trainPower) s,
+        ],
+      ),
+    );
+    final router = MenuRouter()..noteVaultOpened();
+    addTearDown(router.dispose);
+    final card = TutorialPresenter.card(state, router: router);
+    final line = TutorialPresenter.recovery(state, router: router);
+    expect(line?.text, isNot(contains('Close this sheet')));
+    if (card == null) {
+      expect(line?.text, contains('Leave the cave'));
+    }
+  });
+
   test('train recovery in cave without a sheet says leave the cave', () {
     final state = GameLogic.createInitialState().copyWith(
       inDungeon: true,

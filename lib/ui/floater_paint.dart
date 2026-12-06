@@ -374,6 +374,23 @@ double gutterLaneYOffset({
   return -(stackIndex + 1) * lineHeight - rise;
 }
 
+/// Stack offset from [laneBottomPx] using each row's measured height so wrapped
+/// labels do not overlap the line below.
+@visibleForTesting
+double gutterLaneYOffsetForStack({
+  required int stackIndex,
+  required List<double> rowHeightsPx,
+  required double rowGapPx,
+  required double rise,
+}) {
+  var depth = rise;
+  for (var i = 0; i <= stackIndex; i++) {
+    depth += rowHeightsPx[i];
+    if (i < stackIndex) depth += rowGapPx;
+  }
+  return -depth;
+}
+
 /// Pixels a gutter label rises at [age] (0 at spawn, 1 at end of hold).
 @visibleForTesting
 double gutterLaneRise({
@@ -410,12 +427,9 @@ double gutterLaneMaxWidthPx({
       viewWidthPx * CombatFloaterLayout.scrumBandLeftFraction;
   final scrumR =
       viewWidthPx * CombatFloaterLayout.scrumBandRightFraction;
-  final rightReserve =
-      CombatFloaterLayout.gutterLaneRightHudReservePx;
   final laneRoom = leftLane
       ? (scrumL - inset - 6).clamp(tile, viewWidthPx)
-      : (viewWidthPx - inset - rightReserve - scrumR - 6)
-          .clamp(tile, viewWidthPx);
+      : (viewWidthPx - inset - scrumR - 6).clamp(tile, viewWidthPx);
   return cap < laneRoom ? cap : laneRoom;
 }
 
@@ -431,22 +445,20 @@ Rect gutterLabelRect({
   required double rise,
   required double width,
   required double height,
-  required double lineHeight,
+  required List<double> rowHeightsPx,
 }) {
   final inset = gutterLaneEdgeInset(tile);
-  final yOff = gutterLaneYOffset(
+  final yOff = gutterLaneYOffsetForStack(
     stackIndex: stackIndex,
-    lineHeight: lineHeight,
+    rowHeightsPx: rowHeightsPx,
+    rowGapPx: CombatFloaterLayout.gutterLaneRowGapPx,
     rise: rise,
   );
   final maxTop = laneBottomPx - height;
   final cap = maxTop < laneTopPx ? laneTopPx : maxTop;
   final y = (laneBottomPx + yOff).clamp(laneTopPx, cap);
-  final rightReserve = leftLane
-      ? 0.0
-      : CombatFloaterLayout.gutterLaneRightHudReservePx;
-  var x = leftLane ? inset : viewWidthPx - inset - rightReserve - width;
-  final maxX = viewWidthPx - inset - rightReserve - width;
+  var x = leftLane ? inset : viewWidthPx - inset - width;
+  final maxX = viewWidthPx - inset - width;
   if (maxX < inset) {
     x = inset;
   } else {
@@ -461,7 +473,7 @@ Rect gutterLabelRect({
       w = (maxRight - x).clamp(0.0, w);
     }
   } else {
-    final rightEdge = viewWidthPx - inset - rightReserve;
+    final rightEdge = viewWidthPx - inset;
     x = rightEdge - w;
     if (x < inset) x = inset;
   }
@@ -486,7 +498,6 @@ List<({SpatialFloater floater, Rect rect})> layoutGutterLabelRects({
   );
   final laneBottomPx = viewHeightPx - bottomInset;
   final laneTopPx = tile * 1.1;
-  final minLineH = tile * CombatFloaterLayout.gutterLaneLineTiles;
 
   Size measure(SpatialFloater floater, {required bool leftLane}) {
     final gutterMaxW = gutterLaneMaxWidthPx(
@@ -511,36 +522,35 @@ List<({SpatialFloater floater, Rect rect})> layoutGutterLabelRects({
         critScale *
         floater.styleScale;
     final preferred = raw < GameTheme.hudPixel ? GameTheme.hudPixel : raw;
-    final size = gutterLabelFontSize(
+    final resolved = resolveGutterLaneLabel(
       text: floater.text,
       preferred: preferred,
       maxWidth: gutterMaxW,
     );
-    final tp = TextPainter(
-      text: TextSpan(
-        text: floater.text,
-        style: GameTheme.pixelCached(
-          size: size,
-          color: const Color(0xFFFFFFFF),
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout(maxWidth: gutterMaxW);
-    return Size(tp.width, tp.height);
+    FloaterLabelCache.beginFrame();
+    final pair = FloaterLabelCache.pair(
+      text: resolved.text,
+      size: resolved.size,
+      color: const Color(0xFFFFFFFF),
+      outline: const Color(0xFF000000),
+      maxWidth: resolved.layoutMaxWidth,
+      maxLines: resolved.maxLines,
+      ellipsize: resolved.ellipsize,
+    );
+    final size = Size(pair.fill.width, pair.fill.height);
+    FloaterLabelCache.endFrame();
+    return size;
   }
 
   List<({SpatialFloater floater, Rect rect})> place(
     List<SpatialFloater> lane, {
     required bool left,
   }) {
-    var tallest = minLineH;
     final sizes = <Size>[];
     for (final floater in lane) {
-      final size = measure(floater, leftLane: left);
-      sizes.add(size);
-      final h = size.height + CombatFloaterLayout.gutterLaneRowGapPx;
-      if (h > tallest) tallest = h;
+      sizes.add(measure(floater, leftLane: left));
     }
+    final rowHeights = sizes.map((s) => s.height).toList();
     final out = <({SpatialFloater floater, Rect rect})>[];
     for (var i = 0; i < lane.length; i++) {
       final floater = lane[i];
@@ -561,7 +571,7 @@ List<({SpatialFloater floater, Rect rect})> layoutGutterLabelRects({
           rise: rise,
           width: size.width,
           height: size.height,
-          lineHeight: tallest,
+          rowHeightsPx: rowHeights,
         ),
       ));
     }
@@ -679,8 +689,6 @@ void paintFloaterLabels({
         : minLabelTop != null
         ? originY + minLabelTop * tile + tile * 0.9
         : tile * 1.0;
-    final minLineH = tile * CombatFloaterLayout.gutterLaneLineTiles;
-
     final pairs =
         <({TextPainter fill, TextPainter outline, HeldFloater floater})>[];
 
@@ -780,18 +788,15 @@ void paintFloaterLabels({
       pairs.add((fill: pair.fill, outline: pair.outline, floater: floater));
     }
 
-    double laneLineHeight(List<HeldFloater> lane) {
-      var tallest = minLineH;
-      for (var i = 0; i < pairs.length; i++) {
-        if (!lane.contains(pairs[i].floater)) continue;
-        final h = pairs[i].fill.height + CombatFloaterLayout.gutterLaneRowGapPx;
-        if (h > tallest) tallest = h;
-      }
-      return tallest;
+    List<double> laneRowHeights(List<HeldFloater> lane) {
+      return [
+        for (final f in lane)
+          pairs.firstWhere((p) => identical(p.floater, f)).fill.height,
+      ];
     }
 
-    final leftLineH = laneLineHeight(leftLane);
-    final rightLineH = laneLineHeight(rightLane);
+    final leftRowHeights = laneRowHeights(leftLane);
+    final rightRowHeights = laneRowHeights(rightLane);
 
     final stackSpecs = <FloaterBannerSpec>[];
     for (var i = 0; i < pairs.length; i++) {
@@ -856,7 +861,7 @@ void paintFloaterLabels({
           rise: rise,
           width: tp.width,
           height: tp.height,
-          lineHeight: left ? leftLineH : rightLineH,
+          rowHeightsPx: left ? leftRowHeights : rightRowHeights,
         );
         anchor = left
             ? Offset(rect.left, rect.top)

@@ -206,6 +206,44 @@ void main() {
     },
   );
 
+  testWidgets(
+    'proof 5b: cave fight hides Close this sheet when no sheet is open',
+    (tester) async {
+      var state = GameLogic.enterDungeon(
+        GameLogic.createInitialState().copyWith(
+          tutorialProgress: TutorialProgress.newGame.copyWith(
+            stepId: TutorialSteps.trainPower,
+            started: true,
+            fastForwarded: true,
+            settled: const [
+              TutorialSteps.enterCave,
+              TutorialSteps.watchFight,
+              TutorialSteps.reachBoss,
+              TutorialSteps.beatBoss,
+            ],
+          ),
+        ),
+      );
+      final director = GameDirector.preview(initialState: state);
+      final router = MenuRouter()..noteVaultOpened();
+      director.debugHoldSave(state);
+      director.debugRebuildFight();
+
+      await _pumpPlaytestShell(tester, director, router);
+      expect(find.textContaining('Close this sheet'), findsNothing);
+      expect(router.vaultLesson, isTrue);
+      expect(router.isOpen, isFalse);
+      expect(router.homeGoldSheetOpen, isFalse);
+
+      director.dispose();
+      router.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+      for (var i = 0; i < 150; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+    },
+  );
+
   testWidgets('proof 4: VAULT lesson waits until GOLD sheet closes', (
     tester,
   ) async {

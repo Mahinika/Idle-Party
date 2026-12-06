@@ -1673,9 +1673,9 @@ class TownPreview extends StatelessWidget {
 /// pixels it painted flat `#B3A69C`, which flooded the whole town and HUD.
 @visibleForTesting
 const ColorFilter townLockedDimFilter = ColorFilter.matrix(<double>[
-  0.48, 0.12, 0.02, 0, 8, //
-  0.035, 0.50, 0.02, 0, 8, //
-  0.035, 0.12, 0.42, 0, 8, //
+  0.32, 0.09, 0.02, 0, 14, //
+  0.03, 0.34, 0.02, 0, 14, //
+  0.03, 0.09, 0.30, 0, 14, //
   0, 0, 0, 1, 0, //
 ]);
 

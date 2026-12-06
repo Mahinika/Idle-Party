@@ -1321,9 +1321,11 @@ abstract final class TutorialPresenter {
     );
   }
 
+  /// A real menu route or the cave TRAIN/MARKET sheet — not the town VAULT
+  /// lesson latch ([MenuRouter.vaultLesson]), which can stay true in a fight.
   static bool _sheetOpen(MenuRouter? router) {
     if (router == null) return false;
-    return router.isOpen || router.homeGoldSheetOpen || router.vaultLesson;
+    return router.isOpen || router.homeGoldSheetOpen;
   }
 
   static bool _goldSurface(MenuRouter? router) {

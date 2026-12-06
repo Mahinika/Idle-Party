@@ -169,6 +169,8 @@ void main() {
       );
       final scrumL = viewWidth * CombatFloaterLayout.scrumBandLeftFraction;
       final scrumR = viewWidth * CombatFloaterLayout.scrumBandRightFraction;
+      final inset = gutterLaneEdgeInset(viewWidth / 16);
+      final rightEdge = viewWidth - inset;
       final actors = debugPaintedActorRects;
 
       for (final label in labels) {
@@ -200,6 +202,13 @@ void main() {
             label.rect.overlaps(body),
             isFalse,
             reason: '${label.text} overlaps an actor at ${label.rect} vs $body',
+          );
+        }
+        if (label.rect.left >= scrumR - 1) {
+          expect(
+            label.rect.right,
+            closeTo(rightEdge, 4),
+            reason: 'right gutter ${label.text} at ${label.rect}',
           );
         }
       }
