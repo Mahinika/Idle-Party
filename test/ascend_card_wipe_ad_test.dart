@@ -34,7 +34,10 @@ void main() {
         GameLogic.ascendEssenceReward(1) +
         MetaSystems.ascendMilestoneReward(0, 1) +
         MetaSystems.ascendStreakEssence(state);
-    expect(lines[2], 'Essence: +${reward}e. You keep 40e.');
+    expect(
+      lines[2],
+      'Essence: +${reward}e now. Essence is never lost on Ascend.',
+    );
     expect(lines.join(' '), isNot(contains('Keep:')));
   });
 

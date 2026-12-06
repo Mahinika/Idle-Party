@@ -27,18 +27,17 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    var seeded = GameLogic.createInitialState(
-      now: DateTime(2026, 11, 16),
-    ).copyWith(
-      homeLayout: HomeLayout.home,
-      bossVictories: bossVictories,
-      highestFloorCleared: 4,
-      gold: 1234567,
-      essence: 99999,
-      ascensionLevel: al,
-      combatPace: pace,
-      inDungeon: false,
-    );
+    var seeded = GameLogic.createInitialState(now: DateTime(2026, 11, 16))
+        .copyWith(
+          homeLayout: HomeLayout.home,
+          bossVictories: bossVictories,
+          highestFloorCleared: 4,
+          gold: 1234567,
+          essence: 99999,
+          ascensionLevel: al,
+          combatPace: pace,
+          inDungeon: false,
+        );
     if (dungeon) {
       seeded = seeded.copyWith(inDungeon: true);
       seeded = GameLogic.enterDungeon(seeded);
@@ -50,9 +49,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(scale),
-          ),
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
         home: Scaffold(
@@ -92,11 +91,15 @@ void main() {
       of: find.byType(ChunkyFace).last,
       matching: find.byType(InkWell),
     );
-    expect(tester.getSize(menu.first).height,
-        greaterThanOrEqualTo(GameTheme.minTouch));
+    expect(
+      tester.getSize(menu.first).height,
+      greaterThanOrEqualTo(GameTheme.minTouch),
+    );
   });
 
-  testWidgets('2× is the orange boost face, 1× is stone', (tester) async {
+  testWidgets('PACE 2× is the orange boost face, PACE 1× is stone', (
+    tester,
+  ) async {
     await pumpBar(tester, pace: 2);
     final fast = tester.widget<ChunkyFace>(
       find.ancestor(of: find.text('2×'), matching: find.byType(ChunkyFace)),
@@ -214,11 +217,7 @@ void main() {
   });
 
   testWidgets('AL sub line: MAX at AL cap', (tester) async {
-    await pumpBar(
-      tester,
-      al: GameLogic.maxAscensionLevel,
-      bossVictories: 99,
-    );
+    await pumpBar(tester, al: GameLogic.maxAscensionLevel, bossVictories: 99);
     expect(find.text('MAX'), findsOneWidget);
   });
 
@@ -255,9 +254,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(scale),
-          ),
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
         home: Scaffold(
@@ -290,10 +289,19 @@ void main() {
 
   testWidgets('AL pill golden fight scale 1.0 after', (tester) async {
     final key = GlobalKey();
-    await pumpTopBarGolden(tester, key, dungeon: true, scale: 1, al: 9, bosses: 1);
+    await pumpTopBarGolden(
+      tester,
+      key,
+      dungeon: true,
+      scale: 1,
+      al: 9,
+      bosses: 1,
+    );
     await expectLater(
       find.byKey(key),
-      matchesGoldenFile('goldens/widgets/al_pill_topbar_fight_scale1_after.png'),
+      matchesGoldenFile(
+        'goldens/widgets/al_pill_topbar_fight_scale1_after.png',
+      ),
     );
   });
 
@@ -309,7 +317,9 @@ void main() {
     );
     await expectLater(
       find.byKey(key),
-      matchesGoldenFile('goldens/widgets/al_pill_topbar_town_scale145_after.png'),
+      matchesGoldenFile(
+        'goldens/widgets/al_pill_topbar_town_scale145_after.png',
+      ),
     );
   });
 

@@ -6,6 +6,7 @@ import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/game_state.dart';
 import 'package:idle_party/core/home_layout.dart';
+import 'package:idle_party/models/combat_numbers_density.dart';
 import 'package:idle_party/models/achievement_def.dart';
 import 'package:idle_party/models/dungeon_mode.dart';
 import 'package:idle_party/models/hero.dart';
@@ -508,21 +509,30 @@ void main() {
     state = state.copyWith(
       hideHealFloaters: true,
       compactCombatNumbers: true,
+      combatNumbersDensity: CombatNumbersDensity.off,
       alwaysShowEnemyHp: false,
     );
     final loaded = GameLogic.stateFromJson(state.toJson());
     expect(loaded.hideHealFloaters, isTrue);
     expect(loaded.compactCombatNumbers, isTrue);
+    expect(loaded.combatNumbersDensity, CombatNumbersDensity.off);
     expect(loaded.alwaysShowEnemyHp, isFalse);
 
     final missing = Map<String, dynamic>.from(state.toJson())
       ..remove('hideHealFloaters')
       ..remove('compactCombatNumbers')
+      ..remove('combatNumbersDensity')
       ..remove('alwaysShowEnemyHp');
     final legacy = GameLogic.stateFromJson(missing);
     expect(legacy.hideHealFloaters, isFalse);
     expect(legacy.compactCombatNumbers, isFalse);
+    expect(legacy.combatNumbersDensity, CombatNumbersDensity.all);
     expect(legacy.alwaysShowEnemyHp, isFalse);
+
+    expect(
+      GameLogic.createInitialState(now: DateTime(2026, 9, 20)).combatNumbersDensity,
+      CombatNumbersDensity.fewer,
+    );
 
     final ascended = GameLogic.ascend(
       loaded.copyWith(bossVictories: 2),
@@ -530,6 +540,7 @@ void main() {
     );
     expect(ascended.hideHealFloaters, isTrue);
     expect(ascended.compactCombatNumbers, isTrue);
+    expect(ascended.combatNumbersDensity, CombatNumbersDensity.off);
     expect(ascended.alwaysShowEnemyHp, isFalse);
   });
 

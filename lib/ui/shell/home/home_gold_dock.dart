@@ -11,6 +11,8 @@ import '../../web_click_bridge.dart';
 import '../shell_layout.dart';
 import 'home_nav_bar.dart';
 import 'upgrade_panel.dart';
+import '../tutorial_overlay.dart';
+import '../tutorial_spot.dart';
 
 /// Thin FORGE / CAMP / MARKET row when the fight uses FULL height.
 /// Opens a sheet so upgrades do not steal the cave viewport.
@@ -81,6 +83,7 @@ void showHomeGoldSheet(
   required MenuRouter router,
   required HomeGoldPanel initialPanel,
 }) {
+  router.noteHomeGoldSheetOpened(tab: initialPanel.index);
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -90,7 +93,7 @@ void showHomeGoldSheet(
       router: router,
       initialPanel: initialPanel,
     ),
-  );
+  ).whenComplete(router.noteHomeGoldSheetClosed);
 }
 
 /// Scrollable FORGE / CAMP / MARKET while the fight keeps running behind.
@@ -127,64 +130,77 @@ class _HomeGoldSheetState extends State<HomeGoldSheet> {
         clipBehavior: Clip.antiAlias,
         child: SizedBox(
           height: height.clamp(280.0, 520.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: Stack(
             children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: MenuChrome.sheetHandle(),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 8, 4),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: MenuChrome.segmented(
-                        dense: true,
-                        labels: const ['TRAIN', 'CAMP', 'MARKET'],
-                        icons: UiIcon.goldDockSegment,
-                        // Locked: padlocks, and no lit plum tab (F039).
-                        locked: !MenuTabs.showGold(widget.director.state),
-                        selectedIndex: MenuTabs.showGold(widget.director.state)
-                            ? _panel.index
-                            : -1,
-                        onSelect: (i) =>
-                            setState(() => _panel = HomeGoldPanel.values[i]),
-                      ),
-                    ),
-                    WebClickScope(
-                      label: 'Close',
-                      onPressed: () => Navigator.pop(context),
-                      child: Semantics(
-                        button: true,
-                        label: 'Close',
-                        child: InkWell(
-                          onTap: () => Navigator.pop(context),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              minWidth: GameTheme.minTouch,
-                              minHeight: GameTheme.minTouch,
-                            ),
-                            child: Center(
-                              child: GameIcon.glyph(
-                                UiGlyph.close,
-                                size: 18,
-                                color: GameTheme.parchmentDim,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: MenuChrome.sheetHandle(),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 8, 4),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: MenuChrome.segmented(
+                            dense: true,
+                            labels: const ['TRAIN', 'CAMP', 'MARKET'],
+                            icons: UiIcon.goldDockSegment,
+                            tutorialSpotIndex: 0,
+                            tutorialSpotAnchor: TutorialAnchor.train,
+                            // Locked: padlocks, and no lit plum tab (F039).
+                            locked: !MenuTabs.showGold(widget.director.state),
+                            selectedIndex:
+                                MenuTabs.showGold(widget.director.state)
+                                ? _panel.index
+                                : -1,
+                            onSelect: (i) {
+                              setState(() => _panel = HomeGoldPanel.values[i]);
+                              widget.router.noteHomeGoldTab(i);
+                            },
+                          ),
+                        ),
+                        WebClickScope(
+                          label: 'Close',
+                          onPressed: () => Navigator.pop(context),
+                          child: Semantics(
+                            button: true,
+                            label: 'Close',
+                            child: InkWell(
+                              onTap: () => Navigator.pop(context),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  minWidth: GameTheme.minTouch,
+                                  minHeight: GameTheme.minTouch,
+                                ),
+                                child: Center(
+                                  child: GameIcon.glyph(
+                                    UiGlyph.close,
+                                    size: 18,
+                                    color: GameTheme.parchmentDim,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: UpgradePanel(
-                  director: widget.director,
-                  router: widget.router,
-                  sheetPanel: _panel,
-                ),
+                  ),
+                  TutorialRecoveryBanner(
+                    director: widget.director,
+                    router: widget.router,
+                  ),
+                  Expanded(
+                    child: UpgradePanel(
+                      director: widget.director,
+                      router: widget.router,
+                      sheetPanel: _panel,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

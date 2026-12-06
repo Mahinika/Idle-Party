@@ -6,9 +6,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/home_layout.dart';
+import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/core/meta_systems.dart';
 import 'package:idle_party/core/game_state.dart';
 import 'package:idle_party/models/hero_spec.dart';
+import 'package:idle_party/models/combat_numbers_density.dart';
 import 'package:idle_party/models/vfx_quality.dart';
 import 'package:idle_party/spatial/combat_floater_layout.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
@@ -40,6 +42,20 @@ void bindA56View(WidgetTester tester) {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 }
+
+/// Test APK viewport: 1080×2340 physical ≈ 411×891 dp (Samsung A56 playtest).
+void bindA56PlaytestView(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1080, 2340);
+  tester.view.devicePixelRatio = 1080 / 411;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+MediaQueryData get a56PlaytestMedia => const MediaQueryData(
+  size: Size(411, 891),
+  textScaler: TextScaler.linear(1),
+  padding: EdgeInsets.only(top: 24, bottom: 24),
+);
 
 MediaQueryData get shellGoldenMedia => const MediaQueryData(
   size: Size(360, 780),
@@ -190,6 +206,35 @@ Future<T> withShellGoldenWeek<T>(Future<T> Function() body) async {
     return await body();
   } finally {
     GameLogic.debugNow = prior;
+  }
+}
+
+/// Fight and sheet goldens are not tutorial shots — quiet the overlay.
+GameState shellGoldenWithoutTutorial(GameState s) => s.copyWith(
+  tutorialProgress: TutorialProgress.existingGame.copyWith(
+    status: TutorialStatus.skipped,
+    started: true,
+    fastForwarded: true,
+    settled: [...TutorialSteps.chain],
+  ),
+);
+
+/// SPLIT FORGE/CAMP/MARKET tabs expose [Semantics] labels — prefer over
+/// [find.text] so a 640px-tall view does not tap a covered label.
+Future<void> tapSemanticsLabel(WidgetTester tester, Pattern label) async {
+  final semanticsHandle = tester.ensureSemantics();
+  tester.semantics.tap(find.semantics.byLabel(label));
+  semanticsHandle.dispose();
+}
+
+Future<void> tapUpgradePanelTab(WidgetTester tester, String label) async {
+  // HomeShell mutes SPLIT fight/panel taps briefly after dungeon entry.
+  await tester.pump(const Duration(milliseconds: 400));
+  // Short SPLIT viewports: fight ink can cover tab faces; semantics tap matches
+  // TalkBack and still runs the tab's onTap.
+  await tapSemanticsLabel(tester, label);
+  for (var i = 0; i < 4; i++) {
+    await tester.pump(const Duration(milliseconds: 150));
   }
 }
 
@@ -344,6 +389,8 @@ Future<GameDirector> fightGoldenDirector() async {
 /// Welcome Back stays on its own golden.
 Future<GameDirector> fightHitGoldenDirector({
   VfxQuality vfx = VfxQuality.full,
+  CombatNumbersDensity combatNumbersDensity = CombatNumbersDensity.fewer,
+  int combatPace = 1,
 }) async {
   return withShellGoldenWeek(() async {
     final prior = GameLogic.random;
@@ -355,28 +402,40 @@ Future<GameDirector> fightHitGoldenDirector({
           if (h.specId == HeroSpecId.fire) h.copyWith(name: 'Blaze') else h,
       ];
       base = base.copyWith(heroRoster: roster);
+      final quiet = shellGoldenWithoutTutorial(
+        base.copyWith(
+          homeLayout: HomeLayout.home,
+          homePanelFull: true,
+          vfxQuality: vfx,
+          combatNumbersDensity: combatNumbersDensity,
+          combatPace: combatPace,
+          seenChangelogVersion: MetaSystems.currentVersion,
+          metaDepth: base.metaDepth.copyWith(reviewPrompted: true),
+          seenTips: const [
+            'first_run',
+            'hub_enter',
+            'godhand',
+            'farm_push',
+            'kit_abilities',
+            'bag',
+            'forge',
+            'sanctuary',
+          ],
+        ),
+      );
+      // A settings skip stays off. A plain skip reopens on boot, which
+      // would paint the watch card over the combat-number shot.
       final director = GameDirector.preview(
         initialState: _freezeFightClock(
-          base.copyWith(
-            homeLayout: HomeLayout.home,
-            homePanelFull: true,
-            vfxQuality: vfx,
-            seenChangelogVersion: MetaSystems.currentVersion,
-            metaDepth: base.metaDepth.copyWith(reviewPrompted: true),
-            seenTips: const [
-              'first_run',
-              'hub_enter',
-              'godhand',
-              'farm_push',
-              'kit_abilities',
-              'bag',
-              'forge',
-              'sanctuary',
-            ],
+          quiet.copyWith(
+            tutorialProgress: quiet.tutorialProgress.copyWith(
+              skippedViaSettings: true,
+            ),
           ),
         ),
       );
       await _bootFightQuiet(director);
+      SpatialCombat.combatNumbersDensity = combatNumbersDensity;
       director.enterDungeon();
       return director;
     } finally {
@@ -396,6 +455,7 @@ SpatialActor? _spatialHero(SpatialWorld world, String name) {
 void stageFightHitProof(GameDirector director, {double combatPace = 1}) {
   final world = director.spatial;
   if (world == null) return;
+  SpatialCombat.combatNumbersDensity = director.state.combatNumbersDensity;
   world.combatPace = combatPace;
   if (combatPace >= 2 && director.state.combatPace < 2) {
     director.debugSetCombatPace(2);
@@ -530,6 +590,63 @@ void stageFightHitProof(GameDirector director, {double combatPace = 1}) {
   director.bumpCombatPaintFrame();
 }
 
+/// High max-HP enemy: `8` is under the 2% Fewer cap, `28` clears it.
+void stageFewerHpCapProof(GameDirector director) {
+  final world = director.spatial;
+  if (world == null) return;
+  SpatialCombat.combatNumbersDensity = director.state.combatNumbersDensity;
+  world.floaters.clear();
+  world.bursts.clear();
+
+  final hero = _spatialHero(world, 'Aegis') ??
+      world.heroes.firstWhere((h) => !h.isPet);
+  SpatialActor? foe;
+  for (final e in world.enemies) {
+    if (!e.dormant) {
+      foe = e;
+      break;
+    }
+  }
+  foe ??= world.enemies.first;
+  foe
+    ..maxHp = 1000
+    ..hp = 800
+    ..x = hero.x + 0.85
+    ..y = hero.y;
+
+  const hold = 4.0;
+  SpatialCombat.spawnFloater(
+    world,
+    x: foe.x,
+    y: foe.y,
+    text: '8',
+    argb: SpatialCombat.floaterDamage,
+    life: hold,
+    priority: 0,
+    onActor: foe,
+    creditActor: hero,
+  );
+  // Past the merge window so 8 and 28 stay separate and Fewer can hide 8.
+  world.combatElapsed += CombatFloaterLayout.mergeWindowSec + 0.01;
+  SpatialCombat.spawnFloater(
+    world,
+    x: foe.x,
+    y: foe.y,
+    text: '28',
+    argb: SpatialCombat.floaterDamage,
+    life: hold,
+    priority: 0,
+    onActor: foe,
+    creditActor: hero,
+  );
+
+  for (final f in world.floaters) {
+    f.spawnAt = world.combatElapsed;
+  }
+  director.setUiPaused(true);
+  director.bumpCombatPaintFrame();
+}
+
 /// Sets the docked fight ticker line used in ticker shell goldens.
 void stageFightTickerLine(GameDirector director) {
   director.showToast('Aegis unlocked Charge · Equipped Spark Cloth', life: 30);
@@ -586,8 +703,14 @@ Future<void> settleGoldenImages(WidgetTester tester) async {
 
 /// A56 hub/shell shots need [Scaffold] so hub chrome [InkWell]s have Material.
 Widget shellGoldenScaffold(Widget body) {
+  return shellGoldenScaffoldAtTextScale(1.0, body);
+}
+
+Widget shellGoldenScaffoldAtTextScale(double textScale, Widget body) {
   return MediaQuery(
-    data: shellGoldenMedia,
+    data: shellGoldenMedia.copyWith(
+      textScaler: TextScaler.linear(textScale),
+    ),
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(backgroundColor: GameTheme.ink, body: body),

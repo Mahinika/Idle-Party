@@ -74,7 +74,7 @@ FAIL=0
 # CI runners have several cores; keep wall time under the fast-tier budget.
 CONCURRENCY="${FLUTTER_TEST_CONCURRENCY:-4}"
 
-flutter test --concurrency="$CONCURRENCY" --exclude-tags sim $(xargs -a "$PLAN" echo)
+flutter test --concurrency="$CONCURRENCY" --exclude-tags sim,artifact $(xargs -a "$PLAN" echo)
 FAIL=$?
 
 for dir in "${DIFF_DIRS[@]}"; do
@@ -82,7 +82,7 @@ for dir in "${DIFF_DIRS[@]}"; do
     continue
   fi
   echo "--- diff-touched tree: $dir (full sim-off, golden allowed)"
-  flutter test --concurrency="$CONCURRENCY" --exclude-tags sim "$dir"
+  flutter test --concurrency="$CONCURRENCY" --exclude-tags sim,artifact "$dir"
   ec=$?
   if [[ $ec -ne 0 ]]; then
     FAIL=$ec

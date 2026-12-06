@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/menu_router.dart';
+import 'package:idle_party/models/combat_numbers_density.dart';
 import 'package:idle_party/models/vfx_quality.dart';
 import 'package:idle_party/spatial/combat_floater_layout.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
 import 'package:idle_party/ui/floater_paint.dart';
+import 'package:idle_party/ui/game_theme.dart';
 import 'package:idle_party/ui/shell/home/fight_seam.dart';
 import 'package:idle_party/ui/shell/home/home_shell.dart';
 import 'package:idle_party/ui/spatial_dungeon_view.dart';
@@ -25,6 +27,7 @@ void main() {
     debugResetFloaterCaches();
     SpatialCombat.hideHealFloaters = false;
     SpatialCombat.compactNumbers = false;
+    SpatialCombat.combatNumbersDensity = CombatNumbersDensity.all;
   });
 
   testWidgets('fight hit golden minimal VFX A56', (tester) async {
@@ -91,10 +94,46 @@ void main() {
     await tester.pump(const Duration(milliseconds: 20));
   });
 
-  testWidgets('fight hit golden full VFX 2x pace A56', (tester) async {
+  testWidgets('fight hit golden full VFX A56 text 1.45', (tester) async {
     debugHoldFloorBake();
     bindA56View(tester);
     final director = await fightHitGoldenDirector();
+    var directorLive = true;
+    addTearDown(() {
+      if (directorLive) director.dispose();
+    });
+    final router = MenuRouter();
+    addTearDown(router.dispose);
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: shellGoldenScaffoldAtTextScale(
+          GameTheme.typeScaleMax,
+          HomeShell(director: director, router: router, onLeave: () {}),
+        ),
+      ),
+    );
+    await waitForFightChrome(tester, director);
+    stageFightHitProof(director);
+    await pumpGoldenFrames(tester, ms: 120);
+    await settleGoldenImages(tester);
+    expect(tester.takeException(), isNull);
+    await expectShellGolden(
+      tester,
+      find.byKey(key),
+      'fight_hit_text145_a56.png',
+    );
+    director.dispose();
+    directorLive = false;
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 20));
+  });
+
+  testWidgets('fight hit golden full VFX 2x pace A56', (tester) async {
+    debugHoldFloorBake();
+    bindA56View(tester);
+    final director = await fightHitGoldenDirector(combatPace: 2);
     var directorLive = true;
     addTearDown(() {
       if (directorLive) director.dispose();
@@ -122,7 +161,157 @@ void main() {
     await tester.pump(const Duration(milliseconds: 20));
   });
 
-  testWidgets('gutter numbers stay clear of FARM/PUSH/LEAVE/LIST', (
+  testWidgets('fight 2x combat numbers All A56', (tester) async {
+    debugHoldFloorBake();
+    bindA56View(tester);
+    final director = await fightHitGoldenDirector(
+      combatPace: 2,
+      combatNumbersDensity: CombatNumbersDensity.all,
+    );
+    var directorLive = true;
+    addTearDown(() {
+      if (directorLive) director.dispose();
+    });
+    final router = MenuRouter();
+    addTearDown(router.dispose);
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: shellGoldenScaffold(
+          HomeShell(director: director, router: router, onLeave: () {}),
+        ),
+      ),
+    );
+    await waitForFightChrome(tester, director);
+    stageFightHitProof(director, combatPace: 2);
+    await pumpGoldenFrames(tester, ms: 120);
+    await settleGoldenImages(tester);
+    SpatialCombat.combatNumbersDensity = director.state.combatNumbersDensity;
+    await expectShellGolden(
+      tester,
+      find.byKey(key),
+      'fight_hit_2x_numbers_all_a56.png',
+    );
+    director.dispose();
+    directorLive = false;
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 20));
+  });
+
+  testWidgets('fight high HP small hits numbers All A56', (tester) async {
+    debugHoldFloorBake();
+    bindA56View(tester);
+    final director = await fightHitGoldenDirector(
+      combatNumbersDensity: CombatNumbersDensity.all,
+    );
+    var directorLive = true;
+    addTearDown(() {
+      if (directorLive) director.dispose();
+    });
+    final router = MenuRouter();
+    addTearDown(router.dispose);
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: shellGoldenScaffold(
+          HomeShell(director: director, router: router, onLeave: () {}),
+        ),
+      ),
+    );
+    await waitForFightChrome(tester, director);
+    stageFewerHpCapProof(director);
+    await pumpGoldenFrames(tester, ms: 120);
+    await settleGoldenImages(tester);
+    SpatialCombat.combatNumbersDensity = director.state.combatNumbersDensity;
+    await expectShellGolden(
+      tester,
+      find.byKey(key),
+      'fight_high_hp_small_numbers_all_a56.png',
+    );
+    director.dispose();
+    directorLive = false;
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 20));
+  });
+
+  testWidgets('fight high HP small hits numbers Fewer A56', (tester) async {
+    debugHoldFloorBake();
+    bindA56View(tester);
+    final director = await fightHitGoldenDirector(
+      combatNumbersDensity: CombatNumbersDensity.fewer,
+    );
+    var directorLive = true;
+    addTearDown(() {
+      if (directorLive) director.dispose();
+    });
+    final router = MenuRouter();
+    addTearDown(router.dispose);
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: shellGoldenScaffold(
+          HomeShell(director: director, router: router, onLeave: () {}),
+        ),
+      ),
+    );
+    await waitForFightChrome(tester, director);
+    stageFewerHpCapProof(director);
+    await pumpGoldenFrames(tester, ms: 120);
+    await settleGoldenImages(tester);
+    SpatialCombat.combatNumbersDensity = director.state.combatNumbersDensity;
+    await expectShellGolden(
+      tester,
+      find.byKey(key),
+      'fight_high_hp_small_numbers_fewer_a56.png',
+    );
+    director.dispose();
+    directorLive = false;
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 20));
+  });
+
+  testWidgets('fight 2x combat numbers Fewer A56', (tester) async {
+    debugHoldFloorBake();
+    bindA56View(tester);
+    final director = await fightHitGoldenDirector(
+      combatPace: 2,
+      combatNumbersDensity: CombatNumbersDensity.fewer,
+    );
+    var directorLive = true;
+    addTearDown(() {
+      if (directorLive) director.dispose();
+    });
+    final router = MenuRouter();
+    addTearDown(router.dispose);
+    final key = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: shellGoldenScaffold(
+          HomeShell(director: director, router: router, onLeave: () {}),
+        ),
+      ),
+    );
+    await waitForFightChrome(tester, director);
+    stageFightHitProof(director, combatPace: 2);
+    await pumpGoldenFrames(tester, ms: 120);
+    await settleGoldenImages(tester);
+    SpatialCombat.combatNumbersDensity = director.state.combatNumbersDensity;
+    await expectShellGolden(
+      tester,
+      find.byKey(key),
+      'fight_hit_2x_numbers_fewer_a56.png',
+    );
+    director.dispose();
+    directorLive = false;
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 20));
+  });
+
+  testWidgets('gutter loot stays clear of FARM/PUSH/LEAVE/UPGRADES', (
     tester,
   ) async {
     debugHoldFloorBake();
@@ -175,7 +364,7 @@ void main() {
     expect(
       dungeon.cameraBottomInset,
       greaterThan(0),
-      reason: 'fight shell must reserve the FARM/PUSH/LEAVE/LIST row',
+      reason: 'fight shell must reserve the FARM/PUSH/LEAVE/UPGRADES row',
     );
     final viewRect = tester.getRect(viewFinder);
     final tile = viewRect.width / dungeon.director.state.viewCols;
@@ -195,21 +384,16 @@ void main() {
 
     final world = director.spatial!;
     expect(
+      world.floaters.any((f) => f.placement.isGutter),
+      isTrue,
+      reason: 'combat numbers and DODGE/BLOCK/PARRY use side gutters',
+    );
+    expect(
       world.floaters.any(
         (f) => f.placement == CombatFloaterPlacement.gutterParty,
       ),
       isTrue,
-    );
-    expect(
-      world.floaters.any(
-        (f) => f.placement == CombatFloaterPlacement.gutterEnemy,
-      ),
-      isTrue,
-    );
-    expect(
-      world.floaters.every((f) => f.placement.isGutter),
-      isTrue,
-      reason: 'no combat text may stay in the scrum or on unit pills',
+      reason: 'loot stays in the party gutter',
     );
 
     final viewCols = dungeon.director.state.viewCols.toDouble();
@@ -234,17 +418,33 @@ void main() {
       expect(item.rect.top, greaterThanOrEqualTo(viewLocal.top - 0.5));
       expect(item.rect.right, lessThanOrEqualTo(viewLocal.right + 0.5));
       expect(item.rect.bottom, lessThanOrEqualTo(viewLocal.bottom + 0.5));
-      expect(
-        item.rect.overlaps(center),
-        isFalse,
-        reason: '${item.floater.text} entered the centre scrum band',
-      );
+      final placement = item.floater.placement;
+      if (placement == CombatFloaterPlacement.gutterParty) {
+        expect(
+          item.rect.center.dx,
+          lessThan(center.center.dx),
+          reason: '${item.floater.text} is not in the party gutter lane',
+        );
+      } else if (placement == CombatFloaterPlacement.gutterEnemy) {
+        expect(
+          item.rect.center.dx,
+          greaterThan(center.center.dx),
+          reason: '${item.floater.text} is not in the enemy gutter lane',
+        );
+      } else {
+        expect(
+          item.rect.overlaps(center),
+          isFalse,
+          reason: '${item.floater.text} entered the centre scrum band',
+        );
+      }
       final labelBottom = viewRect.top + item.rect.bottom;
       for (final rect in blocked) {
         expect(
           labelBottom,
           lessThanOrEqualTo(rect.top + 0.5),
-          reason: '${item.floater.text} overlaps the FARM/PUSH/LEAVE/LIST row',
+          reason:
+              '${item.floater.text} overlaps the FARM/PUSH/LEAVE/UPGRADES row',
         );
       }
     }

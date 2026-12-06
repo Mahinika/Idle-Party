@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/chase_contract.dart';
 import '../../../core/chase_dispatcher.dart';
 import '../../../core/first_climb_coach.dart';
 import '../../../core/return_week.dart';
@@ -12,9 +13,11 @@ import '../../../core/hub_chase.dart';
 import '../../../core/menu_alerts.dart';
 import '../../../core/menu_router.dart';
 import '../../../core/remote_tune.dart';
+import '../../../core/tutorial_machine.dart';
 import '../../first_session_tips.dart';
 import '../../game_icon.dart';
 import '../../game_theme.dart';
+import '../../loot_glow_layer.dart';
 import '../../web_click_bridge.dart';
 import '../menu_surface.dart';
 import 'director_select.dart';
@@ -27,6 +30,8 @@ import 'nav_clearance.dart';
 import 'home_top_bar.dart';
 import 'town_viewport.dart';
 import 'upgrade_panel.dart';
+import '../tutorial_overlay.dart';
+import '../tutorial_spot.dart';
 
 /// Fight-first shell. Out of the cave the party rests in town.
 class HomeShell extends StatefulWidget {
@@ -93,6 +98,22 @@ class _HomeShellState extends State<HomeShell> {
     _wasInDungeon = director.state.inDungeon;
     router.addListener(_onRouter);
     director.addListener(_onDirector);
+  }
+
+  @override
+  void didUpdateWidget(HomeShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // pumpWidget reuses this State. Keep listening to the router and
+    // director the shell is showing now.
+    if (oldWidget.router != widget.router) {
+      oldWidget.router.removeListener(_onRouter);
+      widget.router.addListener(_onRouter);
+    }
+    if (oldWidget.director != widget.director) {
+      oldWidget.director.removeListener(_onDirector);
+      widget.director.addListener(_onDirector);
+      _wasInDungeon = director.state.inDungeon;
+    }
   }
 
   @override
@@ -181,7 +202,8 @@ class _HomeShellState extends State<HomeShell> {
     final full = state.homePanelFull;
     // OS text above the app cap on a short phone: drop the split town
     // strip so the cave and nav stay inside the viewport (audit P010).
-    final crampedFight = showPanel &&
+    final crampedFight =
+        showPanel &&
         !full &&
         textScale > GameTheme.typeScaleMax &&
         MediaQuery.sizeOf(context).height < 820;
@@ -193,111 +215,127 @@ class _HomeShellState extends State<HomeShell> {
     if (showPanel) _ackFarmPushSeamTip(state);
     return Material(
       color: GameTheme.stoneDeep,
-      child: Column(
+      child: Stack(
+        fit: StackFit.expand,
         children: [
           Column(
-            key: _topChromeKey,
-            mainAxisSize: MainAxisSize.min,
             children: [
-              HomeTopBar(director: director, router: router),
-              _climbRow(state, sheet: sheet),
-            ],
-          ),
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Column(
+              Column(
+                key: _topChromeKey,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TutorialSpot(
+                    id: TutorialAnchor.hud,
+                    child: HomeTopBar(director: director, router: router),
+                  ),
+                  _climbRow(state, sheet: sheet),
+                ],
+              ),
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Expanded(
-                      flex: showPanel
-                          ? (panelFull
-                                ? 1
-                                : () {
-                                    final h = MediaQuery.sizeOf(context).height;
-                                    final large = textScale >
-                                        GameTheme.typeScaleMax - 0.01;
-                                    if (!large) return 3;
-                                    if (h < 680) return 1;
-                                    if (h < 800) return 2;
-                                    return 3;
-                                  }())
-                          : 5,
-                      child: RepaintBoundary(
-                        child: townSquare
-                            ? NavClearance(
-                                bottom: HomeNavBar.fightOverhang(context),
-                                child: TownViewport(
-                                  director: director,
-                                  router: router,
-                                ),
-                              )
-                            : FightViewport(
-                                director: director,
-                                router: router,
-                                onLeave: widget.onLeave,
-                                controls: showPanel,
-                              ),
-                      ),
-                    ),
-                    if (showPanel)
-                      IgnorePointer(
-                        ignoring: _fightTapsMuted,
-                        child: FightSeam(
-                          director: director,
-                          router: router,
-                          onLeave: widget.onLeave,
-                          // Town off out of the cave: rails replace buildings.
-                          hideRails: panelFull &&
-                              (state.inDungeon || RemoteTune.townEnabled),
+                    Column(
+                      children: [
+                        Expanded(
+                          flex: showPanel
+                              ? (panelFull
+                                    ? 1
+                                    : () {
+                                        final h = MediaQuery.sizeOf(
+                                          context,
+                                        ).height;
+                                        final large =
+                                            textScale >
+                                            GameTheme.typeScaleMax - 0.01;
+                                        if (!large) return 3;
+                                        if (h < 680) return 1;
+                                        if (h < 800) return 2;
+                                        return 3;
+                                      }())
+                              : 5,
+                          child: RepaintBoundary(
+                            child: townSquare
+                                ? NavClearance(
+                                    bottom: HomeNavBar.fightOverhang(context),
+                                    child: TownViewport(
+                                      director: director,
+                                      router: router,
+                                    ),
+                                  )
+                                : FightViewport(
+                                    director: director,
+                                    router: router,
+                                    onLeave: widget.onLeave,
+                                    controls: showPanel,
+                                  ),
+                          ),
                         ),
-                      ),
-                    if (showPanel && !panelFull)
-                      Expanded(
-                        flex: 2,
-                        child: RepaintBoundary(
-                          child: DirectorSelect<int>(
-                            director: director,
-                            select: (s) => s.gold + s.essence,
-                            builder: (context, _) => IgnorePointer(
-                              ignoring: _fightTapsMuted,
-                              child: NavClearance(
-                                bottom: HomeNavBar.fightOverhang(context),
-                                child: UpgradePanel(
-                                  director: director,
-                                  router: router,
-                                  focusPanel: _goldFocus,
-                                  focusGeneration: _goldFocusGen,
+                        if (showPanel)
+                          IgnorePointer(
+                            ignoring: _fightTapsMuted,
+                            child: FightSeam(
+                              director: director,
+                              router: router,
+                              onLeave: widget.onLeave,
+                              // Town off out of the cave: rails replace buildings.
+                              hideRails:
+                                  panelFull &&
+                                  (state.inDungeon || RemoteTune.townEnabled),
+                            ),
+                          ),
+                        if (showPanel && !panelFull)
+                          Expanded(
+                            flex: 2,
+                            child: RepaintBoundary(
+                              child: DirectorSelect<int>(
+                                director: director,
+                                select: (s) => s.gold + s.essence,
+                                builder: (context, _) => IgnorePointer(
+                                  ignoring: _fightTapsMuted,
+                                  child: NavClearance(
+                                    bottom: HomeNavBar.fightOverhang(context),
+                                    child: UpgradePanel(
+                                      director: director,
+                                      router: router,
+                                      focusPanel: _goldFocus,
+                                      focusGeneration: _goldFocusGen,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                    if (showPanel && panelFull && full)
-                      HomeGoldDock(director: director, router: router),
+                        if (showPanel && panelFull && full)
+                          HomeGoldDock(director: director, router: router),
+                      ],
+                    ),
+                    if (sheet) _sheet(),
+                    const IgnorePointer(child: SizedBox.shrink()),
+                    HomePromptHost(director: director, router: router),
+                    const LootGlowLayer(),
                   ],
                 ),
-                if (sheet) _sheet(),
-                const IgnorePointer(child: SizedBox.shrink()),
-                HomePromptHost(director: director, router: router),
-              ],
-            ),
+              ),
+              if (_showBack) _backRow(),
+              HomeNavBar(
+                state: state,
+                router: router,
+                alerts: alerts,
+                onTownFight: state.inDungeon
+                    ? null
+                    : () {
+                        final zoneId = GameLogic.recommendedDungeonId(state);
+                        if (!ChaseDispatcher.zoneUnlocked(state, zoneId)) {
+                          return;
+                        }
+                        router.close();
+                        director.enterDungeon(dungeonId: zoneId);
+                      },
+              ),
+            ],
           ),
-          if (_showBack) _backRow(),
-          HomeNavBar(
-            state: state,
-            router: router,
-            alerts: alerts,
-            onTownFight: state.inDungeon
-                ? null
-                : () {
-                    final zoneId = GameLogic.recommendedDungeonId(state);
-                    if (!ChaseDispatcher.zoneUnlocked(state, zoneId)) return;
-                    router.close();
-                    director.enterDungeon(dungeonId: zoneId);
-                  },
-          ),
+          TutorialOverlay(director: director, router: router),
         ],
       ),
     );
@@ -307,21 +345,39 @@ class _HomeShellState extends State<HomeShell> {
   /// party is still in the cave. Camp already has CLAIM VAULT.
   Widget _climbRow(GameState state, {required bool sheet}) {
     final climb = FirstClimbCoach.line(state, inDungeon: state.inDungeon);
+    // A tutorial card replaces the session tip so the town column still
+    // fits. The first-climb line stays, so "Boss on floor 2." is on screen.
+    if (TutorialPresenter.card(state) != null && climb == null) {
+      return const SizedBox.shrink();
+    }
     // Keep this row mounted while the first climb is on screen. Removing it
     // in the same build that opens HEROES marks the top bar dirty.
-    if (sheet && climb == null) return const SizedBox.shrink();
+    if (sheet &&
+        (climb == null ||
+            (climb.contains('Tap ENTER') && climb.contains('ENTER')))) {
+      return const SizedBox.shrink();
+    }
+    final goal = ChaseContract.goalLine(state, inDungeon: state.inDungeon);
     final rawBack = climb == null && ReturnWeek.active(state)
         ? ReturnWeek.coachLine(state)
         : null;
+    final backLine = rawBack != null && rawBack == goal ? null : rawBack;
     // The town card owns "Tomorrow: …". This row is the sky above town.
-    final back = rawBack != null && rawBack.startsWith('Tomorrow:')
+    final back = backLine != null && backLine.startsWith('Tomorrow:')
         ? null
-        : rawBack;
-    final tip = !state.inDungeon && climb == null && back == null
-        ? FirstSessionTips.active(state, inDungeon: false)
+        : backLine;
+    final recovery = !state.inDungeon && climb == null
+        ? TutorialPresenter.recovery(state, router: router)
+        : null;
+    final tip = !state.inDungeon &&
+            climb == null &&
+            back == null &&
+            recovery == null
+        ? FirstSessionTips.active(state, inDungeon: false, router: router)
         : null;
     final text =
         climb ??
+        recovery?.text ??
         back ??
         (tip == null ? null : FirstSessionTips.displayLine(tip, state));
     // The top bar already paints this chase title. A second copy steals

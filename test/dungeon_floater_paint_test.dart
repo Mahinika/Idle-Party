@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:idle_party/spatial/combat_floater_layout.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
 import 'package:idle_party/spatial/tile_map.dart';
 import 'package:idle_party/ui/floater_label_cache.dart';
@@ -159,6 +160,101 @@ void main() {
     FloaterLabelCache.beginFrame();
     expect(FloaterLabelCache.length, lessThanOrEqualTo(FloaterLabelCache.cap));
   });
+
+  test('dungeon paint path lanes boss shouts and crits off the scrum', () {
+    final hero = _actor('Astra', SpatialTeam.hero, x: 7, y: 8);
+    final boss = _actor('Kraken', SpatialTeam.enemy, x: 9, y: 8, hp: 9000);
+    final world = SpatialWorld(
+      map: TileMap(
+        cols: 16,
+        rows: 16,
+        tiles: List.filled(16 * 16, TileKind.floor),
+        spawnPoints: const [(2, 2)],
+        exitPoint: (14, 14),
+        enemySpawns: const [(8, 8)],
+      ),
+      heroes: [hero],
+      enemies: [boss],
+      projectiles: const [],
+      groundLoot: const [],
+      isTreasure: false,
+    );
+    SpatialCombat.spawnFloater(
+      world,
+      x: boss.x,
+      y: boss.y,
+      text: 'ENRAGE',
+      argb: 0xFFFF4040,
+      life: 0.9,
+      priority: 2,
+      onActor: boss,
+    );
+    SpatialCombat.spawnFloater(
+      world,
+      x: boss.x,
+      y: boss.y,
+      text: '53',
+      argb: SpatialCombat.floaterDamage,
+      priority: 2,
+      onActor: boss,
+      creditActor: hero,
+    );
+    SpatialCombat.spawnFloater(
+      world,
+      x: hero.x,
+      y: hero.y,
+      text: 'PARRY',
+      argb: 0xFFF4E8D0,
+      priority: 1,
+      onActor: hero,
+    );
+    SpatialCombat.reconcileWorldFloaters(world);
+    expect(world.floaters.every((f) => f.placement.isGutter), isTrue);
+
+    const tile = 30.0;
+    const viewWidthPx = 360.0;
+    const viewHeightPx = 780.0;
+    final laidOut = layoutGutterLabelRects(
+      floaters: world.floaters,
+      tile: tile,
+      viewWidthTiles: viewWidthPx / tile,
+      viewHeightPx: viewHeightPx,
+    );
+    final scrumL = viewWidthPx * CombatFloaterLayout.scrumBandLeftFraction;
+    final scrumR = viewWidthPx * CombatFloaterLayout.scrumBandRightFraction;
+    for (final row in laidOut) {
+      expect(
+        row.rect.right <= scrumL + 1 || row.rect.left >= scrumR - 1,
+        isTrue,
+        reason: '${row.floater.text} at ${row.rect}',
+      );
+      expect(row.floater.text, isNot(contains('\u2026')));
+      expect(row.floater.text, isNot(matches(r'\bCRI T\b')));
+    }
+  });
+}
+
+SpatialActor _actor(
+  String name,
+  SpatialTeam team, {
+  double x = 8,
+  double y = 8,
+  int hp = 400,
+}) {
+  return SpatialActor(
+    id: name,
+    name: name,
+    team: team,
+    x: x,
+    y: y,
+    hp: hp,
+    maxHp: hp,
+    attack: 10,
+    defense: 0,
+    moveSpeed: 1,
+    attackRange: 1,
+    attackCooldown: 1,
+  );
 }
 
 SpatialWorld _world(List<SpatialFloater> floaters) {
@@ -224,12 +320,29 @@ class _FloaterCanvasPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final world = SpatialWorld(
+      map: TileMap(
+        cols: 16,
+        rows: 16,
+        tiles: List.filled(16 * 16, TileKind.floor),
+        spawnPoints: const [(2, 2)],
+        exitPoint: (14, 14),
+        enemySpawns: const [(8, 8)],
+      ),
+      heroes: const [],
+      enemies: const [],
+      projectiles: const [],
+      groundLoot: const [],
+      isTreasure: false,
+      floaters: floaters,
+    );
+    SpatialCombat.reconcileWorldFloaters(world);
     paintFloaterLabels(
       canvas: canvas,
       tile: tile,
       originX: 0,
       originY: 0,
-      floaters: floaters,
+      floaters: world.floaters,
       visualFrame: visualFrame,
       showBursts: true,
       showPriorityFloaters: true,

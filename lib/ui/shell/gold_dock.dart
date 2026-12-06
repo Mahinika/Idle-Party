@@ -4,11 +4,13 @@ import '../../core/game_director.dart';
 import '../../core/game_logic.dart';
 import '../../core/menu_alerts.dart';
 import '../../core/menu_router.dart';
+import '../game_theme.dart';
 import '../menu_chrome.dart';
 import 'forge_overlay.dart';
 import 'market_overlay.dart';
 import 'shell_common.dart';
 import 'shell_layout.dart';
+import 'tutorial_spot.dart';
 
 /// GOLD sheet: FORGE (this-run) + gold market (flasks / listings).
 class GoldDock extends StatefulWidget {
@@ -17,11 +19,13 @@ class GoldDock extends StatefulWidget {
     required this.director,
     required this.panel,
     required this.onPanelChanged,
+    this.router,
   });
 
   final GameDirector director;
   final GoldPanel panel;
   final ValueChanged<GoldPanel> onPanelChanged;
+  final MenuRouter? router;
 
   @override
   State<GoldDock> createState() => _GoldDockState();
@@ -54,6 +58,18 @@ class _GoldDockState extends State<GoldDock> with TickerProviderStateMixin {
     super.dispose();
   }
 
+  Widget _goldTab({required int index, required String label}) {
+    final tab = MenuChrome.bridgedTab(
+      label,
+      onSelect: () {
+        _tabs.controller.animateTo(index);
+        widget.onPanelChanged(_visible[index]);
+        setState(() {});
+      },
+    );
+    return tab;
+  }
+
   void _schedulePanelResync(GoldPanel target) {
     if (_resyncScheduled == target) return;
     _resyncScheduled = target;
@@ -80,7 +96,10 @@ class _GoldDockState extends State<GoldDock> with TickerProviderStateMixin {
           ),
           GoldPanel.market => (
             label: 'MARKET',
-            body: MarketOverlay(director: widget.director),
+            body: MarketOverlay(
+              director: widget.director,
+              router: widget.router,
+            ),
           ),
         },
     ];
@@ -88,28 +107,30 @@ class _GoldDockState extends State<GoldDock> with TickerProviderStateMixin {
     final marketAlert = MenuAlerts.marketAlert(widget.director.state);
     final showMarketIntro = GameLogic.plainPlayerChrome(widget.director.state) &&
         safeTab == GoldPanel.market;
+    final trainIndex = _visible.indexOf(GoldPanel.tracks);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MenuChrome.tabRail(
-          controller: _tabs.controller,
-          tabs: [
-            for (var i = 0; i < pages.length; i++)
-              MenuChrome.bridgedTab(
-                () {
-                  final tab = _visible[i];
-                  if (tab == GoldPanel.market && !marketAlert.isQuiet) {
-                    return 'MARKET · ${marketAlert.count}';
-                  }
-                  return pages[i].label;
-                }(),
-                onSelect: () {
-                  _tabs.controller.animateTo(i);
-                  widget.onPanelChanged(_visible[i]);
-                  setState(() {});
-                },
-              ),
-          ],
+        _GoldTabRail(
+          trainIndex: trainIndex,
+          tabCount: pages.length,
+          child: MenuChrome.tabRail(
+            controller: _tabs.controller,
+            scrollable: pages.length > 2 ? null : false,
+            tabs: [
+              for (var i = 0; i < pages.length; i++)
+                _goldTab(
+                  index: i,
+                  label: () {
+                    final tab = _visible[i];
+                    if (tab == GoldPanel.market && !marketAlert.isQuiet) {
+                      return 'MARKET · ${marketAlert.count}';
+                    }
+                    return pages[i].label;
+                  }(),
+                ),
+            ],
+          ),
         ),
         if (showMarketIntro) ...[
           ShellLayout.gap(6),
@@ -123,6 +144,48 @@ class _GoldDockState extends State<GoldDock> with TickerProviderStateMixin {
           child: IndexedStack(
             index: _visible.indexOf(safeTab).clamp(0, pages.length - 1),
             children: [for (final p in pages) p.body],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// TabBar labels stay intrinsic width; the tutorial ring needs the full tab slot.
+class _GoldTabRail extends StatelessWidget {
+  const _GoldTabRail({
+    required this.trainIndex,
+    required this.tabCount,
+    required this.child,
+  });
+
+  final int trainIndex;
+  final int tabCount;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (trainIndex < 0 || tabCount <= 0) return child;
+    return Stack(
+      fit: StackFit.passthrough,
+      alignment: Alignment.center,
+      children: [
+        child,
+        IgnorePointer(
+          child: Row(
+            children: [
+              for (var i = 0; i < tabCount; i++)
+                Expanded(
+                  child: i == trainIndex
+                      ? TutorialSpot(
+                          id: TutorialAnchor.train,
+                          child: SizedBox(
+                            height: GameTheme.primaryTouch,
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+            ],
           ),
         ),
       ],

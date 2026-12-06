@@ -68,12 +68,12 @@ void main() {
     ]) {
       expect(at(p.$1, p.$2), [0, 0, 0, 0], reason: 'pixel $p');
     }
-    // 1.16: the art keeps its own colour (red stays red), is lightly dimmed,
-    // and stays opaque. The lock badge marks it locked, not a grey ghost.
+    // Locked art keeps hue, is dimmed/desaturated, and stays opaque.
     final c = at(20, 20);
-    expect(c[0], greaterThan(c[1] + 60), reason: 'hue kept: $c');
+    expect(c[0], greaterThan(c[1] + 35), reason: 'hue kept: $c');
     expect(c[1], greaterThan(c[2] - 4), reason: 'hue kept: $c');
-    expect(c[0], inInclusiveRange(130, 190), reason: 'lightly dimmed: $c');
+    expect(c[0], inInclusiveRange(70, 115), reason: 'dimmed/desaturated: $c');
+    expect(c[1] - c[2], lessThan(25), reason: 'grey, not hue: $c');
     expect(c[3], 255);
   });
 }

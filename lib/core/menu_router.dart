@@ -156,7 +156,11 @@ class MenuRouter extends ChangeNotifier {
 
   bool _mapEndgame = false;
 
+  /// The player opened the town vault. Not a save field. The vault lesson
+  /// shows until OK, then this stays true and the settled id hides it.
+  bool _vaultLesson = false;
 
+  int _homeGoldSheetDepth = 0;
 
   MenuRoute get route => _route;
 
@@ -172,6 +176,67 @@ class MenuRouter extends ChangeNotifier {
   EssencePanel? get essenceHubLit => _essencePicked ? _essencePanel : null;
 
   MoreSection get moreSection => _moreSection;
+
+  bool get vaultLesson => _vaultLesson;
+
+  bool get homeGoldSheetOpen => _homeGoldSheetDepth > 0;
+
+  int _hubPowerupsSheetDepth = 0;
+  bool get hubPowerupsSheetOpen => _hubPowerupsSheetDepth > 0;
+
+  void noteHubPowerupsSheetOpened() {
+    _hubPowerupsSheetDepth++;
+    notifyListeners();
+  }
+
+  void noteHubPowerupsSheetClosed() {
+    if (_hubPowerupsSheetDepth <= 0) return;
+    _hubPowerupsSheetDepth--;
+    notifyListeners();
+  }
+
+  /// True while a menu, town sheet, hub SCROLLS, or the fight upgrade drawer
+  /// is open. Optional hub tips (SHOP, CRAFT) wait. Guided steps do not use
+  /// this for the drawer — see [TutorialScreen.modalChromeClear].
+  bool tutorialModalBlocked(GameState state) {
+    if (isOpen ||
+        homeGoldSheetOpen ||
+        hubPowerupsSheetOpen ||
+        vaultLesson) {
+      return true;
+    }
+    return state.homePanelFull;
+  }
+
+  /// 0 TRAIN, 1 CAMP, 2 MARKET. Memory only, not a save field.
+  int _homeGoldTab = 0;
+
+  int get homeGoldTab => _homeGoldTab;
+
+  void noteHomeGoldSheetOpened({int tab = 0}) {
+    _homeGoldSheetDepth++;
+    _homeGoldTab = tab;
+    notifyListeners();
+  }
+
+  void noteHomeGoldTab(int tab) {
+    if (_homeGoldTab == tab) return;
+    _homeGoldTab = tab;
+    if (_homeGoldSheetDepth > 0) notifyListeners();
+  }
+
+  void noteHomeGoldSheetClosed() {
+    if (_homeGoldSheetDepth <= 0) return;
+    _homeGoldSheetDepth--;
+    notifyListeners();
+  }
+
+  /// Town VAULT has no menu route. The tap itself opens the lesson.
+  void noteVaultOpened() {
+    if (_vaultLesson) return;
+    _vaultLesson = true;
+    notifyListeners();
+  }
 
   int get moreInfoPane => _moreInfoPane;
 

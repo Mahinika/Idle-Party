@@ -15,6 +15,7 @@ import '../market_overlay.dart';
 import '../sanctuary_overlay.dart';
 import '../shell_layout.dart';
 import 'nav_clearance.dart';
+import '../tutorial_spot.dart';
 
 enum HomeGoldPanel { forge, camp, market }
 
@@ -190,6 +191,7 @@ class _UpgradePanelState extends State<UpgradePanel> {
       case _Panel.market:
         return MarketOverlay(
           director: widget.director,
+          router: widget.router,
           inlineUnderFight: inline,
           expandedTrackList: embedded,
           controlsInHeader: inline,
@@ -229,7 +231,12 @@ class _UpgradePanelState extends State<UpgradePanel> {
       children: [
         for (final p in _Panel.values) ...[
           if (p.index > 0) const SizedBox(width: 4),
-          Expanded(child: _tab(p)),
+          Expanded(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: GameTheme.minTouch),
+              child: _tab(p),
+            ),
+          ),
         ],
         if (showQty) ...[
           const SizedBox(width: 8),
@@ -306,6 +313,12 @@ class _UpgradePanelState extends State<UpgradePanel> {
   Widget _tab(_Panel p) {
     final selected = _mode == p;
     final label = _tabLabels[p.index];
+    final face = _tabFace(p, selected, label);
+    if (p != _Panel.forge) return face;
+    return TutorialSpot(id: TutorialAnchor.train, child: face);
+  }
+
+  Widget _tabFace(_Panel p, bool selected, String label) {
     void select() => setState(() => _mode = p);
     final ink = selected ? GameTheme.torchHot : GameTheme.parchmentDim;
     return WebClickScope(
@@ -326,6 +339,7 @@ class _UpgradePanelState extends State<UpgradePanel> {
             // grows into the margin instead of overflowing.
             child: ConstrainedBox(
               constraints: BoxConstraints(
+                minWidth: GameTheme.minTouch,
                 minHeight: MediaQuery.textScalerOf(context).scale(1) >
                         GameTheme.typeScaleMax - 0.01
                     ? GameTheme.minTouch

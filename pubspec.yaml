@@ -91,7 +91,10 @@ flutter:
     - assets/custom/enemies/
     - assets/custom/heroes/
     - assets/custom/char/warrior/
+    - assets/custom/char/warrior/lpc/
+    - assets/custom/char/warrior/lpc/frames/
     - assets/custom/char/warrior/gear/
+    - assets/credits/
     - assets/custom/char/healer/
     - assets/custom/char/healer/gear/
     - assets/custom/char/mage/

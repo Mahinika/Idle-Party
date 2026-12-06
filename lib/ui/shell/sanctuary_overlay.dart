@@ -106,8 +106,7 @@ class SanctuaryOverlay extends StatefulWidget {
   /// Caption beside the compact free-level button at large text.
   static String watchFreeCaption(GameState state) {
     final track = _trackShortName(GameLogic.recommendedSanctuaryTrack(state));
-    final left =
-        GameLogic.campAdDailyCap - GameLogic.campAdClaimsToday(state);
+    final left = GameLogic.campAdDailyCap - GameLogic.campAdClaimsToday(state);
     if (left > 0) return 'Free $track level · $left left today';
     return 'Free $track level';
   }
@@ -240,7 +239,7 @@ class _SanctuaryOverlayState extends State<SanctuaryOverlay> {
                   label: 'Ascend ${state.ascensionLevel}',
                   tone: GameTheme.torchHot,
                 ),
-                MenuChrome.chip(label: 'Camp tracks', selected: campOpen),
+                MenuChrome.chip(label: 'CAMP', selected: campOpen),
                 Text(
                   '${formatCount(state.essence)} essence · survive Ascend',
                   style: GameTheme.hint(color: GameTheme.parchmentDim),

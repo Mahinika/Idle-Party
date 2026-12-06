@@ -12,6 +12,7 @@ import 'essence_dock.dart';
 import 'gold_dock.dart';
 import 'inventory_dock.dart';
 import 'jobs_overlay.dart';
+import 'tutorial_sheet_lesson.dart';
 import 'overlay_scaffold.dart';
 import 'power_meta_pillars.dart';
 import 'shop_dock.dart';
@@ -268,6 +269,7 @@ class _MenuSurfaceState extends State<MenuSurface> {
           director: d,
           panel: router.goldPanel,
           onPanelChanged: (panel) => router.goldPanel = panel,
+          router: router,
         ),
         MenuRoute.shop => ShopDock(director: d, homeCompact: widget.home),
         MenuRoute.essence =>
@@ -286,9 +288,23 @@ class _MenuSurfaceState extends State<MenuSurface> {
               : const SizedBox.shrink(),
         MenuRoute.more =>
           questBoard
-              ? SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
-                  child: JobsOverlay(director: d),
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
+                      child: TutorialSheetLessonLine(
+                        director: d,
+                        router: router,
+                      ),
+                    ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+                        child: JobsOverlay(director: d),
+                      ),
+                    ),
+                  ],
                 )
               : homeMenuGrid
               ? HomeMenuGrid(director: d, router: router)
@@ -298,6 +314,7 @@ class _MenuSurfaceState extends State<MenuSurface> {
                   initialInfoPane: router.moreInfoPane,
                   showSectionRail: !widget.home,
                   showPatchNotes: !widget.home,
+                  router: router,
                   onSectionChanged: (sec) => router.moreSection = sec,
                   onOpenWhatsNew: () => WhatsNewOverlay.show(context, d),
                   onClose: router.close,

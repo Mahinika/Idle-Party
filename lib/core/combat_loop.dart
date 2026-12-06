@@ -59,6 +59,7 @@ extension GameDirectorCombatLoop on GameDirector {
       final before = _state;
       _spatial = result.world;
       _state = result.state;
+      _noteTutorialFightDt(dtMs);
       // Keystone timer (idle-friendly; also advanced in offline catch-up).
       if (_state.keystoneRunActive) {
         _state = GameLogic.advanceKeystoneTimer(_state, dtMs);
@@ -156,6 +157,19 @@ extension GameDirectorCombatLoop on GameDirector {
         GameAudio.crit();
         _feelCritCooldown = 0.16;
         pulseCombatShake(0.45);
+        if (_spatial != null &&
+            CombatHitStop.allowCrit(
+              pace: pace,
+              debugScale: _debugTimeScale,
+              vfx: _state.vfxQuality,
+              steps: steps,
+            )) {
+          for (final e in _spatial!.enemies) {
+            if (e.hitFlash > 0) {
+              e.hitFlash = math.max(e.hitFlash, 0.32);
+            }
+          }
+        }
       }
       if (result.kills > 0 && _feelKillCooldown <= 0) {
         GameAudio.kill();
@@ -347,6 +361,7 @@ extension GameDirectorCombatLoop on GameDirector {
               lastFloorClearSec: _lastFloorClearSec ?? _state.lastFloorClearSec,
             );
         _state = GameLogic.clearFarmTry(_state);
+        _state = TutorialMachine.noteFloorClear(_state).state;
         _noteLifetimeGold(beforeClear, _state);
         if (_state.lifetimeGoldEarned > beforeClear.lifetimeGoldEarned) {
           _applyFunnelTick(
@@ -363,23 +378,27 @@ extension GameDirectorCombatLoop on GameDirector {
             );
           }
           unawaited(
-            AppAnalytics.bossClear(
-              dungeonId: _state.dungeonId,
-              floor: floorNo,
-            ),
+            AppAnalytics.bossClear(dungeonId: _state.dungeonId, floor: floorNo),
           );
-        if (!_state.metaDepth.roi2.consentPrompted) {
-          _state = _state.copyWith(
-            metaDepth: _state.metaDepth.copyWith(
-              roi2: _state.metaDepth.roi2.copyWith(consentPrompted: true),
-            ),
-          );
-          unawaited(AdRewarded.presentConsentIfNeeded());
+          if (!_state.metaDepth.roi2.consentPrompted) {
+            final fighting =
+                _spatial?.enemies.any((e) => e.isAlive) ?? false;
+            if (TutorialPresenter.card(_state) != null ||
+                fighting ||
+                !AdConsentTutorialGate.mayPresentConsent(_state)) {
+              deferAdConsentUntilCalm();
+            } else {
+              _state = _state.copyWith(
+                metaDepth: _state.metaDepth.copyWith(
+                  roi2: _state.metaDepth.roi2.copyWith(consentPrompted: true),
+                ),
+              );
+              unawaited(AdRewarded.presentConsentIfNeeded());
+            }
+          }
         }
-        }
-        if (wasDaily &&
-            _state.dailyClaimed &&
-            !beforeClear.dailyClaimed) {
+        maybePresentDeferredAdConsent();
+        if (wasDaily && _state.dailyClaimed && !beforeClear.dailyClaimed) {
           unawaited(
             AppAnalytics.dailyRunComplete(
               dungeonId: _state.dungeonId,
@@ -504,12 +523,14 @@ extension GameDirectorCombatLoop on GameDirector {
               break;
             }
           }
-          showToast(
-            nextId != null
-                ? StoryLore.unlockedNextZone(nextId)
-                : StoryLore.dungeonCleared(beforeClear.dungeonId),
-            life: 3.0,
-          );
+          final zoneToast = nextId != null
+              ? StoryLore.unlockedNextZone(nextId)
+              : StoryLore.dungeonCleared(beforeClear.dungeonId);
+          if (TutorialMachine.shouldDeferBossCelebrate(_state)) {
+            deferBossCelebrate(zoneToast);
+          } else {
+            showToast(zoneToast, life: 3.0);
+          }
           _lastHighestDungeon = _state.highestDungeonCleared;
         } else if (_state.highestDungeonCleared > _lastHighestDungeon) {
           _lastHighestDungeon = _state.highestDungeonCleared;
@@ -532,13 +553,15 @@ extension GameDirectorCombatLoop on GameDirector {
                 }
               }
             }
-            presentClear(
-              StoryLore.bossNextLine(
-                clearedId: beforeClear.dungeonId,
-                nextDungeonId: opened,
-              ),
-              life: 2.8,
+            final celebrate = StoryLore.bossNextLine(
+              clearedId: beforeClear.dungeonId,
+              nextDungeonId: opened,
             );
+            if (TutorialMachine.shouldDeferBossCelebrate(_state)) {
+              deferBossCelebrate(celebrate);
+            } else {
+              presentClear(celebrate, life: 2.8);
+            }
           } else {
             showToast(
               StoryLore.dungeonCleared(beforeClear.dungeonId),
@@ -549,6 +572,12 @@ extension GameDirectorCombatLoop on GameDirector {
         _syncFightMusic();
         if (!_state.inDungeon) _syncSituationMusic();
         _bumpCombatFrame();
+        // Boss clear leaves the cave in this same tick. Sync before the
+        // shell paints, or town keeps the cave card and never shows TRAIN.
+        _activateTutorial();
+        if (!_state.inDungeon) {
+          noteTutorialPromptCalm();
+        }
         _notifyShell();
         unawaited(_persistFlush());
         return;
@@ -558,6 +587,15 @@ extension GameDirectorCombatLoop on GameDirector {
     }
 
     tickWatch.stop();
+    _drainTutorialClock();
+    final tutorialBefore = _state;
+    final tutorialOutcome = TutorialMachine.sync(_state);
+    if (!identical(tutorialOutcome.state, tutorialBefore) ||
+        tutorialOutcome.events.isNotEmpty) {
+      _state = tutorialOutcome.state;
+      _emitTutorial(tutorialOutcome);
+      unawaited(_persistFlush());
+    }
     _lastCombatTickMs = tickWatch.elapsedMilliseconds;
     _noteFightBudget(_lastCombatTickMs);
     _logFightBudget(steps);

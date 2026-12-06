@@ -9,6 +9,7 @@ import '../../chunky_face.dart';
 import '../../game_icon.dart';
 import '../../game_theme.dart';
 import '../../web_click_bridge.dart';
+import '../tutorial_spot.dart';
 
 /// HEROES · ESSENCE · FIGHT · MAP · SHOP. The open tab shows icon_close_tab.
 class HomeNavBar extends StatelessWidget {
@@ -64,29 +65,44 @@ class HomeNavBar extends StatelessWidget {
                         Expanded(
                           child: _tab(MenuRoute.gear, 'HEROES', UiIcon.gear),
                         ),
-                        if (essence)
-                          Expanded(
-                            child: _tab(
-                              MenuRoute.essence,
-                              'ESSENCE',
-                              UiIcon.essence,
-                            ),
-                          ),
+                        Expanded(
+                          child: essence
+                              ? _tab(
+                                  MenuRoute.essence,
+                                  'ESSENCE',
+                                  UiIcon.essence,
+                                )
+                              : _lockedTab(
+                                  'ESSENCE',
+                                  UiIcon.essence,
+                                  'Unlocks after the first boss',
+                                ),
+                        ),
                         // The round FIGHT sits over this slot.
                         const Expanded(child: SizedBox.shrink()),
-                        if (map)
-                          Expanded(
-                            child: _tab(
-                              MenuRoute.map,
-                              'MAP',
-                              UiIcon.map,
-                              count: _mapTimer(),
-                            ),
-                          ),
-                        if (shop)
-                          Expanded(
-                            child: _tab(MenuRoute.shop, 'SHOP', UiIcon.shop),
-                          ),
+                        Expanded(
+                          child: map
+                              ? _tab(
+                                  MenuRoute.map,
+                                  'MAP',
+                                  UiIcon.map,
+                                  count: _mapTimer(),
+                                )
+                              : _lockedTab(
+                                  'MAP',
+                                  UiIcon.map,
+                                  'Unlocks after the first boss',
+                                ),
+                        ),
+                        Expanded(
+                          child: shop
+                              ? _tab(MenuRoute.shop, 'SHOP', UiIcon.shop)
+                              : _lockedTab(
+                                  'SHOP',
+                                  UiIcon.shop,
+                                  'Unlocks after the first boss',
+                                ),
+                        ),
                       ],
                     ),
                   ),
@@ -220,10 +236,50 @@ class HomeNavBar extends StatelessWidget {
   static String tabSemantics(String label, {required bool selected}) =>
       selected ? '$label, selected. Tap to close' : label;
 
+  Widget _lockedTab(String label, String icon, String reason) {
+    return Semantics(
+      label: '$label locked. $reason',
+      button: false,
+      child: IgnorePointer(
+        child: Opacity(
+          opacity: 0.42,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  GameIcon.asset(icon, size: 20),
+                  const Positioned(
+                    right: -6,
+                    top: -4,
+                    child: GameIcon.glyph(UiGlyph.lock, size: 11),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GameTheme.body(
+                    size: GameTheme.typeHint,
+                    color: GameTheme.parchmentDim,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _tab(MenuRoute route, String label, String icon, {String? count}) {
     final selected = router.route == route;
     final alert = !selected && _alert(route);
-    return _button(
+    final button = _button(
       label: selected ? 'Close $label' : label,
       semantics: count == null
           ? tabSemantics(label, selected: selected)
@@ -236,55 +292,84 @@ class HomeNavBar extends StatelessWidget {
           router.open(route);
         }
       },
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              GameIcon.asset(icon, size: 20),
-              // A count rides the icon corner like a badge, not a third
-              // text line under the label (polish7 P013).
-              if (count != null && !selected)
-                Positioned(
-                  right: -10,
-                  top: -6,
-                  child: _CountPip(key: HomeNavBar.countKey, text: count),
-                )
-              else if (alert)
-                const Positioned(right: -3, top: -3, child: _Dot()),
-              // Small close mark on the lit tab: tap again closes.
-              if (selected)
-                Positioned(
-                  right: -6,
-                  top: -5,
-                  child: ExcludeSemantics(
-                    child: GameIcon.asset(UiIcon.closeTab, size: 10),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Flexible(
-            child: ExcludeSemantics(
-              excluding: selected,
-              child: Text(
-                label,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                style: GameTheme.body(
-                  size: GameTheme.typeHint,
-                  color: selected
-                      ? GameTheme.toggleOnText
-                      : GameTheme.parchment,
-                ),
-              ),
-            ),
-          ),
-        ],
+      child: _tabFace(
+        route,
+        label,
+        icon,
+        count: count,
+        selected: selected,
+        alert: alert,
       ),
     );
+    return button;
+  }
+
+  /// Icon plus the word. The ring uses this face, not the slot that runs
+  /// under the round FIGHT button.
+  Widget _tabFace(
+    MenuRoute route,
+    String label,
+    String icon, {
+    required String? count,
+    required bool selected,
+    required bool alert,
+  }) {
+    final face = Column(
+      key: switch (route) {
+        MenuRoute.gear => const ValueKey('tutorial-heroes-face'),
+        MenuRoute.shop => const ValueKey('tutorial-shop-face'),
+        _ => null,
+      },
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            GameIcon.asset(icon, size: 20),
+            if (count != null && !selected)
+              Positioned(
+                right: -10,
+                top: -6,
+                child: _CountPip(key: HomeNavBar.countKey, text: count),
+              )
+            else if (alert)
+              const Positioned(right: -3, top: -3, child: _Dot()),
+            if (selected)
+              Positioned(
+                right: -6,
+                top: -5,
+                child: ExcludeSemantics(
+                  child: GameIcon.asset(UiIcon.closeTab, size: 10),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        ExcludeSemantics(
+          excluding: selected,
+          child: Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            style: GameTheme.body(
+              size: GameTheme.typeHint,
+              color: selected ? GameTheme.toggleOnText : GameTheme.parchment,
+            ),
+          ),
+        ),
+      ],
+    );
+    final anchor = switch (route) {
+      MenuRoute.gear => TutorialAnchor.heroes,
+      MenuRoute.shop => TutorialAnchor.shop,
+      MenuRoute.map => TutorialAnchor.map,
+      MenuRoute.essence => TutorialAnchor.essence,
+      _ => null,
+    };
+    if (anchor == null) return face;
+    return TutorialSpot(id: anchor, child: face);
   }
 
   bool _alert(MenuRoute route) {

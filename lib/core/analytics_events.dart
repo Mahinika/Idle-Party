@@ -6,6 +6,15 @@ abstract final class AnalyticsEvents {
   static const coachStep = 'coach_step';
   static const firstUpgrade = 'first_upgrade';
 
+  static const tutorialStart = 'tutorial_start';
+  static const tutorialStepShown = 'tutorial_step_shown';
+  static const tutorialStepComplete = 'tutorial_step_complete';
+  static const tutorialSkip = 'tutorial_skip';
+  static const tutorialComplete = 'tutorial_complete';
+  static const tutorialTipShown = 'tutorial_tip_shown';
+  static const earnVirtualCurrency = 'earn_virtual_currency';
+  static const tutorialGoldSource = 'tutorial';
+
   static const welcomeBackAdTap = 'welcome_back_ad_tap';
   static const welcomeBackAdSkip = 'welcome_back_ad_skip';
 

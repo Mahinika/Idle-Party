@@ -11,13 +11,17 @@ import '../../core/community_links.dart';
 import '../../core/meta_systems.dart';
 import '../../core/game_audio.dart';
 import '../../core/game_director.dart';
+import '../../visual/lpc/lpc_warrior_flags.dart';
 import '../../core/game_logic.dart';
+import '../../core/remote_tune.dart';
+import '../../core/tutorial_progress.dart';
 import '../../core/local_reminders.dart';
 import '../../core/game_state.dart';
 import '../../core/nav_copy.dart';
 import '../../models/dungeon_zoom.dart';
 import '../game_icon.dart';
 import '../game_theme.dart';
+import 'tutorial_overlay.dart';
 import '../kenney_button.dart';
 import '../menu_chrome.dart';
 import '../meta/play_games_section.dart';
@@ -26,6 +30,7 @@ import '../shell/shell_layout.dart';
 import '../redeem_coupon_dialog.dart';
 import 'bag_cleanup_filters.dart';
 import 'dev_gear_lookbook.dart';
+import 'lpc_credits_screen.dart';
 import 'whats_new_overlay.dart';
 
 class SettingsOverlay extends StatefulWidget {
@@ -83,6 +88,80 @@ class _SettingsOverlayState extends State<SettingsOverlay>
     super.dispose();
   }
 
+  bool _showSkipTutorial(GameState state) {
+    if (!RemoteTune.tutorialEnabled) return false;
+    return state.tutorialProgress.status == TutorialStatus.active;
+  }
+
+  bool _showGuideSettings(GameState state) {
+    return _showSkipTutorial(state) || state.tutorialProgress.started;
+  }
+
+  Future<void> _confirmSkipTutorial() async {
+    final progress = director.state.tutorialProgress;
+    if (progress.status == TutorialStatus.skipped ||
+        progress.status == TutorialStatus.completed) {
+      director.showToast('Tutorial already finished', life: 2);
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      barrierColor: MenuChrome.scrim,
+      builder: (ctx) => MenuChrome.dialog(
+        title: 'Skip tutorial?',
+        content: Text(
+          'Cards and rings stop. SETTINGS can restart the guide later.',
+          style: GameTheme.readable(color: GameTheme.parchmentDim),
+        ),
+        actions: [
+          MenuChrome.dialogCancel(
+            label: 'CANCEL',
+            onPressed: () => Navigator.pop(ctx, false),
+          ),
+          GameButton(
+            label: 'SKIP',
+            style: GameButtonStyle.red,
+            expanded: false,
+            onPressed: () => Navigator.pop(ctx, true),
+          ),
+        ],
+      ),
+    );
+    if (ok == true && mounted) {
+      director.skipTutorialFromSettings();
+      widget.onClose();
+    }
+  }
+
+  Future<void> _confirmRestartTutorial() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      barrierColor: MenuChrome.scrim,
+      builder: (ctx) => MenuChrome.dialog(
+        title: 'Restart tutorial?',
+        content: Text(
+          'The guide picks up at the next undone step. Tutorial gold does not pay again.',
+          style: GameTheme.readable(color: GameTheme.parchmentDim),
+        ),
+        actions: [
+          MenuChrome.dialogCancel(
+            label: 'CANCEL',
+            onPressed: () => Navigator.pop(ctx, false),
+          ),
+          GameButton(
+            label: 'RESTART',
+            expanded: false,
+            onPressed: () => Navigator.pop(ctx, true),
+          ),
+        ],
+      ),
+    );
+    if (ok == true && mounted) {
+      director.restartTutorialFromSettings();
+      widget.onClose();
+    }
+  }
+
   Future<void> _confirmReset() async {
     final ok = await showDialog<bool>(
       context: context,
@@ -133,7 +212,16 @@ class _SettingsOverlayState extends State<SettingsOverlay>
             Tab(text: 'ACCOUNT'),
           ],
         ),
-        const SizedBox(height: 8),
+        if (BuildStamp.shortSha.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.only(top: 2, bottom: 4),
+            child: Text(
+              BuildStamp.versionLabel(MetaSystems.currentVersion),
+              textAlign: TextAlign.center,
+              style: GameTheme.readable(color: GameTheme.parchmentDim),
+            ),
+          ),
+        ],
         Expanded(
           child: TabBarView(
             controller: _tabs,
@@ -153,8 +241,8 @@ class _SettingsOverlayState extends State<SettingsOverlay>
   Widget _scrollPage(_SettingsPage page, Widget child) {
     return SingleChildScrollView(
       key: PageStorageKey<String>('settings-${page.name}'),
-      padding: ShellLayout.scrollBodyPadding.copyWith(
-        bottom: ShellLayout.scrollBodyPadding.bottom + GameTheme.primaryTouch,
+      padding: ShellLayout.listPadding.copyWith(
+        bottom: ShellLayout.listPadding.bottom + GameTheme.primaryTouch,
       ),
       child: child,
     );
@@ -167,7 +255,7 @@ class _SettingsOverlayState extends State<SettingsOverlay>
         // Tab + one line; the long rules fold (audit F084).
         Text(
           'Music, ambience, combat sound, and vibration.',
-          style: GameTheme.hint(color: GameTheme.parchmentDim),
+          style: GameTheme.readable(color: GameTheme.parchmentDim),
         ),
         MenuChrome.fold(
           title: 'How sound works',
@@ -351,6 +439,12 @@ class _SettingsOverlayState extends State<SettingsOverlay>
         ),
         const SizedBox(height: 8),
         _SettingsCycle(
+          label: state.combatNumbersDensity.settingsLabel,
+          hint: state.combatNumbersDensity.settingsHint,
+          onCycle: director.cycleCombatNumbersDensity,
+        ),
+        const SizedBox(height: 8),
+        _SettingsCycle(
           label: state.combatPace >= 2 ? 'Fight speed 2×' : 'Fight speed 1×',
           hint:
               'How fast the cave plays. Gold while you are away does not change.',
@@ -404,8 +498,9 @@ class _SettingsOverlayState extends State<SettingsOverlay>
         GameButton(
           label: 'RESET DISPLAY DEFAULTS',
           tip:
-              'Text 100% · Zoom Normal · Full VFX · colorblind off · '
-              'heal numbers on. Also resets SOUND: Music Low · sound on · haptics on',
+              'Text 100% · Zoom Normal · Full VFX · combat numbers Fewer · '
+              'colorblind off · heal numbers on. '
+              'Also resets SOUND: Music Low · sound on · haptics on',
           style: GameButtonStyle.grey,
           onPressed: _resetDisplayDefaults,
         ),
@@ -528,6 +623,33 @@ class _SettingsOverlayState extends State<SettingsOverlay>
           style: GameButtonStyle.grey,
           onPressed: () => WhatsNewOverlay.show(context, director),
         ),
+        if (_showGuideSettings(state)) ...[
+          const SizedBox(height: 16),
+          MenuChrome.sectionLabelScoped('GUIDE', scope: MenuScope.account),
+          const SizedBox(height: 6),
+          if (_showSkipTutorial(state))
+            GameButton(
+              label: 'SKIP TUTORIAL',
+              tip: 'Hide cards and rings. You can restart later.',
+              style: GameButtonStyle.grey,
+              onPressed: _confirmSkipTutorial,
+            ),
+          if (_showSkipTutorial(state)) const SizedBox(height: 8),
+          GameButton(
+            label: 'RESTART TUTORIAL',
+            tip: 'Show the guide again from the next undone step. No repeat gold.',
+            style: GameButtonStyle.grey,
+            onPressed: _confirmRestartTutorial,
+          ),
+        ],
+        const SizedBox(height: 8),
+        GameButton(
+          label: 'CREDITS',
+          tip: 'Authors and licences for shipped warrior LPC art',
+          primary: true,
+          style: GameButtonStyle.grey,
+          onPressed: () => LpcCreditsScreen.open(context),
+        ),
         // Opt-in local log: kept, but last on ACCOUNT so the page leads
         // with save, Play Games and community (polish7 P042).
         const SizedBox(height: 16),
@@ -583,11 +705,31 @@ class _SettingsOverlayState extends State<SettingsOverlay>
             onChanged: director.setHomePanelFull,
           ),
         ],
-        if (FilmCaptureDelegate.settingsSection(director) case final capture?) ...[
+        if (FilmCaptureDelegate.settingsSection(director)
+            case final capture?) ...[
           const SizedBox(height: 8),
           capture,
         ],
         if (kDebugMode) ...[
+          const SizedBox(height: 8),
+          _SettingsToggle(
+            label: 'DEV: LPC WARRIOR PAPERDOLL',
+            value: LpcWarriorPaperdollFlags.enabled,
+            onChanged: director.debugSetLpcWarriorPaperdoll,
+          ),
+          const SizedBox(height: 8),
+          ListenableBuilder(
+            listenable: TutorialGate.forceOff,
+            builder: (context, _) => GameButton(
+              label: TutorialGate.forceOff.value
+                  ? 'DEV: TUTORIAL OFF'
+                  : 'DEV: TUTORIAL ON',
+              style: GameButtonStyle.grey,
+              onPressed: () {
+                TutorialGate.forceOff.value = !TutorialGate.forceOff.value;
+              },
+            ),
+          ),
           const SizedBox(height: 8),
           GameButton(
             label: 'DEV: FAKE PLAY UPDATE',
@@ -787,7 +929,7 @@ class _SettingsCycle extends StatelessWidget {
         onTap: onCycle,
         borderRadius: BorderRadius.circular(GameTheme.radiusSm),
         child: Container(
-          constraints: const BoxConstraints(minHeight: GameTheme.minTouch),
+          constraints: const BoxConstraints(minHeight: GameTheme.primaryTouch),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: MenuChrome.cardBox(),
           child: Row(

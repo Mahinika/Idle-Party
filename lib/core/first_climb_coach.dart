@@ -21,9 +21,11 @@ abstract final class FirstClimbCoach {
     if (!active(state)) return null;
     final claim = GameLogic.canClaimDailyVault(state);
     if (!inDungeon) {
-      if (claim) return 'Tap CLAIM VAULT. The boss is on $_bossBit.';
+      if (claim) {
+        return 'Daily Vault is ready. Tap CLAIM VAULT — boss on $_bossBit.';
+      }
       if (state.highestFloorCleared >= 1) {
-        return 'The boss is on $_bossBit. Tap ENTER.';
+        return 'First boss waits on $_bossBit. Tap ENTER DUNGEON.';
       }
       return null;
     }

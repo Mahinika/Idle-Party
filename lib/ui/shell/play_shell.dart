@@ -128,6 +128,7 @@ class _PlayShellState extends State<PlayShell> {
     final hint = FirstSessionTips.active(
       director.state,
       inDungeon: director.state.inDungeon,
+      router: router,
     );
     if (hint == null) return (null, null);
     final route = switch (hint.target) {

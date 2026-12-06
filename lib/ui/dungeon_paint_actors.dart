@@ -116,6 +116,9 @@ extension _DungeonPaintActors on _TileRoomPainter {
     double originX,
     double originY,
   ) {
+    if (debugRecordCombatLabels) {
+      debugPaintedActorRects = <Rect>[];
+    }
     Offset center(double tx, double ty) =>
         Offset(originX + tx * tile, originY + ty * tile);
 
@@ -129,6 +132,9 @@ extension _DungeonPaintActors on _TileRoomPainter {
     }) {
       final s = tile * scale;
       final dst = Rect.fromCenter(center: c, width: s, height: s);
+      if (debugRecordCombatLabels && scale >= 0.7) {
+        debugPaintedActorRects.add(dst);
+      }
       if (flipX) {
         canvas.save();
         canvas.translate(c.dx, c.dy);
@@ -264,13 +270,24 @@ extension _DungeonPaintActors on _TileRoomPainter {
         scale,
         alpha: enemy.isAlive ? 1 : (1 - deathT).clamp(0.0, 1.0),
       );
-      if (hit > 0.02 && enemy.isAlive) {
+      if (hit > 0.02 && (enemy.isAlive || hit >= 0.25)) {
+        final r = tile * (isBoss ? 0.42 : 0.34) * (0.55 + hit);
         canvas.drawCircle(
           c,
-          tile * (isBoss ? 0.42 : 0.34) * (0.55 + hit),
+          r,
           Paint()
             ..color = zoneTint.withValues(alpha: 0.55 * hit.clamp(0.0, 1.0)),
         );
+        if (hit >= 0.25) {
+          canvas.drawCircle(
+            c,
+            r * 0.9,
+            Paint()
+              ..color = const Color(
+                0xE6FFFFFF,
+              ).withValues(alpha: (0.55 * hit).clamp(0.0, 0.8)),
+          );
+        }
       }
       if (enemy.isAlive &&
           enemy.fireCooldown > 0 &&
@@ -429,7 +446,8 @@ extension _DungeonPaintActors on _TileRoomPainter {
         paintStanceBodyMark(canvas, c, tile, partyHero.specId);
         final moving = hero.vx.abs() > 0.05 || hero.vy.abs() > 0.05;
         final dead = !hero.isAlive;
-        final showHit = !dead &&
+        final showHit =
+            !dead &&
             _HitPose.hold(
               id: hero.id,
               simHit: hero.hitFlash > 0.02,
@@ -549,19 +567,34 @@ extension _DungeonPaintActors on _TileRoomPainter {
               partyIndex: idx,
               owned: true,
             );
-            final drew = HeroRigPainter.paintOwned(
-              canvas,
-              c,
-              tile * scale,
-              body: bodyImg,
-              images: bodyByPath,
-              pose: ownedPose,
-              alpha: paintAlpha,
-              heroId: hero.id,
-              spreadFrames: true,
-              frameToken: visualFrame,
-              allowStillDoll: false,
-            );
+            var drew = false;
+            if (LpcWarriorPaperdollFlags.enabled &&
+                BodyFamilyCatalog.familyFor(partyHero) == BodyFamily.warrior) {
+              drew = LpcWarriorPainter.paint(
+                canvas,
+                c,
+                tile * scale,
+                pose: ownedPose,
+                images: bodyByPath,
+                hero: partyHero,
+                alpha: paintAlpha,
+              );
+            }
+            if (!drew) {
+              drew = HeroRigPainter.paintOwned(
+                canvas,
+                c,
+                tile * scale,
+                body: bodyImg,
+                images: bodyByPath,
+                pose: ownedPose,
+                alpha: paintAlpha,
+                heroId: hero.id,
+                spreadFrames: true,
+                frameToken: visualFrame,
+                allowStillDoll: false,
+              );
+            }
             if (!drew) {
               final standIn =
                   heroesBySpec[partyHero.specId] ??
@@ -869,11 +902,11 @@ extension _DungeonPaintActors on _TileRoomPainter {
           castLabelsPainted++;
           final label = raw.length > 16 ? raw.substring(0, 16) : raw;
           final tp = _TileRoomPainter._floaterPainter;
-          final size = tile * 0.18;
+          final size = math.max(GameTheme.hudPixel, tile * 0.28);
           tp.text = TextSpan(
             text: label,
             style: GameTheme.pixelCached(
-              size: math.max(5.0, size),
+              size: size,
               color: const Color(0xAAFFE08A),
             ),
           );

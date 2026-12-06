@@ -15,11 +15,14 @@ import '../../meta/play_games_protect_overlay.dart';
 import '../../meta/play_review_ask_overlay.dart';
 import '../discord_thanks_overlay.dart';
 import '../whats_new_overlay.dart';
+import '../../../core/tutorial_machine.dart';
+import '../../../core/tutorial_prompt_queue.dart';
 
 /// When a card may cover the fight. Bosses, wipes, KEY, and Ranked GR wait.
 abstract final class HomePrompts {
   static bool calm(GameDirector director) {
     if (director.awaitingWipeChoice) return false;
+    if (TutorialPresenter.card(director.state) != null) return false;
     final state = director.state;
     if (!state.inDungeon) return true;
     final world = director.spatial;
@@ -88,6 +91,7 @@ class _HomePromptHostState extends State<HomePromptHost> {
     director.ensureMarketListings();
     director.armAwayPromise();
     await _maybeOffline();
+    if (_returnWaiting || _returnPending()) return;
     await _offer();
   }
 
@@ -95,7 +99,12 @@ class _HomePromptHostState extends State<HomePromptHost> {
     if (!mounted || !_started) return;
     if (_offlineShowing || _offlineFlight != null) return;
     if (_returnWaiting || _returnPending()) {
-      unawaited(_maybeOffline());
+      unawaited(_maybeOffline().then((_) {
+        if (!mounted || _returnWaiting || _returnPending()) return;
+        if (_offering) return;
+        if (!HomePrompts.calm(director) || router.isOpen) return;
+        unawaited(_offer());
+      }));
       if (_returnWaiting || _offlineShowing || _returnPending()) return;
     }
     if (_offering) return;
@@ -155,6 +164,7 @@ class _HomePromptHostState extends State<HomePromptHost> {
     if (cardOnly && _cardShown) return;
     if (_blocked()) {
       _returnWaiting = true;
+      director.pinOfflineWelcomeSummary();
       return;
     }
     _offlineShowing = true;
@@ -169,10 +179,12 @@ class _HomePromptHostState extends State<HomePromptHost> {
       await showOfflineProgressDialog(context, director, router: router);
     } finally {
       _offlineShowing = false;
+      director.releaseOfflineWelcomeSummary();
       _skipDiscordThisOffer = true;
       final newer = director.offlineSummary;
       if (mounted && newer != null && !identical(newer, _shownSummary)) {
         _returnWaiting = true;
+        director.pinOfflineWelcomeSummary();
       }
     }
   }
@@ -185,10 +197,24 @@ class _HomePromptHostState extends State<HomePromptHost> {
     }
     _offering = true;
     try {
+      final progress = director.state.tutorialProgress;
+      final modalOk = TutorialPromptQueue.hubStartupModalAllowed(
+        progress,
+        director.state,
+      );
+      if (TutorialPresenter.card(director.state, router: router) != null) {
+        _again = true;
+        return;
+      }
+      director.maybePresentDeferredAdConsent();
       if (await _whatsNewCard()) return;
       if (await _playGamesProtectCard()) return;
       final budgeted = HomePromptBudget.applies(director.state);
       if (budgeted && !HomePromptBudget.canSpend(director.state)) return;
+      if (!modalOk) {
+        _again = true;
+        return;
+      }
       if (await _notifyCard(budgeted: budgeted)) return;
       if (await _discordCard(budgeted: budgeted)) return;
       await _reviewCard(budgeted: budgeted);
@@ -214,8 +240,9 @@ class _HomePromptHostState extends State<HomePromptHost> {
   Future<bool> _whatsNewCard() async {
     if (_whatsNew || !mounted) return false;
     final state = director.state;
-    // Patch notes stay in MENU when the town square is visible (audit copy polish).
-    if (state.homeLayout == HomeLayout.home && !state.inDungeon) return false;
+    if (state.inDungeon) return false;
+    if (state.homeLayout != HomeLayout.home) return false;
+    if (TutorialPresenter.card(state) != null) return false;
     if (!HomePrompts.calm(director)) return false;
     if (!MetaSystems.hasUnseenChangelog(director.state)) return false;
     _whatsNew = true;

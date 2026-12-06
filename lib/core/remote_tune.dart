@@ -17,6 +17,7 @@ abstract final class RemoteTune {
   static const String keyWelcomeBackFirstReturnShort =
       'welcome_back_first_return_short';
   static const String keyTownEnabled = 'town_enabled';
+  static const String keyTutorialEnabled = 'tutorial_enabled';
   static const String keyGuaranteedFirstBoss = 'first_boss_guaranteed_drop';
   static const String keyVipPassListed = 'vip_pass_listed';
   static const String keyLiveEventId = 'live_event_id';
@@ -26,6 +27,7 @@ abstract final class RemoteTune {
 
   static const int defaultDailyCap = 8;
   static const bool defaultTownEnabled = true;
+  static const bool defaultTutorialEnabled = true;
   static const int defaultFirstDelaySec = 90;
   static const int defaultIntervalSec = 8 * 60;
   static const int defaultVisibleSec = 10;
@@ -40,6 +42,7 @@ abstract final class RemoteTune {
   static bool _firstClimbPlayNow = true;
   static bool _welcomeBackFirstReturnShort = true;
   static bool _townEnabled = defaultTownEnabled;
+  static bool _tutorialEnabled = defaultTutorialEnabled;
   static bool _guaranteedFirstBoss = false;
   static bool _vipPassListed = false;
   static String _liveEventId = '';
@@ -56,6 +59,9 @@ abstract final class RemoteTune {
   static bool get firstClimbPlayNow => _firstClimbPlayNow;
   static bool get welcomeBackFirstReturnShort => _welcomeBackFirstReturnShort;
   static bool get townEnabled => _townEnabled;
+
+  /// Emergency off switch. Shipped on. Web and tests keep the default.
+  static bool get tutorialEnabled => _tutorialEnabled;
 
   /// Floor 2 first boss already ships. This adds a guaranteed blue drop.
   static bool get guaranteedFirstBossDrop => _guaranteedFirstBoss;
@@ -93,6 +99,7 @@ abstract final class RemoteTune {
     keyFirstClimbPlayNow: true,
     keyWelcomeBackFirstReturnShort: true,
     keyTownEnabled: defaultTownEnabled,
+    keyTutorialEnabled: defaultTutorialEnabled,
     keyGuaranteedFirstBoss: false,
     keyVipPassListed: false,
     keyLiveEventId: '',
@@ -113,6 +120,7 @@ abstract final class RemoteTune {
     bool? firstClimbPlayNow,
     bool? welcomeBackFirstReturnShort,
     bool? townEnabled,
+    bool? tutorialEnabled,
     bool? guaranteedFirstBoss,
     bool? vipPassListed,
     String? liveEventId,
@@ -137,6 +145,7 @@ abstract final class RemoteTune {
     _welcomeBackFirstReturnShort =
         welcomeBackFirstReturnShort ?? _welcomeBackFirstReturnShort;
     _townEnabled = townEnabled ?? _townEnabled;
+    _tutorialEnabled = tutorialEnabled ?? _tutorialEnabled;
     _guaranteedFirstBoss = guaranteedFirstBoss ?? _guaranteedFirstBoss;
     _vipPassListed = vipPassListed ?? _vipPassListed;
     _liveEventId = (liveEventId ?? _liveEventId).trim();
@@ -154,6 +163,7 @@ abstract final class RemoteTune {
         firstClimbPlayNow: true,
         welcomeBackFirstReturnShort: true,
         townEnabled: defaultTownEnabled,
+        tutorialEnabled: defaultTutorialEnabled,
         guaranteedFirstBoss: false,
         vipPassListed: false,
         liveEventId: '',

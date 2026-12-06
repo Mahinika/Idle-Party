@@ -26,7 +26,12 @@ void main() {
       HomeCatalog.entries.where((e) => e.id == id).single;
 
   Future<void> closePrompts(WidgetTester t) async {
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < 6; i++) {
+      if (find.text('OK').evaluate().isNotEmpty) {
+        await t.tap(find.text('OK'));
+        await a100Settle(t);
+        continue;
+      }
       final nav = t.state<NavigatorState>(find.byType(Navigator).first);
       if (!nav.canPop()) break;
       nav.pop();

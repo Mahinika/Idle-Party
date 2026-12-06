@@ -7,6 +7,7 @@ import '../../core/game_director.dart';
 import '../../core/game_logic.dart';
 import '../../core/home_layout.dart';
 import '../../core/hub_chase.dart';
+import '../../core/tutorial_progress.dart';
 import '../first_session_tips.dart';
 import '../game_theme.dart';
 import '../kenney_button.dart';
@@ -24,6 +25,12 @@ class DiscordThanksOverlay extends StatelessWidget {
   static bool shouldOffer(GameDirector director) {
     if (director.state.seenTips.contains(tipId)) return false;
     final state = director.state;
+    final tutorial = state.tutorialProgress;
+    if (tutorial.cohort == TutorialProgress.cohortNew &&
+        tutorial.status == TutorialStatus.active &&
+        tutorial.started) {
+      return false;
+    }
     if (state.homeLayout == HomeLayout.home && state.inDungeon) return false;
     if (state.inDungeon) {
       final world = director.spatial;

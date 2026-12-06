@@ -204,6 +204,7 @@ Future<void> openPowerupsSheet(
   // From the home rails: open below the HUD, like QUESTS / the menu panels,
   // so gold, essence and the nav stay visible (audit F048).
   final hudBottom = HomeShell.topChromeBottom(context);
+  router?.noteHubPowerupsSheetOpened();
   try {
     await showModalBottomSheet<void>(
       context: context,
@@ -235,6 +236,7 @@ Future<void> openPowerupsSheet(
       },
     );
   } finally {
+    router?.noteHubPowerupsSheetClosed();
     WebClickBridge.popLayer();
   }
 }

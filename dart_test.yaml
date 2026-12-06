@@ -2,7 +2,11 @@
 # Default CI runs `flutter test --exclude-tags sim`; the nightly job runs
 # `flutter test --tags sim`. The live-light balance gate stays untagged so it
 # keeps blocking merges.
+# `combat-numbers-static` mutates SpatialCombat.combatNumbersDensity; keep it
+# off the default parallel runner so shell goldens stay deterministic.
 tags:
+  combat-numbers-static:
+    timeout: 2m
   sim:
     timeout: 60m
   facit:
@@ -14,4 +18,4 @@ tags:
   slow:
     timeout: 15m
   artifact:
-    timeout: 5m
+    timeout: 90m

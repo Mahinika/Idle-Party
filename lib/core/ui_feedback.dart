@@ -26,6 +26,7 @@ class UiFeedback {
 
   OfflineProgressResult? _offlineSummary;
   double _offlineSummaryLife = 0;
+  int _offlineWelcomePinned = 0;
 
   /// Last floor payoff. A new clear replaces it so lines do not stack
   /// on the party.
@@ -123,11 +124,22 @@ class UiFeedback {
   void dismissOfflineSummary() {
     _offlineSummary = null;
     _offlineSummaryLife = 0;
+    _offlineWelcomePinned = 0;
   }
 
   void presentOffline(OfflineProgressResult summary, {double life = 14}) {
     _offlineSummary = summary;
     _offlineSummaryLife = life;
+  }
+
+  /// Holds the Welcome Back summary until [releaseOfflineWelcomeSummary].
+  void pinOfflineWelcomeSummary() {
+    _offlineWelcomePinned++;
+  }
+
+  void releaseOfflineWelcomeSummary() {
+    if (_offlineWelcomePinned <= 0) return;
+    _offlineWelcomePinned--;
   }
 
   void tick(double dt) {
@@ -147,7 +159,7 @@ class UiFeedback {
         }
       }
     }
-    if (_offlineSummaryLife > 0) {
+    if (_offlineSummaryLife > 0 && _offlineWelcomePinned <= 0) {
       _offlineSummaryLife = (_offlineSummaryLife - dt).clamp(0, 99);
       if (_offlineSummaryLife <= 0) _offlineSummary = null;
     }
