@@ -19,12 +19,12 @@ matter). Web is Playwright / `WebClickBridge` only.
 
 **Distribution:** Google Play is the install path (`com.idleparty.app`,
 `docs/PLAY_STORE.md`). Do not link players to GitHub Releases. Never upload
-an AAB unless the owner asks that turn. A manual 5% production upload is
-`.github/workflows/play-upload.yml` (`workflow_dispatch`, input `tag`). It
-does not run on a tag. The owner has preferred 100% rollouts (1.14.0 went
-out at 100% through the Play API); agree the rollout with the owner. Play
-notes are `.github/play/whatsnew-*`, and the release steps for the next
-version are in `docs/RELEASE_1.15.0_CHECKLIST.md`. A release AAB packages native debug
+an AAB unless the owner asks that turn. Play uploads use
+`.github/workflows/play-upload.yml` (`workflow_dispatch` only: upload internal
+or production, promote, set_fraction). It does not run on a tag. Agree rollout
+fraction with the owner (staged production is the default in `docs/RELEASE.md`).
+Play notes are `.github/play/whatsnew-*`. Release runbook: `docs/RELEASE.md`
+(history: `docs/RELEASE_1.15.0_CHECKLIST.md`). A release AAB packages native debug
 symbols (`debugSymbolLevel FULL`). Do not pass `--obfuscate`. In-app update gate, hub **GET
 UPDATE**, and the rating ask are in `docs/PLAY_STORE.md`. Play
 Games and Firebase are there and in `docs/PRIVACY.md`. Event names

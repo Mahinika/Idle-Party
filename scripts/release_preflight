@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+# Idle Party release preflight. Exit non-zero with a bullet list of failures.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+FAILURES=()
+AAB_PATH=""
+ALLOW_DIRTY=0
+SKIP_AAB=0
+
+usage() {
+  cat <<'EOF'
+Usage: scripts/release_preflight [--aab path] [--allow-dirty] [--skip-aab]
+
+Checks before tagging or uploading:
+  - pubspec versionName+versionCode ahead of latest v* tag
+  - CHANGELOG, in-game patch notes, Play whatsnew mention the version
+  - target tag vX.Y.Z does not already exist
+  - working tree clean (unless --allow-dirty)
+  - optional AAB: versionCode matches pubspec; CN=Idle Party upload cert
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --aab) AAB_PATH="$2"; shift 2 ;;
+    --allow-dirty) ALLOW_DIRTY=1; shift ;;
+    --skip-aab) SKIP_AAB=1; shift ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "unknown arg: $1" >&2; usage; exit 2 ;;
+  esac
+done
+
+read_pubspec() {
+  python3 - <<'PY'
+import re
+from pathlib import Path
+text = Path("pubspec.yaml").read_text(encoding="utf-8")
+m = re.search(r"^version:\s*([0-9]+\.[0-9]+\.[0-9]+)\+([0-9]+)\s*$", text, re.M)
+if not m:
+    raise SystemExit("pubspec.yaml: expected version: X.Y.Z+NNN")
+print(m.group(1), m.group(2))
+PY
+}
+
+read -r VERSION_NAME VERSION_CODE < <(read_pubspec)
+TAG="v${VERSION_NAME}"
+
+if git rev-parse "$TAG" >/dev/null 2>&1; then
+  FAILURES+=("git tag ${TAG} already exists")
+fi
+
+latest_tag="$(git tag -l 'v*' --sort=-v:refname | head -n1 || true)"
+if [[ -n "$latest_tag" ]]; then
+  latest_ver="${latest_tag#v}"
+  python3 - <<PY || FAILURES+=("pubspec version must be greater than latest tag ${latest_tag}")
+import sys
+def parse(v):
+    return tuple(int(x) for x in v.split("."))
+name = "${VERSION_NAME}"
+latest = "${latest_ver}"
+code = int("${VERSION_CODE}")
+if parse(name) <= parse(latest):
+    sys.exit(1)
+PY
+  latest_code="$(git show "${latest_tag}:pubspec.yaml" 2>/dev/null | python3 -c "
+import re,sys
+m=re.search(r'^version:.*\+(\d+)', sys.stdin.read(), re.M)
+print(m.group(1) if m else '0')
+" || echo 0)"
+  if [[ "$VERSION_CODE" -le "$latest_code" ]]; then
+    FAILURES+=("versionCode ${VERSION_CODE} must be > ${latest_code} from ${latest_tag}")
+  fi
+fi
+
+if [[ "$ALLOW_DIRTY" -eq 0 ]]; then
+  if [[ -n "$(git status --porcelain)" ]]; then
+    FAILURES+=("working tree is not clean (commit or use --allow-dirty)")
+  fi
+fi
+
+if ! grep -q "## \\[${VERSION_NAME}\\]" CHANGELOG.md; then
+  FAILURES+=("CHANGELOG.md missing section ## [${VERSION_NAME}]")
+fi
+
+if ! grep -q "currentVersion = '${VERSION_NAME}'" lib/core/changelog.dart && \
+   ! grep -q "currentVersion = \"${VERSION_NAME}\"" lib/core/changelog.dart; then
+  FAILURES+=("lib/core/changelog.dart currentVersion must be ${VERSION_NAME}")
+fi
+
+for f in .github/play/whatsnew-en-US .github/play/whatsnew-sv-SE; do
+  if ! grep -q "${VERSION_NAME}" "$f"; then
+    FAILURES+=("${f} does not mention version ${VERSION_NAME}")
+  fi
+done
+
+if [[ "$SKIP_AAB" -eq 0 && -n "$AAB_PATH" ]]; then
+  if [[ ! -f "$AAB_PATH" ]]; then
+    FAILURES+=("AAB not found: $AAB_PATH")
+  else
+    if ! command -v java >/dev/null 2>&1; then
+      FAILURES+=("java not installed (needed to verify AAB)")
+    else
+      info="$(python3 tool/aab_info.py "$AAB_PATH" 2>/dev/null || true)"
+      if [[ -z "$info" ]]; then
+        FAILURES+=("could not read AAB metadata (tool/aab_info.py failed)")
+      else
+        aab_code="$(python3 -c "import json,sys; print(json.load(sys.stdin)['versionCode'])" <<<"$info")"
+        if [[ "$aab_code" != "$VERSION_CODE" ]]; then
+          FAILURES+=("AAB versionCode ${aab_code} != pubspec ${VERSION_CODE}")
+        fi
+        ok="$(python3 -c "import json,sys; print(json.load(sys.stdin)['uploadCertOk'])" <<<"$info")"
+        if [[ "$ok" != "True" ]]; then
+          cn="$(python3 -c "import json,sys; print(json.load(sys.stdin)['certCn'])" <<<"$info")"
+          FAILURES+=("AAB signed with CN=${cn}, expected Idle Party upload cert")
+        fi
+      fi
+    fi
+  fi
+fi
+
+if ((${#FAILURES[@]} > 0)); then
+  echo "release_preflight FAILED for ${TAG} (${VERSION_NAME}+${VERSION_CODE}):" >&2
+  for f in "${FAILURES[@]}"; do
+    echo "  - $f" >&2
+  done
+  exit 1
+fi
+
+echo "release_preflight OK: ${TAG} (${VERSION_NAME}+${VERSION_CODE})"
+exit 0

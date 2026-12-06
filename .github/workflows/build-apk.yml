@@ -100,13 +100,26 @@ jobs:
           name: idle-party-aab
           path: build/app/outputs/bundle/prodRelease/app-prod-release.aab
 
-      - name: Attach APK and AAB to GitHub Release
+      - name: Write release report (tag builds only)
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: |
+          python3 -m pip install --quiet --upgrade pip
+          python3 tool/release_report.py \
+            --tag "$GITHUB_REF_NAME" \
+            --aab build/app/outputs/bundle/prodRelease/app-prod-release.aab \
+            --out release-report.md
+          python3 tool/aab_info.py build/app/outputs/bundle/prodRelease/app-prod-release.aab
+
+      - name: Attach APK, AAB, and report to GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: |
             build/app/outputs/flutter-apk/app-prod-release.apk
             build/app/outputs/bundle/prodRelease/app-prod-release.aab
+            release-report.md
           fail_on_unmatched_files: false
           generate_release_notes: true
         env:
