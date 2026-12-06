@@ -7,7 +7,8 @@ name: CI
 #   Non-draft PRs (opened/synchronize/ready_for_review) and pushes to main / release/**.
 # Draft PRs: skipped entirely (2026-12-04).
 # Docs-only PRs (docs/**, *.md, Play whatsnew / fastlane metadata text): skip
-# Flutter jobs via the `changes` job output. changelog-main and release-preflight
+# Flutter jobs via the `changes` job output, unless a test references the
+# path (or a parent dir it scans). changelog-main and release-preflight
 # still run. Pushes to main / release/** / test/combined-** and workflow_dispatch
 # always run the Flutter jobs.
 on:
@@ -70,6 +71,42 @@ jobs:
             esac
             return 1
           }
+          # Guard: a docs path is not skippable if tests read it. grep the
+          # exact path and parent dirs that tests scan as a folder
+          # (docs/weeks, .cursor/skills). Too-broad roots are not needles.
+          # Comments count; a false Flutter run is safer than a skipped test.
+          referenced_in_tests() {
+            local needle="$1"
+            grep -rF --include='*.dart' --include='*.py' --include='*.sh' --include='*.mjs' \
+              -- "$needle" test/ >/dev/null 2>&1 && return 0
+            if [ -d integration_test ]; then
+              grep -rF --include='*.dart' --include='*.py' --include='*.sh' --include='*.mjs' \
+                -- "$needle" integration_test/ >/dev/null 2>&1 && return 0
+            fi
+            local tf
+            while IFS= read -r -d '' tf; do
+              grep -qF -- "$needle" "$tf" && return 0
+            done < <(find tool -type f \( -name '*_test.py' -o -name 'test_*.py' -o -name '*_test.dart' -o -name '*_test.mjs' \) -print0 2>/dev/null)
+            return 1
+          }
+          test_references_path() {
+            local f="$1"
+            local p
+            if referenced_in_tests "$f"; then
+              return 0
+            fi
+            p="$f"
+            while [ -n "$p" ] && [ "$p" != "." ] && [ "$p" != "/" ]; do
+              p="$(dirname "$p")"
+              case "$p" in
+                .|/|docs|.github|.github/play|.cursor|assets|assets/custom) continue ;;
+              esac
+              if referenced_in_tests "$p"; then
+                return 0
+              fi
+            done
+            return 1
+          }
           base="${{ github.event.pull_request.base.sha }}"
           head="${{ github.event.pull_request.head.sha }}"
           if ! changed="$(git diff --name-only "$base...$head" 2>/dev/null)"; then
@@ -86,14 +123,19 @@ jobs:
                 run_flutter=1
                 break
               fi
+              if test_references_path "$f"; then
+                echo "Test code references $f; running Flutter jobs."
+                run_flutter=1
+                break
+              fi
             done < <(printf '%s\n' "$changed")
           fi
           if [ "$run_flutter" -eq 1 ]; then
             echo "run_flutter=true" >> "$GITHUB_OUTPUT"
-            echo "Non-docs changes (or empty diff); running Flutter jobs."
+            echo "Non-docs changes, test-referenced docs, or empty diff; running Flutter jobs."
           else
             echo "run_flutter=false" >> "$GITHUB_OUTPUT"
-            echo "Docs-only PR; skipping Flutter jobs."
+            echo "Docs-only PR with no test references; skipping Flutter jobs."
           fi
           if [ -n "$changed" ]; then
             printf '%s\n' "$changed"
