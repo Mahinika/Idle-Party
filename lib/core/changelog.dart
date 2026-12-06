@@ -136,6 +136,7 @@ abstract final class ChangelogCatalog {
         'Main buttons use the green go style, buttons and tabs play a soft tap, and several auto-equips within a few seconds merge into one toast.',
         'On short phones the FARM/PUSH dock stays on one row. In live fights the first awake pack walks in from ahead so a foe is on screen at once (away sim unchanged).',
         'Clearer copy across the title screen, town, shop, and invites (INVITE A FRIEND, Back in the fight, and plain words instead of tilde shortcuts).',
+        'The town GUILD still carries a QUESTS sign, and the daily chest is still at the VAULT.',
         'Tutorial cards use OK, sit off the spotlight target, and defer patch notes and ad consent during fights and coach steps.',
         'PATH still runs Sandy through Mothveil (Tidehold, Ashen Vault, Hollow Grove, Stormwake, Rimeglass, Blightfen, Brassvault).',
         'At party Lv100, MENU → CRAFT still runs a monthly Craft Trial.',
