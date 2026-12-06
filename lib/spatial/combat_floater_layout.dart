@@ -260,7 +260,7 @@ abstract final class CombatFloaterLayout {
     final t = text.trim();
     return switch (t) {
       'Running low!' => 'Low!',
-      'Stay off my backline!' => 'Backline!',
+      'Stay off my backline!' => 'Back!',
       "It's looking at me!" => 'On me!',
       "I've got you — fight!" => 'Got you!',
       'Light holds you!' => 'Light!',

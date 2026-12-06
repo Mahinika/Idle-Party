@@ -45,6 +45,7 @@ void main() {
     final base = GameLogic.createInitialState(now: now);
     final state = base.copyWith(
       homeLayout: HomeLayout.home,
+      homePanelFull: false,
       bossVictories: 1,
       highestFloorCleared: 2,
       seenChangelogVersion: MetaSystems.currentVersion,

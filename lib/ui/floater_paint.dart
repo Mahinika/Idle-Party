@@ -81,6 +81,26 @@ bool _gutterLineFits(String text, double size, double maxWidth) {
   return _pixelLineWidth(text, size) <= maxWidth + 0.5;
 }
 
+bool _gutterBlockFits(
+  String text,
+  double size,
+  double maxWidth, {
+  required int maxLines,
+}) {
+  if (text.isEmpty || maxWidth <= 1) return true;
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: GameTheme.pixelCached(size: size, color: const Color(0xFFFFFFFF)),
+    ),
+    textDirection: TextDirection.ltr,
+    maxLines: maxLines,
+  )..layout(maxWidth: maxWidth);
+  final ok = !painter.didExceedMaxLines;
+  painter.dispose();
+  return ok;
+}
+
 /// One gutter shout: shrink to one line when possible; shorten authored barks
 /// only when needed; two lines only between words, never inside a glyph.
 @visibleForTesting
@@ -93,35 +113,33 @@ bool _gutterLineFits(String text, double size, double maxWidth) {
   if (display.isEmpty) {
     return (text: display, size: preferred, maxLines: 1);
   }
+  final authoredShort = CombatFloaterLayout.compactGutterShout(display);
+  if (authoredShort != display) {
+    display = authoredShort;
+  }
   var size = gutterLabelFontSize(
     text: display,
     preferred: preferred,
     maxWidth: maxWidth,
   );
   if (!_gutterLineFits(display, size, maxWidth)) {
-    final short = CombatFloaterLayout.compactGutterShout(display);
-    if (short != display) {
-      display = short;
-      size = gutterLabelFontSize(
-        text: display,
-        preferred: preferred,
-        maxWidth: maxWidth,
-      );
-    }
-  }
-  if (!_gutterLineFits(display, size, maxWidth)) {
     var tight = size;
     final floor = GameTheme.hudPixel;
-    while (tight > floor * 0.88 && !_gutterLineFits(display, tight, maxWidth)) {
+    while (tight > floor && !_gutterLineFits(display, tight, maxWidth)) {
       tight *= 0.94;
     }
+    if (tight < floor) tight = floor;
     if (_gutterLineFits(display, tight, maxWidth)) {
       size = tight;
     }
   }
   if (!_gutterLineFits(display, size, maxWidth) &&
-      RegExp(r'\s').hasMatch(display)) {
+      RegExp(r'\s').hasMatch(display) &&
+      _gutterBlockFits(display, size, maxWidth, maxLines: 2)) {
     return (text: display, size: size, maxLines: 2);
+  }
+  if (!_gutterLineFits(display, size, maxWidth)) {
+    size = GameTheme.hudPixel;
   }
   return (text: display, size: size, maxLines: 1);
 }
