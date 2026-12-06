@@ -74,6 +74,62 @@ jobs:
             fi
           fi
 
+  release-preflight:
+    if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' && !(github.event_name == 'pull_request' && github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Detect release prep PR
+        id: detect
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          set -euo pipefail
+          base="${{ github.event.pull_request.base.sha }}"
+          head="${{ github.event.pull_request.head.sha }}"
+          if ! changed="$(git diff --name-only "$base...$head" 2>/dev/null)"; then
+            changed="$(git diff --name-only "$base" HEAD)"
+          fi
+          run=0
+          case "$HEAD_REF" in
+            release/*) run=1 ;;
+          esac
+          shopt -s nocasematch
+          if [[ "$HEAD_REF" == *release*prep* ]]; then
+            run=1
+          fi
+          if [[ "$PR_TITLE" =~ release[[:space:]_-]*prep|prep[[:space:]_-]*release ]]; then
+            run=1
+          fi
+          shopt -u nocasematch
+          if printf '%s\n' "$changed" | grep -qx pubspec.yaml; then
+            pubdiff=""
+            if pubdiff="$(git diff "$base...$head" -- pubspec.yaml 2>/dev/null)"; then
+              :
+            else
+              pubdiff="$(git diff "$base" HEAD -- pubspec.yaml)"
+            fi
+            if printf '%s\n' "$pubdiff" | grep -qE '^[+-]version:'; then
+              run=1
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          if [ "$run" -eq 0 ]; then
+            echo "Not a release prep PR; skipping release_preflight."
+          fi
+      - name: Run release preflight (no AAB)
+        if: steps.detect.outputs.run == '1'
+        run: |
+          scripts/release_preflight --skip-aab
+          python3 -m unittest discover -s tool -p 'play_upload_set_fraction_test.py'
+      - name: Skipped
+        if: steps.detect.outputs.run != '1'
+        run: echo "release_preflight job idle (ordinary PR)."
+
   analyze-test:
     if: "!(github.event_name == 'pull_request' && github.event.pull_request.draft)"
     runs-on: ubuntu-latest

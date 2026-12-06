@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Release tooling: `play-upload.yml` upload/promote/set_fraction (halt/resume rollout), `scripts/release_preflight` (Play whatsnew diff vs last tag), CI `release-preflight` on prep PRs, `docs/RELEASE.md`, tag `release-report.md` on GitHub Releases.
+
 ## [1.16.0] — 2026-12-06
 
 - Release prep for 1.16.0 (254): version bump, in-game patch notes, Play What's New (en-US, sv-SE), `docs/RELEASE_1.16.0_CHECKLIST.md`.

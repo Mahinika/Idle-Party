@@ -13,6 +13,7 @@ void main() {
     expect(yaml, contains('paper_doll_classify.py'));
     expect(yaml, contains("github.event.pull_request.draft"));
     expect(yaml, contains('workflow_dispatch'));
+    expect(yaml, contains('release-preflight:'));
   });
 
   test('fast tier script exists and is executable', () {
