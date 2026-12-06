@@ -97,7 +97,7 @@ class ChangelogRelease {
 /// Patch notes catalog. A version bump edits this file and pubspec.yaml.
 abstract final class ChangelogCatalog {
   /// Current build's changelog version. Keep in sync with pubspec version.
-  static const String currentVersion = '1.15.0';
+  static const String currentVersion = '1.16.0';
 
   /// Last three player-facing versions. Dev-only bullets stay in [releases].
   static List<ChangelogRelease> get playerNotes {
@@ -122,6 +122,38 @@ abstract final class ChangelogCatalog {
   static const List<ChangelogRelease> releases = <ChangelogRelease>[
     ChangelogRelease(
       version: currentVersion,
+      date: 'Dec 6, 2026',
+      summary:
+          'Your party fights on its own. Tap ENTER DUNGEON from town. Town is home.',
+      added: <String>[
+        'A guided tour walks you through town and the cave: eight spotlight steps, SKIP when you like, plus SHOP and CRAFT tips. Steps can pay a little gold straight to your wallet (55 across the ten stops; SKIP forfeits the rest).',
+        'Town looks warmer and busier: new building art, cozy street props, chimney smoke, more decor and townsfolk, and walking smith and gardener folk.',
+      ],
+      changed: <String>[
+        'The fight view zooms closer so heroes read larger. DISPLAY adds Combat numbers: All, Fewer, or Off (default Fewer on new saves). Labels sit in the side gutters; with Off you still see DODGE, BLOCK, and PARRY.',
+        'Epic and legendary drops stay on the ground for about 1.5 seconds with a colored pool, pillar, and name chip before they jump to your bag. Common through rare still vacuum right away.',
+        'Locked buildings keep their colours with a light dim and a lock badge, and name plates show the full building name.',
+        'Main buttons use the green go style, buttons and tabs play a soft tap, and several auto-equips within a few seconds merge into one toast.',
+        'On short phones the FARM/PUSH dock stays on one row. In live fights the first awake pack walks in from ahead so a foe is on screen at once (away sim unchanged).',
+        'Clearer copy across the title screen, town, shop, and invites (INVITE A FRIEND, Back in the fight, and plain words instead of tilde shortcuts).',
+        'Tutorial cards use OK, sit off the spotlight target, and defer patch notes and ad consent during fights and coach steps.',
+        'PATH still runs Sandy through Mothveil (Tidehold, Ashen Vault, Hollow Grove, Stormwake, Rimeglass, Blightfen, Brassvault).',
+        'At party Lv100, MENU → CRAFT still runs a monthly Craft Trial.',
+        'Race still locks after New Game START.',
+        'KEY waits until every active hero is Lv100.',
+        'Ranked GR packs still scale with rank only. TRAIN under the fight does not buff monsters.',
+        'Ascend still says Rebuild your bag. At AL 20, BLESSING still has optional REBORN.',
+      ],
+      fixed: <String>[
+        'The wipe retry panel is reachable again after a party wipe.',
+        'Locked INN art no longer floods the town in flat beige grey-out.',
+        'Side gutter combat text aligns to the screen edge and stacks without overlapping.',
+        'Tutorial no longer asks you to close a sheet that is not open, and God Hand training completes on fist tap or after a short fight watch.',
+        'Many fight, town, and menu fixes from the 1.16 test pass.',
+      ],
+    ),
+    ChangelogRelease(
+      version: '1.15.0',
       date: 'Nov 30, 2026',
       summary:
           'Your party fights on its own. Tap ENTER DUNGEON from town. Town is home.',

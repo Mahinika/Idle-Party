@@ -8,6 +8,10 @@ checks that this file changed.
 
 ## [Unreleased]
 
+## [1.16.0] — 2026-12-06
+
+- Release prep for 1.16.0 (254): version bump, in-game patch notes, Play What's New (en-US, sv-SE), `docs/RELEASE_1.16.0_CHECKLIST.md`.
+
 - CI: fast test tier on `test/combined-**` pushes (~3 min); full suite sharded (3 jobs) on main, release, and non-draft PRs; paper-doll classify only when art paths change; trimmed redundant golden/artifact tests.
 
 - Guided tutorial: boss TIPs wait until TRAIN is done (≤2 modals cave→town); God Hand 5/5 completes on fist tap or ~6.5s fight time and hides on wipe/sheets; duplicate first-climb HUD line deduped.

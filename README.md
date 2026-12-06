@@ -6,7 +6,7 @@ Idle Party is a portrait Android idle RPG. Install from Google Play — not from
 
 **[Get it on Google Play](https://play.google.com/store/apps/details?id=com.idleparty.app)** · `com.idleparty.app`
 
-**Live on Play: 1.15.0 (253)** (sent to production 2026-11-30 as `completed` at 100%; tag `v1.15.0`; status: [docs/PLAY_STORE.md](docs/PLAY_STORE.md)). **Main still carries 1.15.0+253** in `pubspec.yaml`, matching `ChangelogCatalog.currentVersion` in `lib/core/changelog.dart`. Main also has work merged after that tag. A 1.16 test build, including a guided tutorial, is in testing and is not on `main`. What’s New in the game is that catalog (`MENU → INFO → PATCH NOTES`); Play's notes are in `.github/play/`.
+**Live on Play: 1.15.0 (253)** (sent to production 2026-11-30 as `completed` at 100%; tag `v1.15.0`; status: [docs/PLAY_STORE.md](docs/PLAY_STORE.md)). **Main carries 1.16.0+254** in `pubspec.yaml` after the 1.16.0 release prep PR merges, matching `ChangelogCatalog.currentVersion` in `lib/core/changelog.dart`. What’s New in the game is that catalog (`MENU → INFO → PATCH NOTES`); Play's notes are in `.github/play/`.
 
 <p align="center">
   <img src="tool/art_backups/app_icon.png" alt="Idle Party app icon" width="160" />
