@@ -6,6 +6,10 @@ name: CI
 #   Do not use flutter --total-shards: it splits test *cases* and breaks within-file order.
 #   Non-draft PRs (opened/synchronize/ready_for_review) and pushes to main / release/**.
 # Draft PRs: skipped entirely (2026-12-04).
+# Docs-only PRs (docs/**, *.md, Play whatsnew / fastlane metadata text): skip
+# Flutter jobs via the `changes` job output. changelog-main and release-preflight
+# still run. Pushes to main / release/** / test/combined-** and workflow_dispatch
+# always run the Flutter jobs.
 on:
   push:
     branches: [main, master, 'release/**', 'test/combined-**', 'ci/faster-tests']
@@ -27,6 +31,74 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Path filter for docs-only PRs. Job-level `if:` (not workflow paths-ignore)
+  # so the Flutter jobs report skipped instead of hanging pending if they are
+  # later added as required checks.
+  changes:
+    if: "!(github.event_name == 'pull_request' && github.event.pull_request.draft)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run_flutter: ${{ steps.detect.outputs.run_flutter }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+      - name: Detect whether Flutter CI is needed
+        id: detect
+        run: |
+          set -euo pipefail
+          # Pushes to main/release/test/combined-** and workflow_dispatch always run.
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "run_flutter=true" >> "$GITHUB_OUTPUT"
+            echo "Non-PR event: running Flutter jobs."
+            exit 0
+          fi
+          is_docs_path() {
+            local f="$1"
+            local lc
+            lc="$(printf '%s' "$f" | tr '[:upper:]' '[:lower:]')"
+            case "$f" in
+              docs|docs/*) return 0 ;;
+              .github/play/whatsnew-*) return 0 ;;
+              fastlane/metadata|fastlane/metadata/*) return 0 ;;
+              */fastlane/metadata|*/fastlane/metadata/*) return 0 ;;
+            esac
+            case "$lc" in
+              *.md) return 0 ;;
+            esac
+            return 1
+          }
+          base="${{ github.event.pull_request.base.sha }}"
+          head="${{ github.event.pull_request.head.sha }}"
+          if ! changed="$(git diff --name-only "$base...$head" 2>/dev/null)"; then
+            changed="$(git diff --name-only "$base" HEAD)"
+          fi
+          run_flutter=0
+          if [ -z "$changed" ]; then
+            # Empty diff is unexpected; run Flutter rather than skip by mistake.
+            run_flutter=1
+          else
+            while IFS= read -r f; do
+              [ -z "$f" ] && continue
+              if ! is_docs_path "$f"; then
+                run_flutter=1
+                break
+              fi
+            done < <(printf '%s\n' "$changed")
+          fi
+          if [ "$run_flutter" -eq 1 ]; then
+            echo "run_flutter=true" >> "$GITHUB_OUTPUT"
+            echo "Non-docs changes (or empty diff); running Flutter jobs."
+          else
+            echo "run_flutter=false" >> "$GITHUB_OUTPUT"
+            echo "Docs-only PR; skipping Flutter jobs."
+          fi
+          if [ -n "$changed" ]; then
+            printf '%s\n' "$changed"
+          fi
+
   changelog-main:
     if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main' && !(github.event_name == 'pull_request' && github.event.pull_request.draft)
     runs-on: ubuntu-latest
@@ -131,7 +203,8 @@ jobs:
         run: echo "release_preflight job idle (ordinary PR)."
 
   analyze-test:
-    if: "!(github.event_name == 'pull_request' && github.event.pull_request.draft)"
+    if: "!(github.event_name == 'pull_request' && github.event.pull_request.draft) && needs.changes.outputs.run_flutter == 'true'"
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
@@ -261,7 +334,8 @@ jobs:
 
   # Compiles the Play snapshot channel. Does not assemble or upload an APK.
   compile-kotlin:
-    if: "!(github.event_name == 'pull_request' && github.event.pull_request.draft)"
+    if: "!(github.event_name == 'pull_request' && github.event.pull_request.draft) && needs.changes.outputs.run_flutter == 'true'"
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -316,7 +390,7 @@ jobs:
         run: gradle :app:compileProdDebugKotlin --no-daemon
 
   release-appbundle-pr:
-    if: github.event_name == 'pull_request' && !(github.event_name == 'pull_request' && github.event.pull_request.draft)
+    if: github.event_name == 'pull_request' && !(github.event_name == 'pull_request' && github.event.pull_request.draft) && needs.compile-kotlin.result == 'success'
     runs-on: ubuntu-latest
     needs: compile-kotlin
     timeout-minutes: 45

@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- CI: docs-only PRs (docs/**, Markdown, Play whatsnew / fastlane metadata text) skip Flutter analyze/test, Kotlin compile, and the PR app bundle build. `changelog-main` and `release-preflight` are unchanged; pushes to main, release, and test/combined branches still run the full suite.
+
 - Release tooling: `play-upload.yml` upload/promote/set_fraction (halt/resume rollout), `scripts/release_preflight` (Play whatsnew diff vs last tag), CI `release-preflight` on prep PRs, `docs/RELEASE.md`, tag `release-report.md` on GitHub Releases.
 
 ## [1.16.0] — 2026-12-06
