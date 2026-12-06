@@ -1,6 +1,6 @@
 # Idle Party — store listing (research + copy)
 
-**Updated:** 2026-11-01 · Target: Google Play (en-US) · Honesty first.  
+**Updated:** 2026-12-06 · Target: Google Play (en-US) · Honesty first.  
 Listing A/B (when Play traffic exists): keep screenshot 1–2 as **live SpatialCombat**, not menus. Do not upload a new AAB unless the owner asks.  
 Growth checklist / review templates: [`PLAY_GROWTH.md`](PLAY_GROWTH.md).  
 0 kr discovery pack: [`tool/store_listing/growth/`](../tool/store_listing/growth/).  
@@ -66,36 +66,36 @@ Idle Party: Idle RPG
 
 (20 characters)
 
-### Live text vs. this file (read 2026-11-29)
+### Live text vs. this file (read 2026-12-06)
 
-The live short and full descriptions are the **2026-11-21** rewrite (owner OK
-with 1.14.0). Copies: `store-listings-current.json` in the agent box, not in
-git. That live text still has three claims the game does not make:
+Titles and short descriptions are unchanged since the **2026-11-30** 1.15.0
+send (title remains **Idle Party: Idle RPG**; the 2026-11-24 ASO option
+*Idle Party: Pixel Idle RPG* was not used). Full descriptions on all 11
+locales were updated **2026-12-06 20:07** (Europe/Stockholm) in Play edit
+`04533913435360983547` to the 1.16 text below (en-US / sv-SE) and the same
+edits in `es-ES`, `pt-BR`, `de-DE`, `fr-FR`, `ru-RU`, `id`, `ko-KR`,
+`ja-JP`, and `pl-PL`. Source of what was uploaded:
+agent-box `creative/listing-1.16.0/proposed_listings_1.16.json`.
 
-- *"Optional SHOP sells convenience such as ad-free and permanent SCROLLS"*:
-  forever scrolls are not on the SHOP shelf and no `perm_scroll_*` product
-  exists in Play.
-- *"Optional rewarded ads in the town (SCROLLS)"*: rewarded ads are opt-in
-  buttons in several places (SCROLLS, WISP, Welcome Back, CAMP, quest reroll,
-  wipe revive), not one town spot.
-- *"At party level 100"*: endgame opens when every active hero is Lv100.
+The 1.16 full-description changes: a **NEW IN 1.16** / **NYTT I 1.16**
+block; town signs **QUESTS, CRAFT, MARKET, INN, VAULT** (the in-game English
+labels); Ascend now says Apex gear stays and all other gear resets; and
+"at least 11 abilities" (Protection has 13). Preview video URLs are still
+`https://www.youtube.com/watch?v=cxoaZ42VCbI` (the 1.15.0 film) on all 11
+locales, pending a YouTube URL for the 1.16 film.
 
-The blocks below fix those lines. They were **sent to Play on 2026-11-30**
-with 1.15.0 (owner yes), together with the corrected 2026-11-24 drafts for
-the other nine locales. The title stayed **Idle Party: Idle RPG**; the
-2026-11-24 ASO option *Idle Party: Pixel Idle RPG* (26 characters) was not used.
+The stale 1.14 claims (permanent SCROLLS, town-only ads, "party level 100")
+were already removed in the 2026-11-30 send and are still gone.
 
 ### Short description (80 chars max)
 
-Live (2026-11-21): `Idle RPG: build a hero party, loot and forge, crush bosses even offline.`
-
-Proposed en-US (77 characters):
+Live on all 11 locales (unchanged 2026-12-06). en-US (77 characters):
 
 ```
 Watch your hero party crawl dungeons, forge gear and keep fighting while AFK.
 ```
 
-Proposed sv-SE (79 characters):
+sv-SE (79 characters):
 
 ```
 Idle-RPG: ditt hjälteparty rensar grottor, smider gear och slåss när du är AFK.
@@ -103,27 +103,32 @@ Idle-RPG: ditt hjälteparty rensar grottor, smider gear och slåss när du är A
 
 ### Full description
 
-Proposed en-US (1779 characters). Based on the 2026-11-24 corrected
-draft plus one 1.15.0 line (11 abilities per spec):
+Live en-US (2210 characters), sent 2026-12-06:
 
 ```
 Idle RPG and dungeon crawler for phones. Build a hero party, watch them fight on screen, and come back to loot — they keep fighting while you're away.
 
 Idle Party is a portrait pixel idle RPG. Your Tank, Healer and DPS walk the dungeon, fight, heal and use their own abilities. The same combat runs while you play, go AFK, or close the app. Single-player, no account, and you're in your first fight in about a minute.
 
+NEW IN 1.16
+• A guided tour walks you through town and the cave. Skip it any time.
+• Fights zoom in closer, with combat numbers at the sides that you can turn down or off.
+• Epic and legendary drops stay on the ground for a moment with a glowing pillar before they jump to your bag.
+• A warmer, busier town, with new building art and more townsfolk.
+
 BUILD YOUR HERO PARTY
 • Start with Tank, Healer and DPS. Unlock 10 classes and 31 hero specializations.
-• Every hero spec brings 11 abilities with its own spell effects.
+• Every hero spec brings at least 11 abilities with its own spell effects.
 • Equip, merge and forge gear, all the way up to Apex crafts.
 • Push through 15 caves, from the first sandy halls to elite bosses.
 
 IDLE PROGRESS, REAL FIGHTS
 • The party fights on its own. Hold the fight, or tap the fist, to help.
 • Leave any time. The fight goes on while the app is closed — come back to loot, gold and essence.
-• Your town — forge, inn, market and vault — always points at the next useful step.
+• Your town — QUESTS, CRAFT, MARKET, INN and VAULT — always points at the next useful step.
 
 KEEP GROWING
-• Ascend to add more heroes to your party. Hero levels, essence, relics and pets stay; gold and floor progress reset.
+• Ascend to add more heroes to your party. Hero levels, essence, relics, pets and Apex gear stay; gold, floor progress and all other gear reset, and heroes restart in starter gear.
 • When every hero in your party reaches level 100, endgame opens: KEY, Gauntlet, Farm Rift, Ranked Greater Rift and Ashen Crown.
 • Daily, weekly and long-term quests. Optional Google Play Games adds cloud save and leaderboards.
 
@@ -138,26 +143,32 @@ Cognifox Studio · cognifoxstudio@gmail.com
 Privacy: https://github.com/Mahinika/Idle-Party/blob/main/docs/PRIVACY.md
 ```
 
-Proposed sv-SE (1855 characters):
+Live sv-SE (2293 characters), sent 2026-12-06:
 
 ```
 Idle-RPG och dungeon crawler för mobilen. Bygg ett hjälteparty, se dem slåss på skärmen och kom tillbaka till loot — de fortsätter strida medan du är borta.
 
 Idle Party är ett pixel-idle-RPG i stående läge. Din Tank, Healer och DPS går genom grottan, slåss, helar och använder egna förmågor. Samma strid pågår när du spelar, är AFK eller stänger appen. Enspelarläge, inget konto, och du är i din första strid på ungefär en minut.
 
+NYTT I 1.16
+• En guidad tur tar dig genom staden och grottan. Hoppa över den när du vill.
+• Striderna zoomar in närmare, med stridssiffror i kanterna som du kan dämpa eller stänga av.
+• Episka och legendariska drops ligger kvar en stund med en glödande pelare innan de hoppar till väskan.
+• En varmare, livligare stad, med ny byggnadsgrafik och fler stadsbor.
+
 BYGG DITT HJÄLTEPARTY
 • Börja med Tank, Healer och DPS. Lås upp 10 klasser och 31 specialiseringar.
-• Varje hjältespec har 11 förmågor med egna spell-effekter.
+• Varje hjältespec har minst 11 förmågor med egna spell-effekter.
 • Utrusta, slå ihop och smid gear, ända upp till Apex.
 • Ta dig genom 15 grottor, från de första sandsalarna till elite-bossar.
 
 IDLE-PROGRESS, RIKTIGA STRIDER
 • Partyt strider själv. Håll inne på striden, eller tryck på näven, för att hjälpa till.
 • Lämna när du vill. Striden fortsätter när appen är stängd — kom tillbaka till loot, guld och essence.
-• Din stad — smedja, inn, market och vault — visar alltid nästa nyttiga steg.
+• Din stad — QUESTS, CRAFT, MARKET, INN och VAULT — visar alltid nästa nyttiga steg.
 
 FORTSÄTT VÄXA
-• Gör Ascend för att få fler hjältar i partyt. Hjältenivåer, essence, reliker och husdjur stannar kvar; guld och våningsprogress återställs.
+• Gör Ascend för att få fler hjältar i partyt. Hjältenivåer, essence, reliker, husdjur och Apex-gear stannar kvar; guld, våningsprogress och all övrig gear återställs, och hjältarna börjar om i startgear.
 • När alla hjältar i partyt når nivå 100 öppnas endgame: KEY, Gauntlet, Farm Rift, Ranked Greater Rift och Ashen Crown.
 • Dagliga, veckovisa och långsiktiga uppdrag. Valfritt Google Play Games ger molnsparning och topplistor.
 
@@ -172,14 +183,15 @@ Cognifox Studio · cognifoxstudio@gmail.com
 Privacy: https://github.com/Mahinika/Idle-Party/blob/main/docs/PRIVACY.md
 ```
 
-The other nine locales (es-ES, pt-BR, de-DE, fr-FR, ru-RU, id, ko-KR, ja-JP,
-pl-PL) carry the same three stale claims. Corrected drafts from 2026-11-24
-exist outside git; fixing them is part of the same owner decision.
+The other nine locales received the same 1.16 full-description edits on
+2026-12-06 (titles and short descriptions unchanged). A native-speaker
+check of those translations is still outstanding.
 
 ### Release notes — Alpha / Production ship line (en-US)
 
-Live Production: **1.14.0 (252)**, `completed` at 100% (**2026-11-21**).
-Next send: **1.15.0 (253)**. No version between them was uploaded.
+Live Production: **1.16.0 (254)**, `completed` at 100% (**2026-12-06**, ~18:33
+Europe/Stockholm). Replaced **1.15.0 (253)**. Google review was pending at
+last check. No version between 1.15.0 and 1.16.0 was uploaded.
 
 The Play notes live in `.github/play/whatsnew-en-US` and
 `.github/play/whatsnew-sv-SE` (each at most 500 characters). Those files are
@@ -204,23 +216,30 @@ shots. High-res icon: `out/play_icon_512.png` (owned `app_icon`).
 
 | # | Source | Caption |
 |---|--------|---------|
-| Icon | `out/play_icon_512.png` | Owned cave-party mark (same as launcher) |
-| Feature | `marketing/01_feature_graphic_1024x500.png` | IDLE PARTY · Party fights AFK. |
-| 1 | `out/01_01_combat_a.png` | Your party fights on its own |
-| 2 | `out/02_02_combat_b.png` | They keep fighting while you are away |
-| 3 | `out/03_03_hub_today.png` | One clear goal when you return |
-| 4 | `out/04_04_gear.png` | Build and equip your party |
-| 5 | `out/05_05_party.png` | Shield, healer, damage |
-| 6 | `out/06_06_path.png` | Explore the World Path |
-| 7 | `out/07_07_return.png` | Come back to loot |
-| 8 | `out/08_08_ascend.png` | Ascend. Your party stays. |
+| Icon | `out/play_icon_512.png` | Owned cave-party mark (same as launcher). Still the 2026-10-28 set. |
+| Feature | `marketing/01_feature_graphic_1024x500.png` | IDLE PARTY · Party fights AFK. Still the 2026-10-28 set. |
+| 1 | `01_value_boss_fight.png` | YOUR PARTY FIGHTS ON ITS OWN |
+| 2 | `02_loop_legendary_glow.png` | EPIC & LEGENDARY LOOT GLOWS |
+| 3 | `03_loop_gear.png` | EQUIP THE LOOT, GROW STRONGER |
+| 4 | `04_support_town.png` | A WARMER TOWN TO COME HOME TO |
+| 5 | `05_support_tutorial.png` | A GUIDED TOUR GETS YOU STARTED |
+| 6 | `06_feature_roster.png` | TANK, HEALER, DPS: BUILD YOUR PARTY |
+| 7 | `07_feature_map.png` | PUSH DEEPER, CAVE BY CAVE |
+| 8 | `08_feature_ashen_wave.png` | THEY FIGHT EVERY WAVE |
 
-Shots **1–3** are phone UI from a **new-save** Sandy floor (starter Shield /
-Healer / Damage). The party is already in the fight. The bottom bar reads
-HEROES and FIGHT. Shot 3 keeps the file `out/03_03_hub_today.png` and shows
-the chase line on that fight. Do not leave the cave for the lead. Shots
-**4–8** are the AL3 showcase hub. Endgame hunts do not lead the carousel
-or the first 20 seconds of the preview video.
+Live Play carousel (uploaded 2026-12-06, edit `14087351658155973022`):
+the 1.16.0 en-US reshoot, 1080×1920, captions in Cinzel-Bold in a 300 px
+top band. Files lived in the agent box at
+`creative/listing-1.16.0/screenshots/` (not in git). Shot 1 is a five-hero
+boss fight (close view, gutter numbers). Shot 2 shows the legendary floor
+glow. Shot 8 is a second combat beat in Ashen Vault (replaced a Welcome
+Back shot). Shot 5 used the `.test` build because the capture build hides
+the tutorial. Icon and feature graphic were not remade.
+
+The older capture plan below (Sandy first-minute lead, AL3 showcase hub,
+A56 scripts under `tool/store_listing/`) is the default recipe for a
+future shoot; it is not how the 1.16 set was captured. Endgame hunts do
+not lead the carousel or the first 20 seconds of the preview video.
 
 Capture on the A56 (the phone is the product; web is only the fallback):
 
@@ -241,6 +260,18 @@ Capture on the A56 (the phone is the product; web is only the fallback):
 
 `capture_first_minute.py` remains when no emulator is running. It is not
 the default.
+
+1.16 notes (2026-12-06 shoot, from `4225ab9c` capture / `.test` APKs):
+
+- Shot 8 was swapped to a combat wave in Ashen Vault (`08_feature_ashen_wave.png`).
+  The old Welcome Back file is kept at `old/08_feature_welcome_back.png` in the
+  agent-box shoot folder.
+- Legendary glow in shot 2 (and the film) was staged with the capture panel's
+  drop burst through the real loot code. Captions do not claim a drop rate.
+- The 1.16 preview film is recorded (`idle_party_preview_1.16.0_9x16.mp4`,
+  24.5 s, 9:16). Play still points at the 1.15 YouTube URL until a new link
+  is provided.
+- 512 icon and 1024×500 feature graphic were not remade.
 
 1.15 notes (2026-11-29 shoot):
 
@@ -302,14 +333,14 @@ Locales in `growth/LOCALES.md` stay gated until you say paste.
 | Console field | Paste / file |
 |---------------|----------------|
 | App name | `Idle Party: Idle RPG` (confirm live is not bare “Idle Party”) |
-| Short description | The proposed line above, once the owner says yes (live is the 2026-11-21 line) |
-| Full description | The proposed en-US / sv-SE block above, once the owner says yes |
+| Short description | The live short lines above (unchanged 2026-12-06) |
+| Full description | The live en-US / sv-SE blocks above (sent 2026-12-06) |
 | Category | Role Playing / Rollspel only |
 | Tags (max 5) | Keep **Clicker-rollspel** + **Rollspel**. Do not add Clicker-spel or Rogue-liknande |
-| Phone screenshots 1–8 | `tool/store_listing/out/` + `marketing/` per table (shots 1–2 recaptured with party-centered camera) |
+| Phone screenshots 1–8 | Live: 1.16.0 set uploaded 2026-12-06 (table above). Icon and feature graphic unchanged (2026-10-28). |
 | Icon 512 | `out/play_icon_512.png` |
 | Feature graphic | `marketing/01_feature_graphic_1024x500.png` |
-| Preview video | `https://www.youtube.com/watch?v=cyBlN3HCR48` (public, Cognifox, ads off, embed on). File: `preview/idle_party_preview_9x16.mp4`. YouTube treats it as a Short. 16:9 stays the reserve if Play refuses the portrait embed. |
+| Preview video | Live: `https://www.youtube.com/watch?v=cxoaZ42VCbI` (1.15.0 film) on all 11 locales. The 1.16 film is recorded and waits on a new YouTube URL before a swap. |
 | Store listing experiment | Deferred until listing traffic is large enough |
 
 Rebuild preview: re-export saves (step 1 in `docs/STORE_LISTING.md`), then
