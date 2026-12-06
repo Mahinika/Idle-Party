@@ -1,18 +1,44 @@
-# Manual Play production upload. workflow_dispatch only.
-# Do not run this unless the owner asks in that turn.
-# It sends the chosen GitHub Release AAB to production at 5%.
-# Release notes live in .github/play/. Edit those files before
-# dispatching a later tag.
+# Manual Google Play upload / promote / rollout controls. workflow_dispatch only.
+# Do not run unless the owner asks in that turn.
+# Uses the exact AAB attached to a GitHub Release (upload mode) — never rebuilds.
 
 name: Upload AAB to Play
 
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: 'upload (AAB from release), promote (internal→production), or set_fraction'
+        type: choice
+        options:
+          - upload
+          - promote
+          - set_fraction
+        default: upload
+      track:
+        description: 'Track for upload mode only'
+        type: choice
+        options:
+          - internal
+          - production
+        default: internal
       tag:
-        description: 'GitHub Release tag whose app-prod-release.aab to upload (example v1.13.6)'
-        required: true
+        description: 'GitHub Release tag (upload mode), e.g. v1.17.0'
+        required: false
         type: string
+      user_fraction:
+        description: 'Production staged fraction 0–1 (0.10 = 10%%). 1.0 = full rollout (completed). Ignored on internal.'
+        required: false
+        type: string
+        default: '0.10'
+      version_code:
+        description: 'Android versionCode (promote mode; must already be on internal)'
+        required: false
+        type: string
+      halt:
+        description: 'Halt an in-progress production rollout (set_fraction mode)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,8 +46,10 @@ permissions:
 jobs:
   upload:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: Checkout
+        if: inputs.mode != 'set_fraction'
         uses: actions/checkout@v4
 
       - name: Require the Play service account
@@ -34,30 +62,84 @@ jobs:
           fi
           echo "PLAY_SERVICE_ACCOUNT_JSON is set."
 
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Play upload dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install 'PyJWT[crypto]>=2.8'
+
       - name: Download the tagged release AAB
+        if: inputs.mode == 'upload'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
         run: |
           tag="$TAG"
+          if [ -z "$tag" ]; then
+            echo "upload mode requires inputs.tag" >&2
+            exit 1
+          fi
           case "$tag" in
             v*) ;;
-            *) echo "Tag must look like v1.13.6." >&2; exit 1 ;;
+            *) echo "Tag must look like v1.17.0." >&2; exit 1 ;;
           esac
           gh release download "$tag" \
             --repo "${{ github.repository }}" \
             --pattern 'app-prod-release.aab' \
             --output app-prod-release.aab
           test -s app-prod-release.aab
+          python3 tool/aab_info.py app-prod-release.aab
           echo "Downloaded app-prod-release.aab from $tag (prod flavor)."
 
-      - name: Upload to Play production at 5 percent
-        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: com.idleparty.app
-          releaseFiles: app-prod-release.aab
-          track: production
-          status: inProgress
-          userFraction: '0.05'
-          whatsNewDirectory: .github/play
+      - name: Upload to Play (API)
+        if: inputs.mode == 'upload'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          TRACK: ${{ inputs.track }}
+          FRACTION: ${{ inputs.user_fraction }}
+        run: |
+          args=(python3 tool/play_upload.py upload --aab app-prod-release.aab --track "$TRACK")
+          if [ -n "$FRACTION" ]; then
+            args+=(--user-fraction "$FRACTION")
+          fi
+          "${args[@]}"
+
+      - name: Promote internal build to production
+        if: inputs.mode == 'promote'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          VERSION_CODE: ${{ inputs.version_code }}
+          FRACTION: ${{ inputs.user_fraction }}
+        run: |
+          if [ -z "$VERSION_CODE" ]; then
+            echo "promote mode requires inputs.version_code" >&2
+            exit 1
+          fi
+          args=(python3 tool/play_upload.py promote --version-code "$VERSION_CODE")
+          if [ -n "$FRACTION" ]; then
+            args+=(--user-fraction "$FRACTION")
+          fi
+          "${args[@]}"
+
+      - name: Adjust production rollout fraction
+        if: inputs.mode == 'set_fraction'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          FRACTION: ${{ inputs.user_fraction }}
+          HALT: ${{ inputs.halt }}
+        run: |
+          args=(python3 tool/play_upload.py set_fraction)
+          if [ "$HALT" = "true" ]; then
+            args+=(--halt)
+          elif [ -n "$FRACTION" ]; then
+            args+=(--user-fraction "$FRACTION")
+          else
+            echo "set_fraction needs user_fraction or halt=true" >&2
+            exit 1
+          fi
+          "${args[@]}"
