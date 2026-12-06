@@ -16,7 +16,7 @@ Usage: scripts/release_preflight [--aab path] [--allow-dirty] [--skip-aab]
 
 Checks before tagging or uploading:
   - pubspec versionName+versionCode ahead of latest v* tag
-  - CHANGELOG, in-game patch notes, Play whatsnew mention the version
+  - CHANGELOG, in-game patch notes, Play whatsnew updated for the release
   - target tag vX.Y.Z does not already exist
   - working tree clean (unless --allow-dirty)
   - optional AAB: versionCode matches pubspec; CN=Idle Party upload cert
@@ -90,9 +90,21 @@ if ! grep -q "currentVersion = '${VERSION_NAME}'" lib/core/changelog.dart && \
   FAILURES+=("lib/core/changelog.dart currentVersion must be ${VERSION_NAME}")
 fi
 
+# Play What's New is player-facing copy (no version string required); see docs/STORE_LISTING.md.
 for f in .github/play/whatsnew-en-US .github/play/whatsnew-sv-SE; do
-  if ! grep -q "${VERSION_NAME}" "$f"; then
-    FAILURES+=("${f} does not mention version ${VERSION_NAME}")
+  if [[ ! -s "$f" ]]; then
+    FAILURES+=("${f} is empty")
+    continue
+  fi
+  if [[ $(wc -c <"$f") -gt 500 ]]; then
+    FAILURES+=("${f} is longer than 500 characters (Play max)")
+  fi
+  if [[ -n "$latest_tag" ]] && git cat-file -e "${latest_tag}:${f}" 2>/dev/null; then
+    old="$(git show "${latest_tag}:${f}")"
+    new="$(cat "$f")"
+    if [[ "$old" == "$new" ]]; then
+      FAILURES+=("${f} unchanged since ${latest_tag} (update Play notes for this release)")
+    fi
   fi
 done
 

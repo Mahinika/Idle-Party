@@ -291,6 +291,50 @@ def _find_release_on_track(track_data: dict, version_code: int) -> dict | None:
     return None
 
 
+def _max_version_code(release: dict) -> int:
+    codes = [int(c) for c in release.get("versionCodes") or []]
+    if not codes:
+        return -1
+    return max(codes)
+
+
+def find_adjustable_production_release(releases: list[dict]) -> dict | None:
+    """Latest production release that staged rollout can change (inProgress or halted)."""
+    candidates: list[tuple[int, dict]] = []
+    for rel in releases:
+        status = rel.get("status")
+        if status not in ("inProgress", "halted"):
+            continue
+        code = _max_version_code(rel)
+        if code < 0:
+            continue
+        candidates.append((code, rel))
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: item[0], reverse=True)
+    return candidates[0][1]
+
+
+def apply_set_fraction_to_release(
+    release: dict,
+    *,
+    halt: bool,
+    user_fraction: float | None,
+) -> None:
+    if halt:
+        release["status"] = "halted"
+        release.pop("userFraction", None)
+        return
+    if user_fraction is None:
+        raise SystemExit("set_fraction needs --user-fraction or --halt")
+    if user_fraction >= 1.0:
+        release["status"] = "completed"
+        release.pop("userFraction", None)
+    else:
+        release["status"] = "inProgress"
+        release["userFraction"] = user_fraction
+
+
 def cmd_promote(
     client: PlayClient,
     version_code: int,
@@ -326,25 +370,14 @@ def cmd_set_fraction(
         releases = list(prod.get("releases") or [])
         if not releases:
             raise SystemExit("no production releases on track")
-        target = None
-        for rel in releases:
-            if rel.get("status") == "inProgress":
-                target = rel
-                break
+        target = find_adjustable_production_release(releases)
         if target is None:
-            raise SystemExit("no inProgress production release to adjust")
-        if halt:
-            target["status"] = "halted"
-            target.pop("userFraction", None)
-        elif user_fraction is not None:
-            if user_fraction >= 1.0:
-                target["status"] = "completed"
-                target.pop("userFraction", None)
-            else:
-                target["status"] = "inProgress"
-                target["userFraction"] = user_fraction
-        else:
-            raise SystemExit("set_fraction needs --user-fraction or --halt")
+            raise SystemExit(
+                "no inProgress or halted production release to adjust"
+            )
+        apply_set_fraction_to_release(
+            target, halt=halt, user_fraction=user_fraction
+        )
         prod["releases"] = releases
         client.put_track(edit_id, "production", prod)
         result = client.commit_edit(edit_id)

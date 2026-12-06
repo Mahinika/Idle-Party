@@ -29,10 +29,25 @@ On a branch from `main`, without unrelated gameplay changes:
 1. `pubspec.yaml` — `version: X.Y.Z+versionCode` (monotonic `versionCode`).
 2. `lib/core/changelog.dart` — `ChangelogCatalog.currentVersion` and release bullets.
 3. `CHANGELOG.md` — section `## [X.Y.Z]`.
-4. `.github/play/whatsnew-en-US` and `whatsnew-sv-SE` — mention **X.Y.Z**, ≤500 chars each.
+4. `.github/play/whatsnew-en-US` and `whatsnew-sv-SE` — player-facing bullets for
+   this send (no version number in the text; see `docs/STORE_LISTING.md`), ≤500
+   chars each, **changed** since the last `v*` tag.
 5. Update `docs/PLAY_STORE.md` operator table when the owner asks after upload.
 
 Run `flutter analyze lib test --no-fatal-infos` and targeted tests (`changelog_sync_test`, etc.). Open a PR to `main`.
+
+### CI preflight (release prep PRs only)
+
+On non-draft PRs to `main`, job **`release-preflight`** runs
+`scripts/release_preflight --skip-aab` (plus rollout unit tests) only when **one**
+of these is true:
+
+- Head branch matches `release/**`
+- Head branch name contains `release` and `prep` (e.g. `release-1.17-prep`)
+- PR title matches `release prep` / `prep release` (case-insensitive)
+- The PR changes the `version:` line in `pubspec.yaml`
+
+Ordinary feature PRs skip this job. Draft PRs skip all CI (same as today).
 
 ## Preflight
 
@@ -43,8 +58,9 @@ scripts/release_preflight --aab /path/to/app-prod-release.aab
 ```
 
 Fails with a bullet list if anything is wrong: version ahead of last `v*` tag,
-docs/whatsnew mention the version, tree clean, tag absent, AAB `versionCode`
-matches pubspec, upload cert **CN=Idle Party**.
+`CHANGELOG` / in-game `currentVersion`, Play whatsnew non-empty and updated since
+the last `v*` tag, tree clean, tag absent, AAB `versionCode` matches pubspec,
+upload cert **CN=Idle Party**.
 
 ## Tag and GitHub Release
 

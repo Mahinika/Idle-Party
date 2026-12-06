@@ -44,5 +44,17 @@ void main() {
     expect(sh, contains('whatsnew-en-US'));
     expect(sh, contains('currentVersion'));
     expect(sh, contains('Idle Party'));
+    expect(sh, contains('unchanged since'));
+    expect(sh, isNot(contains('does not mention version')));
+  });
+
+  test('CI runs release_preflight only on release prep pull requests', () {
+    final ci = File('.github/workflows/ci.yml').readAsStringSync();
+    expect(ci, contains('release-preflight:'));
+    expect(ci, contains('scripts/release_preflight --skip-aab'));
+    expect(ci, contains('release/*'));
+    expect(ci, contains('*release*prep*'));
+    expect(ci, contains("steps.detect.outputs.run == '1'"));
+    expect(ci, contains('play_upload_set_fraction_test.py'));
   });
 }
