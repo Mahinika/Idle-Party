@@ -38,11 +38,17 @@ class TutorialSheetLessonLine extends StatelessWidget {
                   style: GameTheme.readable(color: GameTheme.torchHot),
                 ),
               ),
-              GameButton(
-                label: 'OK',
-                dense: true,
-                expanded: false,
-                onPressed: () => director.dismissTutorialTip(lesson.id),
+              SizedBox(
+                width: GameTheme.minTouch,
+                height: GameTheme.minTouch,
+                child: Center(
+                  child: GameButton(
+                    label: 'OK',
+                    dense: true,
+                    expanded: false,
+                    onPressed: () => director.dismissTutorialTip(lesson.id),
+                  ),
+                ),
               ),
             ],
           ),

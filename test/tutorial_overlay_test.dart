@@ -259,7 +259,6 @@ void main() {
       TutorialSteps.watchFight,
       TutorialSteps.reachBoss,
       TutorialSteps.beatBoss,
-      TutorialSteps.trainPower,
     ]) {
       final director = _director(_step(id, inDungeon: true));
       director.debugAttachSpatial(SpatialCombat.build(director.state));
@@ -365,7 +364,6 @@ void main() {
         TutorialSteps.watchFight,
         TutorialSteps.reachBoss,
         TutorialSteps.beatBoss,
-        TutorialSteps.trainPower,
       ];
       for (final scale in [1.0, GameTheme.typeScaleMax]) {
         for (final id in steps) {
@@ -564,6 +562,8 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pump();
     expect(director.state.gold, gold);
+    director.setHomePanelFull(false);
+    await tester.pump();
     expect(find.textContaining('Town rests the party'), findsOneWidget);
     director.dismissTutorialTip(TutorialSteps.townReturn);
     await tester.pump();
@@ -758,7 +758,7 @@ void main() {
 
     final town = GameLogic.createInitialState().copyWith(
       homeLayout: HomeLayout.home,
-      homePanelFull: true,
+      homePanelFull: false,
       highestFloorCleared: 2,
       bossVictories: 1,
       tutorialProgress: TutorialProgress.newGame.copyWith(
@@ -787,7 +787,7 @@ void main() {
     );
     await shoot(townDirector, 'lesson-town_return.png');
     townDirector.dismissTutorialTip(TutorialSteps.townReturn);
-    townDirector.noteTutorialFloorClear();
+    townDirector.noteTutorialPromptCalm();
     await tester.pump();
     const opens = <String, void Function(MenuRouter)>{
       TutorialSteps.townQuests: _openQuests,
@@ -818,7 +818,7 @@ void main() {
       townDirector.dismissTutorialTip(id);
       townBurst++;
       if (townBurst % 2 == 0) {
-        townDirector.noteTutorialFloorClear();
+        townDirector.noteTutorialPromptCalm();
       }
       await tester.pump();
       townRouter.close();
@@ -827,7 +827,7 @@ void main() {
 
     final ascend = GameLogic.createInitialState().copyWith(
       homeLayout: HomeLayout.home,
-      homePanelFull: true,
+      homePanelFull: false,
       highestFloorCleared: 2,
       bossVictories: GameLogic.bossesRequiredForAscension(0),
       attackBonus: 1,
@@ -1035,7 +1035,7 @@ void main() {
 
       final ascend = GameLogic.createInitialState().copyWith(
         homeLayout: HomeLayout.home,
-        homePanelFull: true,
+        homePanelFull: false,
         highestFloorCleared: 2,
         bossVictories: GameLogic.bossesRequiredForAscension(0),
         attackBonus: 1,
@@ -1112,7 +1112,7 @@ void main() {
     Future<void> walk(double scale, String tag) async {
       final state = GameLogic.createInitialState().copyWith(
         homeLayout: HomeLayout.home,
-        homePanelFull: true,
+        homePanelFull: false,
         highestFloorCleared: 2,
         bossVictories: 1,
         essence: 4,
@@ -1176,7 +1176,7 @@ void main() {
         director.dismissTutorialTip(entry.key);
         lessonBurst++;
         if (lessonBurst % 2 == 0) {
-          director.noteTutorialFloorClear();
+          director.noteTutorialPromptCalm();
         }
         await tester.pump();
       }

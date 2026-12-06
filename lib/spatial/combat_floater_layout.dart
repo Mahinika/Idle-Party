@@ -254,6 +254,20 @@ abstract final class CombatFloaterLayout {
   }
 
   /// Cast / status names (not bare numbers).
+  /// Shorter gutter bark when the lane cannot fit the authored line on one
+  /// whole word at [GameTheme.hudPixel]. Never abbreviate inside a word.
+  static String compactGutterShout(String text) {
+    final t = text.trim();
+    return switch (t) {
+      'Running low!' => 'Low!',
+      'Stay off my backline!' => 'Backline!',
+      "It's looking at me!" => 'On me!',
+      "I've got you — fight!" => 'Got you!',
+      'Light holds you!' => 'Light!',
+      _ => t,
+    };
+  }
+
   static bool isAbilityOrStatusName(String text) {
     final t = text.trim();
     if (t.length < 3) return false;

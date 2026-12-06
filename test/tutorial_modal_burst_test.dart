@@ -29,6 +29,7 @@ void main() {
   addTearDown(router.dispose);
     var state = GameLogic.createInitialState().copyWith(
       inDungeon: false,
+      homePanelFull: false,
       highestFloorCleared: 4,
       bossVictories: 2,
       tutorialProgress: TutorialProgress.newGame.copyWith(
@@ -102,6 +103,23 @@ void main() {
 
     state = TutorialMachine.notePromptCalm(state).state;
     expect(TutorialPromptQueue.modalGapOpen(state.tutorialProgress, state), isTrue);
+  });
+
+  test('first session floor clear does not reset the two-modal burst counter', () {
+    var state = GameLogic.createInitialState().copyWith(
+      inDungeon: true,
+      highestFloorCleared: 1,
+      tutorialProgress: TutorialProgress.newGame.copyWith(
+        started: true,
+        lessonBurstCount: 2,
+        lessonGapAnchorMs: DateTime.now().millisecondsSinceEpoch,
+        lessonGapAnchorFloor: 0,
+      ),
+    );
+    state = TutorialMachine.noteFloorClear(state).state;
+    expect(state.tutorialProgress.lessonBurstCount, 2);
+    state = TutorialMachine.notePromptCalm(state).state;
+    expect(state.tutorialProgress.lessonBurstCount, 0);
   });
 
   test('achievement toast defers while train chain modal is on screen', () {

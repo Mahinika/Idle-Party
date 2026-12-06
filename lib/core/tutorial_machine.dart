@@ -405,8 +405,14 @@ abstract final class TutorialMachine {
   }
 
   /// After a floor clear, contextual lesson bursts may start again.
-  static TutorialOutcome noteFloorClear(GameState state) =>
-      notePromptCalm(state);
+  static TutorialOutcome noteFloorClear(GameState state) {
+    // First-session modal pacing: a trash-floor clear is not a calm moment.
+    // Only town return / leave-cave opens the next tip window.
+    if (TutorialPromptQueue.firstSession(state)) {
+      return TutorialOutcome.same(state);
+    }
+    return notePromptCalm(state);
+  }
 
   /// Floor clear, town visit, or similar: release the next queued modal.
   static TutorialOutcome notePromptCalm(GameState state) {

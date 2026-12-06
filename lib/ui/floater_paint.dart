@@ -76,6 +76,56 @@ double gutterLabelFontSize({
   return floor;
 }
 
+bool _gutterLineFits(String text, double size, double maxWidth) {
+  if (text.isEmpty || maxWidth <= 1) return true;
+  return _pixelLineWidth(text, size) <= maxWidth + 0.5;
+}
+
+/// One gutter shout: shrink to one line when possible; shorten authored barks
+/// only when needed; two lines only between words, never inside a glyph.
+@visibleForTesting
+({String text, double size, int maxLines}) resolveGutterLaneLabel({
+  required String text,
+  required double preferred,
+  required double maxWidth,
+}) {
+  var display = text.trim();
+  if (display.isEmpty) {
+    return (text: display, size: preferred, maxLines: 1);
+  }
+  var size = gutterLabelFontSize(
+    text: display,
+    preferred: preferred,
+    maxWidth: maxWidth,
+  );
+  if (!_gutterLineFits(display, size, maxWidth)) {
+    final short = CombatFloaterLayout.compactGutterShout(display);
+    if (short != display) {
+      display = short;
+      size = gutterLabelFontSize(
+        text: display,
+        preferred: preferred,
+        maxWidth: maxWidth,
+      );
+    }
+  }
+  if (!_gutterLineFits(display, size, maxWidth)) {
+    var tight = size;
+    final floor = GameTheme.hudPixel;
+    while (tight > floor * 0.88 && !_gutterLineFits(display, tight, maxWidth)) {
+      tight *= 0.94;
+    }
+    if (_gutterLineFits(display, tight, maxWidth)) {
+      size = tight;
+    }
+  }
+  if (!_gutterLineFits(display, size, maxWidth) &&
+      RegExp(r'\s').hasMatch(display)) {
+    return (text: display, size: size, maxLines: 2);
+  }
+  return (text: display, size: size, maxLines: 1);
+}
+
 /// Holds a floater on screen for its authored life when 2× eats the sim timer.
 @visibleForTesting
 class HeldFloater {
@@ -637,26 +687,43 @@ void paintFloaterLabels({
             )
           : (isPill ? pillMaxW : maxW);
       final preferred = size < GameTheme.hudPixel ? GameTheme.hudPixel : size;
-      final fitted = gutterLabelFontSize(
-        text: floater.text,
-        preferred: preferred,
-        maxWidth: laneMaxW,
-      );
+      late final String paintText;
+      late final double paintSize;
+      late final int? paintMaxLines;
+      if (isGutter) {
+        final laneLabel = resolveGutterLaneLabel(
+          text: floater.text,
+          preferred: preferred,
+          maxWidth: laneMaxW,
+        );
+        paintText = laneLabel.text;
+        paintSize = laneLabel.size;
+        paintMaxLines = laneLabel.maxLines;
+      } else {
+        paintText = floater.text;
+        paintSize = gutterLabelFontSize(
+          text: floater.text,
+          preferred: preferred,
+          maxWidth: laneMaxW,
+        );
+        paintMaxLines = null;
+      }
       final snapped = (alpha * 10).round() / 10.0;
       final ink = isGutter
           ? CombatFloaterLayout.gutterLabelArgb(
               argb: floater.argb,
-              text: floater.text,
+              text: paintText,
             )
           : floater.argb;
       final color = Color(ink).withValues(alpha: snapped);
       final outline = GameTheme.lootInkShadow.withValues(alpha: snapped * 0.9);
       final pair = FloaterLabelCache.pair(
-        text: floater.text,
-        size: fitted,
+        text: paintText,
+        size: paintSize,
         color: color,
         outline: outline,
         maxWidth: laneMaxW,
+        maxLines: paintMaxLines,
       );
       pairs.add((fill: pair.fill, outline: pair.outline, floater: floater));
     }

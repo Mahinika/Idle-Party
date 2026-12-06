@@ -85,6 +85,39 @@ void main() {
     );
   });
 
+  test('CAMP MAP ESSENCE lesson tips wait while the upgrade drawer is open', () {
+    final state = GameLogic.createInitialState().copyWith(
+      inDungeon: false,
+      homePanelFull: true,
+    );
+    final router = MenuRouter();
+    addTearDown(router.dispose);
+    for (final id in [
+      TutorialSteps.campAbout,
+      TutorialSteps.mapAbout,
+      TutorialSteps.essenceAbout,
+    ]) {
+      expect(
+        TutorialScreen.modalChromeClear(
+          state,
+          router: router,
+          stepId: id,
+        ),
+        isFalse,
+        reason: id,
+      );
+      expect(
+        TutorialScreen.modalChromeClear(
+          state.copyWith(homePanelFull: false),
+          router: router,
+          stepId: id,
+        ),
+        isTrue,
+        reason: id,
+      );
+    }
+  });
+
   test('modal tips wait while the upgrade drawer is open', () {
     final state = GameLogic.createInitialState().copyWith(
       inDungeon: true,

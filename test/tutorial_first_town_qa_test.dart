@@ -75,6 +75,13 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pump();
     expect(
+      TutorialPresenter.card(director.state, router: router),
+      isNull,
+      reason: 'town tip waits while the action drawer is open',
+    );
+    director.setHomePanelFull(false);
+    await tester.pump();
+    expect(
       TutorialPresenter.card(director.state, router: router)?.id,
       TutorialSteps.townReturn,
     );
@@ -129,6 +136,8 @@ void main() {
     );
     await tester.tap(find.text('OK'));
     await tester.pump();
+    director.setHomePanelFull(false);
+    await tester.pump();
     expect(
       TutorialPresenter.card(director.state, router: router)?.id,
       TutorialSteps.townReturn,
@@ -150,6 +159,7 @@ void main() {
       highestFloorCleared: 1,
       bossVictories: 1,
       homeLayout: HomeLayout.home,
+      homePanelFull: false,
       tutorialProgress: TutorialProgress.newGame.copyWith(
         stepId: TutorialSteps.trainPower,
         fastForwarded: true,
@@ -258,6 +268,13 @@ void main() {
       await tester.pump();
     }
     if (find.text('OK').evaluate().isNotEmpty) {
+      await tester.tap(find.text('OK'));
+      await tester.pump();
+    }
+
+    director.setHomePanelFull(false);
+    await tester.pump();
+    while (find.text('OK').evaluate().isNotEmpty) {
       await tester.tap(find.text('OK'));
       await tester.pump();
     }

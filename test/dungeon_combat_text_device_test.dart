@@ -95,6 +95,16 @@ void main() {
         world,
         x: hero.x,
         y: hero.y,
+        text: 'Running low!',
+        argb: SpatialCombat.floaterDamage,
+        priority: 2,
+        kind: SpatialFloaterKind.speech,
+        onActor: hero,
+      );
+      SpatialCombat.spawnFloater(
+        world,
+        x: hero.x,
+        y: hero.y,
         text: '18',
         argb: SpatialCombat.floaterDamage,
         priority: 1,
@@ -148,7 +158,7 @@ void main() {
       expect(labels, isNotEmpty, reason: 'the dungeon painter drew no combat text');
       expect(
         labels.map((label) => label.text),
-        containsAll(<String>['ENRAGE', 'CRIT 42', 'SLAM x2']),
+        containsAll(<String>['ENRAGE', 'CRIT 42', 'SLAM x2', 'Running low!']),
       );
 
       final viewWidth = labels.first.viewWidth;

@@ -32,16 +32,37 @@ abstract final class TutorialScreen {
   static bool optionalHubTip(String? stepId) =>
       stepId == TutorialSteps.shopTip || stepId == TutorialSteps.craftTip;
 
-  /// Optional hub tips wait while a sheet or the expanded action panel is
-  /// open. Guided steps and lessons only wait for a real menu, gold sheet,
-  /// or hub SCROLLS sheet — the action drawer does not hide them.
+  /// Modal tips and numbered lessons (counter TIP), including CAMP / MAP /
+  /// ESSENCE about cards. None of these paint over an open sheet or the
+  /// expanded hub action drawer.
+  static bool tipCardDefersOpenChrome(String? stepId, {GameState? state}) {
+    if (stepId == null) return false;
+    if (state != null && state.inDungeon) {
+      if (TutorialSteps.bossLessons.contains(stepId) ||
+          stepId == TutorialSteps.trainAbout) {
+        return false;
+      }
+    }
+    if (optionalHubTip(stepId)) return true;
+    return TutorialSteps.isLesson(stepId);
+  }
+
+  /// Guided chain steps only wait for a real menu, gold sheet, or hub
+  /// SCROLLS. Tips and lessons also wait while [MenuRouter.tutorialModalBlocked].
   static bool modalChromeClear(
     GameState state, {
     MenuRouter? router,
     String? stepId,
   }) {
     if (router == null) return true;
-    if (optionalHubTip(stepId)) {
+    if (stepId == TutorialSteps.townVault &&
+        router.vaultLesson &&
+        !router.isOpen &&
+        !router.homeGoldSheetOpen &&
+        !router.hubPowerupsSheetOpen) {
+      return true;
+    }
+    if (tipCardDefersOpenChrome(stepId, state: state)) {
       return !router.tutorialModalBlocked(state);
     }
     if (router.homeGoldSheetOpen || router.hubPowerupsSheetOpen) {
