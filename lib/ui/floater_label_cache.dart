@@ -85,6 +85,7 @@ abstract final class FloaterLabelCache {
     required Color color,
     required double maxWidth,
     int? maxLines,
+    bool ellipsize = true,
   }) {
     final lines = maxLines ?? 0;
     final key = _key(
@@ -111,7 +112,7 @@ abstract final class FloaterLabelCache {
       ),
       textDirection: TextDirection.ltr,
       maxLines: maxLines,
-      ellipsis: maxLines == null ? null : '…',
+      ellipsis: maxLines == null || !ellipsize ? null : '…',
     )..layout(maxWidth: maxWidth);
     _cache[key] = painter;
     return painter;
@@ -126,6 +127,7 @@ abstract final class FloaterLabelCache {
     required Color outline,
     required double maxWidth,
     int? maxLines,
+    bool ellipsize = true,
   }) {
     return (
       fill: of(
@@ -134,6 +136,7 @@ abstract final class FloaterLabelCache {
         color: color,
         maxWidth: maxWidth,
         maxLines: maxLines,
+        ellipsize: ellipsize,
       ),
       outline: of(
         text: text,
@@ -141,6 +144,7 @@ abstract final class FloaterLabelCache {
         color: outline,
         maxWidth: maxWidth,
         maxLines: maxLines,
+        ellipsize: ellipsize,
       ),
     );
   }

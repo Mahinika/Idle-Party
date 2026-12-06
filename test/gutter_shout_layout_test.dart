@@ -42,8 +42,9 @@ void main() {
         size: resolved.size,
         color: const Color(0xFFFFFFFF),
         outline: const Color(0xFF000000),
-        maxWidth: _narrowLanePx,
+        maxWidth: resolved.layoutMaxWidth,
         maxLines: resolved.maxLines,
+        ellipsize: resolved.ellipsize,
       );
       final lines = pair.fill.computeLineMetrics();
       expect(lines.length, lessThanOrEqualTo(resolved.maxLines), reason: shout);
@@ -52,6 +53,30 @@ void main() {
       _expectNoMidWordBreak(resolved.text, pair.fill);
       FloaterLabelCache.endFrame();
     }
+  });
+
+  test('loot drop names like Trinket render in full in a narrow gutter lane', () {
+    final resolved = resolveGutterLaneLabel(
+      text: 'Trinket',
+      preferred: GameTheme.hudPixel,
+      maxWidth: _narrowLanePx,
+    );
+    expect(resolved.text, 'Trinket');
+    expect(resolved.ellipsize, isFalse);
+    FloaterLabelCache.beginFrame();
+    final pair = FloaterLabelCache.pair(
+      text: resolved.text,
+      size: resolved.size,
+      color: const Color(0xFFFFFFFF),
+      outline: const Color(0xFF000000),
+      maxWidth: resolved.layoutMaxWidth,
+      maxLines: resolved.maxLines,
+      ellipsize: resolved.ellipsize,
+    );
+    expect(pair.fill.text!.toPlainText(), 'Trinket');
+    expect(pair.fill.text!.toPlainText(), isNot(contains('…')));
+    expect(pair.fill.didExceedMaxLines, isFalse);
+    FloaterLabelCache.endFrame();
   });
 
   test('compactGutterShout fits Running low in one line at hud size', () {

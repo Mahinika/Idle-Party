@@ -104,14 +104,26 @@ bool _gutterBlockFits(
 /// One gutter shout: shrink to one line when possible; shorten authored barks
 /// only when needed; two lines only between words, never inside a glyph.
 @visibleForTesting
-({String text, double size, int maxLines}) resolveGutterLaneLabel({
+({
+  String text,
+  double size,
+  int maxLines,
+  double layoutMaxWidth,
+  bool ellipsize,
+}) resolveGutterLaneLabel({
   required String text,
   required double preferred,
   required double maxWidth,
 }) {
   var display = text.trim();
   if (display.isEmpty) {
-    return (text: display, size: preferred, maxLines: 1);
+    return (
+      text: display,
+      size: preferred,
+      maxLines: 1,
+      layoutMaxWidth: maxWidth,
+      ellipsize: true,
+    );
   }
   final authoredShort = CombatFloaterLayout.compactGutterShout(display);
   if (authoredShort != display) {
@@ -136,12 +148,34 @@ bool _gutterBlockFits(
   if (!_gutterLineFits(display, size, maxWidth) &&
       RegExp(r'\s').hasMatch(display) &&
       _gutterBlockFits(display, size, maxWidth, maxLines: 2)) {
-    return (text: display, size: size, maxLines: 2);
+    return (
+      text: display,
+      size: size,
+      maxLines: 2,
+      layoutMaxWidth: maxWidth,
+      ellipsize: false,
+    );
   }
   if (!_gutterLineFits(display, size, maxWidth)) {
     size = GameTheme.hudPixel;
   }
-  return (text: display, size: size, maxLines: 1);
+  final singleWord = !RegExp(r'\s').hasMatch(display);
+  var layoutW = maxWidth;
+  var ellipsize = true;
+  if (singleWord) {
+    ellipsize = false;
+    final need = _pixelLineWidth(display, size);
+    if (need > maxWidth) {
+      layoutW = need;
+    }
+  }
+  return (
+    text: display,
+    size: size,
+    maxLines: 1,
+    layoutMaxWidth: layoutW,
+    ellipsize: ellipsize,
+  );
 }
 
 /// Holds a floater on screen for its authored life when 2× eats the sim timer.
@@ -708,6 +742,8 @@ void paintFloaterLabels({
       late final String paintText;
       late final double paintSize;
       late final int? paintMaxLines;
+      var paintMaxW = laneMaxW;
+      var paintEllipsize = true;
       if (isGutter) {
         final laneLabel = resolveGutterLaneLabel(
           text: floater.text,
@@ -717,6 +753,8 @@ void paintFloaterLabels({
         paintText = laneLabel.text;
         paintSize = laneLabel.size;
         paintMaxLines = laneLabel.maxLines;
+        paintMaxW = laneLabel.layoutMaxWidth;
+        paintEllipsize = laneLabel.ellipsize;
       } else {
         paintText = floater.text;
         paintSize = gutterLabelFontSize(
@@ -740,8 +778,9 @@ void paintFloaterLabels({
         size: paintSize,
         color: color,
         outline: outline,
-        maxWidth: laneMaxW,
+        maxWidth: paintMaxW,
         maxLines: paintMaxLines,
+        ellipsize: paintEllipsize,
       );
       pairs.add((fill: pair.fill, outline: pair.outline, floater: floater));
     }

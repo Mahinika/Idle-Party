@@ -17,6 +17,7 @@ import 'package:idle_party/models/loot.dart';
 import 'package:idle_party/models/vfx_quality.dart';
 import 'package:idle_party/assets/custom_assets.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
+import 'package:idle_party/ui/game_button.dart';
 import 'package:idle_party/ui/game_theme.dart';
 import 'package:idle_party/ui/shell/home/town_viewport.dart';
 import 'package:idle_party/ui/shell/home/home_shell.dart';
@@ -221,6 +222,11 @@ void main() {
     final inline = TutorialLessons.inlineSheetLesson(director.state, router);
     expect(inline?.id, TutorialSteps.townQuests);
     expect(find.text(inline!.text), findsOneWidget);
+    final ok = find.widgetWithText(GameButton, 'OK');
+    expect(ok, findsOneWidget);
+    final okSize = tester.getSize(ok);
+    expect(okSize.width, greaterThanOrEqualTo(GameTheme.primaryTouch));
+    expect(okSize.height, greaterThanOrEqualTo(GameTheme.primaryTouch));
     final claim = find.textContaining('CLAIM QUESTS');
     if (claim.evaluate().isNotEmpty) {
       expect(

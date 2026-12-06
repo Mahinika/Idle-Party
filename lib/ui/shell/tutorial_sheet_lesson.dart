@@ -39,15 +39,13 @@ class TutorialSheetLessonLine extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                width: GameTheme.minTouch,
-                height: GameTheme.minTouch,
-                child: Center(
-                  child: GameButton(
-                    label: 'OK',
-                    dense: true,
-                    expanded: false,
-                    onPressed: () => director.dismissTutorialTip(lesson.id),
-                  ),
+                width: GameTheme.primaryTouch,
+                height: GameTheme.primaryTouch,
+                child: GameButton(
+                  label: 'OK',
+                  primary: true,
+                  expanded: true,
+                  onPressed: () => director.dismissTutorialTip(lesson.id),
                 ),
               ),
             ],
