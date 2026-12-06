@@ -1430,6 +1430,14 @@ abstract final class TutorialPresenter {
   static String? _dueLesson(GameState state, MenuRouter? router) {
     final progress = state.tutorialProgress;
     if (progress.status == TutorialStatus.skipped) return null;
+    // A finished run's cave lessons wait with the SHOP tip while the
+    // upgrade drawer is open. Town lessons (Ascend) stay on screen.
+    if (progress.status == TutorialStatus.completed &&
+        state.inDungeon &&
+        router != null &&
+        router.tutorialModalBlocked(state)) {
+      return null;
+    }
     for (final id in TutorialSteps.lessons) {
       if (progress.settledStep(id)) continue;
       if (TutorialLessons.passed(id, state)) continue;
@@ -1480,6 +1488,7 @@ abstract final class TutorialPresenter {
     final progress = state.tutorialProgress;
     if (progress.status != TutorialStatus.active) return true;
     final step = chainStep(state);
+    if (progress.settledStep(step)) return true;
     if (id == TutorialSteps.trainAbout) return step == TutorialSteps.trainPower;
     if (id == TutorialSteps.heroesAbout) return step == TutorialSteps.wearGear;
     if (step == TutorialSteps.trainPower) {

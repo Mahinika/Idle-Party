@@ -13,6 +13,7 @@ import '../../../core/menu_alerts.dart';
 import '../../../core/menu_router.dart';
 import '../../../core/nav_copy.dart';
 import '../../../core/nav_intent.dart';
+import '../../../core/party_meter.dart';
 import '../dungeon_target_hud.dart';
 import '../dungeon_top_hud.dart';
 import '../../chunky_face.dart';
@@ -29,6 +30,16 @@ import 'al_ascension_sheet.dart';
 import 'floor_jump_sheet.dart';
 import 'hud_pills.dart';
 import 'gold_count_pop.dart';
+
+double _hudTextWidth(String text, TextStyle style, TextScaler scaler) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: TextDirection.ltr,
+    textScaler: scaler,
+    maxLines: 1,
+  )..layout();
+  return painter.width;
+}
 
 /// AL, essence, gold, a context currency, speed, and MENU.
 class HomeTopBar extends StatelessWidget {
@@ -531,15 +542,40 @@ class _DungeonTargetRow extends StatelessWidget {
                 )
               : 0.0;
           final showDps = textScale <= GameTheme.typeScaleMax;
-          final trailingFull =
-              GameTheme.minTouch +
-              gap +
-              (showDps ? 56.0 : 0) +
-              gap +
-              needFull;
-          final stripMin = TargetCornerHud.minLayoutWidth(context);
+          final scaler = MediaQuery.textScalerOf(context);
+          final dpsW = showDps ? _liveDpsWidth(context, scaler) : 0.0;
+          final floorText = _hudTextWidth(
+            floorLabel,
+            GameTheme.hint(color: GameTheme.parchment),
+            scaler,
+          );
+          final floorW = floorText + 18 > GameTheme.minTouch
+              ? floorText + 18
+              : GameTheme.minTouch;
+          final hpText = _hudTextWidth(
+            'HP 9999',
+            GameTheme.hint(color: GameTheme.parchmentDim),
+            scaler,
+          );
+          // The quest chip shares the HP row. The title strip's minimum
+          // is a different line, and the DPS pill is 0 until a hit lands.
+          // Compact only when this row cannot hold "QUESTS · n".
+          const stripPad = 16.0;
+          const hpBarSliver = 12.0;
+          const kickerGap = 4.0;
+          final kickerShown =
+              !state.isPartyDefeated &&
+              !director.awaitingWipeChoice &&
+              director.spatial != null;
+          // The kicker is flex 2 and the HP cluster is flex 1, so the
+          // number only receives a third of the space left after the chips.
+          final hpSlot = hpBarSliver + 6 + hpText;
+          final hpMin = kickerShown ? hpSlot * 3 : hpSlot;
+          var fixed = gap + floorW + gap + dpsW;
+          if (questReady) fixed += gap + needFull;
+          final inner = constraints.maxWidth - stripPad;
           final compactQuest =
-              questReady && stripMin + trailingFull > constraints.maxWidth;
+              questReady && hpMin + kickerGap + fixed > inner;
           final chip = MissionClaimChip(
             count: questCount,
             dense: true,
@@ -572,6 +608,22 @@ class _DungeonTargetRow extends StatelessWidget {
         },
       ),
     );
+  }
+
+  double _liveDpsWidth(BuildContext context, TextScaler scaler) {
+    final world = director.spatial;
+    if (world == null || world.combatElapsed <= 0.05) return 0;
+    final snap = PartyMeter.fromHeroes(
+      world.heroes,
+      elapsed: world.combatElapsed,
+    );
+    if (snap.isEmpty || snap.chipLabel == '0 DPS') return 0;
+    return _hudTextWidth(
+          snap.chipLabel,
+          GameTheme.combat(color: GameTheme.parchment, height: 1.2),
+          scaler,
+        ) +
+        12;
   }
 
   Widget _floorBadge(BuildContext context, String floorLabel) {

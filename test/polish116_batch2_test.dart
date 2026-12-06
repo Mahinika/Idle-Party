@@ -36,7 +36,7 @@ void main() {
       );
     });
 
-    test('formatLaneLabel drops hero letter prefixes', () {
+    test('formatLaneLabel keeps the pill initial and a crit word', () {
       expect(
         CombatFloaterLayout.formatLaneLabel(
           placement: CombatFloaterPlacement.unitPill,
@@ -44,7 +44,7 @@ void main() {
           sourceInitial: 'B',
           isCrit: false,
         ),
-        isNot(contains('B ')),
+        'B 12',
       );
       expect(
         CombatFloaterLayout.formatLaneLabel(
@@ -53,7 +53,16 @@ void main() {
           sourceInitial: 'B',
           isCrit: true,
         ),
-        'CRIT 42',
+        'B CRIT 42',
+      );
+      expect(
+        CombatFloaterLayout.formatLaneLabel(
+          placement: CombatFloaterPlacement.gutterEnemy,
+          text: '12',
+          sourceInitial: 'B',
+          isCrit: false,
+        ),
+        '12',
       );
       expect(CombatFloaterLayout.isMitigationWord('DODGE'), isTrue);
       expect(CombatFloaterLayout.isMitigationWord('BLOCK'), isTrue);

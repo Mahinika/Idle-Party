@@ -28,15 +28,27 @@ abstract final class TutorialScreen {
     return parts.join('|');
   }
 
-  /// Modal must not cover menus, gold sheets, or dialogs — except a town
-  /// building lesson that belongs on the sheet already open.
+  /// SHOP and CRAFT-in-MENU are optional tips. Guided steps and lessons are not.
+  static bool optionalHubTip(String? stepId) =>
+      stepId == TutorialSteps.shopTip || stepId == TutorialSteps.craftTip;
+
+  /// Optional hub tips wait while a sheet or the expanded action panel is
+  /// open. Guided steps and lessons only wait for a real menu, gold sheet,
+  /// or hub SCROLLS sheet — the action drawer does not hide them.
   static bool modalChromeClear(
     GameState state, {
     MenuRouter? router,
     String? stepId,
   }) {
     if (router == null) return true;
-    return !router.tutorialModalBlocked(state);
+    if (optionalHubTip(stepId)) {
+      return !router.tutorialModalBlocked(state);
+    }
+    if (router.homeGoldSheetOpen || router.hubPowerupsSheetOpen) {
+      return false;
+    }
+    if (router.isOpen) return false;
+    return true;
   }
 
   /// Chain step belongs on cave vs hub.

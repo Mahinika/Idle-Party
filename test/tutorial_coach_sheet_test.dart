@@ -49,9 +49,17 @@ void main() {
     );
     final router = MenuRouter();
     addTearDown(router.dispose);
+    final card = TutorialPresenter.card(state, router: router);
     final line = TutorialPresenter.recovery(state, router: router);
-    expect(line?.text, contains('Leave the cave'));
+    // The TRAIN lesson is the one hint while the drawer is open. The
+    // recovery line is the fallback, and it must not call the drawer a sheet.
     expect(line?.text, isNot(contains('Close this sheet')));
+    if (card == null) {
+      expect(line?.text, contains('Leave the cave'));
+    } else {
+      expect(card.id, TutorialSteps.trainAbout);
+      expect(line, isNull);
+    }
   });
 
   test('shop tip card schedules after the upgrade drawer closes', () {

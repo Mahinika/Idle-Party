@@ -402,26 +402,35 @@ Future<GameDirector> fightHitGoldenDirector({
           if (h.specId == HeroSpecId.fire) h.copyWith(name: 'Blaze') else h,
       ];
       base = base.copyWith(heroRoster: roster);
+      final quiet = shellGoldenWithoutTutorial(
+        base.copyWith(
+          homeLayout: HomeLayout.home,
+          homePanelFull: true,
+          vfxQuality: vfx,
+          combatNumbersDensity: combatNumbersDensity,
+          combatPace: combatPace,
+          seenChangelogVersion: MetaSystems.currentVersion,
+          metaDepth: base.metaDepth.copyWith(reviewPrompted: true),
+          seenTips: const [
+            'first_run',
+            'hub_enter',
+            'godhand',
+            'farm_push',
+            'kit_abilities',
+            'bag',
+            'forge',
+            'sanctuary',
+          ],
+        ),
+      );
+      // A settings skip stays off. A plain skip reopens on boot, which
+      // would paint the watch card over the combat-number shot.
       final director = GameDirector.preview(
         initialState: _freezeFightClock(
-          base.copyWith(
-            homeLayout: HomeLayout.home,
-            homePanelFull: true,
-            vfxQuality: vfx,
-            combatNumbersDensity: combatNumbersDensity,
-            combatPace: combatPace,
-            seenChangelogVersion: MetaSystems.currentVersion,
-            metaDepth: base.metaDepth.copyWith(reviewPrompted: true),
-            seenTips: const [
-              'first_run',
-              'hub_enter',
-              'godhand',
-              'farm_push',
-              'kit_abilities',
-              'bag',
-              'forge',
-              'sanctuary',
-            ],
+          quiet.copyWith(
+            tutorialProgress: quiet.tutorialProgress.copyWith(
+              skippedViaSettings: true,
+            ),
           ),
         ),
       );

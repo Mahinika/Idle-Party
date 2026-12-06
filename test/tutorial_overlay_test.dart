@@ -215,20 +215,19 @@ void main() {
     _openQuests(router);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(
-      TutorialPresenter.card(director.state, router: router)?.id,
-      TutorialSteps.townQuests,
-    );
-    final spot = TutorialSpots.instance.of(TutorialAnchor.quests);
-    expect(spot, isNotNull);
-    final ring = tester.getRect(
-      find.byKey(const ValueKey('tutorial-ring-pulse')),
-    );
-    _expectSameRect(ring, spot!);
-    final card = tester.getRect(
-      find.byKey(const ValueKey('tutorial-next-action')),
-    );
-    expect(card.overlaps(spot), isFalse);
+    // The building lesson is a line inside the open sheet, not a modal
+    // ring over CLAIM QUESTS.
+    expect(TutorialPresenter.card(director.state, router: router), isNull);
+    final inline = TutorialLessons.inlineSheetLesson(director.state, router);
+    expect(inline?.id, TutorialSteps.townQuests);
+    expect(find.text(inline!.text), findsOneWidget);
+    final claim = find.textContaining('CLAIM QUESTS');
+    if (claim.evaluate().isNotEmpty) {
+      expect(
+        tester.getRect(find.text(inline.text)).overlaps(tester.getRect(claim.first)),
+        isFalse,
+      );
+    }
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -495,7 +494,7 @@ void main() {
     final gold = director.state.gold;
     await _pump(tester, director, router);
     await _waitForFloor(tester, director);
-    expect(find.textContaining('Tap FARM or PUSH'), findsOneWidget);
+    expect(find.textContaining('PUSH climbs for loot'), findsOneWidget);
     await tester.tap(find.text('PUSH').first);
     await tester.pump();
     expect(director.state.gold, gold + TutorialRewards.farmOrPush);
@@ -565,7 +564,7 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pump();
     expect(director.state.gold, gold);
-    expect(find.textContaining('Town square'), findsOneWidget);
+    expect(find.textContaining('Town rests the party'), findsOneWidget);
     director.dismissTutorialTip(TutorialSteps.townReturn);
     await tester.pump();
     expect(TutorialPresenter.card(director.state, router: router), isNull);
@@ -637,6 +636,7 @@ void main() {
       attachFight: true,
     );
     final shop = _town().copyWith(
+      homePanelFull: false,
       bossVictories: 1,
       tutorialProgress: TutorialProgress.newGame.copyWith(
         status: TutorialStatus.completed,
@@ -669,11 +669,18 @@ void main() {
           break;
         }
       }
-      expect(
-        TutorialPresenter.card(director.state, router: router),
-        isNotNull,
-        reason: name,
-      );
+      final modal = TutorialPresenter.card(director.state, router: router);
+      if (modal == null && router != null) {
+        final inline = TutorialLessons.inlineSheetLesson(
+          director.state,
+          router,
+        );
+        expect(inline, isNotNull, reason: name);
+        expect(find.text(inline!.text), findsOneWidget, reason: name);
+        expect(find.text('OK'), findsWidgets, reason: name);
+        return;
+      }
+      expect(modal, isNotNull, reason: name);
       expect(
         find.byKey(const ValueKey('tutorial-card-body')),
         findsOneWidget,
@@ -1376,7 +1383,11 @@ Future<void> _shotStep(
     await settleGoldenImages(tester);
     await tester.pump();
     if (expectOkButton) {
-      expect(find.byKey(const ValueKey('tutorial-skip')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('tutorial-skip')),
+        findsOneWidget,
+        reason: name,
+      );
     }
     await _shot(tester, name);
   } finally {

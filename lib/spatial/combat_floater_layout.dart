@@ -325,12 +325,12 @@ abstract final class CombatFloaterLayout {
         isAbilityOrStatusName(raw)) {
       return raw;
     }
-    // Hero tint is on [argb]. Initials on gutter text read as stray "A"
-    // glyphs on pixel fonts — pills keep initials; gutters do not.
-    final omitInitialOnGutter =
+    // Hero tint is on [argb]. Gutters drop the leading initial so a pixel
+    // word is not a stray glyph. The actor pill keeps it.
+    final omitInitial =
         placement == CombatFloaterPlacement.gutterParty ||
         placement == CombatFloaterPlacement.gutterEnemy;
-    final initial = omitInitialOnGutter || sourceInitial.trim().isEmpty
+    final initial = omitInitial || sourceInitial.trim().isEmpty
         ? ''
         : '${sourceInitial.trim()} ';
     if (partyIncoming && isHostileNumber(raw)) {

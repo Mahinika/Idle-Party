@@ -10,6 +10,72 @@ import 'floater_banner_stack.dart';
 import 'floater_label_cache.dart';
 import 'game_theme.dart';
 
+/// One combat label from the last [paintFloaterLabels] while
+/// [debugRecordCombatLabels] is set. The dungeon painter is the only
+/// producer; widget tests read this instead of a second layout path.
+@visibleForTesting
+class PaintedCombatLabel {
+  const PaintedCombatLabel({
+    required this.text,
+    required this.rect,
+    required this.lineCount,
+    required this.ellipsized,
+    required this.viewWidth,
+    required this.lane,
+  });
+
+  final String text;
+  final Rect rect;
+  final int lineCount;
+  final bool ellipsized;
+  final double viewWidth;
+  final bool lane;
+}
+
+/// Set from tests. The dungeon painter (a different library) records into
+/// these lists, so they are not [visibleForTesting].
+bool debugRecordCombatLabels = false;
+
+List<PaintedCombatLabel> debugPaintedCombatLabels = <PaintedCombatLabel>[];
+
+/// Sprite bodies from the same frame, in view pixels.
+List<Rect> debugPaintedActorRects = <Rect>[];
+
+double _pixelLineWidth(String text, double size) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: GameTheme.pixelCached(size: size, color: const Color(0xFFFFFFFF)),
+    ),
+    textDirection: TextDirection.ltr,
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
+
+/// Press Start 2P is about one em per glyph. A priority-2 shout at the
+/// reference tile is wider than the right lane (~64 px after the scrum and
+/// the WATCH reserve on a 412 dp phone), so the painter was wrapping
+/// ENRAGE into ENRA / GE and CRIT into CRI / T. Scale down to one line
+/// inside [maxWidth]. Never ellipsize, and never go under [GameTheme.hudPixel].
+@visibleForTesting
+double gutterLabelFontSize({
+  required String text,
+  required double preferred,
+  required double maxWidth,
+}) {
+  final floor = GameTheme.hudPixel;
+  final size = preferred < floor ? floor : preferred;
+  if (text.isEmpty || maxWidth <= 1) return size;
+  final full = _pixelLineWidth(text, size);
+  if (full <= maxWidth + 0.5) return size;
+  final fitted = size * maxWidth / full * 0.96;
+  if (fitted >= floor) return fitted;
+  return floor;
+}
+
 /// Holds a floater on screen for its authored life when 2× eats the sim timer.
 @visibleForTesting
 class HeldFloater {
@@ -347,7 +413,12 @@ List<({SpatialFloater floater, Rect rect})> layoutGutterLabelRects({
         SpatialCombat.floaterReadScale(floater.priority) *
         critScale *
         floater.styleScale;
-    final size = raw < GameTheme.hudPixel ? GameTheme.hudPixel : raw;
+    final preferred = raw < GameTheme.hudPixel ? GameTheme.hudPixel : raw;
+    final size = gutterLabelFontSize(
+      text: floater.text,
+      preferred: preferred,
+      maxWidth: gutterMaxW,
+    );
     final tp = TextPainter(
       text: TextSpan(
         text: floater.text,
@@ -437,6 +508,9 @@ void paintFloaterLabels({
       laneFloaters;
   FloaterHold.sync(floaters: floaters, frame: visualFrame, show: show);
   FloaterLabelCache.beginFrame();
+  if (debugRecordCombatLabels) {
+    debugPaintedCombatLabels = <PaintedCombatLabel>[];
+  }
   if (!show) {
     FloaterLabelCache.endFrame();
     return;
@@ -554,6 +628,20 @@ void paintFloaterLabels({
           (isPill ? 1.0 : SpatialCombat.floaterReadScale(floater.priority)) *
           critScale *
           floater.styleScale;
+      final laneMaxW = isGutter
+          ? gutterLaneMaxWidthPx(
+              tile: tile,
+              viewWidthPx: viewWidthPx,
+              leftLane: floater.placement.isLeftGutter ||
+                  floater.x == CombatFloaterLayout.laneLeftX,
+            )
+          : (isPill ? pillMaxW : maxW);
+      final preferred = size < GameTheme.hudPixel ? GameTheme.hudPixel : size;
+      final fitted = gutterLabelFontSize(
+        text: floater.text,
+        preferred: preferred,
+        maxWidth: laneMaxW,
+      );
       final snapped = (alpha * 10).round() / 10.0;
       final ink = isGutter
           ? CombatFloaterLayout.gutterLabelArgb(
@@ -565,19 +653,10 @@ void paintFloaterLabels({
       final outline = GameTheme.lootInkShadow.withValues(alpha: snapped * 0.9);
       final pair = FloaterLabelCache.pair(
         text: floater.text,
-        size: size < GameTheme.hudPixel ? GameTheme.hudPixel : size,
+        size: fitted,
         color: color,
         outline: outline,
-        maxWidth: isPill
-            ? pillMaxW
-            : (isGutter
-                  ? gutterLaneMaxWidthPx(
-                      tile: tile,
-                      viewWidthPx: viewWidthPx,
-                      leftLane: floater.placement.isLeftGutter ||
-                          floater.x == CombatFloaterLayout.laneLeftX,
-                    )
-                  : maxW),
+        maxWidth: laneMaxW,
       );
       pairs.add((fill: pair.fill, outline: pair.outline, floater: floater));
     }
@@ -727,6 +806,19 @@ void paintFloaterLabels({
         tpOutline.paint(canvas, anchor + off);
       }
       tp.paint(canvas, anchor);
+      if (debugRecordCombatLabels) {
+        final lines = tp.computeLineMetrics();
+        debugPaintedCombatLabels.add(
+          PaintedCombatLabel(
+            text: floater.text,
+            rect: Rect.fromLTWH(anchor.dx, anchor.dy, tp.width, tp.height),
+            lineCount: lines.isEmpty ? 1 : lines.length,
+            ellipsized: tp.didExceedMaxLines || floater.text.contains('…'),
+            viewWidth: viewWidthPx,
+            lane: lanePaint,
+          ),
+        );
+      }
     }
   } finally {
     FloaterLabelCache.endFrame();

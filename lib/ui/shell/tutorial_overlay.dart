@@ -262,6 +262,15 @@ abstract final class TutorialLayout {
         next = Rect.fromLTWH(left, floor, width, height);
       }
     }
+    if (next.overlaps(band)) {
+      // A third line at 1.45 is taller than the cave ceiling. Pin the card
+      // under the HUD and stop it at the party band so names and FARM stay
+      // clear. The body is an Expanded, so the extra line stays inside.
+      final room = band.top - floor;
+      if (room >= 96) {
+        next = Rect.fromLTWH(left, floor, width, room);
+      }
+    }
     if (next.top < floor) {
       next = Rect.fromLTWH(left, floor, width, height);
     }
@@ -492,10 +501,16 @@ class _TutorialOverlayState extends State<TutorialOverlay>
       router: widget.router,
     );
     if (card == null) return;
-    final blocked = widget.router.tutorialModalBlocked(widget.director.state);
-    if (card.id == TutorialSteps.shopTip && blocked) {
+    final router = widget.router;
+    // Opening SHOP or a menu spends the tip. The expanded action drawer
+    // only hides it; it must still be there when the drawer closes.
+    if (card.id == TutorialSteps.shopTip &&
+        (router.route == MenuRoute.shop ||
+            router.isOpen ||
+            router.hubPowerupsSheetOpen)) {
       widget.director.dismissTutorialTip(TutorialSteps.shopTip);
-    } else if (card.id == TutorialSteps.craftTip && blocked) {
+    } else if (card.id == TutorialSteps.craftTip &&
+        router.route == MenuRoute.more) {
       widget.director.dismissTutorialTip(TutorialSteps.craftTip);
     }
   }
@@ -556,7 +571,9 @@ class _TutorialOverlayState extends State<TutorialOverlay>
           return TutorialSpots.instance.of(anchor) != null;
         }
 
-        if (widget.router.tutorialModalBlocked(state)) {
+        // Hub SCROLLS is a sheet over the town card. Guided steps stay up
+        // while the fight upgrade drawer (ENTER / ASCEND / SCROLLS) is open.
+        if (widget.router.hubPowerupsSheetOpen) {
           return const SizedBox.shrink();
         }
         final modal = TutorialPresenter.card(

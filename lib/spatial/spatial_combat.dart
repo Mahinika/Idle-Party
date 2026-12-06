@@ -1668,7 +1668,10 @@ abstract final class SpatialCombat {
           )
         : rawText;
 
-    if (placement.isGutter && laneIdentity == null) {
+    // Ability words coalesce only when they are anchored to a body (SLAM x2
+    // on the brute). An unanchored shout — the KEY week banner and the boss
+    // telegraph — keeps its own word, so two WAVEs in one step stay "WAVE".
+    if (placement.isGutter && laneIdentity == null && onActor != null) {
       final disp =
           CombatFloaterLayout.gutterDisplayIdentity(formattedIncoming);
       if (disp != null && !CombatFloaterLayout.isLootPayout(rawText, priority)) {

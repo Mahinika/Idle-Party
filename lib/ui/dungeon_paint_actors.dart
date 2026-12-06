@@ -116,6 +116,9 @@ extension _DungeonPaintActors on _TileRoomPainter {
     double originX,
     double originY,
   ) {
+    if (debugRecordCombatLabels) {
+      debugPaintedActorRects = <Rect>[];
+    }
     Offset center(double tx, double ty) =>
         Offset(originX + tx * tile, originY + ty * tile);
 
@@ -129,6 +132,9 @@ extension _DungeonPaintActors on _TileRoomPainter {
     }) {
       final s = tile * scale;
       final dst = Rect.fromCenter(center: c, width: s, height: s);
+      if (debugRecordCombatLabels && scale >= 0.7) {
+        debugPaintedActorRects.add(dst);
+      }
       if (flipX) {
         canvas.save();
         canvas.translate(c.dx, c.dy);

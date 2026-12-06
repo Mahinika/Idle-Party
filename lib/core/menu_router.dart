@@ -195,8 +195,9 @@ class MenuRouter extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Menus, town sheets, hub scrolls, and the fight upgrade drawer (ENTER /
-  /// SCROLLS / ASCEND) — modal tips must wait until all of these close.
+  /// True while a menu, town sheet, hub SCROLLS, or the fight upgrade drawer
+  /// is open. Optional hub tips (SHOP, CRAFT) wait. Guided steps do not use
+  /// this for the drawer — see [TutorialScreen.modalChromeClear].
   bool tutorialModalBlocked(GameState state) {
     if (isOpen ||
         homeGoldSheetOpen ||

@@ -101,6 +101,22 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   @override
+  void didUpdateWidget(HomeShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // pumpWidget reuses this State. Keep listening to the router and
+    // director the shell is showing now.
+    if (oldWidget.router != widget.router) {
+      oldWidget.router.removeListener(_onRouter);
+      widget.router.addListener(_onRouter);
+    }
+    if (oldWidget.director != widget.director) {
+      oldWidget.director.removeListener(_onDirector);
+      widget.director.addListener(_onDirector);
+      _wasInDungeon = director.state.inDungeon;
+    }
+  }
+
+  @override
   void dispose() {
     _fightTapMuteTimer?.cancel();
     director.removeListener(_onDirector);
