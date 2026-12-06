@@ -9,18 +9,18 @@ Package id: **`com.idleparty.app`**
 | Primary installs | ✅ Google Play | Store listing live; closed test for early builds |
 | Play Console app | ✅ Exists | `com.idleparty.app` — listing + closed Alpha + production |
 | Closed testing | ⏳ | Last Alpha upload **1.12.133 (163)** (2026-09-10). Production **187** was not mirrored to Alpha this round. |
-| Production | ✅ sent | **2026-11-30:** **1.15.0 (253)** sent as `completed` at **100%** (tag `v1.15.0`, main `f482e162`, one Play Developer API edit `05190020863761476898` with the AAB, en-US / sv-SE notes, listing text, 8 shots and the new video). It replaces **1.14.0 (252)** (2026-11-21). Google review can take hours before users get it. |
-| Next release | ⏳ prep | **1.16.0 (254)** release prep on branch; checklist [RELEASE_1.16.0_CHECKLIST.md](RELEASE_1.16.0_CHECKLIST.md). Listing shoot still 1.15.0 until owner runs a new set. |
+| Production | ✅ sent | **2026-12-06 ~18:33** (Europe/Stockholm): **1.16.0 (254)** sent as `completed` at **100%** (tag `v1.16.0`, main `4225ab9c`, Play Developer API edit `12445330141342768169` with the AAB and en-US / sv-SE notes). It replaces **1.15.0 (253)** (2026-11-30). Google review was pending at last check. |
+| Next release | ⏳ prep | **1.17** — no Play upload until the owner says yes (Sunday cadence). Release-flow work (internal track, staged rollout, preflight, RELEASE.md) is planned for this version. |
 | CI signing secrets | ✅ set 2026-11-01 | `KEYSTORE_BASE64` + `KEY_PROPERTIES` (`storeFile=../upload-keystore.jks`). Tag `v1.13.6` decoded them and signed `app-release.aab` with the upload cert (CN=Idle Party). `v1.13.2` and earlier GitHub AABs stayed debug-signed. |
 | Privacy URL opens in browser | ✅ | Console: `https://github.com/Mahinika/Idle-Party/blob/main/docs/PRIVACY.md` (fixed 2026-09-08; was wrongly on old `cursor/keystone-habit-b46b` branch). |
-| Data safety form | ⏳ review | Device or other IDs: collected and shared, optional, stored. Purposes **App functionality** (friend invite), **Analytics**, and **Advertising**. In the same review as Production **221** (Publishing overview **2026-09-29**). Matches [PRIVACY.md](PRIVACY.md). |
+| Data safety form | ⏳ review | Device or other IDs: collected and shared, optional, stored. Purposes **App functionality** (friend invite), **Analytics**, and **Advertising**. In the same review as Production **221** (Publishing overview **2026-09-29**). Matches [PRIVACY.md](PRIVACY.md). **Owner check outstanding:** new tutorial analytics events shipped in 1.16.0. |
 | IARC / content rating | ⏳ review | New questionnaire submitted 2026-09-08: fantasy creature violence (often close-up, pixel, no blood), digital goods (SHOP) yes / no loot-boxes / no player trading, no fear/sex/gambling/language/drugs. Ads are **not** in this IARC form — covered by Ads declaration **Yes**. Ratings preview: ESRB 10+ fantasy violence, USK 12, PEGI 3 + IAP. |
 | Play Games Services | ✅ | Published. Saved Games on; App ID `986358854278`; 2026-08 KEY/Gauntlet wired; 2026-09 Greater Rift `CgkIhuXGvNocEAIQAw` and all-time Party Power `CgkIhuXGvNocEAIQBA` published 2026-09-29. OAuth + Android credential + test user. Category Role Playing; icon + feature graphic from `app_icon`. |
-| Store listing copy (EN + 10 locales) | ✅ sent | **2026-11-30** with 1.15.0: corrected short and full descriptions on all 11 locales (`en-US`, `sv-SE` from [STORE_LISTING.md](STORE_LISTING.md); `es-ES`, `pt-BR`, `de-DE`, `fr-FR`, `ru-RU`, `id`, `ko-KR`, `ja-JP`, `pl-PL` from the 2026-11-24 corrected drafts). Titles unchanged. The *permanent SCROLLS*, town-ads and *party level 100* claims are gone. In-game UI stays English. |
+| Store listing copy (EN + 10 locales) | ✅ sent | **2026-12-06 20:07** (Europe/Stockholm), Play edit `04533913435360983547`: fullDescription updated on all 11 locales to the 1.16 text (NEW IN 1.16, town signs QUESTS / CRAFT / MARKET / INN / VAULT, Ascend keeps Apex gear, "at least 11 abilities"). Titles and short descriptions unchanged from the 2026-11-30 send. Copy: [STORE_LISTING.md](STORE_LISTING.md). In-game UI stays English. A native-speaker check of the non-en/sv translations is still outstanding. |
 | Store contact email | ✅ | **cognifoxstudio@gmail.com** (Play Butiksinställningar; also in `docs/PRIVACY.md`). Login account may still be Robertjonsson90@gmail.com — that is Console login only, not public. |
-| Screenshots + feature graphic | ✅ sent | **8** en-US phone shots (1080×1920, 1.15.0 set shot 2026-11-29) replaced the 7 from 1.14.0 on **2026-11-30**. The 512 icon and feature graphic are still the **2026-10-28** set. Tablet slots stay empty. |
-| Listing assets freshness | shots 2026-11-29 @ 1.16.0 · video 2026-11-29 @ 1.16.0 · icon 2026-10-28 (unchanged) @ 1.16.0 · feature 2026-10-28 (unchanged) @ 1.16.0 | **Store still shows the 1.15.0 set (sent 2026-11-30).** A 1.16.0 reshoot is pending (warmer town, closer fight). Last capture: 8 phone shots (1080×1920) and preview film (9:16, 32.4 s, `boss_fairy.ogg` at −14 LUFS) from `test-main-834abad4` (`com.idleparty.app.test`, 1.15.0+253) on `Samsung_A56`. Icon and feature graphic unchanged (2026-10-28). Skill `store-listing-shoot`. |
-| Preview video (YouTube) | ✅ sent | Every listing locale (11) points at `https://www.youtube.com/watch?v=cxoaZ42VCbI` (1.15.0 film), sent **2026-11-30**. Previous: `cyBlN3HCR48` (2026-10-04), unlisted `UHLG28lHmPs`. `XfKog5CAiUs` stays unused (Play rejected that embed). |
+| Screenshots + feature graphic | ✅ sent | **8** en-US phone shots (1080×1920, 1.16.0 reshoot 2026-12-06, including shot 8 `08_feature_ashen_wave`) uploaded in Play edit `14087351658155973022`. They replace the 1.15.0 set. The 512 icon and feature graphic are still the **2026-10-28** set. Tablet slots stay empty. |
+| Listing assets freshness | shots 2026-12-06 @ 1.16.0 · video 2026-11-29 @ 1.16.0 · icon 2026-10-28 (unchanged) @ 1.16.0 · feature 2026-10-28 (unchanged) @ 1.16.0 | **Play shows the 1.16.0 en-US phone set (sent 2026-12-06).** The 1.16 preview film is recorded but Play still uses the 1.15.0 YouTube URL (`cxoaZ42VCbI`) until a new link is provided. Icon and feature graphic unchanged (2026-10-28). |
+| Preview video (YouTube) | ✅ sent | Every listing locale (11) still points at `https://www.youtube.com/watch?v=cxoaZ42VCbI` (1.15.0 film, sent **2026-11-30**). A 1.16 film is recorded and waits on a new public YouTube URL before a swap on all 11 locales. Previous: `cyBlN3HCR48` (2026-10-04), unlisted `UHLG28lHmPs`. `XfKog5CAiUs` stays unused (Play rejected that embed). |
 | Ads declaration | ✅ fixed | Was **No ads** (wrong). Set to **Yes, contains ads** 2026-09-08 (hub POWERUPS / AdMob). In review with Alpha **135**. |
 | Advertising ID | ✅ | Yes + advertising purpose; AD_ID in manifest. Cleared mistaken “disable AD_ID version errors” checkbox 2026-09-08. |
 
@@ -142,9 +142,10 @@ Notes sent with **1.14.0 (252)** on **2026-11-21**: the text that was in
 `.github/play/` at tag `v1.14.0` (role slots, icon HP strip, folded 1.13.18
 fixes).
 
-Notes for **1.15.0 (253)** (sent 2026-11-30) live in
+Notes for **1.16.0 (254)** (sent 2026-12-06) live in
 `.github/play/whatsnew-en-US` and `.github/play/whatsnew-sv-SE`. Each stays
-under 500 characters.
+under 500 characters. Notes for **1.15.0 (253)** (sent 2026-11-30) are in
+git history.
 
 ### Production AAB upload checklist (agent + owner)
 
