@@ -10,8 +10,10 @@ import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/core/tutorial_prompt_queue.dart';
 import 'package:idle_party/ui/first_session_tips.dart';
 import 'package:idle_party/ui/game_theme.dart';
+import 'package:idle_party/ui/game_button.dart';
 import 'package:idle_party/ui/shell/play_shell.dart';
 import 'package:idle_party/ui/shell/tutorial_spot.dart';
+import 'package:idle_party/ui/shell/wipe_overlay.dart';
 
 import 'shell_golden_harness.dart';
 
@@ -154,7 +156,55 @@ void main() {
     director.dispose();
     router.dispose();
     await tester.pumpWidget(const SizedBox.shrink());
+    for (var i = 0; i < 150; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
   });
+
+  testWidgets(
+    'proof 5a: first-session wipe keeps panel bright and RETRY tappable',
+    (tester) async {
+      var state = GameLogic.enterDungeon(
+        GameLogic.createInitialState().copyWith(
+          tutorialProgress: TutorialProgress.newGame.copyWith(
+            stepId: TutorialSteps.watchFight,
+            started: true,
+            fastForwarded: true,
+            settled: const [TutorialSteps.enterCave],
+          ),
+        ),
+      );
+      state = state.copyWith(
+        heroRoster: [
+          for (final h in state.heroRoster) h.copyWith(currentHp: 0),
+        ],
+      );
+      expect(state.isPartyDefeated, isTrue);
+
+      final director = GameDirector.preview(initialState: state);
+      final router = MenuRouter();
+      director.debugHoldSave(state);
+      director.debugRebuildFight();
+      director.debugSetAwaitingWipe(true);
+
+      await _pumpPlaytestShell(tester, director, router);
+      expect(find.byType(DungeonWipePanel), findsOneWidget);
+      expect(find.byKey(const ValueKey('tutorial-scrim')), findsNothing);
+
+      final retry = find.widgetWithText(GameButton, 'RETRY FLOOR');
+      expect(retry, findsOneWidget);
+      await tester.tap(retry);
+      await tester.pump();
+      expect(director.awaitingWipeChoice, isFalse);
+
+      director.dispose();
+      router.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+      for (var i = 0; i < 150; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+    },
+  );
 
   testWidgets('proof 4: VAULT lesson waits until GOLD sheet closes', (
     tester,

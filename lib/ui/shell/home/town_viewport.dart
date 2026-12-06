@@ -30,7 +30,6 @@ import '../../coach_pulse.dart';
 import '../../confirm_dialogs.dart';
 import '../../hub/hub_powerups.dart';
 import '../../first_session_tips.dart';
-import '../../game_icon.dart';
 import '../../game_theme.dart';
 import '../tutorial_spot.dart';
 import '../../hero_doll_sprite.dart';
@@ -595,10 +594,10 @@ class _TownSquare extends StatelessWidget {
     );
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     var partyDoll = layout.lane.height >= 48 && size.width >= 360
-        ? 40.0
-        : (size.height < 380 ? 34.0 : 42.0);
+        ? 54.0
+        : (size.height < 380 ? 40.0 : 48.0);
     if (textScale > GameTheme.typeScaleMax) {
-      partyDoll = math.min(partyDoll, 32.0);
+      partyDoll = math.min(partyDoll, 44.0);
     }
     final folkYardHeight = TownFolkSheet.yardHeightForPartyDoll(partyDoll);
     final labels = <(String, Rect, bool)>[
@@ -1273,9 +1272,8 @@ class _TownBuildingArt extends StatefulWidget {
   final Key? badgeKey;
   final bool dimmed;
 
-  /// Alert face and its dark contrast ring.
+  /// Small alert flare pinned to the painted roof corner.
   static const double alert = 22;
-  static const double ring = 28;
 
   @override
   State<_TownBuildingArt> createState() => _TownBuildingArtState();
@@ -1335,7 +1333,7 @@ class _TownBuildingArtState extends State<_TownBuildingArt> {
     );
     final badgeKey = widget.badgeKey;
     final painted = widget.dimmed ? townLockedDim(image) : image;
-    if (badgeKey == null && !widget.dimmed) return painted;
+    if (badgeKey == null) return painted;
     return LayoutBuilder(
       builder: (context, box) {
         final outer = Offset.zero & box.biggest;
@@ -1345,74 +1343,33 @@ class _TownBuildingArtState extends State<_TownBuildingArt> {
           final fitted = applyBoxFit(BoxFit.contain, artSize, box.biggest);
           roof = Alignment.bottomCenter.inscribe(fitted.destination, outer);
         }
-        const r = _TownBuildingArt.ring;
-        final left = (roof.right - r * 0.75).clamp(0.0, outer.width - r);
-        final top = (roof.top - r * 0.35).clamp(0.0, outer.height - r);
+        final alert = _TownBuildingArt.alert;
+        final left = (roof.right - alert - 2).clamp(0.0, outer.width - alert);
+        final top = (roof.top - 2).clamp(0.0, outer.height - alert);
         return Stack(
           fit: StackFit.expand,
           clipBehavior: Clip.none,
           children: [
             painted,
-            if (badgeKey == null)
-              Positioned(
-                left: left,
-                top: top,
-                width: r,
-                height: r,
-                child: const IgnorePointer(child: _TownLockBadge()),
-              )
-            else
-              Positioned(
-                left: left,
-                top: top,
-                width: r,
-                height: r,
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: GameTheme.ink.withValues(alpha: 0.78),
-                      border: Border.all(color: GameTheme.torchHot, width: 2),
-                    ),
-                    child: Center(
-                      child: Image.asset(
-                        CustomAssets.townAlert,
-                        key: badgeKey,
-                        width: _TownBuildingArt.alert,
-                        height: _TownBuildingArt.alert,
-                        filterQuality: FilterQuality.none,
-                        excludeFromSemantics: true,
-                      ),
-                    ),
-                  ),
+            Positioned(
+              left: left,
+              top: top,
+              width: alert,
+              height: alert,
+              child: IgnorePointer(
+                child: Image.asset(
+                  CustomAssets.townAlert,
+                  key: badgeKey,
+                  width: alert,
+                  height: alert,
+                  filterQuality: FilterQuality.none,
+                  excludeFromSemantics: true,
                 ),
               ),
+            ),
           ],
         );
       },
-    );
-  }
-}
-
-/// Locked building marker: lock glyph in the same dark ring as the alert.
-class _TownLockBadge extends StatelessWidget {
-  const _TownLockBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: GameTheme.ink.withValues(alpha: 0.82),
-        border: Border.all(color: GameTheme.parchmentDim, width: 2),
-      ),
-      child: const Center(
-        child: GameIcon.glyph(
-          UiGlyph.lock,
-          size: 14,
-          color: GameTheme.parchment,
-        ),
-      ),
     );
   }
 }
@@ -1716,9 +1673,9 @@ class TownPreview extends StatelessWidget {
 /// pixels it painted flat `#B3A69C`, which flooded the whole town and HUD.
 @visibleForTesting
 const ColorFilter townLockedDimFilter = ColorFilter.matrix(<double>[
-  0.6586, 0.1466, 0.0148, 0, 0, //
-  0.0436, 0.7616, 0.0148, 0, 0, //
-  0.0436, 0.1466, 0.6298, 0, 0, //
+  0.48, 0.12, 0.02, 0, 8, //
+  0.035, 0.50, 0.02, 0, 8, //
+  0.035, 0.12, 0.42, 0, 8, //
   0, 0, 0, 1, 0, //
 ]);
 

@@ -55,6 +55,53 @@ void main() {
     }
   });
 
+  test('merged ability shouts keep whole words on two lines when needed', () {
+    final resolved = resolveGutterLaneLabel(
+      text: 'ENRAGE x3',
+      preferred: 10.8,
+      maxWidth: _narrowLanePx,
+    );
+    expect(resolved.text, 'ENRAGE x3');
+    expect(resolved.maxLines, lessThanOrEqualTo(2));
+    FloaterLabelCache.beginFrame();
+    final pair = FloaterLabelCache.pair(
+      text: resolved.text,
+      size: resolved.size,
+      color: const Color(0xFFFFFFFF),
+      outline: const Color(0xFF000000),
+      maxWidth: resolved.layoutMaxWidth,
+      maxLines: resolved.maxLines,
+      ellipsize: resolved.ellipsize,
+    );
+    expect(pair.fill.text!.toPlainText(), isNot(contains('…')));
+    _expectNoMidWordBreak(resolved.text, pair.fill);
+    FloaterLabelCache.endFrame();
+  });
+
+  test('speech barks like There it is render in full', () {
+    final resolved = resolveGutterLaneLabel(
+      text: 'There it is!',
+      preferred: GameTheme.hudPixel,
+      maxWidth: _narrowLanePx,
+    );
+    expect(resolved.text, 'There it is!');
+    expect(resolved.ellipsize, isFalse);
+    FloaterLabelCache.beginFrame();
+    final pair = FloaterLabelCache.pair(
+      text: resolved.text,
+      size: resolved.size,
+      color: const Color(0xFFFFFFFF),
+      outline: const Color(0xFF000000),
+      maxWidth: resolved.layoutMaxWidth,
+      maxLines: resolved.maxLines,
+      ellipsize: resolved.ellipsize,
+    );
+    expect(pair.fill.text!.toPlainText(), isNot(contains('…')));
+    _expectNoMidWordBreak(resolved.text, pair.fill);
+    expect(pair.fill.didExceedMaxLines, isFalse);
+    FloaterLabelCache.endFrame();
+  });
+
   test('loot drop names like Trinket render in full in a narrow gutter lane', () {
     final resolved = resolveGutterLaneLabel(
       text: 'Trinket',

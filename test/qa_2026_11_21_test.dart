@@ -19,6 +19,7 @@ import 'package:idle_party/ui/game_theme.dart';
 import 'package:idle_party/ui/shell/dungeon_target_hud.dart';
 import 'package:idle_party/ui/shell/home/fight_seam.dart';
 import 'package:idle_party/ui/shell/home/home_fight_tools.dart';
+import 'package:idle_party/ui/shell/wipe_overlay.dart';
 import 'package:idle_party/ui/shell/home/home_shell.dart';
 import 'package:idle_party/ui/shell/home/home_top_bar.dart';
 import 'package:idle_party/ui/shell/home/town_viewport.dart';
@@ -228,7 +229,7 @@ void main() {
     );
     expect(find.textContaining('F4 CLEAR'), findsNothing);
     expect(find.text('Rusty Dagger'), findsOneWidget);
-    expect(find.byKey(HomeFightTools.wipeScrimKey), findsOneWidget);
+    expect(find.byType(DungeonWipePanel), findsNothing);
     final lock = tester.widget<IgnorePointer>(
       find.byKey(const ValueKey('fight-mode-wipe-lock')),
     );

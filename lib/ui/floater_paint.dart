@@ -454,8 +454,6 @@ Rect gutterLabelRect({
   }
   final scrumL =
       viewWidthPx * CombatFloaterLayout.scrumBandLeftFraction;
-  final scrumR =
-      viewWidthPx * CombatFloaterLayout.scrumBandRightFraction;
   var w = width;
   if (leftLane) {
     final maxRight = scrumL - 6;
@@ -463,12 +461,9 @@ Rect gutterLabelRect({
       w = (maxRight - x).clamp(0.0, w);
     }
   } else {
-    final minLeft = scrumR + 6;
-    if (x < minLeft) {
-      final shift = minLeft - x;
-      x += shift;
-      w = (w - shift).clamp(0.0, w);
-    }
+    final rightEdge = viewWidthPx - inset - rightReserve;
+    x = rightEdge - w;
+    if (x < inset) x = inset;
   }
   return Rect.fromLTWH(x, y, w, height);
 }
@@ -863,7 +858,9 @@ void paintFloaterLabels({
           height: tp.height,
           lineHeight: left ? leftLineH : rightLineH,
         );
-        anchor = Offset(rect.left, rect.top);
+        anchor = left
+            ? Offset(rect.left, rect.top)
+            : Offset(rect.right - tp.width, rect.top);
       } else {
         final displayY =
             floaterDisplayY(

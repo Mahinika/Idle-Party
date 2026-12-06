@@ -599,7 +599,6 @@ void main() {
     const viewHeightPx = 360.0;
     const viewWidthPx = viewWidthTiles * tile;
     final scrumL = viewWidthPx * CombatFloaterLayout.scrumBandLeftFraction;
-    final scrumR = viewWidthPx * CombatFloaterLayout.scrumBandRightFraction;
     final floaters = <SpatialFloater>[
       SpatialFloater(
         x: CombatFloaterLayout.laneLeftX,
@@ -632,7 +631,10 @@ void main() {
       if (p.floater.placement == CombatFloaterPlacement.gutterParty) {
         expect(r.right, lessThanOrEqualTo(scrumL - 4));
       } else {
-        expect(r.left, greaterThanOrEqualTo(scrumR + 4));
+        final inset = gutterLaneEdgeInset(tile);
+        final rightEdge =
+            viewWidthPx - inset - CombatFloaterLayout.gutterLaneRightHudReservePx;
+        expect(r.right, closeTo(rightEdge, 2));
       }
     }
   });

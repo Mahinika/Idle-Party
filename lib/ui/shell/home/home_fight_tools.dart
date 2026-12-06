@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../core/game_director.dart';
 import '../../../core/game_state.dart';
 import '../../../core/ui_feedback.dart';
-import '../../menu_chrome.dart';
 import '../boost_ad_button.dart';
 import '../dungeon_loot_log.dart';
 import '../rift_progress_hud.dart';
@@ -24,9 +23,6 @@ class HomeFightTools extends StatelessWidget {
   /// Bottom inset so the loot log sits above the fight seam.
   final double seamClearance;
 
-  /// Dims loot, the lantern, and WATCH AD while the wipe panel is up.
-  static const Key wipeScrimKey = ValueKey('home-fight-wipe-scrim');
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -38,24 +34,15 @@ class HomeFightTools extends StatelessWidget {
           for (final line in director.lootLog)
             if (!wiped || !UiFeedback.isFloorClearLine(line)) line,
         ];
-        return Stack(
-          fit: StackFit.expand,
-          clipBehavior: Clip.hardEdge,
-          children: [
-            IgnorePointer(
-              ignoring: wiped,
-              child: Stack(
-                fit: StackFit.expand,
-                clipBehavior: Clip.hardEdge,
-                children: _tools(state, lines),
-              ),
-            ),
-            if (wiped)
-              const ColoredBox(
-                key: wipeScrimKey,
-                color: MenuChrome.scrim,
-              ),
-          ],
+        // [DungeonWipePanel] owns the modal scrim. A second scrim here sat on
+        // top of the wipe sheet and ate taps (round 6 playtest).
+        return IgnorePointer(
+          ignoring: wiped,
+          child: Stack(
+            fit: StackFit.expand,
+            clipBehavior: Clip.hardEdge,
+            children: _tools(state, lines),
+          ),
         );
       },
     );
