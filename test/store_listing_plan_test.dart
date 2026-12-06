@@ -7,11 +7,11 @@ void main() {
   test('Play listing plan leads with first-minute combat', () {
     final md = File('docs/STORE_LISTING.md').readAsStringSync();
     final plan = md.split('### Screenshot plan').last.split('## How we capture')[0];
-    expect(plan, contains('out/01_01_combat_a.png'));
-    expect(plan, contains('out/02_02_combat_b.png'));
-    expect(plan, contains('out/03_03_hub_today.png'));
-    expect(plan, contains('Your party fights on its own'));
-    expect(plan, contains('They keep fighting while you are away'));
+    expect(plan, contains('| 1 | `01_value_boss_fight.png`'));
+    expect(plan, contains('| 2 | `02_loop_legendary_glow.png`'));
+    expect(plan, contains('| 3 | `03_loop_gear.png`'));
+    expect(plan, contains('YOUR PARTY FIGHTS ON ITS OWN'));
+    expect(plan, contains('EPIC & LEGENDARY LOOT GLOWS'));
     expect(plan, isNot(contains('| 1 | `marketing/02_todays_chase')));
     expect(plan, isNot(contains('| 2 | `marketing/')));
     expect(plan, isNot(contains('| 3 | `marketing/')));
