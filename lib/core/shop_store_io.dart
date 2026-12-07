@@ -162,6 +162,23 @@ Future<void> replayAfterClipboardImport() async {
   await _recoverUnfinishedPurchases();
 }
 
+/// A grant in this session could not be saved, so its purchase was left
+/// unacknowledged. Play refunds that after three days.
+bool _unsavedGrantPending = false;
+
+@visibleForTesting
+int debugRetryUnsavedCalls = 0;
+
+/// Ask Play again for purchases whose grant did not save this session.
+/// Only runs after such a failure, so a normal buy (whose sheet pauses and
+/// resumes the app) is not raced by a past-purchase row.
+Future<void> retryUnsavedPurchases() async {
+  debugRetryUnsavedCalls++;
+  if (!_unsavedGrantPending) return;
+  _unsavedGrantPending = false;
+  await _recoverUnfinishedPurchases();
+}
+
 /// Unacknowledged consumables survive a process death. Grant them, save,
 /// then consume. Play does not return a purchase after it is consumed.
 Future<void> _recoverUnfinishedPurchases() async {
@@ -284,6 +301,7 @@ Future<void> _settlePurchase(
         }
       }
       if (!saved) {
+        _unsavedGrantPending = true;
         if (!countsAsRestore) {
           unawaited(
             AppAnalytics.storePurchaseFail(
@@ -323,6 +341,7 @@ Future<void> disposeStore() async {
   _sub = null;
   _products.clear();
   _settleTails.clear();
+  _unsavedGrantPending = false;
   storeAvailable = false;
   productsReady = false;
   _androidStore = false;

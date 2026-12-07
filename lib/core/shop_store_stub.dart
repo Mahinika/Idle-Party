@@ -29,6 +29,12 @@ Future<void> replayAfterClipboardImport() async {
   debugClipboardRestoreCalls++;
 }
 
+int debugRetryUnsavedCalls = 0;
+
+Future<void> retryUnsavedPurchases() async {
+  debugRetryUnsavedCalls++;
+}
+
 Future<void> refreshProducts() async {}
 
 Future<void> disposeStore() async {}

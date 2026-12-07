@@ -406,7 +406,17 @@ extension GameDirectorSave on GameDirector {
   }
 
   /// Read the durable file again and resume only when the journal is gone.
-  Future<bool> retrySaveRecovery() {
+  Future<bool> retrySaveRecovery() async {
+    final ok = await _retrySaveRecoveryTurn();
+    // Purchases left unacknowledged while saving was paused can now be
+    // granted and acknowledged before Play refunds them.
+    if (ok && ShopBilling.billingReady) {
+      unawaited(ShopStore.retryUnsavedPurchases());
+    }
+    return ok;
+  }
+
+  Future<bool> _retrySaveRecoveryTurn() {
     return _enqueueSave(() async {
       if (!_durableSaveBlocked) return true;
       final legacyUnassigned = await SaveSwap.migrateLegacyGlobalJournal(
@@ -729,6 +739,11 @@ extension GameDirectorSave on GameDirector {
       _foregroundSince = DateTime.now();
       _resumeBackgroundLoops();
       unawaited(_resumeFromBackground());
+      // A grant that could not save earlier stays unacknowledged, and Play
+      // refunds it after three days. Do not wait for the next cold start.
+      if (!_durableSaveBlocked && ShopBilling.billingReady) {
+        unawaited(ShopStore.retryUnsavedPurchases());
+      }
     }
   }
 

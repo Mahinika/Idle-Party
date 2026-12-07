@@ -71,5 +71,12 @@ abstract final class ShopStore {
   @visibleForTesting
   static int get debugClipboardRestoreCalls => impl.debugClipboardRestoreCalls;
 
+  /// Ask Play again for a purchase whose grant could not be saved earlier
+  /// in this session (it stays unacknowledged until then). No-op otherwise.
+  static Future<void> retryUnsavedPurchases() => impl.retryUnsavedPurchases();
+
+  @visibleForTesting
+  static int get debugRetryUnsavedCalls => impl.debugRetryUnsavedCalls;
+
   static Future<void> dispose() => impl.disposeStore();
 }

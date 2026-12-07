@@ -262,6 +262,22 @@ void main() {
     expect(await ShopStore.guardStoreBuy(() async => null), isNull);
   });
 
+  test('unsaved purchases are retried on resume and after recovery (review #19)', () async {
+    final storage = InMemoryGameStorage();
+    final director = GameDirector(storage, enableSpatialLoop: false);
+    addTearDown(director.dispose);
+    await director.boot();
+    await director.startNewGame(HeroSpecs.starterUnlocked);
+
+    final before = ShopStore.debugRetryUnsavedCalls;
+    await director.setAppPaused(true);
+    await director.setAppPaused(false);
+    expect(ShopStore.debugRetryUnsavedCalls, before + 1);
+
+    expect(await director.retrySaveRecovery(), isTrue);
+    expect(ShopStore.debugRetryUnsavedCalls, before + 2);
+  });
+
   test('a consent form that never calls back does not hang (review #10)', () async {
     var resynced = false;
     final never = Completer<void>();
