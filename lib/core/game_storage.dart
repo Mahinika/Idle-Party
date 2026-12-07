@@ -6,6 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'save_codec.dart';
+import 'flutter_test_env_stub.dart'
+    if (dart.library.io) 'flutter_test_env_io.dart'
+    as test_env;
 
 import '../models/dungeon_def.dart';
 import 'debug_play_log.dart';
@@ -500,8 +503,17 @@ class SharedPreferencesGameStorage implements GameStorage {
     _backupMirrorHeld = hold;
   }
 
+  /// Under `flutter test` an unmocked platform channel never answers inside
+  /// a widget test's fake clock, so the boot scan would hang. Tests that mock
+  /// the backup channel turn this on.
+  @visibleForTesting
+  static bool debugReadDeviceBackupInTests = false;
+
   @override
   Future<String?> loadDeviceBackup(int index) async {
+    if (test_env.inFlutterTestProcess() && !debugReadDeviceBackupInTests) {
+      return null;
+    }
     try {
       final raw = await _backupChannel.invokeMethod<String>(
         'readSaveBackup',

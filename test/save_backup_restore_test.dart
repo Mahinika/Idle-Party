@@ -327,6 +327,10 @@ void main() {
         return null;
       });
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      SharedPreferencesGameStorage.debugReadDeviceBackupInTests = true;
+      addTearDown(
+        () => SharedPreferencesGameStorage.debugReadDeviceBackupInTests = false,
+      );
 
       final storage = SharedPreferencesGameStorage();
       expect(await storage.loadDeviceBackup(1), raw);
