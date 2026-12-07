@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Code review fixes (2026-12-07): saves keep `lastUpdated` on load cleanups, honor the unproven-write lock, keep earlier quarantined copies, report unmigratable saves, merge queued save requests, and erase a slot's previous snapshot; paid Cinder packs credit in full above the earned cap and consumable grants are recorded per device so a replay cannot pay twice; purchase grants that failed to save are retried; rewarded-ad consent wait is capped at 2 minutes and ad preload/dispose is serialized. No economy values or save schema changed.
+
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
 
 - CI: docs-only PRs (docs/**, Markdown, Play whatsnew / fastlane metadata text) skip Flutter analyze/test, Kotlin compile, and the PR app bundle build. `changelog-main` and `release-preflight` are unchanged; pushes to main, release, and test/combined branches still run the full suite.
