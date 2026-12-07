@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'crash_report.dart';
+
 import 'shop_store_stub.dart' if (dart.library.io) 'shop_store_io.dart' as impl;
 
 /// Play Billing facade for bottom-tab SHOP.
@@ -37,7 +39,23 @@ abstract final class ShopStore {
   }) => impl.warmup(onGranted: onGranted, onMessage: onMessage);
 
   /// Start a buy sheet. Returns an error toast, or null if the sheet opened.
-  static Future<String?> buy(String productId) => impl.buy(productId);
+  /// A Billing call that throws (client disconnected, item already owned)
+  /// is reported and becomes a toast instead of an uncaught error.
+  static Future<String?> buy(String productId) =>
+      guardStoreBuy(() => impl.buy(productId));
+
+  static const buyFailedMessage = 'Could not open the buy sheet. Try again.';
+
+  @visibleForTesting
+  static Future<String?> guardStoreBuy(Future<String?> Function() start) async {
+    try {
+      return await start();
+    } catch (e, st) {
+      CrashReport.recordNonFatal(e, st, reason: 'shop_store:buy');
+      if (kDebugMode) debugPrint('ShopStore buy failed: $e\n$st');
+      return buyFailedMessage;
+    }
+  }
 
   /// Re-fetch Play product details (SHOP open / after Console activation).
   static Future<void> refreshProducts() => impl.refreshProducts();

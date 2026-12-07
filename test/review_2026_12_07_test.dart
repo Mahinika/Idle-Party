@@ -8,6 +8,7 @@ import 'package:idle_party/core/crash_report.dart';
 import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/game_state.dart';
+import 'package:idle_party/core/shop_store.dart';
 import 'package:idle_party/core/ump_consent_gate.dart';
 import 'package:idle_party/models/hero_spec.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -247,6 +248,18 @@ void main() {
       'first',
     );
     expect(disposed, ['second']);
+  });
+
+  test('a Billing call that throws becomes a toast (review #18)', () async {
+    final records = <String?>[];
+    CrashReport.debugOnRecord = (_, reason) => records.add(reason);
+    addTearDown(() => CrashReport.debugOnRecord = null);
+    final message = await ShopStore.guardStoreBuy(
+      () async => throw StateError('billing client disconnected'),
+    );
+    expect(message, ShopStore.buyFailedMessage);
+    expect(records, ['shop_store:buy']);
+    expect(await ShopStore.guardStoreBuy(() async => null), isNull);
   });
 
   test('a consent form that never calls back does not hang (review #10)', () async {
