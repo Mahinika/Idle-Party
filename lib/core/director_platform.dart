@@ -398,8 +398,12 @@ extension GameDirectorPlatform on GameDirector {
   ///
   /// Queued behind grants and other saves. Paid flags already on this device
   /// are kept, so a grant that landed first is not replaced by the clipboard.
-  Future<bool> importSaveJson(String raw) {
-    return _enqueueSave(() async {
+  ///
+  /// The Play replay starts after this save turn has returned. A grant it
+  /// finds queues its own save turn; awaiting the replay inside this turn
+  /// would wait on a turn queued behind itself and lock every later save.
+  Future<bool> importSaveJson(String raw) async {
+    final ok = await _enqueueSave(() async {
       if (_durableSaveBlocked) return false;
       if (_importArmRejected) {
         _importArmRejected = false;
@@ -444,9 +448,10 @@ extension GameDirectorPlatform on GameDirector {
       }
       _rememberActiveSummary();
       _directorNotify();
-      await ShopStore.replayAfterClipboardImport();
       return true;
     });
+    if (ok) unawaited(ShopStore.replayAfterClipboardImport());
+    return ok;
   }
 
   void _rememberActiveSummary() {

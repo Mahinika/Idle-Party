@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Save: clipboard import no longer locks the save queue for players with a Play purchase. The Play replay now starts after the import's save turn returns, so its grant (and every later save) is not stuck behind it. New test `test/clipboard_import_billing_test.dart` covers the path with billing on through a `debugFakePastPurchases` seam in `shop_store_io.dart`.
+
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
 
 - CI: docs-only PRs (docs/**, Markdown, Play whatsnew / fastlane metadata text) skip Flutter analyze/test, Kotlin compile, and the PR app bundle build. `changelog-main` and `release-preflight` are unchanged; pushes to main, release, and test/combined branches still run the full suite.
