@@ -62,36 +62,52 @@ class SaveSlotSummary {
   }
 
   /// Lightweight read so the title can list slots without a full migrate.
-  static SaveSlotSummary fromBlob(int index, String raw) {
+  static SaveSlotSummary fromBlob(int index, String raw) =>
+      _readBlob(index, raw).summary;
+
+  /// [fromBlob], plus whether the full migrate parsed the blob. Only a
+  /// clean parse is safe to cache: a failed one can note a save refusal
+  /// ([GameLogic.takeSaveRefusal]) that a later caller still expects.
+  static ({SaveSlotSummary summary, bool clean}) _readBlob(
+    int index,
+    String raw,
+  ) {
     try {
       final decoded = jsonDecode(raw);
-      if (decoded is! Map) return unreadable(index);
+      if (decoded is! Map) return (summary: unreadable(index), clean: false);
       final json = Map<String, dynamic>.from(decoded);
-      final level = partyLevelFromJson(json);
+      final full = _partyLevelFromJsonFull(json);
+      final level = full ?? _partyLevelFromJsonLegacy(json);
       final dungeonId = json['dungeonId'] as String? ?? 'sandy';
       final name = json['partyName'];
-      return SaveSlotSummary(
-        index: index,
-        partyName: name is String && name.trim().isNotEmpty
-            ? name.trim()
-            : 'The Party',
-        zoneName: DungeonCatalog.byId(dungeonId).name,
-        ascensionLevel: (json['ascensionLevel'] as num?)?.toInt() ?? 0,
-        partyLevel: level,
+      return (
+        summary: SaveSlotSummary(
+          index: index,
+          partyName: name is String && name.trim().isNotEmpty
+              ? name.trim()
+              : 'The Party',
+          zoneName: DungeonCatalog.byId(dungeonId).name,
+          ascensionLevel: (json['ascensionLevel'] as num?)?.toInt() ?? 0,
+          partyLevel: level,
+        ),
+        clean: full != null,
       );
     } catch (_) {
-      return unreadable(index);
+      return (summary: unreadable(index), clean: false);
     }
   }
 
   /// Active-party mean for the title row. Uses the same migrate path as play
   /// ([GameLogic.stateFromJson]) so labels match the fight party. Display only.
-  static int partyLevelFromJson(Map<String, dynamic> json) {
+  static int partyLevelFromJson(Map<String, dynamic> json) =>
+      _partyLevelFromJsonFull(json) ?? _partyLevelFromJsonLegacy(json);
+
+  static int? _partyLevelFromJsonFull(Map<String, dynamic> json) {
     try {
       final state = GameLogic.stateFromJson(json);
       return GameLogic.partyMeanLevel(state);
     } catch (_) {
-      return _partyLevelFromJsonLegacy(json);
+      return null;
     }
   }
 
@@ -436,6 +452,7 @@ class SharedPreferencesGameStorage implements GameStorage {
     final raw = await encodeGameJson(state.toJson());
     final slotKey = _slotKey(_active);
     final previous = prefs.getString(slotKey);
+    _dropSummary(_active);
     // commit() updates the native map before it reports the disk result.
     // A false return is not retried by reading that map back.
     bool slotOk;
@@ -543,6 +560,7 @@ class SharedPreferencesGameStorage implements GameStorage {
     final slot = _clampSlot(index);
     final key = _slotKey(slot);
     final raw = prefs.getString(key);
+    _dropSummary(slot);
     await prefs.remove(key);
     if (raw != null && raw == prefs.getString(_saveKey)) {
       await prefs.remove(_saveKey);
@@ -575,9 +593,37 @@ class SharedPreferencesGameStorage implements GameStorage {
     ];
   }
 
+  /// Last summary per slot and the exact bytes it was read from. The title
+  /// list is read several times during boot and after save actions; each
+  /// miss runs a full migrate of that slot. A hit needs the same bytes
+  /// (identity first, then string equality), so any write is seen even if
+  /// it bypassed this class. Writes and clears below also drop the entry.
+  final List<({String raw, SaveSlotSummary summary})?> _summaries =
+      List<({String raw, SaveSlotSummary summary})?>.filled(
+        GameStorage.slotCount,
+        null,
+      );
+
+  void _dropSummary(int slot) {
+    if (slot >= 0 && slot < _summaries.length) _summaries[slot] = null;
+  }
+
+  @visibleForTesting
+  int debugSummaryParses = 0;
+
   SaveSlotSummary _summary(int index, String? raw) {
-    if (raw == null || raw.isEmpty) return SaveSlotSummary.empty(index);
-    return SaveSlotSummary.fromBlob(index, raw);
+    if (raw == null || raw.isEmpty) {
+      _summaries[index] = null;
+      return SaveSlotSummary.empty(index);
+    }
+    final hit = _summaries[index];
+    if (hit != null && (identical(hit.raw, raw) || hit.raw == raw)) {
+      return hit.summary;
+    }
+    debugSummaryParses++;
+    final read = SaveSlotSummary._readBlob(index, raw);
+    _summaries[index] = read.clean ? (raw: raw, summary: read.summary) : null;
+    return read.summary;
   }
 
   @override
@@ -633,6 +679,7 @@ class SharedPreferencesGameStorage implements GameStorage {
     await _prepare(prefs);
     final slotKey = _slotKey(_active);
     final previous = prefs.getString(slotKey);
+    _dropSummary(_active);
     final slotOk = await prefs.setString(slotKey, json);
     if (!slotOk) {
       // The map already holds the rejected bytes. Put the previous party
@@ -679,6 +726,7 @@ class SharedPreferencesGameStorage implements GameStorage {
     final prefs = await _prefs;
     await _prepare(prefs);
     final key = _slotKey(slot);
+    _dropSummary(slot);
     final wrote = await prefs.setString(key, json);
     if (!wrote) return false;
     await prefs.reload();

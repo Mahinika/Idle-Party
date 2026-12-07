@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Perf: rig pose crack/speck cleanup runs on a background isolate with no per-pixel allocation (same bytes); gutter floater label widths and lane fits are cached (bounded LRU, cleared on font change); title save-slot summaries are cached per slot on the exact save bytes so boot no longer re-migrates every slot on each list.
+
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
 
 - CI: docs-only PRs (docs/**, Markdown, Play whatsnew / fastlane metadata text) skip Flutter analyze/test, Kotlin compile, and the PR app bundle build. `changelog-main` and `release-preflight` are unchanged; pushes to main, release, and test/combined branches still run the full suite.
