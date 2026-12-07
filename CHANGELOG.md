@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Billing: a VIP pass purchase is granted even before Remote Config lists it (the listing flag only gates the SHOP shelf and BUY); a purchase that grants nothing is no longer recorded or acknowledged; cloud replace and clipboard import keep a paid VIP pass, and a clipboard import no longer grants VIP perks or Cinders from the pasted save.
+
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
 
 - CI: docs-only PRs (docs/**, Markdown, Play whatsnew / fastlane metadata text) skip Flutter analyze/test, Kotlin compile, and the PR app bundle build. `changelog-main` and `release-preflight` are unchanged; pushes to main, release, and test/combined branches still run the full suite.
