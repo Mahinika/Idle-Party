@@ -31,6 +31,19 @@ T? takeFreshRewardedPreload<T>({
   return ad;
 }
 
+/// The preload to keep after [loaded] arrives. An ad already held in
+/// [current] stays and [loaded] is disposed, so two overlapping loads never
+/// drop a native ad without disposing it.
+T keepOneRewardedPreload<T extends Object>({
+  required T? current,
+  required T loaded,
+  required void Function(T ad) dispose,
+}) {
+  if (current == null) return loaded;
+  if (!identical(current, loaded)) dispose(loaded);
+  return current;
+}
+
 /// Optional rewarded ads. No-op on web / tests / non-Android.
 abstract final class AdRewarded {
   /// Test seam. Null uses the platform check.

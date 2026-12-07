@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:idle_party/core/ad_rewarded.dart' show keepOneRewardedPreload;
 import 'package:idle_party/core/crash_report.dart';
 import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/game_logic.dart';
@@ -224,6 +225,28 @@ void main() {
       (await storage.load())!.metaDepth.adTickets,
       director.state.metaDepth.adTickets,
     );
+  });
+
+  test('an overlapping preload disposes the extra ad (review #16)', () {
+    final disposed = <String>[];
+    expect(
+      keepOneRewardedPreload<String>(
+        current: null,
+        loaded: 'first',
+        dispose: disposed.add,
+      ),
+      'first',
+    );
+    expect(disposed, isEmpty);
+    expect(
+      keepOneRewardedPreload<String>(
+        current: 'first',
+        loaded: 'second',
+        dispose: disposed.add,
+      ),
+      'first',
+    );
+    expect(disposed, ['second']);
   });
 
   test('a consent form that never calls back does not hang (review #10)', () async {

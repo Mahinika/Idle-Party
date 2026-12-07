@@ -137,7 +137,7 @@ Future<AdWatchResult> showRewarded({required String placement}) async {
     if (kDebugMode) debugPrint('rewarded ad show failed: $e\n$st');
     ad.dispose();
     unawaited(AppAnalytics.rewardedLoadFail(placement, reason: 'show'));
-    unawaited(_preload(placement: placement));
+    _preloadQueued(placement: placement);
     return AdWatchResult.failed;
   }
 
@@ -168,7 +168,7 @@ Future<AdWatchResult> showRewarded({required String placement}) async {
     return result;
   } finally {
     unawaited(lockImmersiveUi());
-    unawaited(_preload(placement: placement));
+    _preloadQueued(placement: placement);
   }
 }
 
@@ -248,9 +248,25 @@ Future<void> _preload({String? placement}) async {
   if (_ready != null || !_sdkReady) return;
   final ad = await _loadAd(placement: placement, failReason: 'preload');
   if (ad == null) return;
+  final kept = keepOneRewardedPreload<RewardedAd>(
+    current: _ready,
+    loaded: ad,
+    dispose: (extra) => extra.dispose(),
+  );
+  if (!identical(kept, ad)) return;
   _wireRewardedPaidEvent(ad, placement: placement);
   _ready = ad;
   _readyAt = DateTime.now();
+}
+
+/// Preload after a show, in the same queue as [prepareOffer] so two loads
+/// never run at once.
+void _preloadQueued({String? placement}) {
+  unawaited(
+    _serialized(() async {
+      if (_sdkReady) await _preload(placement: placement);
+    }),
+  );
 }
 
 Future<RewardedAd?> _loadAd({
