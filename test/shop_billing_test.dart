@@ -565,6 +565,93 @@ void main() {
       director.dispose();
     }
   });
+
+  test(
+    'an unconsumed pouch replayed in another slot does not pay again',
+    () async {
+      final storage = InMemoryGameStorage();
+      final first = GameDirector(storage, enableSpatialLoop: false);
+      await first.boot();
+      await first.startNewGame(HeroSpecs.starterUnlocked);
+      expect(
+        await first.debugGrantShopPurchase(
+          'cinder_pouch',
+          purchaseId: 'GPA.dup',
+        ),
+        isTrue,
+      );
+      expect(first.state.metaDepth.cinders, greaterThan(0));
+      first.dispose();
+
+      // The consume failed, so Play replays the pouch on the next boot
+      // while a different slot is open.
+      await storage.setActiveSlot(1);
+      final other = GameDirector(storage, enableSpatialLoop: false);
+      await other.boot();
+      await other.startNewGame(HeroSpecs.starterUnlocked);
+      final replayed = await other.debugGrantShopPurchase(
+        'cinder_pouch',
+        purchaseId: 'GPA.dup',
+        restored: true,
+        recovered: true,
+      );
+      expect(replayed, isTrue, reason: 'the consume must still go ahead');
+      expect(other.state.metaDepth.cinders, 0);
+      expect(other.state.metaDepth.grantedShopPurchaseIds, isEmpty);
+
+      // A new pouch id still pays, and an entitlement still restores.
+      expect(
+        await other.debugGrantShopPurchase(
+          'cinder_pouch',
+          purchaseId: 'GPA.new',
+        ),
+        isTrue,
+      );
+      expect(other.state.metaDepth.cinders, greaterThan(0));
+      other.dispose();
+
+      await storage.setActiveSlot(2);
+      final third = GameDirector(storage, enableSpatialLoop: false);
+      await third.boot();
+      await third.startNewGame(HeroSpecs.starterUnlocked);
+      expect(
+        await third.debugGrantShopPurchase(
+          'ad_free',
+          purchaseId: 'GPA.adfree',
+          restored: true,
+        ),
+        isTrue,
+      );
+      expect(third.state.metaDepth.adFree, isTrue);
+      // Ad-free was granted in slot 2; it must still restore in slot 3.
+      third.dispose();
+      await storage.setActiveSlot(3);
+      final fourth = GameDirector(storage, enableSpatialLoop: false);
+      await fourth.boot();
+      await fourth.startNewGame(HeroSpecs.starterUnlocked);
+      expect(
+        await fourth.debugGrantShopPurchase(
+          'ad_free',
+          purchaseId: 'GPA.adfree',
+          restored: true,
+        ),
+        isTrue,
+      );
+      expect(fourth.state.metaDepth.adFree, isTrue);
+      fourth.dispose();
+    },
+  );
+
+  test('device purchase list ignores missing or unreadable data', () {
+    expect(ShopBilling.decodeDeviceGrants(null), isEmpty);
+    expect(ShopBilling.decodeDeviceGrants('not json'), isEmpty);
+    expect(ShopBilling.decodeDeviceGrants('{}'), isEmpty);
+    final ids = {'GPA.b', 'GPA.a'};
+    expect(
+      ShopBilling.decodeDeviceGrants(ShopBilling.encodeDeviceGrants(ids)),
+      ids,
+    );
+  });
 }
 
 class _DenySaveStorage extends InMemoryGameStorage {

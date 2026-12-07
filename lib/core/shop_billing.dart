@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'cinder_wallet.dart';
 import 'game_logic.dart';
 import 'game_state.dart';
@@ -96,6 +98,39 @@ abstract final class ShopBilling {
     final id = purchaseId.trim();
     if (id.isEmpty) return false;
     return state.metaDepth.grantedShopPurchaseIds.contains(id);
+  }
+
+  /// Consumable purchase ids granted in any slot on this device, read from
+  /// the raw `GameStorage.grantedPurchasesKey` value. Missing or unreadable
+  /// data is an empty set, so a device without the key keeps the per-slot
+  /// check only.
+  static Set<String> decodeDeviceGrants(String? raw) {
+    if (raw == null || raw.isEmpty) return <String>{};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return <String>{};
+      return {
+        for (final v in decoded)
+          if (v is String && v.trim().isNotEmpty) v.trim(),
+      };
+    } on FormatException {
+      return <String>{};
+    }
+  }
+
+  static String encodeDeviceGrants(Set<String> ids) =>
+      jsonEncode(ids.toList()..sort());
+
+  /// A consumable id recorded on this device counts as granted in every
+  /// slot. A non-consumable is an entitlement and restores per slot.
+  static bool grantedOnDevice(
+    ShopCatalogItem item,
+    String purchaseId,
+    Set<String> deviceGrants,
+  ) {
+    final id = purchaseId.trim();
+    if (id.isEmpty || !item.isConsumable) return false;
+    return deviceGrants.contains(id);
   }
 
   /// Whether this Play event should add the pack.

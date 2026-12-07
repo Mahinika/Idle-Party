@@ -136,6 +136,11 @@ abstract class GameStorage {
   static const String mirrorKey = 'idle_party_save_v2';
   static const String previousSlotPrefix = 'idle_party_save_prev_';
 
+  /// Device-level JSON list of consumable purchase ids already granted in
+  /// any save slot. Outside the slots, so a Play replay of an unconsumed
+  /// pack cannot pay again in another slot or a new game.
+  static const String grantedPurchasesKey = 'idle_party_granted_purchase_ids';
+
   static String previousKeyFor(int slot) => '$previousSlotPrefix$slot';
   static const String legacyMirrorKey = 'idle_party_save_v1';
   static const String mirrorCorruptKey = 'idle_party_save_v2_corrupt';

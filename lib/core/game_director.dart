@@ -2111,7 +2111,14 @@ class GameDirector extends ChangeNotifier {
       if (_durableSaveBlocked) return false;
       final item = ShopCatalog.byId[productId];
       if (item == null) return true;
-      final known = ShopBilling.alreadyGranted(_state, purchaseId);
+      final deviceGrants = item.isConsumable
+          ? ShopBilling.decodeDeviceGrants(
+              await _storage.loadExtra(GameStorage.grantedPurchasesKey),
+            )
+          : const <String>{};
+      final known =
+          ShopBilling.alreadyGranted(_state, purchaseId) ||
+          ShopBilling.grantedOnDevice(item, purchaseId, deviceGrants);
       if (!ShopBilling.shouldGrantPurchase(
         item: item,
         restored: restored,
@@ -2160,6 +2167,21 @@ class GameDirector extends ChangeNotifier {
         // stays unconsumed. A reload is not a durable receipt.
         _applyUpgrade(_state.copyWith(metaDepth: priorMeta), persist: false);
         return false;
+      }
+      final grantId = purchaseId.trim();
+      if (item.isConsumable && grantId.isNotEmpty) {
+        // The slot holds the grant. The device list keeps another slot or
+        // a new game from paying the same unconsumed pack again. A failed
+        // write here still lets the consume go ahead, which ends the replay.
+        try {
+          final recorded = await _storage.writeExtra(
+            GameStorage.grantedPurchasesKey,
+            ShopBilling.encodeDeviceGrants({...deviceGrants, grantId}),
+          );
+          if (!recorded) debugPrint('device purchase list was not saved');
+        } catch (e, st) {
+          debugPrint('device purchase list failed: $e\n$st');
+        }
       }
       _syncMeasurementUser();
       final paidCinders = _state.metaDepth.cinders > beforeCinders;
