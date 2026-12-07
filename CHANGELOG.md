@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Saves: an empty phone offers to restore the Android Auto Backup copy before a new game can overwrite it (backup files now written atomically off the UI thread); automatic Play Games backup keeps working after midnight (cloud seal taken from the downloaded bytes, not the migrated save); RESTORE PREVIOUS now asks first, runs in the save queue, refuses while saving is paused, keeps paid ownership, cancels a pending upload, can be undone, and its copy is cleared on erase, new game, and cloud or device-copy restore.
+
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
 
 - CI: docs-only PRs (docs/**, Markdown, Play whatsnew / fastlane metadata text) skip Flutter analyze/test, Kotlin compile, and the PR app bundle build. `changelog-main` and `release-preflight` are unchanged; pushes to main, release, and test/combined branches still run the full suite.

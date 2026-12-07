@@ -192,6 +192,43 @@ class _SettingsOverlayState extends State<SettingsOverlay>
     }
   }
 
+  Future<void> _confirmRestorePrevious() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      barrierColor: MenuChrome.scrim,
+      builder: (ctx) => MenuChrome.dialog(
+        title: 'Restore previous?',
+        content: Text(
+          'This save goes back to its last backup. Progress since then is '
+          'kept as the backup, so RESTORE PREVIOUS again undoes this. '
+          'Paid unlocks stay.',
+          style: GameTheme.readable(color: GameTheme.parchmentDim),
+        ),
+        actions: [
+          MenuChrome.dialogCancel(
+            label: 'CANCEL',
+            onPressed: () => Navigator.pop(ctx, false),
+          ),
+          GameButton(
+            label: 'RESTORE',
+            style: GameButtonStyle.red,
+            expanded: false,
+            onPressed: () => Navigator.pop(ctx, true),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final restored = await director.restorePreviousSave();
+    if (restored || !mounted) return;
+    director.showToast(
+      director.saveRecoveryBlocked
+          ? 'Saving is paused. Retry recovery before restoring.'
+          : 'No previous save',
+      life: 2.2,
+    );
+  }
+
   void _resetDisplayDefaults() {
     director.resetDisplayDefaults();
   }
@@ -561,14 +598,7 @@ class _SettingsOverlayState extends State<SettingsOverlay>
           label: 'RESTORE PREVIOUS',
           tip: 'Put back the last backup of this save',
           style: GameButtonStyle.grey,
-          onPressed: () async {
-            final ok = await director.restorePreviousSave();
-            if (!context.mounted) return;
-            director.showToast(
-              ok ? 'Previous save restored' : 'No previous save',
-              life: 2.2,
-            );
-          },
+          onPressed: _confirmRestorePrevious,
         ),
         const SizedBox(height: 8),
         GameButton(

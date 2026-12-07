@@ -169,11 +169,65 @@ extension GameDirectorSave on GameDirector {
     return _saveChain;
   }
 
-  Future<bool> restorePreviousSave() async {
-    final restored = await _storage.restorePreviousSlot();
-    if (restored == null) return false;
-    _state = restored;
-    _hasExistingSave = true;
+  /// RESTORE PREVIOUS. Puts the active slot's previous copy back, and keeps
+  /// the party it replaces as the new previous copy so a second tap undoes
+  /// it. Paid ownership on either party is kept. Refused while saving is
+  /// paused or this device has a file memory did not load.
+  Future<bool> restorePreviousSave() {
+    if (_durableSaveBlocked) return Future<bool>.value(false);
+    return _enqueueSave(() => _restorePreviousTurn());
+  }
+
+  Future<bool> _restorePreviousTurn() async {
+    if (_durableSaveBlocked || !_hasExistingSave) return false;
+    if (_storage.hasUnprovenWrite) return false;
+    if (await localReadBlocksMutation()) return false;
+    if (await _slotJournalOpen(_storage.activeSlotIndex)) {
+      _blockSaveRecovery(
+        'Saving is paused. An unfinished copy is still on this device.',
+      );
+      return false;
+    }
+    final raw = await _storage.loadPreviousRaw();
+    if (raw == null || raw.isEmpty) return false;
+    final previous = GameLogic.importSaveJson(raw);
+    if (previous == null) return false;
+    final current = _state;
+    final merged = PlayGamesScores.withKeptOwnership(
+      chosen: previous,
+      other: current,
+    );
+    var next = GameLogic.ensureShopHubOffer(
+      GameLogic.ensureRogueHero(GameLogic.ensureWeeklyContract(merged)),
+    );
+    // The party this replaces becomes the previous copy. Autosave would
+    // otherwise snapshot the restored party over it within one write.
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    next = _stampCloudClock(
+      next.copyWith(
+        metaDepth: next.metaDepth.copyWith(
+          roi2: next.metaDepth.roi2.copyWith(lastGoodSnapshotMs: nowMs),
+        ),
+      ),
+    );
+    if (!await _storage.writePreviousRaw(GameLogic.exportSaveJson(current))) {
+      return false;
+    }
+    _saveEpoch++;
+    PlayGamesBridge.invalidateUploads();
+    final saved = await _storage.save(next);
+    if (!saved) {
+      // The live slot still holds the current party. Put the old previous
+      // copy back so a failed restore does not lose it.
+      if (!_storage.hasUnprovenWrite) {
+        await _storage.writePreviousRaw(raw);
+      }
+      return false;
+    }
+    _lastDurableWriteMs = nowMs;
+    _applyCommittedRestore(next, toast: 'Previous save restored');
+    _saveSlots = await _storage.listSlots();
+    _syncHubIdleTimer();
     _directorNotify();
     return true;
   }
@@ -244,6 +298,68 @@ extension GameDirectorSave on GameDirector {
       zoneId: zone,
       appVersion: BuildStamp.versionLabel(ChangelogCatalog.currentVersion),
     );
+  }
+
+  /// A reinstall or a new phone gets the Auto Backup files back, not the
+  /// save slots. Hold the mirror so the first save of a new game does not
+  /// replace a file the player has not been offered.
+  Future<void> _scanDeviceBackups() async {
+    final found = <SaveSlotSummary>[];
+    try {
+      for (var slot = 0; slot < GameStorage.slotCount; slot++) {
+        final raw = await _storage.loadDeviceBackup(slot);
+        if (raw == null || raw.isEmpty) continue;
+        final summary = SaveSlotSummary.fromBlob(slot, raw);
+        if (summary.corrupt) continue;
+        found.add(summary);
+      }
+    } catch (error, stack) {
+      debugPrint('device backup scan failed: $error\n$stack');
+    }
+    _deviceBackupSlots = List<SaveSlotSummary>.unmodifiable(found);
+    _storage.holdDeviceBackupMirror(found.isNotEmpty);
+  }
+
+  /// Title "Restore device backup". Copies every readable Auto Backup file
+  /// into its empty slot and opens the newest one. Refused when any slot
+  /// already has a file, so it never replaces a save.
+  Future<bool> restoreDeviceBackup() {
+    if (_durableSaveBlocked) return Future<bool>.value(false);
+    return _enqueueSave(() async {
+      if (_durableSaveBlocked || _deviceBackupSlots.isEmpty) return false;
+      final slots = await _storage.listSlots();
+      if (slots.any((slot) => slot.occupied)) return false;
+      int? open;
+      var openStamp = -1;
+      for (final summary in _deviceBackupSlots) {
+        final raw = await _storage.loadDeviceBackup(summary.index);
+        if (raw == null || raw.isEmpty) continue;
+        final parsed = GameLogic.importSaveJson(raw, keepCombatRandom: true);
+        if (parsed == null) continue;
+        if (!await _storage.writeSlotRaw(summary.index, raw)) continue;
+        final stamp = parsed.metaDepth.cloudSaveUpdatedMs;
+        if (open == null || stamp > openStamp) {
+          open = summary.index;
+          openStamp = stamp;
+        }
+      }
+      _saveSlots = await _storage.listSlots();
+      if (open == null) {
+        _directorNotify();
+        return false;
+      }
+      _deviceBackupSlots = const [];
+      _storage.holdDeviceBackupMirror(false);
+      return _openSaveSlotTurn(open);
+    });
+  }
+
+  /// Title START NEW over a device backup. Later saves mirror again.
+  void declineDeviceBackup() {
+    if (_deviceBackupSlots.isEmpty) return;
+    _deviceBackupSlots = const [];
+    _storage.holdDeviceBackupMirror(false);
+    _directorNotify();
   }
 
   /// Title NEW GAME on an empty file. Ignored once [startNewGame] runs.
@@ -1012,6 +1128,7 @@ extension GameDirectorSave on GameDirector {
           } else {
             _notePlaySession();
             _noteFreshInstallLaunch();
+            if (_phoneHadNoSaveAtBoot) await _scanDeviceBackups();
           }
           _saveSlots = await _storage.listSlots();
           _activeSlot = _storage.activeSlotIndex;
@@ -1468,6 +1585,8 @@ extension GameDirectorSave on GameDirector {
         return false;
       }
       _hasExistingSave = true;
+      // RESTORE PREVIOUS must not bring back the party this slot held.
+      await _storage.clearPreviousSlot(slot);
       if (fromRecovery) {
         _holdDirectorSlot = false;
         _durableSaveBlocked = false;

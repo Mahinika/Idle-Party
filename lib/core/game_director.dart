@@ -224,6 +224,7 @@ class GameDirector extends ChangeNotifier {
   /// True when a cloud restore kept the previous device file.
   bool get hasDisplacedDeviceSave => _hasDisplacedDeviceSave;
   bool _phoneHadNoSaveAtBoot = false;
+  List<SaveSlotSummary> _deviceBackupSlots = const [];
   int _activeSlot = 0;
   int? _pendingNewGameSlot;
   List<SaveSlotSummary> _saveSlots = List<SaveSlotSummary>.generate(
@@ -548,6 +549,11 @@ class GameDirector extends ChangeNotifier {
 
   /// True when boot found no occupied save slot on this install.
   bool get phoneHadNoSaveAtBoot => _phoneHadNoSaveAtBoot;
+
+  /// Android Auto Backup copies boot found on a phone with no save. Not
+  /// empty until the player restores or declines them. While set, a save
+  /// does not mirror over those files.
+  List<SaveSlotSummary> get deviceBackupSlots => _deviceBackupSlots;
 
   /// Title-screen files. Always [GameStorage.slotCount] long.
   List<SaveSlotSummary> get saveSlots => _saveSlots;
