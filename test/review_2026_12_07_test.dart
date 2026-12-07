@@ -162,6 +162,49 @@ void main() {
       expect(platform.writes, isEmpty);
     });
   });
+
+  _writeActiveRawTests();
+}
+
+void _writeActiveRawTests() {
+  group('writeActiveRaw tracks a failed commit (review #7)', () {
+    late _GatedPrefsStore platform;
+    late SharedPreferencesGameStorage storage;
+    final json = jsonEncode(
+      GameLogic.createInitialState(now: DateTime.utc(2026, 12, 7)).toJson(),
+    );
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      platform = _GatedPrefsStore();
+      SharedPreferencesStorePlatform.instance = platform;
+      final prefs = await SharedPreferences.getInstance();
+      storage = SharedPreferencesGameStorage(preferences: prefs);
+      await storage.listSlots();
+    });
+    tearDown(() => SharedPreferences.setMockInitialValues({}));
+
+    test('a rejected commit whose restore also fails is unproven', () async {
+      platform.reject = true;
+      expect(await storage.writeActiveRaw(json), isFalse);
+      expect(storage.hasUnprovenWrite, isTrue);
+
+      platform.reject = false;
+      expect(await storage.retryUnprovenRestore(), isTrue);
+      expect(storage.hasUnprovenWrite, isFalse);
+    });
+
+    test('a thrown commit is unproven', () async {
+      platform.throwOnWrite = true;
+      await expectLater(storage.writeActiveRaw(json), throwsStateError);
+      expect(storage.hasUnprovenWrite, isTrue);
+    });
+
+    test('a good commit stays proven', () async {
+      expect(await storage.writeActiveRaw(json), isTrue);
+      expect(storage.hasUnprovenWrite, isFalse);
+    });
+  });
 }
 
 /// Rejects every commit while [reject] is on and records the rest.
@@ -169,10 +212,12 @@ class _GatedPrefsStore extends InMemorySharedPreferencesStore {
   _GatedPrefsStore() : super.empty();
 
   bool reject = false;
+  bool throwOnWrite = false;
   final List<String> writes = <String>[];
 
   @override
   Future<bool> setValue(String valueType, String key, Object value) async {
+    if (throwOnWrite) throw StateError('disk full');
     if (reject) return false;
     writes.add(key);
     return super.setValue(valueType, key, value);

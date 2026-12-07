@@ -671,16 +671,25 @@ class SharedPreferencesGameStorage implements GameStorage {
     await _prepare(prefs);
     final slotKey = _slotKey(_active);
     final previous = prefs.getString(slotKey);
-    final slotOk = await prefs.setString(slotKey, json);
+    // Same bookkeeping as [save]: a false or thrown slot commit is unproven
+    // until the previous bytes are put back by a commit that returns true.
+    bool slotOk;
+    try {
+      slotOk = await prefs.setString(slotKey, json);
+    } catch (error, stack) {
+      _noteUnproven(_active, previous);
+      debugPrint('writeActiveRaw slot commit threw: $error\n$stack');
+      rethrow;
+    }
     if (!slotOk) {
+      _noteUnproven(_active, previous);
       // The map already holds the rejected bytes. Put the previous party
       // back before any later commit flushes the whole map.
       try {
-        if (previous == null) {
-          await prefs.remove(slotKey);
-        } else {
-          await prefs.setString(slotKey, previous);
-        }
+        final restored = previous == null
+            ? await prefs.remove(slotKey)
+            : await prefs.setString(slotKey, previous);
+        if (restored) _clearUnproven();
       } catch (error, stack) {
         debugPrint(
           'writeActiveRaw restore after a false commit failed: $error\n$stack',
