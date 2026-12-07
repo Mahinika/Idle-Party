@@ -78,4 +78,34 @@ abstract final class DayClock {
   }
 
   static int laterMs(int a, int b) => a > b ? a : b;
+
+  /// True when a daily counter stamped [storedKey] should refill on
+  /// [todayKey]: the new day is strictly later. An empty or unreadable
+  /// stored key is the first day. A clock set back reads as the same day,
+  /// so it does not refill anything.
+  static bool isLaterDay(String storedKey, String todayKey) {
+    final from = _parseKey(storedKey);
+    if (from == null) return true;
+    final to = _parseKey(todayKey);
+    if (to == null) return false;
+    return to.isAfter(from);
+  }
+
+  /// The day key a daily counter keeps after a claim on [todayKey]. A
+  /// stored day ahead of the clock stays, so setting the clock back and
+  /// forward again does not look like a new day.
+  static String laterDayKey(String storedKey, String todayKey) =>
+      isLaterDay(storedKey, todayKey) ? todayKey : storedKey;
+
+  static DateTime? _parseKey(String key) {
+    if (key.isEmpty) return null;
+    final parts = key.split('-');
+    if (parts.length != 3) return null;
+    final y = int.tryParse(parts[0]);
+    final m = int.tryParse(parts[1]);
+    final d = int.tryParse(parts[2]);
+    if (y == null || m == null || d == null) return null;
+    if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+    return DateTime.utc(y, m, d);
+  }
 }

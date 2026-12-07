@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../models/mission.dart';
 import '../models/meta_depth.dart';
+import 'day_clock.dart';
 import 'game_logic.dart';
 import 'game_state.dart';
 import 'logic_notices.dart';
@@ -599,7 +600,7 @@ abstract final class MissionBoard {
   /// Refresh Daily / Week when UTC day or ISO week rolls.
   static GameState ensureDailyQuest(GameState state, {DateTime? now}) {
     final clock = (now ?? DateTime.now()).toUtc();
-    final day = MetaSystems.dailyDateKey(clock);
+    final day = MetaSystems.dailyDateKey(clock, state.metaDepth.roi2);
     final week = GameLogic.isoWeekKey(clock);
     if (state.missions.length != boardSize ||
         needsQuestBoardRebuild(state.missions)) {
@@ -614,7 +615,7 @@ abstract final class MissionBoard {
     var missions = List<Mission>.from(state.missions);
     var md = state.metaDepth;
     var changed = false;
-    if (md.dailyQuestDate != day) {
+    if (DayClock.isLaterDay(md.dailyQuestDate, day)) {
       missions[dailySlot] = createDailyMission(
         ascensionLevel: state.ascensionLevel,
         highestDungeonCleared: state.highestDungeonCleared,
@@ -745,7 +746,10 @@ abstract final class MissionBoard {
 
     if (index == dailySlot) {
       missions[index] = mission.copyWith(claimed: true);
-      nextDailyDate = MetaSystems.dailyDateKey(clock);
+      nextDailyDate = DayClock.laterDayKey(
+        state.metaDepth.dailyQuestDate,
+        MetaSystems.dailyDateKey(clock, state.metaDepth.roi2),
+      );
     } else if (index == weekSlot) {
       missions[index] = mission.copyWith(claimed: true);
       nextWeekKey = GameLogic.isoWeekKey(clock);
@@ -801,8 +805,11 @@ abstract final class MissionBoard {
   static const questRerollsPerUtcDay = 2;
 
   static MetaDepthState rollQuestRerollDay(MetaDepthState md, {DateTime? now}) {
-    final day = MetaSystems.dailyDateKey((now ?? DateTime.now()).toUtc());
-    if (md.questRerollUtcDay == day) return md;
+    final day = MetaSystems.dailyDateKey(
+      (now ?? DateTime.now()).toUtc(),
+      md.roi2,
+    );
+    if (!DayClock.isLaterDay(md.questRerollUtcDay, day)) return md;
     return md.copyWith(questRerollUtcDay: day, questRerollsToday: 0);
   }
 

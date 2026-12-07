@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import '../models/meta_depth.dart';
+import 'day_clock.dart';
 import 'game_state.dart';
 import 'meta_systems.dart';
 
@@ -14,8 +15,11 @@ abstract final class PetErrandStock {
       baseCreditsPerDay + md.petShipmentBonus.clamp(0, maxShipmentBonus);
 
   static MetaDepthState rollDay(MetaDepthState md, {DateTime? now}) {
-    final day = MetaSystems.dailyDateKey((now ?? DateTime.now()).toUtc());
-    if (md.petErrandStockUtcDay == day) return md;
+    final day = MetaSystems.dailyDateKey(
+      (now ?? DateTime.now()).toUtc(),
+      md.roi2,
+    );
+    if (!DayClock.isLaterDay(md.petErrandStockUtcDay, day)) return md;
     final max = maxCredits(md);
     return md.copyWith(
       petErrandStockUtcDay: day,

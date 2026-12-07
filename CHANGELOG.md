@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Clock fixes: setting the device clock back no longer re-earns offline income (away credit counts from the highest wall time seen, a rolled-back session keeps the save clock, and saves never stamp behind it); daily counters (Daily Vault and check-in, Daily Run, free CAMP ads, WISP, pet stock, VIP ticket, daily quest and rerolls) only refill on a later day; the Comeback Chest now opens after a real 3+ day absence instead of never, and not after a clock set back or an unproven forward jump.
+
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
 
 - CI: docs-only PRs (docs/**, Markdown, Play whatsnew / fastlane metadata text) skip Flutter analyze/test, Kotlin compile, and the PR app bundle build. `changelog-main` and `release-preflight` are unchanged; pushes to main, release, and test/combined branches still run the full suite.

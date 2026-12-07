@@ -338,6 +338,10 @@ class GameDirector extends ChangeNotifier {
   /// A pause waits for this before it stamps the clock or saves.
   Completer<void>? _awayCreditDone;
 
+  /// Highest wall clock seen at a save in this process. A save made while
+  /// the device clock is behind it keeps [GameState.lastUpdated] here.
+  int _saveWallHighMs = 0;
+
   /// One Welcome Back card watches once. A new absence clears it.
   bool _welcomeBackAdBusy = false;
   bool _welcomeBackAdGranted = false;

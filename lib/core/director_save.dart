@@ -98,8 +98,23 @@ extension GameDirectorSave on GameDirector {
     });
   }
 
+  /// Every save goes through here. Besides the cloud stamp, this is the one
+  /// place [GameState.lastUpdated] is held back from a clock set back: live
+  /// actions stamp `DateTime.now()`, and a rewound stamp would pay the gap
+  /// as time away once the clock is put right.
   GameState _stampCloudClock(GameState state) {
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final lastUpdated = ClockGuard.saveStamp(
+      state.lastUpdated,
+      nowMs: nowMs,
+      floorMs: DayClock.laterMs(
+        state.metaDepth.roi2.highestWallMs,
+        _saveWallHighMs,
+      ),
+    );
+    if (nowMs > _saveWallHighMs) _saveWallHighMs = nowMs;
     return state.copyWith(
+      lastUpdated: lastUpdated,
       metaDepth: state.metaDepth.copyWith(
         cloudSaveUpdatedMs: PlayGamesScores.monotonicCloudStamp(
           previousMs: state.metaDepth.cloudSaveUpdatedMs,
@@ -740,12 +755,26 @@ extension GameDirectorSave on GameDirector {
   /// Preview / tests use the synchronous path via [_simulateAwayProgress].
   Future<OfflineProgressResult> _simulateAwayProgress(
     GameState saved,
-    Duration elapsed,
-  ) {
+    Duration elapsed, {
+    bool clockRolledBack = false,
+    int? comebackAwaySec,
+  }) {
     if (!enableSpatialLoop) {
-      return Future.value(GameLogic.applyOfflineProgress(saved, elapsed));
+      return Future.value(
+        GameLogic.applyOfflineProgress(
+          saved,
+          elapsed,
+          clockRolledBack: clockRolledBack,
+          comebackAwaySec: comebackAwaySec,
+        ),
+      );
     }
-    return GameLogic.applyOfflineProgressAsync(saved, elapsed);
+    return GameLogic.applyOfflineProgressAsync(
+      saved,
+      elapsed,
+      clockRolledBack: clockRolledBack,
+      comebackAwaySec: comebackAwaySec,
+    );
   }
 
   Future<void> _resumeFromBackground() async {
@@ -816,9 +845,20 @@ extension GameDirectorSave on GameDirector {
   void debugStampAway({Duration? lastUpdatedAgo, int? funnelInstallMs}) {
     var next = _state;
     if (lastUpdatedAgo != null) {
+      final stamp = DateTime.now().subtract(lastUpdatedAgo);
+      final roi = next.metaDepth.roi2;
+      final stampMs = stamp.millisecondsSinceEpoch;
+      // The away credit counts from the later of this and the highest wall
+      // time seen, so rewind that too.
       next = next.copyWith(
-        lastUpdated: DateTime.now().subtract(lastUpdatedAgo),
+        lastUpdated: stamp,
+        metaDepth: roi.highestWallMs > stampMs
+            ? next.metaDepth.copyWith(
+                roi2: roi.copyWith(highestWallMs: stampMs),
+              )
+            : next.metaDepth,
       );
+      if (_saveWallHighMs > stampMs) _saveWallHighMs = stampMs;
     }
     if (funnelInstallMs != null) {
       next = next.copyWith(
@@ -1109,15 +1149,32 @@ extension GameDirectorSave on GameDirector {
         ),
       ),
     );
-    var elapsed = now.difference(credited.lastUpdated);
-    if (verdict == ClockVerdict.clockBack || elapsed.isNegative) {
-      elapsed = Duration.zero;
-    }
+    // Count from the later of the save clock and the highest wall time seen
+    // before this session. A save stamped while the clock was set back
+    // cannot reopen time the party was already paid for.
+    final creditFrom = ClockGuard.creditFrom(
+      lastUpdated: credited.lastUpdated,
+      highestWallMs: roi.highestWallMs,
+    );
+    var elapsed = now.difference(creditFrom);
+    final rolledBack =
+        verdict == ClockVerdict.clockBack || elapsed.isNegative;
+    if (rolledBack) elapsed = Duration.zero;
+    // Comeback Chest reads the whole absence, so it only trusts a clock that
+    // moved forward in step with uptime.
+    final comebackAwaySec = verdict == ClockVerdict.ok && !rolledBack
+        ? elapsed.inSeconds
+        : 0;
     final pause = debugAwayCreditPause;
     if (pause != null) await pause;
     if (stillCurrent != null && !stillCurrent()) return credited;
     _welcomeBackAdGranted = false;
-    final offline = await _simulateAwayProgress(credited, elapsed);
+    final offline = await _simulateAwayProgress(
+      credited,
+      elapsed,
+      clockRolledBack: rolledBack,
+      comebackAwaySec: comebackAwaySec,
+    );
     if (stillCurrent != null && !stillCurrent()) return credited;
     return _finishAwayCredit(
       offline,

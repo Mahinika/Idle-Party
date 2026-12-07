@@ -157,7 +157,9 @@ abstract final class MetaSystems {
   /// Whether today's Daily Run has already been claimed on [state].
   static bool isDailyClaimedToday(GameState state, {DateTime? now}) {
     final t = now ?? DateTime.now().toUtc();
-    return state.lastDailyDate == dailyDateKey(t) && state.dailyClaimed;
+    // A Daily claimed on a day ahead of the clock still counts as claimed.
+    return state.dailyClaimed &&
+        !DayClock.isLaterDay(state.lastDailyDate ?? '', dailyDateKey(t));
   }
 
   /// Parses [dailyDateKey] (`YYYY-MM-DD`) to a UTC calendar day, or null.

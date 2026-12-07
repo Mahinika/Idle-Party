@@ -7,6 +7,7 @@ import '../models/dungeon_room.dart';
 import '../models/meta_depth.dart';
 import '../models/roi2_persist.dart';
 import 'ad_boost.dart';
+import 'day_clock.dart';
 import 'economy_service.dart';
 import 'encounter_factory.dart';
 import 'game_state.dart';
@@ -70,7 +71,7 @@ abstract final class WispGift {
 
   static MetaDepthState rollDaily(MetaDepthState md, {DateTime? now}) {
     final day = utcDayKey(now, md.roi2);
-    if (md.wispGiftUtcDay == day) return md;
+    if (!DayClock.isLaterDay(md.wispGiftUtcDay, day)) return md;
     return md.copyWith(wispGiftUtcDay: day, wispGiftClaimsToday: 0);
   }
 
@@ -234,9 +235,9 @@ abstract final class WispGift {
     final keep = keepGold(state);
     final watch = watchGold(state);
     md = md.copyWith(
-      wispGiftUtcDay: utcDayKey(
-        DateTime.fromMillisecondsSinceEpoch(now).toUtc(),
-        md.roi2,
+      wispGiftUtcDay: DayClock.laterDayKey(
+        md.wispGiftUtcDay,
+        utcDayKey(DateTime.fromMillisecondsSinceEpoch(now).toUtc(), md.roi2),
       ),
       wispPendingWatchGold: watch,
       wispPendingKeepGold: keep,
