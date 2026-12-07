@@ -145,8 +145,9 @@ Future<AdWatchResult> showRewarded({required String placement}) async {
     final result = await finished.future.timeout(
       const Duration(minutes: 5),
       onTimeout: () {
+        // Stop waiting only. The ad may still be on screen; its dismiss
+        // callback disposes it when it really closes.
         debugPrint('rewarded ad dismiss timed out');
-        ad?.dispose();
         if (!earned) {
           unawaited(
             AppAnalytics.rewardedLoadFail(placement, reason: 'timeout'),
