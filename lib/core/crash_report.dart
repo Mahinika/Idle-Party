@@ -23,10 +23,16 @@ bool platformAsyncErrorIsFatal(Object error, StackTrace stack) {
 
 /// Non-fatal Crashlytics record for IO catches (no-op in tests / no Firebase).
 abstract final class CrashReport {
+  /// Test seam. Sees every record before the Crashlytics dedup and no-op.
+  @visibleForTesting
+  static void Function(Object error, String? reason)? debugOnRecord;
+
   static void recordNonFatal(
     Object error,
     StackTrace stack, {
     String? reason,
-  }) =>
-      crash_log.recordNonFatal(error, stack, reason: reason);
+  }) {
+    debugOnRecord?.call(error, reason);
+    crash_log.recordNonFatal(error, stack, reason: reason);
+  }
 }

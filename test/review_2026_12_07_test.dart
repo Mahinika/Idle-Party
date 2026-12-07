@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:idle_party/core/crash_report.dart';
 import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/game_logic.dart';
 
@@ -55,4 +58,34 @@ void main() {
     },
     timeout: const Timeout(Duration(minutes: 2)),
   );
+
+  group('import failures reach crash reporting (review #4)', () {
+    final records = <String?>[];
+    setUp(() {
+      records.clear();
+      CrashReport.debugOnRecord = (_, reason) => records.add(reason);
+    });
+    tearDown(() => CrashReport.debugOnRecord = null);
+
+    test('a save this build cannot migrate is reported', () {
+      final json = GameLogic.createInitialState(
+        now: DateTime.utc(2026, 12, 7),
+      ).toJson()..['heroRoster'] = 'a field type a migration got wrong';
+      expect(GameLogic.importSaveJson(jsonEncode(json)), isNull);
+      expect(records, contains('game_logic:import_save_json'));
+    });
+
+    test('junk text is not reported as a code bug', () {
+      expect(GameLogic.importSaveJson('{not json'), isNull);
+      expect(records, isNot(contains('game_logic:import_save_json')));
+    });
+
+    test('shipped save fixtures still import', () {
+      for (final name in ['save_v1.json', 'save_115_level5.json']) {
+        final raw = File('test/fixtures/$name').readAsStringSync();
+        expect(GameLogic.importSaveJson(raw), isNotNull, reason: name);
+      }
+      expect(records, isEmpty);
+    });
+  });
 }

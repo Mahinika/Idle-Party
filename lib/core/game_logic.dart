@@ -2620,7 +2620,14 @@ class GameLogic {
       EquipmentFactory.random = probe;
     }
     try {
-      final decoded = jsonDecode(raw);
+      final Object? decoded;
+      try {
+        decoded = jsonDecode(raw);
+      } on FormatException catch (e, st) {
+        // Not JSON at all (a bad paste or torn bytes). Not a code bug.
+        if (kDebugMode) debugPrint('GameLogic.importSaveJson failed: $e\n$st');
+        return null;
+      }
       if (decoded is! Map<String, dynamic>) return null;
       if (saveVersionOf(decoded) > GameState.saveVersion) {
         _noteSaveNeedsUpdate();
@@ -2631,7 +2638,10 @@ class GameLogic {
       _noteSaveNeedsUpdate();
       return null;
     } catch (e, st) {
+      // Valid JSON this build failed to migrate: a code bug that hides
+      // behind the recovery gate. Crashlytics keeps one line per process.
       if (kDebugMode) debugPrint('GameLogic.importSaveJson failed: $e\n$st');
+      CrashReport.recordNonFatal(e, st, reason: 'game_logic:import_save_json');
       return null;
     } finally {
       if (logic != null) {
