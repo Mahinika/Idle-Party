@@ -143,6 +143,10 @@ abstract class GameStorage {
   static String slotCorruptKey(int slot) =>
       'idle_party_save_slot_${slot}_corrupt';
 
+  /// Where the previous quarantined copy goes when [key] is quarantined
+  /// again. At most two quarantined copies are kept per key.
+  static String olderCopyKey(String key) => '${key}_older';
+
   /// Slot 0 keeps the original key so a file written before the keys were
   /// split still resolves. An early build also stored every slot's journal
   /// under these unsuffixed names. The selected slot is not the owner.
@@ -427,13 +431,23 @@ class SharedPreferencesGameStorage implements GameStorage {
   }
 
   /// False when the copy did not commit, including a throw. Does not remove
-  /// the original.
+  /// the original. A different copy already under [key] moves to
+  /// [GameStorage.olderCopyKey] first, so a second quarantine of the same
+  /// slot does not erase the first.
   Future<bool> _copyAside(
     SharedPreferences prefs,
     String key,
     String raw,
   ) async {
     try {
+      final earlier = prefs.getString(key);
+      if (earlier != null && earlier.isNotEmpty && earlier != raw) {
+        final kept = await prefs.setString(
+          GameStorage.olderCopyKey(key),
+          earlier,
+        );
+        if (!kept) return false;
+      }
       return await prefs.setString(key, raw);
     } catch (error, stack) {
       debugPrint('quarantine copy failed: $error\n$stack');

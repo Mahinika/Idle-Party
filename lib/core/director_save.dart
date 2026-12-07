@@ -554,6 +554,7 @@ extension GameDirectorSave on GameDirector {
       GameStorage.mirrorKey,
       GameStorage.legacyMirrorKey,
       GameStorage.mirrorCorruptKey,
+      GameStorage.olderCopyKey(GameStorage.mirrorCorruptKey),
     ]) {
       await put(key, await _storage.loadExtra(key));
     }
@@ -562,6 +563,12 @@ extension GameDirectorSave on GameDirector {
       await put(
         'slot_${slot}_corrupt',
         await _storage.loadExtra(GameStorage.slotCorruptKey(slot)),
+      );
+      await put(
+        'slot_${slot}_corrupt_older',
+        await _storage.loadExtra(
+          GameStorage.olderCopyKey(GameStorage.slotCorruptKey(slot)),
+        ),
       );
       if (slot == 0) continue;
       await put(

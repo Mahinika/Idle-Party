@@ -275,6 +275,23 @@ void main() {
     expect(prefs.getString('idle_party_save_v2_corrupt'), '{not-json');
   });
 
+  test('a second quarantine keeps the first copy (review #8)', () async {
+    SharedPreferences.setMockInitialValues({
+      'idle_party_slots_ready': true,
+      'idle_party_save_slot_0': '{second-bad',
+      'idle_party_save_slot_0_corrupt': '{first-bad',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final storage = SharedPreferencesGameStorage(preferences: prefs);
+
+    expect(await storage.load(), isNull);
+    expect(prefs.getString('idle_party_save_slot_0_corrupt'), '{second-bad');
+    expect(
+      prefs.getString('idle_party_save_slot_0_corrupt_older'),
+      '{first-bad',
+    );
+  });
+
   test('corrupt v2 recovers from valid legacy v1', () async {
     final v1 = await File('test/fixtures/save_v1.json').readAsString();
     SharedPreferences.setMockInitialValues({
