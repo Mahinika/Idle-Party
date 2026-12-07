@@ -450,6 +450,14 @@ class GameDirector extends ChangeNotifier {
   /// last-write-wins with a stale snapshot. False when the latest write failed.
   Future<bool> _saveChain = Future<bool>.value(true);
 
+  /// A persist turn that is queued and has not taken its snapshot yet.
+  /// A later persist while it is still the chain's tail joins it: that
+  /// turn writes the state as it is when it runs, so a second turn would
+  /// only write the same bytes again.
+  Future<bool>? _queuedPersistTurn;
+  int _queuedPersistToken = 0;
+  int _persistTurnSeq = 0;
+
   FriendReferralSync? _friendSync;
   Future<void> _friendChain = Future<void>.value();
   int _friendEpoch = 0;

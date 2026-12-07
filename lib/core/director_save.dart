@@ -42,8 +42,20 @@ extension GameDirectorSave on GameDirector {
     // bytes. A later cloud install cannot be overwritten by a stale capture,
     // and a grant cannot change the bytes after this turn has read them.
     if (immediate) _saveFlushNow = true;
+    final queued = _queuedPersistTurn;
+    if (queued != null && identical(queued, _saveChain)) return;
+    final token = ++_persistTurnSeq;
+    void leaveQueue() {
+      if (_queuedPersistToken != token) return;
+      _queuedPersistToken = 0;
+      _queuedPersistTurn = null;
+    }
+
     _saveChain = _saveChain.then((_) async {
-      if (_durableSaveBlocked) return false;
+      if (_durableSaveBlocked) {
+        leaveQueue();
+        return false;
+      }
       if (!immediate && !test_env.inFlutterTestProcess()) {
         while (!_saveFlushNow) {
           final wait = SaveFlushGate.delayMs(
@@ -58,6 +70,8 @@ extension GameDirectorSave on GameDirector {
         }
       }
       _saveFlushNow = false;
+      // From here a new request needs its own turn: this one has its bytes.
+      leaveQueue();
       final snapshot = _stampCloudClock(_state);
       _state = snapshot;
       try {
@@ -96,6 +110,8 @@ extension GameDirectorSave on GameDirector {
         return false;
       }
     });
+    _queuedPersistTurn = _saveChain;
+    _queuedPersistToken = token;
   }
 
   GameState _stampCloudClock(GameState state) {

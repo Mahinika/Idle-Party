@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/crash_report.dart';
 import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/game_logic.dart';
+import 'package:idle_party/core/game_state.dart';
 import 'package:idle_party/core/ump_consent_gate.dart';
+import 'package:idle_party/models/hero_spec.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
@@ -193,6 +195,37 @@ void main() {
     expect((await storage.load())!.gold, next.gold);
   });
 
+  test('a burst of save requests writes once with the latest state (review #14)', () async {
+    final storage = _CountingStorage();
+    final director = GameDirector(storage, enableSpatialLoop: false);
+    addTearDown(director.dispose);
+    await director.boot();
+    await director.startNewGame(HeroSpecs.starterUnlocked);
+    await director.debugTryPersist();
+    storage.saves = 0;
+
+    // Each grant asks for a save. None of those turns has run yet.
+    director.grantPowerupHour();
+    director.grantPowerupHour();
+    director.grantPowerupHour();
+    expect(await director.debugTryPersist(), isTrue);
+
+    expect(storage.saves, 1);
+    expect(
+      (await storage.load())!.metaDepth.adTickets,
+      director.state.metaDepth.adTickets,
+    );
+
+    // A request after that write has its bytes still gets its own turn.
+    director.grantPowerupHour();
+    expect(await director.debugTryPersist(), isTrue);
+    expect(storage.saves, 2);
+    expect(
+      (await storage.load())!.metaDepth.adTickets,
+      director.state.metaDepth.adTickets,
+    );
+  });
+
   test('a consent form that never calls back does not hang (review #10)', () async {
     var resynced = false;
     final never = Completer<void>();
@@ -245,6 +278,17 @@ void _writeActiveRawTests() {
       expect(storage.hasUnprovenWrite, isFalse);
     });
   });
+}
+
+/// Counts slot saves.
+class _CountingStorage extends InMemoryGameStorage {
+  int saves = 0;
+
+  @override
+  Future<bool> save(GameState state) {
+    saves++;
+    return super.save(state);
+  }
 }
 
 /// Rejects every commit while [reject] is on and records the rest.
