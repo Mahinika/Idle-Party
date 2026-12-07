@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/crash_report.dart';
 import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/game_logic.dart';
+import 'package:idle_party/core/ump_consent_gate.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
@@ -164,6 +165,18 @@ void main() {
   });
 
   _writeActiveRawTests();
+
+  test('a consent form that never calls back does not hang (review #10)', () async {
+    var resynced = false;
+    final never = Completer<void>();
+    await runUmpConsentGate(
+      formTimeout: const Duration(milliseconds: 50),
+      requestUpdate: (callbacks) => callbacks.onSuccess(),
+      showForm: () => never.future,
+      resync: () async => resynced = true,
+    ).timeout(const Duration(seconds: 5));
+    expect(resynced, isTrue);
+  });
 }
 
 void _writeActiveRawTests() {
