@@ -467,6 +467,14 @@ class SharedPreferencesGameStorage implements GameStorage {
     final raw = await encodeGameJson(state.toJson());
     final slotKey = _slotKey(_active);
     final previous = prefs.getString(slotKey);
+    // Each Android commit rewrites the whole preferences file. Bytes that
+    // already sit in the slot and the mirror were proven by an earlier
+    // commit (nothing is unproven), so writing them again only costs disk.
+    if (!_unprovenWrite &&
+        previous == raw &&
+        prefs.getString(_saveKey) == raw) {
+      return true;
+    }
     // commit() updates the native map before it reports the disk result.
     // A false return is not retried by reading that map back.
     bool slotOk;
@@ -493,7 +501,9 @@ class SharedPreferencesGameStorage implements GameStorage {
       return false;
     }
     try {
-      final mirrorOk = await prefs.setString(_saveKey, raw);
+      final mirrorOk =
+          prefs.getString(_saveKey) == raw ||
+          await prefs.setString(_saveKey, raw);
       if (!mirrorOk) {
         debugPrint('save mirror was not committed');
       }

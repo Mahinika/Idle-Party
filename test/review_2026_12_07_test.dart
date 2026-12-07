@@ -166,6 +166,33 @@ void main() {
 
   _writeActiveRawTests();
 
+  test('saving bytes that are already on disk commits nothing (review #12)', () async {
+    SharedPreferences.setMockInitialValues({});
+    final platform = _GatedPrefsStore();
+    SharedPreferencesStorePlatform.instance = platform;
+    addTearDown(() => SharedPreferences.setMockInitialValues({}));
+    final prefs = await SharedPreferences.getInstance();
+    final storage = SharedPreferencesGameStorage(preferences: prefs);
+    await storage.listSlots();
+    final state = GameLogic.createInitialState(now: DateTime.utc(2026, 12, 7));
+
+    expect(await storage.save(state), isTrue);
+    expect(platform.writes, isNotEmpty);
+    platform.writes.clear();
+
+    expect(await storage.save(state), isTrue);
+    expect(platform.writes, isEmpty);
+
+    // New bytes still go to the slot and the legacy mirror.
+    final next = state.copyWith(gold: state.gold + 5);
+    expect(await storage.save(next), isTrue);
+    expect(
+      platform.writes,
+      containsAll(['flutter.idle_party_save_slot_0', 'flutter.idle_party_save_v2']),
+    );
+    expect((await storage.load())!.gold, next.gold);
+  });
+
   test('a consent form that never calls back does not hang (review #10)', () async {
     var resynced = false;
     final never = Completer<void>();
