@@ -155,6 +155,11 @@ class GameDirector extends ChangeNotifier {
   /// pre-grant party back.
   int _saveEpoch = 0;
 
+  /// Bumps on every in-place change through [_applyUpgrade] (an ad reward, a
+  /// tap). An away credit that started before the change runs again from the
+  /// changed state, so the reward is not overwritten by the credited copy.
+  int _stateEdits = 0;
+
   /// Quick AUTO EQUIP wears inside this window share one toast.
   static const Duration autoEquipBatchWindow = Duration(seconds: 6);
   DateTime? _autoEquipToastAt;
@@ -380,6 +385,10 @@ class GameDirector extends ChangeNotifier {
 
   /// Shorter than this is an app switch, not a Welcome Back.
   static const int _awayCreditMinSec = 60;
+
+  /// Re-runs of an away credit after an in-place change lands mid-credit.
+  /// The last run finishes even if another change arrives.
+  static const int _awayCreditEditRetries = 3;
   final UiFeedback uiFeedback = UiFeedback();
   int? _playUpdateVersionCode;
   bool _mandatoryPlayUpdateRequired = false;
@@ -2770,6 +2779,7 @@ class GameDirector extends ChangeNotifier {
 
     final before = _state;
     _state = GameLogic.ensureShopHubOffer(updated);
+    _stateEdits++;
     final delta = DebugPlayLog.stateDelta(before, _state);
     if (delta != null) DebugPlayLog.event('state', delta);
     _syncDevicePrefs();

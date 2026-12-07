@@ -763,12 +763,36 @@ extension GameDirectorSave on GameDirector {
         final epoch = _saveEpoch;
         final base = _state;
         try {
-          final credited = await _creditAway(
+          var edits = _stateEdits;
+          var credited = await _creditAway(
             base,
             showCard: true,
-            stillCurrent: () => epoch == _saveEpoch && !_directorClosed,
+            stillCurrent: () =>
+                epoch == _saveEpoch && edits == _stateEdits && !_directorClosed,
           );
           if (_directorClosed) return;
+          // An ad reward or a tap changed the party in place while the
+          // credit ran. Credit again from that state, still measuring time
+          // away from when the app left, so the change is not overwritten.
+          for (
+            var retry = 0;
+            retry < GameDirector._awayCreditEditRetries &&
+                epoch == _saveEpoch &&
+                edits != _stateEdits;
+            retry++
+          ) {
+            edits = _stateEdits;
+            final last = retry == GameDirector._awayCreditEditRetries - 1;
+            credited = await _creditAway(
+              _state.copyWith(lastUpdated: base.lastUpdated),
+              showCard: true,
+              stillCurrent: () =>
+                  epoch == _saveEpoch &&
+                  (last || edits == _stateEdits) &&
+                  !_directorClosed,
+            );
+            if (_directorClosed) return;
+          }
           if (epoch != _saveEpoch) {
             final again = await _creditAway(
               _state,
