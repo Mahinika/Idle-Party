@@ -2535,7 +2535,7 @@ class GameLogic {
       next = _beginKeystoneRun(next);
     }
     next = DayMigrate.apply(next, _clock());
-    return MetaSystems.evaluateAchievements(
+    final cleaned = MetaSystems.evaluateAchievements(
       syncSpecUnlocks(
         ensureRogueHero(
           GearService.normalizeVisualSetIds(
@@ -2546,6 +2546,12 @@ class GameLogic {
         ),
       ),
     );
+    // Load-time cleanups stamp `lastUpdated` like a live action. The away
+    // credit measures time away from this field, so it must stay the saved
+    // value or a load would erase the player's offline time.
+    return cleaned.lastUpdated == loaded.lastUpdated
+        ? cleaned
+        : cleaned.copyWith(lastUpdated: loaded.lastUpdated);
   }
 
   /// Which save format this JSON is.

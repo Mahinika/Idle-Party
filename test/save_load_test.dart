@@ -152,6 +152,48 @@ void main() {
     expect(round.gearStash.first.name, cloak.name);
   });
 
+  test('load-time gear cleanups keep the saved lastUpdated (review #1)', () {
+    final savedAt = DateTime(2026, 7, 25, 8, 30);
+    var state = GameLogic.createInitialState(now: savedAt);
+    // An over-full bag makes clampStashToCap salvage on load.
+    final overfull = [
+      for (var i = 0; i < 70; i++)
+        GameLogic.createEquipment(
+          slot: EquipmentSlot.cloak,
+          rarity: LootRarity.common,
+          battleNumber: 3,
+          bias: HeroRole.warrior,
+        ),
+    ];
+    // A worn piece with a visual id an older build wrote gets normalized.
+    final oldLook = GameLogic.createEquipment(
+      slot: EquipmentSlot.weapon,
+      rarity: LootRarity.rare,
+      battleNumber: 5,
+      bias: HeroRole.warrior,
+    ).copyWith(visualSetId: 'retired_visual_id_from_old_build');
+    final heroes = [
+      state.heroes.first.copyWith(
+        equipped: {EquipmentSlot.weapon: oldLook},
+      ),
+      ...state.heroes.skip(1),
+    ];
+    state = state.copyWith(
+      heroes: heroes,
+      gearStash: overfull,
+      lastUpdated: savedAt,
+    );
+
+    final loaded = GameLogic.stateFromJson(
+      jsonDecode(jsonEncode(state.toJson())) as Map<String, dynamic>,
+    );
+
+    // The cleanup did run…
+    expect(loaded.gearStash.length, lessThan(overfull.length));
+    // …but time away must still be measured from the saved moment.
+    expect(loaded.lastUpdated, savedAt);
+  });
+
   test('SharedPreferences storage load/save round-trip', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
