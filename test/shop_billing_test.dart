@@ -287,6 +287,42 @@ void main() {
     expect(ascended.metaDepth.grantedShopPurchaseIds, ['GPA.1', 'GPA.2']);
   });
 
+  test('a paid Cinder pack near the cap is credited in full (review #2)', () {
+    final item = ShopCatalog.byId['cinder_pouch']!;
+    var state = GameLogic.createInitialState(now: now);
+    state = state.copyWith(
+      metaDepth: state.metaDepth.copyWith(
+        cinders: 9995,
+        cinderPouchDoubled: true,
+        adTickets: 10,
+      ),
+    );
+    state = ShopBilling.applyTrackedPurchase(
+      state,
+      item,
+      purchaseId: 'GPA.cap',
+      now: now,
+    );
+    final paid = 9995 + item.cinderGrant;
+    expect(state.metaDepth.cinders, paid);
+    expect(state.metaDepth.cinders, greaterThan(9999));
+
+    // An earned Cinder must never pull a paid wallet back down to the cap.
+    final traded = GameLogic.buyCinderWithTickets(state);
+    expect(traded.metaDepth.cinders, paid);
+
+    final round = GameLogic.stateFromJson(state.toJson());
+    expect(round.metaDepth.cinders, paid);
+  });
+
+  test('earned Cinders still stop at the cap', () {
+    var state = GameLogic.createInitialState(now: now);
+    state = state.copyWith(
+      metaDepth: state.metaDepth.copyWith(cinders: 9999, adTickets: 10),
+    );
+    expect(GameLogic.buyCinderWithTickets(state).metaDepth.cinders, 9999);
+  });
+
   test('old saves default shopPermScrolls to 0', () {
     expect(const MetaDepthState().shopPermScrolls, 0);
     expect(MetaDepthState.fromJson(const {}).shopPermScrolls, 0);

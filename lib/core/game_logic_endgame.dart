@@ -27,7 +27,7 @@ GameState _claimMonthPass(GameState state, {DateTime? now}) {
       claimedMonthGoals: claims,
       titles: titles,
       cinders: next.metaDepth.paidSeasonPass
-          ? min(9999, next.metaDepth.cinders + 5)
+          ? CinderWallet.earn(next.metaDepth.cinders, 5)
           : next.metaDepth.cinders,
     ),
   );

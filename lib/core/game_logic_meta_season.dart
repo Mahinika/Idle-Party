@@ -229,7 +229,7 @@ GameState _claimDailyVault(GameState state, {DateTime? now}) {
     lifetimeGoldEarned: next.lifetimeGoldEarned + (checkIn?.gold ?? 0),
     metaDepth: md.copyWith(
       dailyVaultClaimed: true,
-      cinders: min(9999, md.cinders + 1 + (checkIn?.cinders ?? 0)),
+      cinders: CinderWallet.earn(md.cinders, 1 + (checkIn?.cinders ?? 0)),
       embers: md.embers + (checkIn?.embers ?? 0),
       adTickets: min(9999, md.adTickets + (checkIn?.adTickets ?? 0)),
       checkInDay: checkIn == null

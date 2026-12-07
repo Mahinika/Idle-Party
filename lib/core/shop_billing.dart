@@ -1,5 +1,4 @@
-import 'dart:math';
-
+import 'cinder_wallet.dart';
 import 'game_logic.dart';
 import 'game_state.dart';
 import 'remote_tune.dart';
@@ -63,7 +62,8 @@ abstract final class ShopBilling {
           grant *= 2;
           md = md.copyWith(cinderPouchDoubled: true);
         }
-        md = md.copyWith(cinders: min(9999, md.cinders + grant));
+        // A paid pack is credited in full, even above the earned cap.
+        md = md.copyWith(cinders: CinderWallet.paid(md.cinders, grant));
       case ShopOfferKind.seasonPass:
         if (md.paidSeasonPass) return state;
         md = md.copyWith(paidSeasonPass: true);

@@ -17,6 +17,7 @@ import '../models/meta_depth.dart';
 import '../models/mission.dart';
 import '../models/pet.dart';
 import 'ad_boost.dart';
+import 'cinder_wallet.dart';
 import 'day_migrate.dart';
 import 'scroll_well.dart';
 import 'ad_offer.dart';
@@ -1486,7 +1487,10 @@ class GameLogic {
     return state.copyWith(
       metaDepth: state.metaDepth.copyWith(
         adTickets: state.metaDepth.adTickets - ticketCostPerCinder,
-        cinders: min(9999, state.metaDepth.cinders + cindersPerTicketPair),
+        cinders: CinderWallet.earn(
+          state.metaDepth.cinders,
+          cindersPerTicketPair,
+        ),
       ),
       lastUpdated: DateTime.now(),
     );
