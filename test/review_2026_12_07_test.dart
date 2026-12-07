@@ -324,6 +324,69 @@ void main() {
     });
   });
 
+  test(
+    'a credit that shows no new card cannot pay the old card twice (review #21)',
+    () async {
+      final base = GameLogic.createInitialState(now: DateTime.utc(2026, 12, 7));
+      final seed = base.copyWith(
+        metaDepth: base.metaDepth.copyWith(
+          adFree: true,
+          roi2: base.metaDepth.roi2.copyWith(vipPerkSplit: true),
+        ),
+      );
+      final storage = InMemoryGameStorage(seed);
+      final director = GameDirector(
+        storage,
+        initialState: seed,
+        enableSpatialLoop: false,
+      );
+      addTearDown(director.dispose);
+      director.debugHoldSave(seed);
+
+      Future<void> waitFor(bool Function() done) async {
+        final deadline = DateTime.now().add(const Duration(seconds: 45));
+        while (!done() && DateTime.now().isBefore(deadline)) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+        expect(done(), isTrue);
+      }
+
+      await director.setAppPaused(true);
+      director.debugStampAway(lastUpdatedAgo: const Duration(hours: 2));
+      await director.setAppPaused(false);
+      await waitFor(() => director.offlineSummary != null);
+      final card = director.offlineSummary!;
+      expect(card.goldGained, greaterThan(0));
+      expect(await director.watchWelcomeBackGoldAd(card.goldGained), isTrue);
+
+      // A second trip whose credit is redone without a card: a purchase
+      // lands while it runs. The first card is still on screen.
+      await director.setAppPaused(true);
+      director.debugStampAway(lastUpdatedAgo: const Duration(hours: 2));
+      final recovered = director.state.offlineSecondsRecovered;
+      final gate = Completer<void>();
+      director.debugAwayCreditPause = gate.future;
+      await director.setAppPaused(false);
+      expect(
+        await director.debugGrantShopPurchase(
+          'cinder_pouch',
+          purchaseId: 'GPA.mid',
+        ),
+        isTrue,
+      );
+      gate.complete();
+      await waitFor(
+        () => director.state.offlineSecondsRecovered > recovered,
+      );
+      expect(identical(director.offlineSummary, card), isTrue);
+
+      final gold = director.state.gold;
+      expect(await director.watchWelcomeBackGoldAd(card.goldGained), isFalse);
+      expect(director.state.gold, gold);
+    },
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
+
   test('a consent form that never calls back does not hang (review #10)', () async {
     var resynced = false;
     final never = Completer<void>();

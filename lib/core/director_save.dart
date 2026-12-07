@@ -1198,6 +1198,7 @@ extension GameDirectorSave on GameDirector {
     if (offline.hasSummary) {
       if (showCard) {
         uiFeedback.presentOffline(offline);
+        _welcomeCardCreditFrom = creditFrom;
         noteReviewWelcome(offline);
         final alreadyLogged =
             _welcomeAnalyticsCreditFrom != null &&

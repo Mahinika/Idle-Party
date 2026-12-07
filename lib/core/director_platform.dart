@@ -189,15 +189,18 @@ extension GameDirectorPlatform on GameDirector {
     int secondsAway = 0,
   }) async {
     if ((baseGold <= 0 && baseEssence <= 0) ||
-        _welcomeBackAdGranted ||
+        _welcomeBackCardPaid ||
         _welcomeBackAdBusy) {
       return false;
     }
     if (_isLoading) return false;
     final md = _state.metaDepth;
     if (md.hasVipPerks || AdBoost.hasPerm(md, AdBoost.permRest)) return false;
+    // The card this watch pays for, read before the ad can resume the app.
+    final card = _welcomeCardCreditFrom;
     if (md.adFree) {
       _welcomeBackAdGranted = true;
+      _welcomeBackAdPaidFor = card;
       _applyUpgrade(
         GameLogic.grantWelcomeBackWatchGold(
           _state,
@@ -234,6 +237,8 @@ extension GameDirectorPlatform on GameDirector {
         case AdWatchResult.rewarded:
           noteCompletedRewardedWatch();
           _welcomeBackAdGranted = true;
+          final paidBefore = _welcomeBackAdPaidFor;
+          _welcomeBackAdPaidFor = card;
           final beforeGold = _state.gold;
           final beforeEssence = _state.essence;
           _applyUpgrade(
@@ -248,6 +253,7 @@ extension GameDirectorPlatform on GameDirector {
           final essence = _state.essence - beforeEssence;
           if (gained <= 0 && essence <= 0) {
             _welcomeBackAdGranted = false;
+            _welcomeBackAdPaidFor = paidBefore;
             return false;
           }
           GameAudio.gold();

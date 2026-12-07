@@ -347,6 +347,18 @@ class GameDirector extends ChangeNotifier {
   bool _welcomeBackAdBusy = false;
   bool _welcomeBackAdGranted = false;
 
+  /// The trip ([GameState.lastUpdated] it was credited from) of the Welcome
+  /// Back card on screen, and of the card whose watch already paid. A later
+  /// credit that shows no new card leaves the old card up; it must not pay
+  /// ×3 again because the absence flag above was cleared.
+  DateTime? _welcomeCardCreditFrom;
+  DateTime? _welcomeBackAdPaidFor;
+
+  bool get _welcomeBackCardPaid =>
+      _welcomeBackAdGranted ||
+      (_welcomeBackAdPaidFor != null &&
+          _welcomeBackAdPaidFor == _welcomeCardCreditFrom);
+
   @visibleForTesting
   bool get debugWelcomeBackAdGranted => _welcomeBackAdGranted;
 
