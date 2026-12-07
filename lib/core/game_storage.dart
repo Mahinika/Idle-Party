@@ -286,6 +286,18 @@ class SharedPreferencesGameStorage implements GameStorage {
   @override
   bool get hasUnprovenWrite => _unprovenWrite;
 
+  /// Title-row summary per slot, kept for the exact bytes it was read from.
+  /// Boot and every slot change list the slots again. A late-game save runs
+  /// the full migrate, so the same bytes are not parsed twice.
+  final Map<int, ({String raw, SaveSlotSummary summary})> _summaryCache = {};
+
+  /// Whether a slot's bytes import, kept for the exact bytes it was read from.
+  final Map<int, ({String raw, bool readable})> _readableCache = {};
+
+  /// Full save parses run for the title list and the unadopted-copy probe.
+  @visibleForTesting
+  int debugSlotParseCount = 0;
+
   Future<SharedPreferences> get _prefs async =>
       _preferences ?? SharedPreferences.getInstance();
 
@@ -577,7 +589,32 @@ class SharedPreferencesGameStorage implements GameStorage {
 
   SaveSlotSummary _summary(int index, String? raw) {
     if (raw == null || raw.isEmpty) return SaveSlotSummary.empty(index);
-    return SaveSlotSummary.fromBlob(index, raw);
+    final cached = _summaryCache[index];
+    if (cached != null && (identical(cached.raw, raw) || cached.raw == raw)) {
+      return cached.summary;
+    }
+    debugSlotParseCount++;
+    final summary = SaveSlotSummary.fromBlob(index, raw);
+    _summaryCache[index] = (raw: raw, summary: summary);
+    return summary;
+  }
+
+  bool _slotReadable(int index, String raw) {
+    final cached = _readableCache[index];
+    if (cached != null && (identical(cached.raw, raw) || cached.raw == raw)) {
+      return cached.readable;
+    }
+    debugSlotParseCount++;
+    final readable =
+        GameLogic.importSaveJson(raw, keepCombatRandom: true) != null;
+    // Only a good read is remembered. A failed one is probed again, so a
+    // fixed build or a transient error is not stuck behind the gate.
+    if (readable) {
+      _readableCache[index] = (raw: raw, readable: true);
+    } else {
+      _readableCache.remove(index);
+    }
+    return readable;
   }
 
   @override
@@ -619,8 +656,7 @@ class SharedPreferencesGameStorage implements GameStorage {
         return true;
       }
       final raw = prefs.getString(_slotKey(i));
-      if (filled(raw) &&
-          GameLogic.importSaveJson(raw!, keepCombatRandom: true) == null) {
+      if (filled(raw) && !_slotReadable(i, raw!)) {
         return true;
       }
     }

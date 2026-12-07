@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/crash_report.dart';
 import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/game_logic.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Regression tests for the 2026-12-07 code review.
 void main() {
@@ -58,6 +59,42 @@ void main() {
     },
     timeout: const Timeout(Duration(minutes: 2)),
   );
+
+  test('boot does not re-parse unchanged save slots (review #5)', () async {
+    final state = GameLogic.createInitialState(now: DateTime.utc(2026, 12, 7));
+    final raw = jsonEncode(state.toJson());
+    SharedPreferences.setMockInitialValues({
+      'idle_party_slots_ready': true,
+      'idle_party_save_slot_0': raw,
+      'idle_party_save_slot_1': raw,
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final storage = SharedPreferencesGameStorage(preferences: prefs);
+
+    final first = await storage.listSlots();
+    expect(await storage.hasUnadoptedCopy(), isFalse);
+    final parsesAfterFirstPass = storage.debugSlotParseCount;
+
+    // The boot pass lists the slots again and probes again.
+    final second = await storage.listSlots();
+    expect(await storage.hasUnadoptedCopy(), isFalse);
+    expect(storage.debugSlotParseCount, parsesAfterFirstPass);
+    expect(
+      second.map((s) => s.partyLevel),
+      first.map((s) => s.partyLevel),
+    );
+
+    // New bytes in a slot are read again.
+    final leveled = state.copyWith(
+      heroRoster: [
+        for (final h in state.heroRoster) h.copyWith(level: 9),
+      ],
+    );
+    await prefs.setString('idle_party_save_slot_1', jsonEncode(leveled.toJson()));
+    final third = await storage.listSlots();
+    expect(storage.debugSlotParseCount, parsesAfterFirstPass + 1);
+    expect(third[1].partyLevel, 9);
+  });
 
   group('import failures reach crash reporting (review #4)', () {
     final records = <String?>[];
