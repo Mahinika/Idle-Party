@@ -209,9 +209,22 @@ Future<void> _handlePurchases(
         .catchError((Object _) {})
         .then((_) => _settlePurchase(purchase, fromPastQuery: fromPastQuery));
     _settleTails[key] = next;
-    await next;
+    try {
+      await next;
+    } finally {
+      // Drop a finished tail unless a later event for the same key queued
+      // behind it.
+      if (identical(_settleTails[key], next)) _settleTails.remove(key);
+    }
   }
 }
+
+@visibleForTesting
+Future<void> debugHandlePurchases(List<PurchaseDetails> purchases) =>
+    _handlePurchases(purchases);
+
+@visibleForTesting
+int get debugSettleTailCount => _settleTails.length;
 
 /// Play often reports a dismissed sheet as an error, not [PurchaseStatus.canceled].
 bool _billingUserCanceled(PurchaseDetails purchase) {
