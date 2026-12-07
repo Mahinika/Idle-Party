@@ -1355,7 +1355,14 @@ extension GameDirectorSave on GameDirector {
   }
 
   Future<void> _eraseSaveSlotTurn(int slot) async {
-    await _storage.clearSlot(slot);
+    if (!await _storage.clearSlot(slot)) {
+      // The file may still hold its party. Keep the live one so the title
+      // screen and the next autosave agree with what is on disk.
+      showToast('Could not erase that file. Try again.', life: 2.6);
+      _saveSlots = await _storage.listSlots();
+      _directorNotify();
+      return;
+    }
     if (slot == _activeSlot) {
       _friendEpoch++;
       _awaitingWipeChoice = false;

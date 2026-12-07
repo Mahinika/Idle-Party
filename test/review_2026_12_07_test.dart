@@ -278,6 +278,52 @@ void main() {
     expect(ShopStore.debugRetryUnsavedCalls, before + 2);
   });
 
+  group('erasing a slot (review #20)', () {
+    final state = GameLogic.createInitialState(now: DateTime.utc(2026, 12, 7));
+    tearDown(() => SharedPreferences.setMockInitialValues({}));
+
+    Future<(SharedPreferencesGameStorage, _GatedPrefsStore)> prefsStore() async {
+      SharedPreferences.setMockInitialValues({});
+      final platform = _GatedPrefsStore();
+      SharedPreferencesStorePlatform.instance = platform;
+      final prefs = await SharedPreferences.getInstance();
+      final storage = SharedPreferencesGameStorage(preferences: prefs);
+      await storage.listSlots();
+      return (storage, platform);
+    }
+
+    test('restore-previous cannot bring back an erased party', () async {
+      final (prefsStorage, _) = await prefsStore();
+      for (final GameStorage storage in [prefsStorage, InMemoryGameStorage()]) {
+        expect(await storage.save(state), isTrue);
+        expect(await storage.snapshotActiveSlot(state), isTrue);
+        expect(await storage.clearSlot(storage.activeSlotIndex), isTrue);
+        expect(await storage.restorePreviousSlot(), isNull);
+        expect(await storage.hasSave(), isFalse);
+      }
+    });
+
+    test('a delete that does not commit is reported', () async {
+      final (storage, platform) = await prefsStore();
+      expect(await storage.save(state), isTrue);
+      platform.reject = true;
+      expect(await storage.clearSlot(0), isFalse);
+    });
+
+    test('a failed erase keeps the live party', () async {
+      final storage = _NoEraseStorage();
+      final director = GameDirector(storage, enableSpatialLoop: false);
+      addTearDown(director.dispose);
+      await director.boot();
+      await director.startNewGame(HeroSpecs.starterUnlocked);
+      final name = director.state.partyName;
+      await director.eraseSaveSlot(storage.activeSlotIndex);
+      expect(director.hasExistingSave, isTrue);
+      expect(director.state.partyName, name);
+      expect(director.toast, contains('Could not erase'));
+    });
+  });
+
   test('a consent form that never calls back does not hang (review #10)', () async {
     var resynced = false;
     final never = Completer<void>();
@@ -330,6 +376,12 @@ void _writeActiveRawTests() {
       expect(storage.hasUnprovenWrite, isFalse);
     });
   });
+}
+
+/// Every slot delete fails to commit.
+class _NoEraseStorage extends InMemoryGameStorage {
+  @override
+  Future<bool> clearSlot(int index) async => false;
 }
 
 /// Counts slot saves.

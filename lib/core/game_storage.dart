@@ -204,7 +204,9 @@ abstract class GameStorage {
 
   Future<GameState?> loadSlot(int index);
 
-  Future<void> clearSlot(int index);
+  /// Deletes one slot and its restore-previous snapshot. False when a
+  /// delete did not commit; the slot may then still hold its party.
+  Future<bool> clearSlot(int index);
 
   /// JSON kept when a cloud restore replaces the active slot. Not a sixth slot.
   /// An empty string clears it.
@@ -580,16 +582,28 @@ class SharedPreferencesGameStorage implements GameStorage {
   Future<void> clear() => clearSlot(_active);
 
   @override
-  Future<void> clearSlot(int index) async {
+  Future<bool> clearSlot(int index) async {
+    // A delete that commits writes the whole map, including a rejected party.
+    if (_unprovenWrite) return false;
     final prefs = await _prefs;
     await _prepare(prefs);
     final slot = _clampSlot(index);
     final key = _slotKey(slot);
     final raw = prefs.getString(key);
-    await prefs.remove(key);
-    if (raw != null && raw == prefs.getString(_saveKey)) {
-      await prefs.remove(_saveKey);
+    // The snapshot goes first. A restore-previous must not bring back an
+    // erased party, and a failure here leaves the slot as it was.
+    final previousKey = _prefsKey(GameStorage.previousKeyFor(slot));
+    if (prefs.getString(previousKey) != null &&
+        !await prefs.remove(previousKey)) {
+      return false;
     }
+    if (!await prefs.remove(key)) return false;
+    if (raw != null && raw == prefs.getString(_saveKey)) {
+      if (!await prefs.remove(_saveKey)) {
+        debugPrint('erase: legacy mirror was not removed');
+      }
+    }
+    return true;
   }
 
   @override
@@ -1053,11 +1067,14 @@ class InMemoryGameStorage implements GameStorage {
   }
 
   @override
-  Future<void> clearSlot(int index) async {
+  Future<bool> clearSlot(int index) async {
+    if (_unprovenWrite) return false;
     final slot = _clampSlot(index);
+    _previousRaw.remove(slot);
     _slots[slot] = null;
     _slotRaw[slot] = null;
     if (slot == _active) _activeRaw = null;
+    return true;
   }
 
   @override
