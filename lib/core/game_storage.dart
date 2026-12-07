@@ -501,6 +501,8 @@ class SharedPreferencesGameStorage implements GameStorage {
 
   @override
   Future<bool> snapshotActiveSlot(GameState state) async {
+    // An optional copy. A successful commit would flush a rejected party.
+    if (_unprovenWrite) return false;
     final prefs = await _prefs;
     await _prepare(prefs);
     final raw = await encodeGameJson(state.toJson());
@@ -710,8 +712,10 @@ class SharedPreferencesGameStorage implements GameStorage {
   @override
   Future<bool> writeSlotRaw(int index, String json) async {
     final slot = _clampSlot(index);
-    if (slot == _active) return writeActiveRaw(json);
+    // Checked before the active-slot branch: any commit that succeeds
+    // writes the whole map, including a rejected party.
     if (_unprovenWrite) return false;
+    if (slot == _active) return writeActiveRaw(json);
     final prefs = await _prefs;
     await _prepare(prefs);
     final key = _slotKey(slot);
@@ -984,6 +988,7 @@ class InMemoryGameStorage implements GameStorage {
 
   @override
   Future<bool> snapshotActiveSlot(GameState state) async {
+    if (_unprovenWrite) return false;
     final raw = GameLogic.exportSaveJson(state);
     _previousRaw[_active] = raw;
     return true;

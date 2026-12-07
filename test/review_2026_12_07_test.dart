@@ -7,6 +7,7 @@ import 'package:idle_party/core/crash_report.dart';
 import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/game_logic.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 /// Regression tests for the 2026-12-07 code review.
 void main() {
@@ -125,4 +126,62 @@ void main() {
       expect(records, isEmpty);
     });
   });
+
+  group('unproven-write lock on the SharedPreferences store (review #6)', () {
+    late _GatedPrefsStore platform;
+    late SharedPreferencesGameStorage storage;
+    final state = GameLogic.createInitialState(now: DateTime.utc(2026, 12, 7));
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      platform = _GatedPrefsStore();
+      SharedPreferencesStorePlatform.instance = platform;
+      final prefs = await SharedPreferences.getInstance();
+      storage = SharedPreferencesGameStorage(preferences: prefs);
+      await storage.listSlots();
+      // A slot commit and its restore are both rejected: unproven.
+      platform.reject = true;
+      expect(await storage.save(state), isFalse);
+      expect(storage.hasUnprovenWrite, isTrue);
+      platform.reject = false;
+      platform.writes.clear();
+    });
+    tearDown(() => SharedPreferences.setMockInitialValues({}));
+
+    test('a replay into the active slot writes nothing', () async {
+      final json = jsonEncode(state.toJson());
+      expect(
+        await storage.writeSlotRaw(storage.activeSlotIndex, json),
+        isFalse,
+      );
+      expect(platform.writes, isEmpty);
+    });
+
+    test('a snapshot of the active slot writes nothing', () async {
+      expect(await storage.snapshotActiveSlot(state), isFalse);
+      expect(platform.writes, isEmpty);
+    });
+  });
+}
+
+/// Rejects every commit while [reject] is on and records the rest.
+class _GatedPrefsStore extends InMemorySharedPreferencesStore {
+  _GatedPrefsStore() : super.empty();
+
+  bool reject = false;
+  final List<String> writes = <String>[];
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async {
+    if (reject) return false;
+    writes.add(key);
+    return super.setValue(valueType, key, value);
+  }
+
+  @override
+  Future<bool> remove(String key) async {
+    if (reject) return false;
+    writes.add(key);
+    return super.remove(key);
+  }
 }
