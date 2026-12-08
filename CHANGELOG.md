@@ -9,6 +9,9 @@ checks that this file changed.
 ## [Unreleased]
 
 - Billing: a VIP pass purchase is granted even before Remote Config lists it (the listing flag only gates the SHOP shelf and BUY); a purchase that grants nothing is no longer recorded or acknowledged; cloud replace and clipboard import keep a paid VIP pass, and a clipboard import no longer grants VIP perks or Cinders from the pasted save.
+- Party (D2): the new-game picker, the roster pick list and the SWAP HERO sheet say what a class brings ("Brings: Shield wall — hold the line.") before the armor and resource line. Copy only; kits and stats do not change.
+- Goals (D1): in the cave, a thin bar under TRAIN fills with gold toward the next TRAIN buy (the BEST track) and turns green when it can be bought. The next floor and the next boss keep their own lines. Read only; prices do not change.
+- Fight feel (C2): a drop that beats what someone wears reads UPGRADE · name over the party, stays up longer, gets a green ring and the equip chime. Every hero who levels mid-fight gets a ring and rising sparks, not only the first. Crits keep their sound, shake and hit-stop. Presentation only.
 - Fight feel (C1): a boss kill is an event — a bigger shake, about a second of slow motion after the hit-stop, and gold coins raining over the boss (sparks, not loot). Skipped at 2× pace and with minimal VFX. Presentation only; kill gold, XP and drops do not change.
 - Ads (E2): right after a boss dies, the HUD WATCH chip reads WATCH +1 TICKET and logs placement `boss_down`. Same Ad Ticket, same daily cap and gates as WATCH; no new reward. When the chip shows, the party waits 4 s on the cleared boss floor before walking out, so it can be tapped.
 - Come back (B4): MENU → TODAY shows the Daily Vault, the Daily Run and the quests on one card, each with where it stands and its own button (CLAIM, VAULT, RUN, QUESTS). After the first boss only. The fight-rail chips stay; the three systems are unchanged.

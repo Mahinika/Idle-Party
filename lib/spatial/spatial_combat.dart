@@ -10,6 +10,7 @@ import '../core/blessing_constellation.dart';
 import '../core/combat_feel.dart';
 import '../core/enemy_flavor.dart';
 import '../core/game_logic.dart';
+import '../core/gear/find_upgrade.dart';
 import '../core/gauntlet_anomaly.dart';
 import '../core/gauntlet_pact.dart';
 import '../core/game_state.dart';
@@ -1041,6 +1042,9 @@ class SpatialWorld {
   /// stats, gold, and drops do not advance while this is above zero.
   double hitStopSec = 0;
 
+  /// C2: better-than-worn finds this step. The director plays one cue and
+  /// clears it. Presentation only.
+  int pendingUpgradeFinds = 0;
   /// C1: real seconds of boss-kill slow motion left. Presentation only;
   /// see [BossFinale].
   double slowMoSec = 0;
@@ -2109,6 +2113,25 @@ abstract final class SpatialCombat {
         life: 0.62,
         vx: math.cos(ang) * 2.6,
         vy: math.sin(ang) * 3.6,
+        kind: SpatialBurstKind.spark,
+      );
+    }
+  }
+
+  /// C2: a hero just leveled. A ring at the feet and sparks that rise.
+  static void spawnLevelUpLift(SpatialWorld world, double x, double y) {
+    spawnRing(world, x: x, y: y, argb: _floaterXp, radius: 0.7, life: 0.55);
+    for (var i = 0; i < 4; i++) {
+      spawnBurst(
+        world,
+        x: x + (i - 1.5) * 0.18,
+        y: y - 0.1,
+        argb: i.isEven ? _floaterXp : 0xFFFFFFFF,
+        radius: 0.12,
+        life: 0.7,
+        vx: (i - 1.5) * 0.15,
+        // Gravity is +7.5; this keeps them rising for most of their life.
+        vy: -4.2,
         kind: SpatialBurstKind.spark,
       );
     }
@@ -6054,6 +6077,7 @@ abstract final class SpatialCombat {
     }
     String? bestGear;
     var bestRarity = -1;
+    var upgradeFind = false;
     for (var i = 0; i < drops.length; i++) {
       final drop = drops[i];
       final angle = (i / math.max(1, drops.length)) * math.pi * 2;
@@ -6070,7 +6094,17 @@ abstract final class SpatialCombat {
         final name = item.combatPopLabel;
         bestGear = name.isEmpty ? item.name : name;
       }
+      // C2: a find that beats what someone wears gets its own beat.
+      if (item != null &&
+          !upgradeFind &&
+          FindUpgrade.forAnyHero(state, item)) {
+        upgradeFind = true;
+        final name = item.combatPopLabel;
+        bestGear = name.isEmpty ? item.name : name;
+        bestRarity = math.max(bestRarity, item.rarity.index);
+      }
     }
+    if (upgradeFind) world.pendingUpgradeFinds++;
     final nameRarity = bestRarity >= LootRarity.epic.index;
     final payoff = <String>[
       if (rewardGold > 0) '+${rewardGold}g',
@@ -6095,13 +6129,25 @@ abstract final class SpatialCombat {
         world,
         x: lx,
         y: ly,
-        text: bestGear,
+        text: upgradeFind ? FindUpgrade.line(bestGear) : bestGear,
         argb: nameRarity
             ? combatLootLabelArgb(LootRarity.values[bestRarity])
             : _floaterGear,
-        life: nameRarity ? combatLootPictureSec : 0.42,
-        priority: nameRarity ? 3 : 2,
+        life: upgradeFind
+            ? math.max(FindUpgrade.labelSeconds, combatLootPictureSec)
+            : (nameRarity ? combatLootPictureSec : 0.42),
+        priority: upgradeFind || nameRarity ? 3 : 2,
       );
+      if (upgradeFind && !state.reducedVfx) {
+        spawnRing(
+          world,
+          x: enemy.x,
+          y: enemy.y,
+          argb: _floaterGear,
+          radius: 0.8,
+          life: 0.5,
+        );
+      }
     }
     if (payoff.isNotEmpty) {
       spawnFloater(
@@ -6132,6 +6178,10 @@ abstract final class SpatialCombat {
             life: 1.45,
             priority: 2,
           );
+        }
+        // C2: every hero who leveled gets a lift — a ring and rising sparks.
+        if (!state.reducedVfx && i < world.heroes.length) {
+          spawnLevelUpLift(world, world.heroes[i].x, world.heroes[i].y);
         }
         if (i < world.heroes.length) {
           final h = next.heroes[i];
