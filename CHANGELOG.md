@@ -8,6 +8,7 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- First 10 minutes (A1): the first level-up in a new game gets its own beat — a longer fight freeze, a shake, the level sting and a LEVEL UP banner that pops in. Fires once per game, before the first boss and before any Ascend. Presentation only; no numbers change. In the HOME layout the banner shows over the cave fight (that layout has no toast row there). The banner is larger and keeps the slot for its full 4 s; a floor clear in the same beat waits behind it.
 - Save: clipboard import no longer locks the save queue for players with a Play purchase. The Play replay now starts after the import's save turn returns, so its grant (and every later save) is not stuck behind it. New test `test/clipboard_import_billing_test.dart` covers the path with billing on through a `debugFakePastPurchases` seam in `shop_store_io.dart`.
 - Ads: after a rewarded ad fails to load, background retries now wait 30 seconds, doubling to 10 minutes, instead of trying again on every offer and dismiss. A tap still tries once. `rewarded_load_fail` also reports the AdMob error code.
 - Analytics: TIP A FRIEND now sends `friend_invite_share`, `friend_code_apply` (typed or Play install link, with status) and `friend_invite_paid`, so invites can be counted in Firebase. No save, reward or UI change.
