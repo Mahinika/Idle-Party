@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -41,19 +42,106 @@ List<PaintedCombatLabel> debugPaintedCombatLabels = <PaintedCombatLabel>[];
 /// Sprite bodies from the same frame, in view pixels.
 List<Rect> debugPaintedActorRects = <Rect>[];
 
-double _pixelLineWidth(String text, double size) {
-  final painter = TextPainter(
-    text: TextSpan(
-      text: text,
-      style: GameTheme.pixelCached(size: size, color: const Color(0xFFFFFFFF)),
-    ),
-    textDirection: TextDirection.ltr,
-    maxLines: 1,
-  )..layout();
-  final width = painter.width;
-  painter.dispose();
-  return width;
+typedef GutterLaneLabel = ({
+  String text,
+  double size,
+  int maxLines,
+  double layoutMaxWidth,
+  bool ellipsize,
+});
+
+/// Measurement caches for gutter labels. Widths depend only on the text,
+/// the font size, and the loaded font, so they are kept across frames and
+/// dropped when the engine reports a font change (Press Start 2P arriving
+/// from Google Fonts after the first frame).
+abstract final class FloaterMeasureCache {
+  @visibleForTesting
+  static const int widthCap = 256;
+  @visibleForTesting
+  static const int laneCap = 128;
+
+  static final LinkedHashMap<(String, double), double> _widths =
+      LinkedHashMap<(String, double), double>();
+  static final LinkedHashMap<(String, double, double), GutterLaneLabel>
+  _lanes = LinkedHashMap<(String, double, double), GutterLaneLabel>();
+  static bool _listening = false;
+
+  @visibleForTesting
+  static int get widthLength => _widths.length;
+  @visibleForTesting
+  static int get laneLength => _lanes.length;
+
+  @visibleForTesting
+  static void clear() {
+    _widths.clear();
+    _lanes.clear();
+  }
+
+  static void _listen() {
+    if (_listening) return;
+    try {
+      PaintingBinding.instance.systemFonts.addListener(clear);
+      _listening = true;
+    } catch (_) {
+      // No binding yet (plain unit test). Try again on the next lookup.
+    }
+  }
+
+  static double width(String text, double size) {
+    _listen();
+    final key = (text, size);
+    final hit = _widths.remove(key);
+    if (hit != null) {
+      _widths[key] = hit;
+      return hit;
+    }
+    final width = _measure(text, size);
+    _widths[key] = width;
+    if (_widths.length > widthCap) _widths.remove(_widths.keys.first);
+    return width;
+  }
+
+  static GutterLaneLabel lane(
+    String text,
+    double preferred,
+    double maxWidth,
+    GutterLaneLabel Function() resolve,
+  ) {
+    _listen();
+    final key = (text, preferred, maxWidth);
+    final hit = _lanes.remove(key);
+    if (hit != null) {
+      _lanes[key] = hit;
+      return hit;
+    }
+    final label = resolve();
+    _lanes[key] = label;
+    if (_lanes.length > laneCap) _lanes.remove(_lanes.keys.first);
+    return label;
+  }
+
+  static double _measure(String text, double size) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: GameTheme.pixelCached(
+          size: size,
+          color: const Color(0xFFFFFFFF),
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
 }
+
+double _pixelLineWidth(String text, double size) =>
+    FloaterMeasureCache.width(text, size);
+
+final RegExp _whitespace = RegExp(r'\s');
 
 /// Press Start 2P is about one em per glyph. A priority-2 shout at the
 /// reference tile is wider than the right lane (~64 px after the scrum and
@@ -103,14 +191,26 @@ bool _gutterBlockFits(
 
 /// One gutter shout: shrink to one line when possible; shorten authored barks
 /// only when needed; two lines only between words, never inside a glyph.
+///
+/// Results are cached on (text, preferred, maxWidth); the inputs fully
+/// determine the answer for a given loaded font.
 @visibleForTesting
-({
-  String text,
-  double size,
-  int maxLines,
-  double layoutMaxWidth,
-  bool ellipsize,
-}) resolveGutterLaneLabel({
+GutterLaneLabel resolveGutterLaneLabel({
+  required String text,
+  required double preferred,
+  required double maxWidth,
+}) => FloaterMeasureCache.lane(
+  text,
+  preferred,
+  maxWidth,
+  () => _resolveGutterLaneLabel(
+    text: text,
+    preferred: preferred,
+    maxWidth: maxWidth,
+  ),
+);
+
+GutterLaneLabel _resolveGutterLaneLabel({
   required String text,
   required double preferred,
   required double maxWidth,
@@ -146,7 +246,7 @@ bool _gutterBlockFits(
     }
   }
   if (!_gutterLineFits(display, size, maxWidth) &&
-      RegExp(r'\s').hasMatch(display) &&
+      _whitespace.hasMatch(display) &&
       _gutterBlockFits(display, size, maxWidth, maxLines: 2)) {
     return (
       text: display,
@@ -159,7 +259,7 @@ bool _gutterBlockFits(
   if (!_gutterLineFits(display, size, maxWidth)) {
     size = GameTheme.hudPixel;
   }
-  final singleWord = !RegExp(r'\s').hasMatch(display);
+  final singleWord = !_whitespace.hasMatch(display);
   var layoutW = maxWidth;
   var ellipsize = true;
   if (singleWord) {

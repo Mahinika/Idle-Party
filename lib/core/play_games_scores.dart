@@ -224,8 +224,19 @@ abstract final class PlayGamesScores {
       for (final code in b.redeemedCoupons)
         if (!a.redeemedCoupons.contains(code)) code,
     ];
+    // VIP pass is paid ownership like Ad-free: kept when either file has it.
+    // [Roi2Persist.vipPerkSplit] false with Ad-free means old grandfathered
+    // VIP perks. Keep that only when one file really had it, so a merge can
+    // never pair one file's Ad-free with the other's unsplit flag.
+    final grandfathered =
+        (a.adFree && !a.roi2.vipPerkSplit) ||
+        (b.adFree && !b.roi2.vipPerkSplit);
     return chosen.copyWith(
       metaDepth: a.copyWith(
+        roi2: a.roi2.copyWith(
+          vipPass: a.roi2.vipPass || b.roi2.vipPass,
+          vipPerkSplit: !grandfathered,
+        ),
         adFree: a.adFree || b.adFree,
         paidSeasonPass: a.paidSeasonPass || b.paidSeasonPass,
         shopLongAway: a.shopLongAway || b.shopLongAway,
@@ -241,8 +252,10 @@ abstract final class PlayGamesScores {
 
   /// Clipboard import. [imported] supplies the party. Play-backed ownership
   /// stays on [device] (this phone), then the caller asks Play to restore
-  /// real purchases. A pasted file must not grant ad-free, Long Away, the
-  /// season pass, the Cinder pouch flag, bag slots, or purchase ids.
+  /// real purchases. A pasted file must not grant ad-free, the VIP pass,
+  /// Long Away, the season pass, the Cinder pouch flag, bag slots, or
+  /// purchase ids. The VIP perk split flag stays on [device] too, and Cinders
+  /// (paid currency) are the lower of the two files.
   ///
   /// FOREVERSCROLLS is a local coupon, not a Play SKU. If [imported] records
   /// that redemption, its `shopPermScrolls` bits are kept (OR the device
@@ -266,6 +279,11 @@ abstract final class PlayGamesScores {
         : local.shopPermScrolls;
     return imported.copyWith(
       metaDepth: incoming.copyWith(
+        roi2: incoming.roi2.copyWith(
+          vipPass: local.roi2.vipPass,
+          vipPerkSplit: local.roi2.vipPerkSplit,
+        ),
+        cinders: min(incoming.cinders, local.cinders),
         adFree: local.adFree,
         paidSeasonPass: local.paidSeasonPass,
         shopLongAway: local.shopLongAway,
