@@ -610,5 +610,25 @@ Future<GameDirector> _fightDirector() async {
   );
   await director.boot();
   director.enterDungeon();
+  _wakeFirstPackIfAllDormant(director);
   return director;
+}
+
+/// These tests read the target strip before any combat step runs. Some
+/// floor-1 layouts start with every pack dormant (the first combat chamber
+/// is a shrine), and the live game wakes them on its first step
+/// (`floor_flow.dart`, idle-safe). Wake the nearest pack here so the strip
+/// has a target no matter which layout the week's seed produced.
+void _wakeFirstPackIfAllDormant(GameDirector director) {
+  final world = director.spatial;
+  if (world == null) return;
+  final living = world.enemies.where((e) => e.hp > 0).toList();
+  if (living.isEmpty || living.any((e) => !e.dormant)) return;
+  var first = living.first.chamberIndex;
+  for (final e in living) {
+    if (e.chamberIndex < first) first = e.chamberIndex;
+  }
+  for (final e in living) {
+    if (e.chamberIndex == first) e.dormant = false;
+  }
 }

@@ -9,6 +9,7 @@ checks that this file changed.
 ## [Unreleased]
 
 - Code review fixes (2026-12-07): saves keep `lastUpdated` on load cleanups, honor the unproven-write lock, keep earlier quarantined copies, report unmigratable saves, merge queued save requests, and erase a slot's previous snapshot; paid Cinder packs credit in full above the earned cap and consumable grants are recorded per device so a replay cannot pay twice; purchase grants that failed to save are retried; rewarded-ad consent wait is capped at 2 minutes and ad preload/dispose is serialized. No economy values or save schema changed.
+- Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
 
