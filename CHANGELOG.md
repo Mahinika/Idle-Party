@@ -9,6 +9,7 @@ checks that this file changed.
 ## [Unreleased]
 
 - Save: clipboard import no longer locks the save queue for players with a Play purchase. The Play replay now starts after the import's save turn returns, so its grant (and every later save) is not stuck behind it. New test `test/clipboard_import_billing_test.dart` covers the path with billing on through a `debugFakePastPurchases` seam in `shop_store_io.dart`.
+- Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
 
