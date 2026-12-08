@@ -280,6 +280,7 @@ class _PlayShellState extends State<PlayShell> {
           child: FeedbackToast(
             message: director.toast!,
             kind: director.noticeKind,
+            pop: director.powerMoment,
             maxLines: inDungeon ? 2 : 3,
             alignment: noticeAlign,
           ),
@@ -358,6 +359,7 @@ class _PlayShellState extends State<PlayShell> {
                               child: FeedbackToast(
                                 message: director.toast!,
                                 kind: director.noticeKind,
+                                pop: director.powerMoment,
                                 maxLines: inDungeon ? 2 : 3,
                                 alignment: noticeAlign,
                               ),

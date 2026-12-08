@@ -24,6 +24,9 @@ class UiFeedback {
   String? _pendingTip;
   double _pendingTipLife = 0;
 
+  /// Text of the current first-power banner, if one is up.
+  String? _powerMessage;
+
   OfflineProgressResult? _offlineSummary;
   double _offlineSummaryLife = 0;
   int _offlineWelcomePinned = 0;
@@ -39,6 +42,11 @@ class UiFeedback {
   NoticeKind get noticeKind => _kind;
 
   bool get celebrating => toast != null && _kind == NoticeKind.celebrate;
+
+  /// True while the celebrate slot shows a [presentPower] banner. The toast
+  /// pops in for it instead of just appearing.
+  bool get powerMoment =>
+      celebrating && _powerMessage != null && _message == _powerMessage;
 
   /// Back-compat for HUD that keyed off the old clear banner.
   String? get clearSummary => celebrating ? _message : null;
@@ -113,11 +121,19 @@ class UiFeedback {
   bool presentClear(String text, {double life = 2.8}) =>
       showToast(text, life: life, kind: NoticeKind.celebrate);
 
+  /// First-power banner: the celebrate slot, drawn with a pop-in.
+  bool presentPower(String text, {double life = 4.0}) {
+    final shown = showToast(text, life: life, kind: NoticeKind.celebrate);
+    if (shown) _powerMessage = text;
+    return shown;
+  }
+
   void clearToast() {
     if (_message == null && _life <= 0 && _pendingTip == null) return;
     _message = null;
     _life = 0;
     _pendingTip = null;
+    _powerMessage = null;
     _kind = NoticeKind.tip;
   }
 

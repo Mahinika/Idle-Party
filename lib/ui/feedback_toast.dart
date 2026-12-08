@@ -14,6 +14,7 @@ class FeedbackToast extends StatelessWidget {
     this.maxLines = 2,
     this.alignment = const Alignment(0, -0.42),
     this.docked = false,
+    this.pop = false,
   });
 
   final String message;
@@ -24,6 +25,12 @@ class FeedbackToast extends StatelessWidget {
   /// Sit in the dungeon column under the action row. An [Align] would
   /// expand and cover the fight.
   final bool docked;
+
+  /// First-power banner: scale in with a small overshoot instead of just
+  /// appearing. Off for every other notice.
+  final bool pop;
+
+  static const Duration popDuration = Duration(milliseconds: 520);
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +58,7 @@ class FeedbackToast extends StatelessWidget {
 
     const hMargin = 16.0;
     final maxToastWidth = MediaQuery.sizeOf(context).width - hMargin * 2;
-    final card = Semantics(
+    final plain = Semantics(
           liveRegion: true,
           label: message,
           child: Container(
@@ -99,6 +106,17 @@ class FeedbackToast extends StatelessWidget {
             ),
           ),
         );
+    final Widget card = pop
+        ? TweenAnimationBuilder<double>(
+            key: ValueKey<String>('pop:$message'),
+            tween: Tween<double>(begin: 0.6, end: 1.0),
+            duration: popDuration,
+            curve: Curves.elasticOut,
+            child: plain,
+            builder: (context, scale, child) =>
+                Transform.scale(scale: scale, child: child),
+          )
+        : plain;
     if (docked) {
       return IgnorePointer(
         child: Padding(

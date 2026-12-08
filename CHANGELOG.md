@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- First 10 minutes (A1): the first level-up in a new game gets its own beat — a longer fight freeze, a shake, the level sting and a LEVEL UP banner that pops in. Fires once per game, before the first boss and before any Ascend. Presentation only; no numbers change.
+
 - Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
