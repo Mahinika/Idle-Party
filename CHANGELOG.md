@@ -8,6 +8,7 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Fight feel (C2): a drop that beats what someone wears reads UPGRADE · name over the party, stays up longer, gets a green ring and the equip chime. Every hero who levels mid-fight gets a ring and rising sparks, not only the first. Crits keep their sound, shake and hit-stop. Presentation only.
 - Fight feel (C1): a boss kill is an event — a bigger shake, about a second of slow motion after the hit-stop, and gold coins raining over the boss (sparks, not loot). Skipped at 2× pace and with minimal VFX. Presentation only; kill gold, XP and drops do not change.
 - Ads (E2): right after a boss dies, the HUD WATCH chip reads WATCH +1 TICKET and logs placement `boss_down`. Same Ad Ticket, same daily cap and gates as WATCH; no new reward. When the chip shows, the party waits 4 s on the cleared boss floor before walking out, so it can be tapped.
 - Come back (B4): MENU → TODAY shows the Daily Vault, the Daily Run and the quests on one card, each with where it stands and its own button (CLAIM, VAULT, RUN, QUESTS). After the first boss only. The fight-rail chips stay; the three systems are unchanged.

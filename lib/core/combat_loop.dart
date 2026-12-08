@@ -287,6 +287,12 @@ extension GameDirectorCombatLoop on GameDirector {
       for (final cue in result.audioCues) {
         GameAudio.playCue(cue);
       }
+      // C2: a better-than-worn find rings the equip bell once.
+      final world = _spatial;
+      if (world != null && world.pendingUpgradeFinds > 0) {
+        world.pendingUpgradeFinds = 0;
+        GameAudio.equip();
+      }
       if (result.lootPickups > 0 && !playedLoot) {
         GameAudio.lootRarity(_bestNewLootRarity(before, result.state));
         playedLoot = true;
