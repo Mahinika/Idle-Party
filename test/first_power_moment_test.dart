@@ -109,11 +109,35 @@ void main() {
       expect(ui.powerMoment, isFalse);
     });
 
-    test('a plain floor clear is not a power moment', () {
+    test('a floor clear waits behind the banner, then is no power moment', () {
+      final ui = UiFeedback();
+      ui.presentPower('LEVEL UP! Brann Lv 2', life: 4);
+      expect(ui.presentClear('F1 CLEAR · +10g', life: 2.8), isTrue);
+      // The banner keeps the slot for its whole life.
+      expect(ui.toast, 'LEVEL UP! Brann Lv 2');
+      expect(ui.powerMoment, isTrue);
+      ui.tick(2.0);
+      expect(ui.toast, 'LEVEL UP! Brann Lv 2');
+      ui.tick(2.1);
+      expect(ui.toast, 'F1 CLEAR · +10g');
+      expect(ui.celebrating, isTrue);
+      expect(ui.powerMoment, isFalse);
+    });
+
+    test('a tip after the queued clear does not push the clear out', () {
       final ui = UiFeedback();
       ui.presentPower('LEVEL UP! Brann Lv 2', life: 4);
       ui.presentClear('F1 CLEAR · +10g', life: 2.8);
-      expect(ui.celebrating, isTrue);
+      ui.showToast('LEVEL UP!', life: 2.2);
+      ui.tick(4.1);
+      expect(ui.toast, 'F1 CLEAR · +10g');
+    });
+
+    test('danger still replaces the banner', () {
+      final ui = UiFeedback();
+      ui.presentPower('LEVEL UP! Brann Lv 2', life: 4);
+      ui.showToast('Party down', life: 2, kind: NoticeKind.danger);
+      expect(ui.toast, 'Party down');
       expect(ui.powerMoment, isFalse);
     });
   });
@@ -168,5 +192,30 @@ void main() {
     expect(shows(cave: false), isTrue);
     expect(shows(open: true), isTrue);
     expect(shows(toast: false, power: true), isFalse);
+  });
+
+  testWidgets('pop banner text is larger than a plain celebrate', (
+    tester,
+  ) async {
+    Future<double> sizeOf({required bool pop}) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: FeedbackToast(
+              message: 'LEVEL UP! Party Lv 2',
+              kind: NoticeKind.celebrate,
+              pop: pop,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final text = tester.widget<Text>(find.text('LEVEL UP! Party Lv 2'));
+      return text.style!.fontSize!;
+    }
+
+    final plain = await sizeOf(pop: false);
+    final popped = await sizeOf(pop: true);
+    expect(popped, closeTo(plain * FeedbackToast.popTextScale, 0.01));
   });
 }

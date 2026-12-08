@@ -32,6 +32,20 @@ class FeedbackToast extends StatelessWidget {
 
   static const Duration popDuration = Duration(milliseconds: 520);
 
+  /// The first-power banner reads at this multiple of the celebrate text.
+  static const double popTextScale = 1.6;
+
+  TextStyle _textStyle(Color color) {
+    final base = kind == NoticeKind.celebrate
+        ? GameTheme.hint(color: color)
+        : GameTheme.readable(color: color);
+    if (!pop) return base;
+    return base.copyWith(
+      fontSize: (base.fontSize ?? 14) * popTextScale,
+      fontWeight: FontWeight.w700,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final (Color fillTop, Color fillBot, Color border, Color text) =
@@ -64,7 +78,9 @@ class FeedbackToast extends StatelessWidget {
           child: Container(
             constraints: BoxConstraints(maxWidth: maxToastWidth),
             margin: const EdgeInsets.symmetric(horizontal: hMargin),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: pop
+                ? const EdgeInsets.symmetric(horizontal: 20, vertical: 14)
+                : const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
@@ -99,9 +115,7 @@ class FeedbackToast extends StatelessWidget {
                 maxLines: maxLines,
                 softWrap: true,
                 overflow: TextOverflow.ellipsis,
-                style: kind == NoticeKind.celebrate
-                    ? GameTheme.hint(color: text)
-                    : GameTheme.readable(color: text),
+                style: _textStyle(text),
               ),
             ),
           ),
