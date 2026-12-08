@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Fight feel (C2): a drop that beats what someone wears reads UPGRADE · name over the party, stays up longer, gets a green ring and the equip chime. Every hero who levels mid-fight gets a ring and rising sparks, not only the first. Crits keep their sound, shake and hit-stop. Presentation only.
+
 - Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
