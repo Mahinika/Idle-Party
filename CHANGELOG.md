@@ -8,6 +8,7 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- First 10 minutes (A2): on floor 1 of the first climb the cave paints the zone boss as a dark, breathing silhouette past the stairs out, labelled BOSS · F2. Presentation only — not an enemy, not in the sim; gone after the first boss kill or any Ascend.
 - Come back (B1): backing out of the app at the root (town or cave) opens a leave card with the vault picture and what waits next time — today's unclaimed vault, tomorrow's check-in by name and prize, or the first boss — plus where the party keeps fighting. STAY / EXIT; back again still exits. Copy only; no rewards change.
 - First 10 minutes (A1): the first level-up in a new game gets its own beat — a longer fight freeze, a shake, the level sting and a LEVEL UP banner that pops in. Fires once per game, before the first boss and before any Ascend. Presentation only; no numbers change. In the HOME layout the banner shows over the cave fight (that layout has no toast row there). The banner is larger and keeps the slot for its full 4 s; a floor clear in the same beat waits behind it.
 - Save: clipboard import no longer locks the save queue for players with a Play purchase. The Play replay now starts after the import's save turn returns, so its grant (and every later save) is not stuck behind it. New test `test/clipboard_import_billing_test.dart` covers the path with billing on through a `debugFakePastPurchases` seam in `shop_store_io.dart`.
