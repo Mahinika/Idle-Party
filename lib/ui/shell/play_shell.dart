@@ -20,6 +20,7 @@ import '../../visual/rig/hero_rig_painter.dart';
 import '../hub_screen.dart';
 import '../is2_shell.dart';
 import 'app_bottom_bar.dart';
+import 'leave_card_dialog.dart';
 import 'menu_surface.dart';
 import 'wisp_gift_overlay.dart';
 import 'play_nav.dart';
@@ -41,7 +42,6 @@ class _PlayShellState extends State<PlayShell> {
   GameDirector get director => widget.director;
   MenuRouter get router => widget.router;
   late bool _inDungeon;
-  DateTime? _lastExitBack;
 
   @override
   void initState() {
@@ -288,25 +288,18 @@ class _PlayShellState extends State<PlayShell> {
     ];
 
     final atRoot = !router.isOpen && router.homeDepth == 0;
-    final homeDoubleBackExit = director.state.homeLayout == HomeLayout.home &&
-        !inDungeon &&
-        atRoot;
+    // B1: backing out at the root opens the leave card (town or cave).
+    final leaveCardOnBack =
+        director.state.homeLayout == HomeLayout.home && atRoot;
 
     return _withRecoveryGate(
       PopScope(
-        canPop: atRoot && !homeDoubleBackExit,
+        canPop: atRoot && !leaveCardOnBack,
         onPopInvokedWithResult: (didPop, _) {
           if (didPop) return;
-          if (homeDoubleBackExit) {
-            final now = DateTime.now();
-            if (_lastExitBack != null &&
-                now.difference(_lastExitBack!) <
-                    const Duration(seconds: 2)) {
-              SystemNavigator.pop();
-              return;
-            }
-            _lastExitBack = now;
+          if (leaveCardOnBack) {
             director.showToast('Press back again to exit', life: 2);
+            unawaited(showLeaveCard(context, director));
             return;
           }
           router.back();
