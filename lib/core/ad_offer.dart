@@ -61,6 +61,26 @@ abstract final class AdOffer {
       awaitingExit &&
       state.currentRoom.type == RoomType.boss;
 
+  /// E2: real seconds the party waits on a cleared boss floor while the
+  /// chip is up, so it can be tapped before the walk to town.
+  static const double bossDownHoldSeconds = 4;
+
+  /// Hold the cleared boss floor only when the chip would actually show.
+  static bool holdForBossDown(
+    GameState state, {
+    required bool welcomeUp,
+    required bool wipeUp,
+    int? nowMs,
+  }) =>
+      bossDownMoment(state, awaitingExit: true) &&
+      showHudButton(
+        state,
+        welcomeUp: welcomeUp,
+        wipeUp: wipeUp,
+        fightLive: false,
+        nowMs: nowMs,
+      );
+
   /// After the first boss, with no combat scroll running, and no other ad
   /// offer already on screen. A live fight is not a break.
   static bool showHudButton(
