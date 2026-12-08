@@ -9,6 +9,7 @@ import '../../../core/menu_alerts.dart';
 import '../../../core/menu_router.dart';
 import '../../../core/reinstall_pouch.dart';
 import '../../../core/remote_tune.dart';
+import '../../../core/today_board.dart';
 import '../../../core/town_nav.dart';
 import '../../confirm_dialogs.dart';
 import '../../game_icon.dart';
@@ -20,6 +21,7 @@ import '../../hub/hub_powerups.dart';
 import '../../redeem_coupon_dialog.dart';
 import '../whats_new_overlay.dart';
 import 'floor_jump_sheet.dart';
+import 'today_panel.dart';
 
 enum HomePlace { leftRail, rightRail, menuGrid }
 
@@ -62,6 +64,23 @@ class HomeEntry {
 /// Rails and the MENU grid. Add a feature by adding one entry.
 abstract final class HomeCatalog {
   static final List<HomeEntry> entries = <HomeEntry>[
+    // B4: the day's vault, Daily Run and quests on one card.
+    HomeEntry(
+      id: 'menu_today',
+      place: HomePlace.menuGrid,
+      order: 5,
+      icon: UiIcon.daily,
+      label: TodayBoard.title,
+      accessibilityLabel: 'Today: vault, Daily Run and quests',
+      visible: (s, _) => TodayBoard.visible(s),
+      badge: TodayBoard.badge,
+      open: (context, director, router) => showTodayPanel(
+        context,
+        director,
+        router,
+        openVault: (ctx) => _openVault(ctx, director, router),
+      ),
+    ),
     HomeEntry(
       id: 'scrolls',
       place: HomePlace.leftRail,
