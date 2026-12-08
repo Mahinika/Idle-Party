@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Party (D2): the new-game picker, the roster pick list and the SWAP HERO sheet say what a class brings ("Brings: Shield wall — hold the line.") before the armor and resource line. Copy only; kits and stats do not change.
+
 - Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).

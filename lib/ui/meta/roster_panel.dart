@@ -5,6 +5,7 @@ import '../../core/game_director.dart';
 import '../../core/game_logic.dart';
 import '../../core/party_role_slots.dart';
 import '../../models/hero.dart';
+import '../../core/party_fit.dart';
 import '../../models/hero_spec.dart';
 import '../game_theme.dart';
 import '../game_icon.dart';
@@ -465,6 +466,10 @@ class _HeroPickCard extends StatelessWidget {
                       style: GameTheme.hint(color: GameTheme.parchmentDim),
                     ),
                     Text(
+                      PartyFit.bringsLine(spec.id),
+                      style: GameTheme.hint(color: GameTheme.parchment),
+                    ),
+                    Text(
                       spec.kitDetailLine,
                       style: GameTheme.hint(color: GameTheme.parchmentDim),
                     ),
@@ -541,6 +546,10 @@ class _LockedSpecPickCard extends StatelessWidget {
                     ),
                     Text(
                       def.displaySpecName,
+                      style: GameTheme.hint(color: GameTheme.parchmentDim),
+                    ),
+                    Text(
+                      PartyFit.bringsLine(def.id),
                       style: GameTheme.hint(color: GameTheme.parchmentDim),
                     ),
                     Text(
@@ -632,6 +641,12 @@ class RosterSwapCompareSheet extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 10),
+                      Text(
+                        PartyFit.bringsLine(pickSpec.id),
+                        textAlign: TextAlign.center,
+                        style: GameTheme.readable(color: GameTheme.parchment),
+                      ),
+                      const SizedBox(height: 4),
                       Text(
                         pickSpec.kitDetailLine,
                         textAlign: TextAlign.center,
