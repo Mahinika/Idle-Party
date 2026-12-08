@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
+import 'app_analytics.dart';
 import 'crash_report.dart';
 import 'game_logic.dart';
 import 'game_state.dart';
@@ -269,6 +271,12 @@ class FriendReferralSync {
           final paid = FriendReferral.withPayout(next, count);
           if (!identical(paid, next)) {
             final gained = paid.metaDepth.adTickets - next.metaDepth.adTickets;
+            final newFriends =
+                paid.metaDepth.friendClaimsPaid -
+                next.metaDepth.friendClaimsPaid;
+            if (newFriends > 0) {
+              unawaited(AppAnalytics.friendInvitePaid(friends: newFriends));
+            }
             next = paid;
             return await _maybeClaimReferrer(
               next,
@@ -320,6 +328,7 @@ class FriendReferralSync {
         toast: 'Could not open the share sheet',
       );
     }
+    unawaited(AppAnalytics.friendInviteShare());
     return FriendReferralOutcome(next);
   }
 
@@ -354,6 +363,9 @@ class FriendReferralSync {
         toast: _toastFor(FriendClaimStatus.unavailable),
       );
     }
+    unawaited(
+      AppAnalytics.friendCodeApply(source: 'typed', status: status.name),
+    );
     return FriendReferralOutcome(
       _afterClaim(state, code, status, fromInstall: false),
       toast: _toastFor(status),
@@ -422,6 +434,9 @@ class FriendReferralSync {
     if (status == FriendClaimStatus.unavailable) {
       return FriendReferralOutcome(state, toast: toast);
     }
+    unawaited(
+      AppAnalytics.friendCodeApply(source: 'install', status: status.name),
+    );
     return FriendReferralOutcome(
       _afterClaim(state, code, status, fromInstall: true),
       toast: toast,

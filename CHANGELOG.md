@@ -9,6 +9,11 @@ checks that this file changed.
 ## [Unreleased]
 
 - Billing: a VIP pass purchase is granted even before Remote Config lists it (the listing flag only gates the SHOP shelf and BUY); a purchase that grants nothing is no longer recorded or acknowledged; cloud replace and clipboard import keep a paid VIP pass, and a clipboard import no longer grants VIP perks or Cinders from the pasted save.
+- Save: clipboard import no longer locks the save queue for players with a Play purchase. The Play replay now starts after the import's save turn returns, so its grant (and every later save) is not stuck behind it. New test `test/clipboard_import_billing_test.dart` covers the path with billing on through a `debugFakePastPurchases` seam in `shop_store_io.dart`.
+- Ads: after a rewarded ad fails to load, background retries now wait 30 seconds, doubling to 10 minutes, instead of trying again on every offer and dismiss. A tap still tries once. `rewarded_load_fail` also reports the AdMob error code.
+- Analytics: TIP A FRIEND now sends `friend_invite_share`, `friend_code_apply` (typed or Play install link, with status) and `friend_invite_paid`, so invites can be counted in Firebase. No save, reward or UI change.
+- Reminders: the ping card now appears once the first boss is down (it waited for a second cave visit), and an opted-in player who stops opening the game gets one reminder after 3 days and one after 7 days at 19:00, then nothing more. Opening the game cancels both. Still opt-in, max 2 a day, quiet 22:00 to 08:00.
+
 - Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
