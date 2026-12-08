@@ -4,6 +4,7 @@ import '../../../core/game_director.dart';
 import '../../../core/game_state.dart';
 import '../../../core/menu_alerts.dart';
 import '../../../core/menu_router.dart';
+import '../../../core/next_goal.dart';
 import '../../game_icon.dart';
 import '../../game_theme.dart';
 import '../../menu_chrome.dart';
@@ -47,20 +48,34 @@ class HomeGoldDock extends StatelessWidget {
           top: 2,
           bottom: 2 + HomeNavBar.fightOverhang(context),
         ),
-        child: MenuChrome.segmented(
-          dense: true,
-          // Short phone: hold the row at the 44 dp touch floor instead of
-          // growing with large text, so the fight keeps its rows (1.16 F1).
-          maxHeight: HomeGoldDock.shortScreen(context)
-              ? GameTheme.minTouch + 2 * GameTheme.chunkyRim
-              : null,
-          labels: const ['TRAIN', 'CAMP', 'MARKET'],
-          icons: UiIcon.goldDockSegment,
-          // Which rows have something to buy, like Brick (audit F022).
-          dots: dots(director.state),
-          locked: !MenuTabs.showGold(director.state),
-          selectedIndex: -1,
-          onSelect: (i) => _openSheet(context, HomeGoldPanel.values[i]),
+        child: Stack(
+          children: [
+            MenuChrome.segmented(
+              dense: true,
+              // Short phone: hold the row at the 44 dp touch floor instead
+              // of growing with large text, so the fight keeps its rows
+              // (1.16 F1).
+              maxHeight: HomeGoldDock.shortScreen(context)
+                  ? GameTheme.minTouch + 2 * GameTheme.chunkyRim
+                  : null,
+              labels: const ['TRAIN', 'CAMP', 'MARKET'],
+              icons: UiIcon.goldDockSegment,
+              // Which rows have something to buy, like Brick (audit F022).
+              dots: dots(director.state),
+              locked: !MenuTabs.showGold(director.state),
+              selectedIndex: -1,
+              onSelect: (i) => _openSheet(context, HomeGoldPanel.values[i]),
+            ),
+            // D1: gold toward the next TRAIN buy, under the TRAIN segment.
+            // Painted over the row, so the row keeps its height.
+            if (NextGoal.showTrainMeter(director.state))
+              Positioned(
+                left: GameTheme.chunkyRim + 4,
+                bottom: GameTheme.chunkyRim + 2,
+                right: 0,
+                child: TrainGoalMeter(state: director.state),
+              ),
+          ],
         ),
       ),
     );
@@ -72,6 +87,57 @@ class HomeGoldDock extends StatelessWidget {
       director: director,
       router: router,
       initialPanel: mode,
+    );
+  }
+}
+
+/// D1: thin bar under the TRAIN segment. Fills toward the next TRAIN buy.
+class TrainGoalMeter extends StatelessWidget {
+  const TrainGoalMeter({super.key, required this.state});
+
+  final GameState state;
+
+  static const Key barKey = ValueKey('train-goal-meter');
+  static const double height = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    final fill = NextGoal.trainFill(state);
+    final ready = fill >= 1;
+    return IgnorePointer(
+      child: Semantics(
+        label: NextGoal.trainLine(state),
+        child: FractionallySizedBox(
+          alignment: Alignment.centerLeft,
+          // TRAIN is the first of three equal segments.
+          widthFactor: 1 / 3,
+          child: Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ClipRRect(
+              key: barKey,
+              borderRadius: BorderRadius.circular(height),
+              child: SizedBox(
+                height: height,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ColoredBox(
+                      color: GameTheme.stoneDeep.withValues(alpha: 0.85),
+                    ),
+                    FractionallySizedBox(
+                      alignment: Alignment.centerLeft,
+                      widthFactor: fill,
+                      child: ColoredBox(
+                        color: ready ? GameTheme.clear : GameTheme.torchHot,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

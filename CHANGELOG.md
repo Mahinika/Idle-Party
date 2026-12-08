@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Goals (D1): in the cave, a thin bar under TRAIN fills with gold toward the next TRAIN buy (the BEST track) and turns green when it can be bought. The next floor and the next boss keep their own lines. Read only; prices do not change.
+
 - Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
