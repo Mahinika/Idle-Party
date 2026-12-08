@@ -23,6 +23,8 @@ class LocalPing {
   static const eveningId = 4;
   static const capId = 6;
   static const debugId = 7;
+  static const lapse3Id = 8;
+  static const lapse7Id = 9;
 
   final int id;
   final DateTime fireAt;
@@ -50,6 +52,12 @@ abstract final class LocalReminders {
   static const int eveningHour = 20;
   static const int quietStartHour = 22;
   static const Duration capNearLead = Duration(minutes: 45);
+
+  /// One ping after 3 days and one after 7 days of not opening the game.
+  /// Nothing after that. Opening the game cancels both.
+  static const int lapseHour = 19;
+  static const int lapseFirstDays = 3;
+  static const int lapseSecondDays = 7;
   static const String title = 'Idle Party';
   static const String caveBodyNew = 'Your party is ready when you are.';
   static const String optInTitle = 'A quiet ping?';
@@ -73,7 +81,7 @@ abstract final class LocalReminders {
       state.metaDepth.lifetimeFloorClears >= 1 ||
       state.bossVictories > 0;
 
-  /// Hub card after the second dungeon visit, on a calm screen.
+  /// Hub card once the first boss is down, on a calm screen.
   /// Never on install, never on first loot, never in a fight.
   static bool shouldOfferOptIn(GameState state) {
     if (state.inDungeon) return false;
@@ -81,21 +89,7 @@ abstract final class LocalReminders {
     if (state.metaDepth.notifyPrompted || state.metaDepth.notifyOptIn) {
       return false;
     }
-    if (!_playedAFloor(state)) return false;
-    return _dungeonEntersEligible(state) >= 2;
-  }
-
-  /// Counts hub → cave trips. Pre-count saves with a boss under their belt
-  /// already passed the first-return moment.
-  static int _dungeonEntersEligible(GameState state) {
-    final count = state.metaDepth.dungeonEnterCount;
-    if (count >= 2) return count;
-    if (count > 0) return count;
-    if (state.bossVictories >= 1 &&
-        FunnelAnalytics.has(state, FunnelAnalytics.firstEnter)) {
-      return 2;
-    }
-    return count;
+    return _playedAFloor(state);
   }
 
   /// Same ask when a later floor is clear. The first floor's stairs still
@@ -253,6 +247,38 @@ abstract final class LocalReminders {
     }
     accepted.sort((a, b) => a.fireAt.compareTo(b.fireAt));
     return accepted;
+  }
+
+  /// Two win-back pings for a player who stops opening the game: one at
+  /// [lapseFirstDays] and one at [lapseSecondDays], at [lapseHour] local time.
+  /// Scheduled each time the app goes to the background and cancelled when it
+  /// opens, so they only fire for a player who stayed away. These sit beyond
+  /// [horizon] on purpose and are not part of [plan].
+  static List<LocalPing> lapsePings(GameState state, DateTime now) {
+    if (!state.metaDepth.notifyOptIn) return const [];
+    if (!milestoneReached(state)) return const [];
+    return [
+      LocalPing(
+        id: LocalPing.lapse3Id,
+        fireAt: bumpOutOfQuietHours(
+          nextClock(now.add(const Duration(days: lapseFirstDays)), lapseHour),
+        ),
+        title: title,
+        body:
+            'Your party has been busy for 3 days. '
+            'Open the game to collect what it earned.',
+      ),
+      LocalPing(
+        id: LocalPing.lapse7Id,
+        fireAt: bumpOutOfQuietHours(
+          nextClock(now.add(const Duration(days: lapseSecondDays)), lapseHour),
+        ),
+        title: title,
+        body:
+            'A week away. Your party is waiting, '
+            'and what it earned is still yours.',
+      ),
+    ];
   }
 
   static GameState recordPlan(

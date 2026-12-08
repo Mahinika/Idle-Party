@@ -61,18 +61,8 @@ void main() {
           metaDepth: hub.metaDepth.copyWith(dungeonEnterCount: 1),
         ),
       ),
-      isFalse,
-      reason: 'first return home is not the ping moment',
-    );
-    expect(
-      LocalReminders.shouldOfferOptIn(
-        hub.copyWith(
-          highestFloorCleared: 1,
-          bossVictories: 1,
-          metaDepth: hub.metaDepth.copyWith(dungeonEnterCount: 2),
-        ),
-      ),
       isTrue,
+      reason: 'the first boss is down and the player is on a calm hub',
     );
     expect(
       LocalReminders.shouldOfferOptIn(
@@ -451,5 +441,26 @@ void main() {
     await tester.tap(find.text('YES'));
     await tester.pumpAndSettle();
     expect(find.text(LocalReminders.optInTitle), findsNothing);
+  });
+  test('win-back pings: day 3 and day 7, only after opt-in, never in quiet hours', () {
+    final now = DateTime(2026, 9, 12, 14);
+    final plain = _afterFirstBoss();
+    expect(LocalReminders.lapsePings(plain, now), isEmpty);
+
+    final opted = LocalReminders.setOptIn(plain, enabled: true);
+    final pings = LocalReminders.lapsePings(opted, now);
+    expect(pings.map((p) => p.id), [LocalPing.lapse3Id, LocalPing.lapse7Id]);
+    for (final ping in pings) {
+      expect(LocalReminders.isQuietLocalHour(ping.fireAt), isFalse);
+      expect(ping.fireAt.hour, LocalReminders.lapseHour);
+    }
+    final first = pings.first.fireAt.difference(now);
+    final second = pings.last.fireAt.difference(now);
+    expect(first.inHours, inInclusiveRange(2 * 24 + 4, 3 * 24 + 5));
+    expect(second.inHours, inInclusiveRange(6 * 24 + 4, 7 * 24 + 5));
+    expect(first > LocalReminders.horizon, isTrue);
+
+    final off = LocalReminders.setOptIn(opted, enabled: false);
+    expect(LocalReminders.lapsePings(off, now), isEmpty);
   });
 }
