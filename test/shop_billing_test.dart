@@ -9,6 +9,8 @@ import 'package:idle_party/core/game_state.dart';
 import 'package:idle_party/core/gear/gear_stash.dart';
 import 'package:idle_party/core/gold_income.dart';
 import 'package:idle_party/core/offline_progress.dart';
+import 'package:idle_party/core/play_games_scores.dart';
+import 'package:idle_party/core/remote_tune.dart';
 import 'package:idle_party/core/shop_billing.dart';
 import 'package:idle_party/core/shop_catalog.dart';
 import 'package:idle_party/models/hero_spec.dart';
@@ -651,6 +653,251 @@ void main() {
       ShopBilling.decodeDeviceGrants(ShopBilling.encodeDeviceGrants(ids)),
       ids,
     );
+  });
+
+  group('VIP pass grant and ownership', () {
+    tearDown(RemoteTune.reset);
+
+    GameState withVip(
+      GameState state, {
+      required bool vipPass,
+      required bool vipPerkSplit,
+      bool adFree = false,
+      int cinders = 0,
+    }) {
+      final md = state.metaDepth;
+      return state.copyWith(
+        metaDepth: md.copyWith(
+          adFree: adFree,
+          cinders: cinders,
+          roi2: md.roi2.copyWith(vipPass: vipPass, vipPerkSplit: vipPerkSplit),
+        ),
+      );
+    }
+
+    test('a paid VIP pass is granted before Remote Config lists it', () {
+      RemoteTune.reset();
+      expect(RemoteTune.vipPassListed, isFalse);
+      final item = ShopCatalog.byId['vip_pass']!;
+      // The listing flag still keeps it off the shelf and the BUY path.
+      expect(
+        ShopCatalog.shelf(playListed: {'vip_pass'}),
+        isNot(contains(item)),
+      );
+      expect(ShopCatalog.mayBuy('vip_pass', playLists: true), isFalse);
+
+      var state = GameLogic.createInitialState(now: now);
+      state = ShopBilling.applyTrackedPurchase(
+        state,
+        item,
+        purchaseId: 'GPA.vip',
+        now: now,
+      );
+      expect(state.metaDepth.roi2.vipPass, isTrue);
+      expect(state.metaDepth.roi2.vipPerkSplit, isTrue);
+      expect(state.metaDepth.hasVipPerks, isTrue);
+      expect(ShopBilling.isOwned(state, item), isTrue);
+      expect(state.metaDepth.grantedShopPurchaseIds, ['GPA.vip']);
+    });
+
+    test('a past VIP purchase saves before Play is told it is done', () async {
+      RemoteTune.reset();
+      final storage = InMemoryGameStorage();
+      final director = GameDirector(storage, enableSpatialLoop: false);
+      try {
+        await director.boot();
+        await director.startNewGame(HeroSpecs.starterUnlocked);
+        final ok = await director.debugGrantShopPurchase(
+          'vip_pass',
+          purchaseId: 'GPA.vip.past',
+          restored: true,
+          recovered: true,
+        );
+        expect(ok, isTrue);
+        expect(director.state.metaDepth.roi2.vipPass, isTrue);
+        expect(
+          director.state.metaDepth.grantedShopPurchaseIds,
+          contains('GPA.vip.past'),
+        );
+        expect((await storage.load())!.metaDepth.roi2.vipPass, isTrue);
+      } finally {
+        director.dispose();
+      }
+    });
+
+    test('a purchase that grants nothing does not record its id', () {
+      const emptyPouch = ShopCatalogItem(
+        id: 'test_empty_pouch',
+        name: 'Empty pouch',
+        description: 'Grants nothing.',
+        kind: ShopOfferKind.cinders,
+      );
+      const emptyScroll = ShopCatalogItem(
+        id: 'test_empty_scroll',
+        name: 'Empty scroll',
+        description: 'Grants nothing.',
+        kind: ShopOfferKind.permScroll,
+        oneTime: true,
+      );
+      final state = GameLogic.createInitialState(now: now);
+      for (final item in [emptyPouch, emptyScroll]) {
+        final next = ShopBilling.applyTrackedPurchase(
+          state,
+          item,
+          purchaseId: 'GPA.${item.id}',
+          now: now,
+        );
+        expect(identical(next, state), isTrue, reason: item.id);
+        expect(
+          ShopBilling.alreadyGranted(next, 'GPA.${item.id}'),
+          isFalse,
+          reason: item.id,
+        );
+      }
+    });
+
+    test('an already-owned pack still records its restore id', () {
+      final item = ShopCatalog.byId['ad_free']!;
+      var state = GameLogic.createInitialState(now: now);
+      state = ShopBilling.applyPurchase(state, item, now: now);
+      final next = ShopBilling.applyTrackedPurchase(
+        state,
+        item,
+        purchaseId: 'GPA.owned',
+        now: now,
+      );
+      expect(next.metaDepth.adFree, isTrue);
+      expect(next.metaDepth.adTickets, state.metaDepth.adTickets);
+      expect(next.metaDepth.grantedShopPurchaseIds, ['GPA.owned']);
+
+      final noId = ShopBilling.applyTrackedPurchase(
+        state,
+        item,
+        purchaseId: '',
+        now: now,
+      );
+      expect(identical(noId, state), isTrue);
+    });
+
+    test('an owned pack with no id still toasts restored', () async {
+      final storage = InMemoryGameStorage();
+      final director = GameDirector(storage, enableSpatialLoop: false);
+      try {
+        await director.boot();
+        await director.startNewGame(HeroSpecs.starterUnlocked);
+        expect(
+          await director.debugGrantShopPurchase('ad_free', purchaseId: 'GPA.a'),
+          isTrue,
+        );
+        director.clearToast();
+        final again = await director.debugGrantShopPurchase(
+          'ad_free',
+          purchaseId: '',
+        );
+        expect(again, isTrue);
+        expect(director.toast, 'Ad-free restored');
+      } finally {
+        director.dispose();
+      }
+    });
+
+    test('a cloud replace keeps a VIP pass from either file', () {
+      final base = GameLogic.createInitialState(now: now);
+      final device = withVip(base, vipPass: true, vipPerkSplit: true);
+      final cloud = withVip(base, vipPass: false, vipPerkSplit: true);
+      for (final merged in [
+        PlayGamesScores.withKeptOwnership(chosen: cloud, other: device),
+        PlayGamesScores.withKeptOwnership(chosen: device, other: cloud),
+      ]) {
+        expect(merged.metaDepth.roi2.vipPass, isTrue);
+        expect(merged.metaDepth.hasVipPerks, isTrue);
+      }
+      final neither = PlayGamesScores.withKeptOwnership(
+        chosen: cloud,
+        other: cloud,
+      );
+      expect(neither.metaDepth.roi2.vipPass, isFalse);
+    });
+
+    test('a cloud replace does not turn Ad-free into VIP perks', () {
+      final base = GameLogic.createInitialState(now: now);
+      final buyer = withVip(
+        base,
+        vipPass: false,
+        vipPerkSplit: true,
+        adFree: true,
+      );
+      final unsplit = withVip(base, vipPass: false, vipPerkSplit: false);
+      for (final merged in [
+        PlayGamesScores.withKeptOwnership(chosen: unsplit, other: buyer),
+        PlayGamesScores.withKeptOwnership(chosen: buyer, other: unsplit),
+      ]) {
+        expect(merged.metaDepth.adFree, isTrue);
+        expect(merged.metaDepth.roi2.vipPass, isFalse);
+        expect(merged.metaDepth.hasVipPerks, isFalse);
+      }
+      final grandfathered = withVip(
+        base,
+        vipPass: false,
+        vipPerkSplit: false,
+        adFree: true,
+      );
+      final kept = PlayGamesScores.withKeptOwnership(
+        chosen: buyer,
+        other: grandfathered,
+      );
+      expect(kept.metaDepth.hasVipPerks, isTrue);
+    });
+
+    test('clipboard import keeps device VIP and Cinders, grants neither', () {
+      final base = GameLogic.createInitialState(now: now);
+      final device = withVip(
+        base,
+        vipPass: false,
+        vipPerkSplit: true,
+        cinders: 5,
+      );
+      final pasted = withVip(
+        base.copyWith(gold: 777),
+        vipPass: true,
+        vipPerkSplit: false,
+        adFree: true,
+        cinders: 900,
+      );
+      final stripped = PlayGamesScores.clipboardImport(
+        imported: pasted,
+        device: device,
+      );
+      expect(stripped.gold, 777);
+      expect(stripped.metaDepth.adFree, isFalse);
+      expect(stripped.metaDepth.roi2.vipPass, isFalse);
+      expect(stripped.metaDepth.roi2.vipPerkSplit, isTrue);
+      expect(stripped.metaDepth.hasVipPerks, isFalse);
+      expect(stripped.metaDepth.cinders, 5);
+
+      final unsplitPaste = withVip(
+        base,
+        vipPass: false,
+        vipPerkSplit: false,
+        cinders: 1,
+      );
+      final buyer = withVip(
+        base,
+        vipPass: true,
+        vipPerkSplit: true,
+        adFree: true,
+        cinders: 7,
+      );
+      final kept = PlayGamesScores.clipboardImport(
+        imported: unsplitPaste,
+        device: buyer,
+      );
+      expect(kept.metaDepth.roi2.vipPass, isTrue);
+      expect(kept.metaDepth.roi2.vipPerkSplit, isTrue);
+      expect(kept.metaDepth.adFree, isTrue);
+      expect(kept.metaDepth.hasVipPerks, isTrue);
+      expect(kept.metaDepth.cinders, 1);
+    });
   });
 }
 

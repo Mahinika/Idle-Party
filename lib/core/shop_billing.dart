@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'cinder_wallet.dart';
 import 'game_logic.dart';
 import 'game_state.dart';
-import 'remote_tune.dart';
 import 'shop_catalog.dart';
 
 /// Apply a successful SHOP purchase to [state].
@@ -41,7 +40,9 @@ abstract final class ShopBilling {
           roi2: md.roi2.copyWith(vipPerkSplit: true),
         );
       case ShopOfferKind.vipPass:
-        if (!RemoteTune.vipPassListed) return state;
+        // [RemoteTune.vipPassListed] only decides whether SHOP shows and
+        // sells the pass (see ShopCatalog). A paid purchase is always granted,
+        // even before Remote Config has loaded.
         if (md.roi2.vipPass) return state;
         md = md.copyWith(
           roi2: md.roi2.copyWith(vipPass: true, vipPerkSplit: true),
@@ -156,6 +157,11 @@ abstract final class ShopBilling {
 
   /// Grant [item] and remember [purchaseId] in the same state.
   /// A known id returns [state] unchanged.
+  ///
+  /// When nothing was granted and [item] is not already owned, [state] is
+  /// returned unchanged and the id is not recorded. Recording it would block
+  /// every later grant of that purchase, and the caller must not tell Play the
+  /// purchase is done. An already-owned item still records the id (restore).
   static GameState applyTrackedPurchase(
     GameState state,
     ShopCatalogItem item, {
@@ -165,6 +171,7 @@ abstract final class ShopBilling {
     final id = purchaseId.trim();
     if (id.isNotEmpty && alreadyGranted(state, id)) return state;
     final granted = applyPurchase(state, item, now: now);
+    if (identical(granted, state) && !isOwned(state, item)) return state;
     if (id.isEmpty) return granted;
     final ids = <String>[...granted.metaDepth.grantedShopPurchaseIds];
     if (!ids.contains(id)) ids.add(id);

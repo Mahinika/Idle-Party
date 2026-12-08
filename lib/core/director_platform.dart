@@ -385,7 +385,10 @@ extension GameDirectorPlatform on GameDirector {
   Future<void> _syncAwayReminders({required bool backgrounded}) async {
     if (backgrounded) {
       final now = DateTime.now();
-      final pings = LocalReminders.plan(_state, now);
+      final pings = [
+        ...LocalReminders.plan(_state, now),
+        ...LocalReminders.lapsePings(_state, now),
+      ];
       final tray = LocalReminders.chestTray(_state, now);
       final next = LocalReminders.recordPlan(_state, pings, now: now);
       if (!identical(next, _state)) _applyNotify(next);
@@ -404,8 +407,12 @@ extension GameDirectorPlatform on GameDirector {
   ///
   /// Queued behind grants and other saves. Paid flags already on this device
   /// are kept, so a grant that landed first is not replaced by the clipboard.
-  Future<bool> importSaveJson(String raw) {
-    return _enqueueSave(() async {
+  ///
+  /// The Play replay starts after this save turn has returned. A grant it
+  /// finds queues its own save turn; awaiting the replay inside this turn
+  /// would wait on a turn queued behind itself and lock every later save.
+  Future<bool> importSaveJson(String raw) async {
+    final ok = await _enqueueSave(() async {
       if (_durableSaveBlocked) return false;
       if (_importArmRejected) {
         _importArmRejected = false;
@@ -450,9 +457,10 @@ extension GameDirectorPlatform on GameDirector {
       }
       _rememberActiveSummary();
       _directorNotify();
-      await ShopStore.replayAfterClipboardImport();
       return true;
     });
+    if (ok) unawaited(ShopStore.replayAfterClipboardImport());
+    return ok;
   }
 
   void _rememberActiveSummary() {
@@ -731,6 +739,9 @@ extension GameDirectorPlatform on GameDirector {
     }
     _applyCommittedRestore(next, toast: 'Restored from Play Games');
     _hasDisplacedDeviceSave = previousJson.isNotEmpty;
+    // The device party is the displaced copy. RESTORE PREVIOUS must not
+    // bring an older snapshot of it back over the cloud party.
+    await _storage.clearPreviousSlot(_storage.activeSlotIndex);
     _saveSlots = await _storage.listSlots();
     _directorNotify();
     return true;
@@ -799,9 +810,7 @@ extension GameDirectorPlatform on GameDirector {
     }
     final stored = await _rememberBackupLineage(
       _state,
-      replacedCloudSeal: cloud == null
-          ? ''
-          : PlayGamesScores.progressSeal(cloud),
+      replacedCloudSeal: read.seal,
     );
     if (!stored) {
       showToast(
@@ -869,7 +878,9 @@ extension GameDirectorPlatform on GameDirector {
   bool _automaticCloudContinue(CloudRead read) {
     final cloud = read.state;
     if (cloud == null) return read.kind == CloudReadKind.empty;
-    final cloudSeal = PlayGamesScores.progressSeal(cloud);
+    // The downloaded bytes, not the migrated state: a day rollover during
+    // decode would otherwise break every stored seal.
+    final cloudSeal = read.seal;
     final localSeal = PlayGamesScores.progressSeal(_state);
     if (cloudSeal == localSeal) return true;
     final known = _state.metaDepth.cloudBackupSeal;
@@ -919,9 +930,7 @@ extension GameDirectorPlatform on GameDirector {
         PlayGamesScores.progressSeal(_state) == seal) {
       return;
     }
-    final replaced = _lastCloudRead.state == null
-        ? ''
-        : PlayGamesScores.progressSeal(_lastCloudRead.state!);
+    final replaced = _lastCloudRead.seal;
     await _rememberBackupLineage(uploaded, replacedCloudSeal: replaced);
   }
 
@@ -1067,6 +1076,7 @@ extension GameDirectorPlatform on GameDirector {
     }
     _hasDisplacedDeviceSave = true;
     _applyCommittedRestore(next, toast: 'Restored the save from this device');
+    await _storage.clearPreviousSlot(_storage.activeSlotIndex);
     _saveSlots = await _storage.listSlots();
     _directorNotify();
     return true;

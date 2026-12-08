@@ -78,7 +78,8 @@ GameState _ensureDailyVault(GameState state, {DateTime? now}) {
   final day = MetaSystems.dailyDateKey(t, state.metaDepth.roi2);
   var next = _rollPushPeaks(state, now: t);
   final md = next.metaDepth;
-  if (md.dailyVaultDate == day) return next;
+  // A clock set back is the same day. Only a later day refills the vault.
+  if (!DayClock.isLaterDay(md.dailyVaultDate, day)) return next;
   if (md.dailyVaultDate.isEmpty &&
       (md.weeklyProgress > 0 ||
           md.weeklyClaimed ||
@@ -371,10 +372,18 @@ GameState _enterDaily(GameState state, {DateTime? now}) {
   if (MetaSystems.isDailyClaimedToday(state, now: t)) {
     return state;
   }
+  // No roi2 here: the Daily's identity (dungeon and seed) is re-derived
+  // from this key without the zone pin, so a pinned key would not match.
   final dateKey = MetaSystems.dailyDateKey(t);
   final seed = MetaSystems.dailySeed(t);
   final dungeonId = MetaSystems.dailyDungeonId(t);
-  final isNewDay = state.lastDailyDate != dateKey;
+  final lastDaily = state.lastDailyDate ?? '';
+  final isNewDay = DayClock.isLaterDay(lastDaily, dateKey);
+  if (!isNewDay && lastDaily != dateKey) {
+    // The clock is behind the last Daily. A clock set back does not open
+    // an older day's Daily.
+    return state;
+  }
   var cleared = _clearKeystoneRun(_rollPushPeaks(state, now: t));
   final echoFloor = MetaSystems.dailyEchoFloor(cleared, t);
   final floor = DungeonGenerator.generateFloor(

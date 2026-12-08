@@ -448,7 +448,9 @@ abstract final class PlayGamesBridge {
     final hooked = debugSaveCloud;
     if (hooked != null) {
       final ok = await hooked(outgoing);
-      if (ok) await _rememberUpload(outgoing);
+      if (ok) {
+        await _rememberUpload(outgoing, GameLogic.exportSaveJson(outgoing));
+      }
       return ok;
     }
     if (!isSupported) return false;
@@ -474,7 +476,7 @@ abstract final class PlayGamesBridge {
             'AL${outgoing.ascensionLevel} · Gauntlet F${outgoing.metaDepth.gauntletBestFloor}',
       );
       _lastCloudUploadAt = DateTime.now();
-      await _rememberUpload(outgoing);
+      await _rememberUpload(outgoing, data);
       unawaited(flushPendingScores());
       return true;
     } catch (e, st) {
@@ -492,7 +494,10 @@ abstract final class PlayGamesBridge {
     if (read.kind == CloudReadKind.empty) return true;
     if (read.kind != CloudReadKind.ready || read.state == null) return false;
     if (explicit) return true;
-    final cloudSeal = PlayGamesScores.progressSeal(read.state!);
+    // Seal the bytes Play holds, not the decoded state: decoding migrates
+    // (a new day rolls the daily quest), and the stored seals were taken
+    // from the bytes this device uploaded.
+    final cloudSeal = read.seal;
     final localSeal = PlayGamesScores.progressSeal(local);
     if (cloudSeal == localSeal) return true;
     if (_lastUploadedSeal != null && cloudSeal == _lastUploadedSeal) {
@@ -504,8 +509,8 @@ abstract final class PlayGamesBridge {
     return previous.isNotEmpty && cloudSeal == previous;
   }
 
-  static Future<void> _rememberUpload(GameState state) async {
-    _lastUploadedSeal = PlayGamesScores.progressSeal(state);
+  static Future<void> _rememberUpload(GameState state, String data) async {
+    _lastUploadedSeal = PlayGamesScores.progressSealOfJson(data);
     final hook = onUploadCommitted;
     if (hook != null) await hook(state);
   }
@@ -674,7 +679,7 @@ abstract final class PlayGamesBridge {
       }
       return const CloudRead.failed();
     }
-    return CloudRead.ready(state);
+    return CloudRead.ready(state, raw: raw);
   }
 
   /// A caller that already holds a decoded snapshot (no second network read).

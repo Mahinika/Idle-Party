@@ -73,6 +73,32 @@ abstract final class ClockGuard {
     return ClockVerdict.ok;
   }
 
+  /// Where an away credit starts: the later of the save clock and the
+  /// highest wall time seen before this session. A save stamped while the
+  /// clock was set back cannot reopen time that was already paid.
+  static DateTime creditFrom({
+    required DateTime lastUpdated,
+    required int highestWallMs,
+  }) {
+    if (highestWallMs <= lastUpdated.millisecondsSinceEpoch) {
+      return lastUpdated;
+    }
+    return DateTime.fromMillisecondsSinceEpoch(highestWallMs);
+  }
+
+  /// The [GameState.lastUpdated] a save may store. While the device clock is
+  /// behind [floorMs] (the highest wall time seen), the stamp does not drop
+  /// below it. An honest clock never reaches the clamp.
+  static DateTime saveStamp(
+    DateTime lastUpdated, {
+    required int nowMs,
+    required int floorMs,
+  }) {
+    if (floorMs <= 0 || nowMs >= floorMs) return lastUpdated;
+    if (lastUpdated.millisecondsSinceEpoch >= floorMs) return lastUpdated;
+    return DateTime.fromMillisecondsSinceEpoch(floorMs);
+  }
+
   /// Whole local days from [fromKey] to [toKey]. Negative if [toKey] is older.
   static int dayJump(String fromKey, String toKey) {
     final from = _parse(fromKey);

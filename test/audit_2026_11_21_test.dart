@@ -241,7 +241,7 @@ void main() {
     expect(stepped.world.heroes.single.attackSlowTimer, 0);
   });
 
-  test('hub idle and the comeback chest use the offline cap', () async {
+  test('hub idle uses the offline cap; the comeback chest reads the whole absence', () async {
     final seeded = GameLogic.createInitialState(now: DateTime.utc(2026, 11, 21));
     final start = seeded.copyWith(
       inDungeon: false,
@@ -270,7 +270,16 @@ void main() {
       const Duration(days: 14),
     );
     expect(away.secondsApplied, cap);
-    expect(away.state.metaDepth.comebackTier, ComebackChest.tierFor(cap));
+    expect(away.state.metaDepth.comebackTier, 14);
+    // An untrusted clock passes no absence: gold is the same, no chest.
+    final untrusted = OfflineProgress.applyOfflineProgress(
+      start,
+      const Duration(days: 14),
+      comebackAwaySec: 0,
+    );
+    expect(untrusted.secondsApplied, cap);
+    expect(untrusted.goldGained, away.goldGained);
+    expect(untrusted.state.metaDepth.comebackTier, 0);
     expect(
       ComebackChest.noteAbsence(start, ComebackChest.day14Sec)
           .metaDepth

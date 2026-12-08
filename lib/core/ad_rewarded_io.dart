@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import 'ad_config.dart';
+import 'ad_load_backoff.dart';
 import 'ad_load_timeout.dart';
 import 'crash_report.dart';
 import 'ad_rewarded.dart';
@@ -25,6 +26,7 @@ bool _sdkReady = false;
 RewardedAd? _ready;
 DateTime? _readyAt;
 Future<void>? _chain;
+final AdLoadBackoff _backoff = AdLoadBackoff();
 
 /// One ad load at a time. A tap during preload waits for that load.
 Future<void> _serialized(Future<void> Function() body) {
@@ -247,6 +249,8 @@ void _wireRewardedPaidEvent(RewardedAd ad, {String? placement}) {
 
 Future<void> _preload({String? placement}) async {
   if (_ready != null || !_sdkReady) return;
+  // No fill: wait before the next background try. A tap loads on its own.
+  if (!_backoff.allows(DateTime.now())) return;
   final ad = await _loadAd(placement: placement, failReason: 'preload');
   if (ad == null) return;
   final kept = keepOneRewardedPreload<RewardedAd>(
@@ -277,10 +281,12 @@ Future<RewardedAd?> _loadAd({
   final loaded = Completer<RewardedAd?>();
   var reported = false;
   var timedOut = false;
-  void report(String reason) {
+  void report(String reason, {int? code}) {
     if (reported || placement == null) return;
     reported = true;
-    unawaited(AppAnalytics.rewardedLoadFail(placement, reason: reason));
+    unawaited(
+      AppAnalytics.rewardedLoadFail(placement, reason: reason, code: code),
+    );
   }
 
   await RewardedAd.load(
@@ -288,6 +294,7 @@ Future<RewardedAd?> _loadAd({
     request: const AdRequest(),
     rewardedAdLoadCallback: RewardedAdLoadCallback(
       onAdLoaded: (ad) {
+        _backoff.recordSuccess();
         unawaited(
           AppAnalytics.adFill(placement: placement ?? 'preload', filled: true),
         );
@@ -302,10 +309,11 @@ Future<RewardedAd?> _loadAd({
       },
       onAdFailedToLoad: (error) {
         debugPrint('rewarded ad load failed: $error');
+        _backoff.recordFailure(DateTime.now());
         unawaited(
           AppAnalytics.adFill(placement: placement ?? 'preload', filled: false),
         );
-        report(failReason);
+        report(failReason, code: error.code);
         if (!loaded.isCompleted) loaded.complete(null);
       },
     ),

@@ -7,6 +7,7 @@ import '../core/gear/gear_upgrade_copy.dart';
 import '../core/party_name_filter.dart';
 import '../core/starter_gear.dart';
 import '../models/hero.dart';
+import '../core/party_fit.dart';
 import '../models/hero_spec.dart';
 import 'game_theme.dart';
 import 'hero_doll_sprite.dart';
@@ -708,9 +709,18 @@ class _SpecPickRow extends StatelessWidget {
                                   color: GameTheme.parchmentDim,
                                 ),
                               ),
+                              // D2: what it brings, before the armor jargon.
+                              Text(
+                                PartyFit.bringsLine(def.id),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: GameTheme.hint(
+                                  color: GameTheme.parchment,
+                                ),
+                              ),
                               Text(
                                 def.kitDetailLine,
-                                maxLines: 2,
+                                maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: GameTheme.hint(
                                   color: GameTheme.parchmentDim,

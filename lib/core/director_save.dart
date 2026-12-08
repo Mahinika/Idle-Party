@@ -114,8 +114,23 @@ extension GameDirectorSave on GameDirector {
     _queuedPersistToken = token;
   }
 
+  /// Every save goes through here. Besides the cloud stamp, this is the one
+  /// place [GameState.lastUpdated] is held back from a clock set back: live
+  /// actions stamp `DateTime.now()`, and a rewound stamp would pay the gap
+  /// as time away once the clock is put right.
   GameState _stampCloudClock(GameState state) {
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final lastUpdated = ClockGuard.saveStamp(
+      state.lastUpdated,
+      nowMs: nowMs,
+      floorMs: DayClock.laterMs(
+        state.metaDepth.roi2.highestWallMs,
+        _saveWallHighMs,
+      ),
+    );
+    if (nowMs > _saveWallHighMs) _saveWallHighMs = nowMs;
     return state.copyWith(
+      lastUpdated: lastUpdated,
       metaDepth: state.metaDepth.copyWith(
         cloudSaveUpdatedMs: PlayGamesScores.monotonicCloudStamp(
           previousMs: state.metaDepth.cloudSaveUpdatedMs,
@@ -185,11 +200,65 @@ extension GameDirectorSave on GameDirector {
     return _saveChain;
   }
 
-  Future<bool> restorePreviousSave() async {
-    final restored = await _storage.restorePreviousSlot();
-    if (restored == null) return false;
-    _state = restored;
-    _hasExistingSave = true;
+  /// RESTORE PREVIOUS. Puts the active slot's previous copy back, and keeps
+  /// the party it replaces as the new previous copy so a second tap undoes
+  /// it. Paid ownership on either party is kept. Refused while saving is
+  /// paused or this device has a file memory did not load.
+  Future<bool> restorePreviousSave() {
+    if (_durableSaveBlocked) return Future<bool>.value(false);
+    return _enqueueSave(() => _restorePreviousTurn());
+  }
+
+  Future<bool> _restorePreviousTurn() async {
+    if (_durableSaveBlocked || !_hasExistingSave) return false;
+    if (_storage.hasUnprovenWrite) return false;
+    if (await localReadBlocksMutation()) return false;
+    if (await _slotJournalOpen(_storage.activeSlotIndex)) {
+      _blockSaveRecovery(
+        'Saving is paused. An unfinished copy is still on this device.',
+      );
+      return false;
+    }
+    final raw = await _storage.loadPreviousRaw();
+    if (raw == null || raw.isEmpty) return false;
+    final previous = GameLogic.importSaveJson(raw);
+    if (previous == null) return false;
+    final current = _state;
+    final merged = PlayGamesScores.withKeptOwnership(
+      chosen: previous,
+      other: current,
+    );
+    var next = GameLogic.ensureShopHubOffer(
+      GameLogic.ensureRogueHero(GameLogic.ensureWeeklyContract(merged)),
+    );
+    // The party this replaces becomes the previous copy. Autosave would
+    // otherwise snapshot the restored party over it within one write.
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    next = _stampCloudClock(
+      next.copyWith(
+        metaDepth: next.metaDepth.copyWith(
+          roi2: next.metaDepth.roi2.copyWith(lastGoodSnapshotMs: nowMs),
+        ),
+      ),
+    );
+    if (!await _storage.writePreviousRaw(GameLogic.exportSaveJson(current))) {
+      return false;
+    }
+    _saveEpoch++;
+    PlayGamesBridge.invalidateUploads();
+    final saved = await _storage.save(next);
+    if (!saved) {
+      // The live slot still holds the current party. Put the old previous
+      // copy back so a failed restore does not lose it.
+      if (!_storage.hasUnprovenWrite) {
+        await _storage.writePreviousRaw(raw);
+      }
+      return false;
+    }
+    _lastDurableWriteMs = nowMs;
+    _applyCommittedRestore(next, toast: 'Previous save restored');
+    _saveSlots = await _storage.listSlots();
+    _syncHubIdleTimer();
     _directorNotify();
     return true;
   }
@@ -260,6 +329,68 @@ extension GameDirectorSave on GameDirector {
       zoneId: zone,
       appVersion: BuildStamp.versionLabel(ChangelogCatalog.currentVersion),
     );
+  }
+
+  /// A reinstall or a new phone gets the Auto Backup files back, not the
+  /// save slots. Hold the mirror so the first save of a new game does not
+  /// replace a file the player has not been offered.
+  Future<void> _scanDeviceBackups() async {
+    final found = <SaveSlotSummary>[];
+    try {
+      for (var slot = 0; slot < GameStorage.slotCount; slot++) {
+        final raw = await _storage.loadDeviceBackup(slot);
+        if (raw == null || raw.isEmpty) continue;
+        final summary = SaveSlotSummary.fromBlob(slot, raw);
+        if (summary.corrupt) continue;
+        found.add(summary);
+      }
+    } catch (error, stack) {
+      debugPrint('device backup scan failed: $error\n$stack');
+    }
+    _deviceBackupSlots = List<SaveSlotSummary>.unmodifiable(found);
+    _storage.holdDeviceBackupMirror(found.isNotEmpty);
+  }
+
+  /// Title "Restore device backup". Copies every readable Auto Backup file
+  /// into its empty slot and opens the newest one. Refused when any slot
+  /// already has a file, so it never replaces a save.
+  Future<bool> restoreDeviceBackup() {
+    if (_durableSaveBlocked) return Future<bool>.value(false);
+    return _enqueueSave(() async {
+      if (_durableSaveBlocked || _deviceBackupSlots.isEmpty) return false;
+      final slots = await _storage.listSlots();
+      if (slots.any((slot) => slot.occupied)) return false;
+      int? open;
+      var openStamp = -1;
+      for (final summary in _deviceBackupSlots) {
+        final raw = await _storage.loadDeviceBackup(summary.index);
+        if (raw == null || raw.isEmpty) continue;
+        final parsed = GameLogic.importSaveJson(raw, keepCombatRandom: true);
+        if (parsed == null) continue;
+        if (!await _storage.writeSlotRaw(summary.index, raw)) continue;
+        final stamp = parsed.metaDepth.cloudSaveUpdatedMs;
+        if (open == null || stamp > openStamp) {
+          open = summary.index;
+          openStamp = stamp;
+        }
+      }
+      _saveSlots = await _storage.listSlots();
+      if (open == null) {
+        _directorNotify();
+        return false;
+      }
+      _deviceBackupSlots = const [];
+      _storage.holdDeviceBackupMirror(false);
+      return _openSaveSlotTurn(open);
+    });
+  }
+
+  /// Title START NEW over a device backup. Later saves mirror again.
+  void declineDeviceBackup() {
+    if (_deviceBackupSlots.isEmpty) return;
+    _deviceBackupSlots = const [];
+    _storage.holdDeviceBackupMirror(false);
+    _directorNotify();
   }
 
   /// Title NEW GAME on an empty file. Ignored once [startNewGame] runs.
@@ -778,12 +909,26 @@ extension GameDirectorSave on GameDirector {
   /// Preview / tests use the synchronous path via [_simulateAwayProgress].
   Future<OfflineProgressResult> _simulateAwayProgress(
     GameState saved,
-    Duration elapsed,
-  ) {
+    Duration elapsed, {
+    bool clockRolledBack = false,
+    int? comebackAwaySec,
+  }) {
     if (!enableSpatialLoop) {
-      return Future.value(GameLogic.applyOfflineProgress(saved, elapsed));
+      return Future.value(
+        GameLogic.applyOfflineProgress(
+          saved,
+          elapsed,
+          clockRolledBack: clockRolledBack,
+          comebackAwaySec: comebackAwaySec,
+        ),
+      );
     }
-    return GameLogic.applyOfflineProgressAsync(saved, elapsed);
+    return GameLogic.applyOfflineProgressAsync(
+      saved,
+      elapsed,
+      clockRolledBack: clockRolledBack,
+      comebackAwaySec: comebackAwaySec,
+    );
   }
 
   Future<void> _resumeFromBackground() async {
@@ -878,9 +1023,20 @@ extension GameDirectorSave on GameDirector {
   void debugStampAway({Duration? lastUpdatedAgo, int? funnelInstallMs}) {
     var next = _state;
     if (lastUpdatedAgo != null) {
+      final stamp = DateTime.now().subtract(lastUpdatedAgo);
+      final roi = next.metaDepth.roi2;
+      final stampMs = stamp.millisecondsSinceEpoch;
+      // The away credit counts from the later of this and the highest wall
+      // time seen, so rewind that too.
       next = next.copyWith(
-        lastUpdated: DateTime.now().subtract(lastUpdatedAgo),
+        lastUpdated: stamp,
+        metaDepth: roi.highestWallMs > stampMs
+            ? next.metaDepth.copyWith(
+                roi2: roi.copyWith(highestWallMs: stampMs),
+              )
+            : next.metaDepth,
       );
+      if (_saveWallHighMs > stampMs) _saveWallHighMs = stampMs;
     }
     if (funnelInstallMs != null) {
       next = next.copyWith(
@@ -1074,6 +1230,7 @@ extension GameDirectorSave on GameDirector {
           } else {
             _notePlaySession();
             _noteFreshInstallLaunch();
+            if (_phoneHadNoSaveAtBoot) await _scanDeviceBackups();
           }
           _saveSlots = await _storage.listSlots();
           _activeSlot = _storage.activeSlotIndex;
@@ -1171,15 +1328,32 @@ extension GameDirectorSave on GameDirector {
         ),
       ),
     );
-    var elapsed = now.difference(credited.lastUpdated);
-    if (verdict == ClockVerdict.clockBack || elapsed.isNegative) {
-      elapsed = Duration.zero;
-    }
+    // Count from the later of the save clock and the highest wall time seen
+    // before this session. A save stamped while the clock was set back
+    // cannot reopen time the party was already paid for.
+    final creditFrom = ClockGuard.creditFrom(
+      lastUpdated: credited.lastUpdated,
+      highestWallMs: roi.highestWallMs,
+    );
+    var elapsed = now.difference(creditFrom);
+    final rolledBack =
+        verdict == ClockVerdict.clockBack || elapsed.isNegative;
+    if (rolledBack) elapsed = Duration.zero;
+    // Comeback Chest reads the whole absence, so it only trusts a clock that
+    // moved forward in step with uptime.
+    final comebackAwaySec = verdict == ClockVerdict.ok && !rolledBack
+        ? elapsed.inSeconds
+        : 0;
     final pause = debugAwayCreditPause;
     if (pause != null) await pause;
     if (stillCurrent != null && !stillCurrent()) return credited;
     _welcomeBackAdGranted = false;
-    final offline = await _simulateAwayProgress(credited, elapsed);
+    final offline = await _simulateAwayProgress(
+      credited,
+      elapsed,
+      clockRolledBack: rolledBack,
+      comebackAwaySec: comebackAwaySec,
+    );
     if (stillCurrent != null && !stillCurrent()) return credited;
     return _finishAwayCredit(
       offline,
@@ -1538,6 +1712,8 @@ extension GameDirectorSave on GameDirector {
         return false;
       }
       _hasExistingSave = true;
+      // RESTORE PREVIOUS must not bring back the party this slot held.
+      await _storage.clearPreviousSlot(slot);
       if (fromRecovery) {
         _holdDirectorSlot = false;
         _durableSaveBlocked = false;

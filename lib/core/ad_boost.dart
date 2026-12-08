@@ -231,7 +231,10 @@ abstract final class AdBoost {
 
   static bool canClaimAdFreeDaily(MetaDepthState md, {DateTime? now}) {
     if (!md.hasVipPerks) return false;
-    return md.adFreeDailyClaimUtc != utcDayKey(now, md.roi2);
+    return DayClock.isLaterDay(
+      md.adFreeDailyClaimUtc,
+      utcDayKey(now, md.roi2),
+    );
   }
 
   /// Hub SCROLLS overlay spend/claim readiness (ad-free quiet check).

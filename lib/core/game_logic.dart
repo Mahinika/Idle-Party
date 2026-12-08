@@ -18,6 +18,7 @@ import '../models/mission.dart';
 import '../models/pet.dart';
 import 'ad_boost.dart';
 import 'cinder_wallet.dart';
+import 'day_clock.dart';
 import 'day_migrate.dart';
 import 'scroll_well.dart';
 import 'ad_offer.dart';
@@ -699,7 +700,7 @@ class GameLogic {
 
   static int campAdClaimsToday(GameState state, {DateTime? now}) {
     final day = AdBoost.utcDayKey(now, state.metaDepth.roi2);
-    if (state.metaDepth.campAdUtc != day) return 0;
+    if (DayClock.isLaterDay(state.metaDepth.campAdUtc, day)) return 0;
     return state.metaDepth.campAdClaims;
   }
 
@@ -722,7 +723,10 @@ class GameLogic {
     };
     if (identical(next, state)) return state;
     final depth = next.metaDepth.copyWith(
-      campAdUtc: AdBoost.utcDayKey(now, next.metaDepth.roi2),
+      campAdUtc: DayClock.laterDayKey(
+        state.metaDepth.campAdUtc,
+        AdBoost.utcDayKey(now, next.metaDepth.roi2),
+      ),
       campAdClaims: used + 1,
     );
     return next.copyWith(metaDepth: depth);
@@ -3060,12 +3064,26 @@ class GameLogic {
   // —— Offline progress: moved to offline_progress.dart ——
   static Future<OfflineProgressResult> applyOfflineProgressAsync(
     GameState state,
-    Duration elapsed,
-  ) => OfflineProgress.applyOfflineProgressAsync(state, elapsed);
+    Duration elapsed, {
+    bool clockRolledBack = false,
+    int? comebackAwaySec,
+  }) => OfflineProgress.applyOfflineProgressAsync(
+    state,
+    elapsed,
+    clockRolledBack: clockRolledBack,
+    comebackAwaySec: comebackAwaySec,
+  );
   static OfflineProgressResult applyOfflineProgress(
     GameState state,
-    Duration elapsed,
-  ) => OfflineProgress.applyOfflineProgress(state, elapsed);
+    Duration elapsed, {
+    bool clockRolledBack = false,
+    int? comebackAwaySec,
+  }) => OfflineProgress.applyOfflineProgress(
+    state,
+    elapsed,
+    clockRolledBack: clockRolledBack,
+    comebackAwaySec: comebackAwaySec,
+  );
   static GameState applyHubIdleProgress(GameState state, int seconds) =>
       OfflineProgress.applyHubIdleProgress(state, seconds);
   static int offlineFloorBudget(int seconds, {int roomCap = 120}) =>
@@ -3486,9 +3504,13 @@ class OfflineProgressResult {
     this.hubChestCapSec = 0,
     this.awayGoldMultiplied = false,
     this.materialsGained = const <String, int>{},
+    this.newFinds = const <EquipmentItem>[],
   });
 
   static const int maxHighlightRows = 3;
+
+  /// New pieces Welcome Back rolls out one at a time. Rarest first.
+  static const int maxRevealFinds = 5;
 
   final GameState state;
   final int secondsApplied;
@@ -3533,6 +3555,10 @@ class OfflineProgressResult {
 
   /// Craft materials gained while away, keyed by material id. Empty on a hub rest.
   final Map<String, int> materialsGained;
+
+  /// The rarest new pieces from this absence, at most [maxRevealFinds],
+  /// rarest first. [gearFinds] is the full count. Display only.
+  final List<EquipmentItem> newFinds;
 
   /// Welcome Back line for [materialsGained]. Empty when nothing dropped.
   String get materialsLine => ApexForge.materialGainLine(materialsGained);

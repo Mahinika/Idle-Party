@@ -95,8 +95,10 @@ abstract final class OfflineProgress {
   /// even after a full night away.
   static Future<OfflineProgressResult> applyOfflineProgressAsync(
     GameState state,
-    Duration elapsed,
-  ) async {
+    Duration elapsed, {
+    bool clockRolledBack = false,
+    int? comebackAwaySec,
+  }) async {
     final away = elapsed.inSeconds;
     final prepared = _awayFightState(state, away);
     final autoEntered = !state.inDungeon && prepared.inDungeon;
@@ -105,8 +107,13 @@ abstract final class OfflineProgress {
       away,
       keepHubChestCap: autoEntered,
     );
-    if (seconds == 0 || !prepared.inDungeon) {
-      return applyOfflineProgress(state, elapsed);
+    if (clockRolledBack || seconds == 0 || !prepared.inDungeon) {
+      return applyOfflineProgress(
+        state,
+        elapsed,
+        clockRolledBack: clockRolledBack,
+        comebackAwaySec: comebackAwaySec,
+      );
     }
     final timed = GameLogic.advanceKeystoneTimer(prepared, seconds * 1000);
     final sim = OfflineSim(timed, seconds);
@@ -130,6 +137,7 @@ abstract final class OfflineProgress {
       progressed: settled.state,
       seconds: seconds,
       secondsAway: away,
+      comebackAwaySec: comebackAwaySec ?? away,
       roomsCleared: sim.roomsCleared,
       kills: sim.kills,
       stoppedOnWipe: sim.stoppedOnWipe,
@@ -140,13 +148,21 @@ abstract final class OfflineProgress {
     );
   }
 
+  /// [clockRolledBack]: the device clock is behind the last time this save
+  /// saw. Nothing is paid and [GameState.lastUpdated] stays where it is.
+  ///
+  /// [comebackAwaySec]: the trusted, uncapped absence for [ComebackChest].
+  /// Null uses [elapsed]. The director passes 0 when the clock is not
+  /// trusted for this resume.
   static OfflineProgressResult applyOfflineProgress(
     GameState state,
-    Duration elapsed,
-  ) {
+    Duration elapsed, {
+    bool clockRolledBack = false,
+    int? comebackAwaySec,
+  }) {
     // Dungeon catch-up is an 8h fight, 16h with Long Away. Hub gold is its
     // own chest: 12h, or 24h with Long Away, then it stops.
-    if (elapsed.isNegative) {
+    if (clockRolledBack || elapsed.isNegative) {
       // Clock rolled back. Leave the save clock where it is so a later
       // correction does not pay the gap as time away.
       return OfflineProgressResult(
@@ -214,6 +230,7 @@ abstract final class OfflineProgress {
       progressed: settled.state,
       seconds: seconds,
       secondsAway: away,
+      comebackAwaySec: comebackAwaySec ?? away,
       hubChestCapSec: hubCap,
       roomsCleared: roomsCleared,
       kills: kills,
@@ -331,6 +348,7 @@ abstract final class OfflineProgress {
     required GameState progressed,
     required int seconds,
     int secondsAway = 0,
+    int comebackAwaySec = 0,
     int hubChestCapSec = 0,
     required int roomsCleared,
     int kills = 0,
@@ -340,8 +358,9 @@ abstract final class OfflineProgress {
     bool autoEnteredCave = false,
     bool awayGoldMultiplied = false,
   }) {
-    // The chest uses the credited window, the same cap as the gold.
-    final noted = ComebackChest.noteAbsence(progressed, seconds);
+    // The chest reads the whole trusted absence, not the capped window:
+    // the gold cap is at most 24h and the chest starts at 3 days.
+    final noted = ComebackChest.noteAbsence(progressed, comebackAwaySec);
     // Entering the last cave clears the hub KEY dial so the absence is not
     // a keystone. Put the dial back; the next manual enter starts the key.
     final keptDial = autoEnteredCave
@@ -375,7 +394,48 @@ abstract final class OfflineProgress {
       rareFinds: (_rareGearCount(next) - _rareGearCount(before)).clamp(0, 999),
       awayGoldMultiplied: awayGoldMultiplied,
       materialsGained: GameLogic.apexMaterialGain(before, progressed),
+      newFinds: newGearRarestFirst(
+        before,
+        next,
+        limit: OfflineProgressResult.maxRevealFinds,
+      ),
     );
+  }
+
+  /// New pieces in [after] that [before] did not own, rarest first, then
+  /// highest item level. Stash and worn gear both count (AUTO EQUIP may
+  /// have put a find on a hero while the app was closed).
+  static List<EquipmentItem> newGearRarestFirst(
+    GameState before,
+    GameState after, {
+    int limit = OfflineProgressResult.maxRevealFinds,
+  }) {
+    final beforeIds = <String>{
+      for (final item in before.gearStash) item.id,
+      for (final hero in before.heroRoster)
+        for (final item in hero.equipped.values) item.id,
+    };
+    final seen = <String>{};
+    final found = <EquipmentItem>[];
+    void consider(EquipmentItem item) {
+      if (beforeIds.contains(item.id) || !seen.add(item.id)) return;
+      found.add(item);
+    }
+    for (final hero in after.heroRoster) {
+      for (final item in hero.equipped.values) {
+        consider(item);
+      }
+    }
+    for (final item in after.gearStash) {
+      consider(item);
+    }
+    found.sort((a, b) {
+      final r = b.rarity.index.compareTo(a.rarity.index);
+      if (r != 0) return r;
+      return b.effectiveItemLevel.compareTo(a.effectiveItemLevel);
+    });
+    if (limit <= 0) return const <EquipmentItem>[];
+    return found.length <= limit ? found : found.sublist(0, limit);
   }
 
   static int _rareGearCount(GameState state) {
