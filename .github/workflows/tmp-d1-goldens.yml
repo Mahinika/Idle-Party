@@ -1,0 +1,37 @@
+# TEMPORARY (D1 PR #188): regenerate shell goldens with the CI Flutter pin,
+# commit them back to this branch. Removed again in the next commit.
+name: tmp-d1-goldens
+on:
+  push:
+    branches: [claude/d1-next-goal]
+    paths: ['.github/workflows/tmp-d1-goldens.yml']
+permissions:
+  contents: write
+jobs:
+  goldens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/d1-next-goal
+      - name: Read Flutter pin
+        id: flutter-pin
+        run: echo "version=$(tr -d '[:space:]' < .flutter-version)" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ steps.flutter-pin.outputs.version }}
+          cache: true
+      - run: flutter pub get
+      - name: Update the three fight-shell goldens
+        run: flutter test test/shell_screen_golden_test.dart --update-goldens --name "home shell fight golden A56|home shell FULL golden A56|fight shell golden A56"
+      - name: Commit
+        run: |
+          git status --short
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add test/goldens
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git commit -m "D1: regenerate fight-shell goldens (TRAIN meter)"
+          git push

@@ -121,8 +121,9 @@ class TrainGoalMeter extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
+                    // Lit track, so an empty bar still reads on the dark row.
                     ColoredBox(
-                      color: GameTheme.stoneDeep.withValues(alpha: 0.85),
+                      color: GameTheme.borderLit.withValues(alpha: 0.45),
                     ),
                     FractionallySizedBox(
                       alignment: Alignment.centerLeft,
