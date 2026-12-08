@@ -8,6 +8,7 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Come back (B3, measurement): `notify_open` now names which ping was tapped (`kind`: morning, evening, gold_full, pet, fight_cap, chest_tray) and counts taps that launch a closed app (`cold_start`), which were not counted before. No change to what the pings say or when they fire.
 - Come back (B2): Welcome Back rolls the new gear out one piece at a time — rarest first (up to 5), in rarity colour with that rarity's loot sting — instead of one Best find line; the rest is "+N more in the bag". Display only; rewards and claiming are unchanged.
 - First 10 minutes (A2): on floor 1 of the first climb the cave paints the zone boss as a dark, breathing silhouette past the stairs out, labelled BOSS · F2. Presentation only — not an enemy, not in the sim; gone after the first boss kill or any Ascend.
 - Come back (B1): backing out of the app at the root (town or cave) opens a leave card with the vault picture and what waits next time — today's unclaimed vault, tomorrow's check-in by name and prize, or the first boss — plus where the party keeps fighting. STAY / EXIT; back again still exits. Copy only; no rewards change.
