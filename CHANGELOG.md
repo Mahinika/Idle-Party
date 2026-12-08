@@ -8,6 +8,7 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Save: clipboard import no longer locks the save queue for players with a Play purchase. The Play replay now starts after the import's save turn returns, so its grant (and every later save) is not stuck behind it. New test `test/clipboard_import_billing_test.dart` covers the path with billing on through a `debugFakePastPurchases` seam in `shop_store_io.dart`.
 - Ads: after a rewarded ad fails to load, background retries now wait 30 seconds, doubling to 10 minutes, instead of trying again on every offer and dismiss. A tap still tries once. `rewarded_load_fail` also reports the AdMob error code.
 - Analytics: TIP A FRIEND now sends `friend_invite_share`, `friend_code_apply` (typed or Play install link, with status) and `friend_invite_paid`, so invites can be counted in Firebase. No save, reward or UI change.
 - Reminders: the ping card now appears once the first boss is down (it waited for a second cave visit), and an opted-in player who stops opening the game gets one reminder after 3 days and one after 7 days at 19:00, then nothing more. Opening the game cancels both. Still opt-in, max 2 a day, quiet 22:00 to 08:00.
