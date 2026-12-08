@@ -379,7 +379,10 @@ extension GameDirectorPlatform on GameDirector {
   Future<void> _syncAwayReminders({required bool backgrounded}) async {
     if (backgrounded) {
       final now = DateTime.now();
-      final pings = LocalReminders.plan(_state, now);
+      final pings = [
+        ...LocalReminders.plan(_state, now),
+        ...LocalReminders.lapsePings(_state, now),
+      ];
       final tray = LocalReminders.chestTray(_state, now);
       final next = LocalReminders.recordPlan(_state, pings, now: now);
       if (!identical(next, _state)) _applyNotify(next);

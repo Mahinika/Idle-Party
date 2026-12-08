@@ -256,9 +256,12 @@ abstract final class AppAnalytics {
   static Future<void> rewardedLoadFail(
     String placement, {
     String reason = 'load',
+    int? code,
   }) => logEvent(AnalyticsEvents.rewardedLoadFail, {
     'placement': placement,
     'reason': reason,
+    // AdMob error code (3 = no fill, 2 = network). Only on load failures.
+    'code': ?code,
   });
 
   /// SHOP tab opened. One event per visit.
@@ -316,6 +319,20 @@ abstract final class AppAnalytics {
       logEvent(AnalyticsEvents.notifyPromptShown);
 
   static Future<void> notifyLater() => logEvent(AnalyticsEvents.notifyLater);
+
+  static Future<void> friendInviteShare() =>
+      logEvent(AnalyticsEvents.friendInviteShare);
+
+  static Future<void> friendCodeApply({
+    required String source,
+    required String status,
+  }) => logEvent(AnalyticsEvents.friendCodeApply, {
+    'source': source,
+    'status': status,
+  });
+
+  static Future<void> friendInvitePaid({required int friends}) =>
+      logEvent(AnalyticsEvents.friendInvitePaid, {'friends': friends});
 
   static Future<void> bossClear({
     required String dungeonId,

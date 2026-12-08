@@ -85,6 +85,7 @@ These were already in the app. Same consent gate.
 | `offline_hold` | First Welcome Back with no gold. Once. |
 | `review_prompt` | Rating card. `source` is `card` or `settings`. |
 | `notify_opt_in` / `notify_opt_out` | Away-reminder choice. |
+| `friend_invite_share` / `friend_code_apply` / `friend_invite_paid` | TIP A FRIEND: share sheet opened, code claimed (`source`, `status`), friends paid (`friends`). |
 | `remote_tune` | A Remote Config fetch applied. Lantern numbers only. |
 
 ## Crashlytics
