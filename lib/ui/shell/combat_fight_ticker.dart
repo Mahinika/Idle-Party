@@ -37,6 +37,7 @@ class CombatFightTicker extends StatelessWidget {
           child: FeedbackToast(
             message: msg,
             kind: director.noticeKind,
+            pop: director.powerMoment,
             maxLines: 1,
             docked: true,
           ),

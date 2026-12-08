@@ -95,6 +95,9 @@ abstract final class AnalyticsEvents {
   static const placementWipeRetry = 'wipe_retry';
   static const placementWipeRevive = 'wipe_revive';
 
+  /// E2: the HUD WATCH chip right after a boss dies (same Ad Ticket).
+  static const placementBossDown = 'boss_down';
+
   /// Hub-income minutes a gold reward is worth. Sent as [incomeMinutesBucket].
   static String incomeMinutesBucket(int minutes) {
     final m = minutes < 0 ? 0 : minutes;
