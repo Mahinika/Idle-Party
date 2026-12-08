@@ -110,6 +110,86 @@ abstract final class _HitPose {
 final Paint _actorBarPaint = Paint()..isAntiAlias = false;
 
 extension _DungeonPaintActors on _TileRoomPainter {
+  static final TextPainter _bossPreviewLabel = TextPainter(
+    textDirection: TextDirection.ltr,
+  );
+  static double? _bossPreviewLabelTile;
+
+  /// A2: the zone boss as a dark shape past the floor-1 stairs, with a
+  /// small label. Not an enemy; the sim never sees it.
+  void paintBossPreview(
+    Canvas canvas,
+    double tile,
+    double originX,
+    double originY,
+  ) {
+    if (!bossPreview) return;
+    final sprite = KenneyAssets.enemySpriteForRole(
+      EnemyRole.boss,
+      dungeonId: dungeonId,
+    );
+    final index = KenneyAssets.enemySpriteCatalog.indexOf(sprite);
+    if (index < 0 || index >= enemies.length) return;
+    final img = enemies[index];
+    if (img == null) return;
+    final (ex, ey) = world.map.exitPoint;
+    final dir = BossPreview.direction(exitY: ey, rows: world.map.rows);
+    final tx = ex + 0.5;
+    final ty = ey + 0.5 + dir * BossPreview.distanceTiles;
+    if (!_inView(tx, ty, pad: 2)) return;
+    // Slow breathing so it reads as alive, not a prop. Still on reduced VFX.
+    final breathe = reducedVfx ? 0.0 : math.sin(visualFrame * 0.05);
+    final c = Offset(
+      originX + tx * tile,
+      originY + ty * tile + breathe * tile * 0.04,
+    );
+    final size = tile * BossPreview.scale * (1 + breathe * 0.02);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: c + Offset(0, size * 0.42),
+        width: size * 0.8,
+        height: size * 0.22,
+      ),
+      _fill(const Color(0x66000000)),
+    );
+    _drawImage(
+      canvas,
+      img,
+      Rect.fromCenter(center: c, width: size, height: size),
+      alpha: 0.9,
+      // Near-black plum: a silhouette in the dusk palette.
+      tint: const Color(0xFF3A2238),
+    );
+    if (!reducedVfx) {
+      final glow = 0.55 + 0.45 * math.sin(visualFrame * 0.09);
+      canvas.drawCircle(
+        c + Offset(0, -size * 0.12),
+        tile * 0.1,
+        _fill(
+          const Color(0xFFE8A040).withValues(alpha: 0.35 + 0.4 * glow),
+        ),
+      );
+    }
+    if (_bossPreviewLabelTile != tile) {
+      _bossPreviewLabelTile = tile;
+      _bossPreviewLabel.text = TextSpan(
+        text: BossPreview.label,
+        style: GameTheme.pixelCached(
+          size: math.max(GameTheme.hudPixelComfort, tile * 0.34),
+          color: const Color(0xEEE8A040),
+        ),
+      );
+      _bossPreviewLabel.layout();
+    }
+    final labelY = dir < 0
+        ? c.dy - size / 2 - _bossPreviewLabel.height - 2
+        : c.dy + size / 2 + 2;
+    _bossPreviewLabel.paint(
+      canvas,
+      Offset(c.dx - _bossPreviewLabel.width / 2, labelY),
+    );
+  }
+
   void paintDungeonActors(
     Canvas canvas,
     double tile,
