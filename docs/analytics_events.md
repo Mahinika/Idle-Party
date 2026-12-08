@@ -124,6 +124,9 @@ Placements: `welcome_back`, `reinstall_pouch`, `wisp_gift`, `powerups`, `camp_ad
 | `offline_hold` | `gold` | First empty Welcome Back. |
 | `notify_open` | `channel` (`away_ping`, `chest_tray`) | Local notification opened. |
 | `notify_opt_in` / `notify_opt_out` | `source`, optional `reason` | Away reminders. |
+| `friend_invite_share` | none | TIP A FRIEND: the share sheet opened with this save's code. |
+| `friend_code_apply` | `source` (`typed`, `install`), `status` (`accepted`, `duplicate`, `self`, `full`, `unknownCode`) | A friend code was claimed. |
+| `friend_invite_paid` | `friends` | New friends were paid out to the inviter (10 Ad Tickets each). |
 | `review_prompt` | `source` | Rating ask. |
 | `remote_tune` | (lantern keys) | Remote Config applied. |
 | `earn_virtual_currency` / `spend_virtual_currency` | `virtual_currency_name` (`gold`), `value`, `source` | Gold wallet grant or spend (`EconomyService.logGoldDelta`). Sampled 1 in 10 to stay under event limits. |
