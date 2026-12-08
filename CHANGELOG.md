@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Come back (B4): MENU → TODAY shows the Daily Vault, the Daily Run and the quests on one card, each with where it stands and its own button (CLAIM, VAULT, RUN, QUESTS). After the first boss only. The fight-rail chips stay; the three systems are unchanged.
+
 - Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
