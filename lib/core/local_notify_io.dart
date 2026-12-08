@@ -47,6 +47,31 @@ Future<void> init() async {
     onDidReceiveBackgroundNotificationResponse: _onNotificationTapBackground,
   );
   _pluginReady = true;
+  await _noteLaunchFromNotification();
+}
+
+/// A tap on a ping while the app was closed launches the app without
+/// [_onNotificationTap]. Count those too, or most opens are missed.
+bool _launchNoted = false;
+
+Future<void> _noteLaunchFromNotification() async {
+  if (_launchNoted) return;
+  _launchNoted = true;
+  try {
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    if (launch == null || !launch.didNotificationLaunchApp) return;
+    final response = launch.notificationResponse;
+    final id = response?.id;
+    unawaited(
+      AppAnalytics.notifyOpen(
+        channel: _channelFromPayload(response?.payload, id),
+        kind: LocalPing.kindFor(id),
+        coldStart: true,
+      ),
+    );
+  } catch (e, st) {
+    if (kDebugMode) debugPrint('notify launch details: $e\n$st');
+  }
 }
 
 @pragma('vm:entry-point')
@@ -60,7 +85,12 @@ void _onNotificationTap(NotificationResponse response) {
     ),
     _ => 'unknown',
   };
-  unawaited(AppAnalytics.notifyOpen(channel: channel));
+  unawaited(
+    AppAnalytics.notifyOpen(
+      channel: channel,
+      kind: LocalPing.kindFor(response.id),
+    ),
+  );
 }
 
 String _channelFromPayload(String? payload, int? id) {
