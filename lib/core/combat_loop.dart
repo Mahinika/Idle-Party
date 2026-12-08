@@ -2,6 +2,38 @@ part of 'game_director.dart';
 
 /// Dungeon clock (~60 Hz). Tick order stays on this path.
 extension GameDirectorCombatLoop on GameDirector {
+  /// A1: the first level in a new game gets its own beat. A longer freeze,
+  /// a shake, the level sting and a banner that pops in. The usual
+  /// LEVEL UP / ability tip queues behind it. Presentation only.
+  void _presentFirstPowerMoment(
+    GameState before, {
+    required int pace,
+    required int steps,
+  }) {
+    final line = FirstPowerMoment.line(
+      levelsBefore: [for (final h in before.heroes) h.level],
+      levelsAfter: [for (final h in _state.heroes) h.level],
+      names: [for (final h in _state.heroes) h.shownName],
+      ascensionLevel: before.ascensionLevel,
+      bossVictories: before.bossVictories,
+    );
+    if (line == null) return;
+    presentPower(line, life: FirstPowerMoment.bannerSeconds);
+    pulseCombatShake(FirstPowerMoment.shake);
+    if (_spatial != null &&
+        BossHitStop.allow(
+          pace: pace,
+          debugScale: combatDebugScale,
+          vfx: _state.vfxQuality,
+          steps: steps,
+        )) {
+      _spatial!.hitStopSec = math.max(
+        _spatial!.hitStopSec,
+        FirstPowerMoment.holdSeconds,
+      );
+    }
+  }
+
   void tickDungeonClock({int extraSteps = 0}) {
     if (_isLoading || !_state.inDungeon || _spatial == null) {
       return;
@@ -151,6 +183,11 @@ extension GameDirectorCombatLoop on GameDirector {
         );
       }
       _tickUiTimers(dt);
+      _presentFirstPowerMoment(
+        before,
+        pace: pace,
+        steps: steps,
+      );
       _announceAbilityUnlocks(before, _state);
       _announceAchievementUnlocks(before, _state);
       if (result.critHits > 0 && _feelCritCooldown <= 0) {
@@ -184,7 +221,10 @@ extension GameDirectorCombatLoop on GameDirector {
             vfx: _state.vfxQuality,
             steps: steps,
           )) {
-        _spatial!.hitStopSec = BossHitStop.seconds;
+        _spatial!.hitStopSec = math.max(
+          _spatial!.hitStopSec,
+          BossHitStop.seconds,
+        );
       }
       // C1: the kill is an event — shake, then a beat of slow motion.
       if (_spatial != null && _bossDiedThisStep(bossHpBefore, _spatial!)) {
@@ -256,6 +296,19 @@ extension GameDirectorCombatLoop on GameDirector {
         GameAudio.noteFloorClear(_state.currentRoom.floorNumber);
         _state = GameLogic.healPartyAtStairs(_state);
         // Corner CLEAR + HOLD own the walk — no second center “congrats” yet.
+        // E2: give the WATCH +1 TICKET chip a beat before the walk out.
+        final exitWorld = _spatial;
+        if (exitWorld != null &&
+            AdOffer.holdForBossDown(
+              _state,
+              welcomeUp: offlineSummary != null,
+              wipeUp: _awaitingWipeChoice,
+            )) {
+          exitWorld.exitHoldSec = math.max(
+            exitWorld.exitHoldSec,
+            AdOffer.bossDownHoldSeconds,
+          );
+        }
       }
       if (result.state.gearStash.length > _lastStashLen) {
         if (!playedLoot) {

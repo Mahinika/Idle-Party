@@ -60,6 +60,16 @@ abstract final class AnalyticsEvents {
   static const notifyOpen = 'notify_open';
   static const notifyPromptShown = 'notify_prompt_shown';
   static const notifyLater = 'notify_later';
+
+  /// TIP A FRIEND: the share sheet opened with this save's code.
+  static const friendInviteShare = 'friend_invite_share';
+
+  /// A friend code was claimed. `source` is `typed` or `install`, `status`
+  /// is a [FriendClaimStatus] name.
+  static const friendCodeApply = 'friend_code_apply';
+
+  /// New friends were paid out to the inviter. `friends` is the count.
+  static const friendInvitePaid = 'friend_invite_paid';
   static const bossClear = 'boss_clear';
   static const dailyRunComplete = 'daily_run_complete';
 
@@ -84,6 +94,9 @@ abstract final class AnalyticsEvents {
   static const placementQuestReroll = 'quest_reroll';
   static const placementWipeRetry = 'wipe_retry';
   static const placementWipeRevive = 'wipe_revive';
+
+  /// E2: the HUD WATCH chip right after a boss dies (same Ad Ticket).
+  static const placementBossDown = 'boss_down';
 
   /// Hub-income minutes a gold reward is worth. Sent as [incomeMinutesBucket].
   static String incomeMinutesBucket(int minutes) {
