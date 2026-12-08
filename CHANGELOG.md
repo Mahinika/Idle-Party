@@ -9,6 +9,7 @@ checks that this file changed.
 ## [Unreleased]
 
 - Billing: a VIP pass purchase is granted even before Remote Config lists it (the listing flag only gates the SHOP shelf and BUY); a purchase that grants nothing is no longer recorded or acknowledged; cloud replace and clipboard import keep a paid VIP pass, and a clipboard import no longer grants VIP perks or Cinders from the pasted save.
+- Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
 
