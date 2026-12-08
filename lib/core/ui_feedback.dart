@@ -23,6 +23,7 @@ class UiFeedback {
   /// One tip waiting while [celebrate] owns the slot.
   String? _pendingTip;
   double _pendingTipLife = 0;
+  NoticeKind _pendingKind = NoticeKind.tip;
 
   /// Text of the current first-power banner, if one is up.
   String? _powerMessage;
@@ -99,17 +100,32 @@ class UiFeedback {
     NoticeKind kind = NoticeKind.tip,
     bool replace = false,
   }) {
+    // A1: the first-power banner keeps the slot for its whole life. A
+    // floor clear in the same beat waits behind it; danger still wins.
+    if (kind == NoticeKind.celebrate && powerMoment) {
+      if (message == _message) return false;
+      _pendingTip = message;
+      _pendingTipLife = life;
+      _pendingKind = NoticeKind.celebrate;
+      return true;
+    }
     if (kind == NoticeKind.celebrate) {
       return _setNotice(message, life: life, kind: kind);
     }
     if (kind == NoticeKind.danger) {
       _pendingTip = null;
+      _pendingKind = NoticeKind.tip;
       return _setNotice(message, life: life, kind: kind);
     }
     // Tip while celebrate owns the slot → queue one tip for after.
     if (celebrating) {
+      if (powerMoment && _pendingKind == NoticeKind.celebrate) {
+        // A floor clear already waits behind the banner; keep it.
+        return true;
+      }
       _pendingTip = message;
       _pendingTipLife = life;
+      _pendingKind = NoticeKind.tip;
       _lastMessage = message;
       _lastAt = DateTime.now();
       return true;
@@ -133,6 +149,7 @@ class UiFeedback {
     _message = null;
     _life = 0;
     _pendingTip = null;
+    _pendingKind = NoticeKind.tip;
     _powerMessage = null;
     _kind = NoticeKind.tip;
   }
@@ -169,7 +186,8 @@ class UiFeedback {
           _pendingTip = null;
           _message = tip;
           _life = tipLife;
-          _kind = NoticeKind.tip;
+          _kind = _pendingKind;
+          _pendingKind = NoticeKind.tip;
         } else {
           _kind = NoticeKind.tip;
         }
@@ -203,6 +221,7 @@ class UiFeedback {
     if (kind == NoticeKind.celebrate) {
       // Fresh celebrate drops a queued tip that belonged to the prior beat.
       _pendingTip = null;
+      _pendingKind = NoticeKind.tip;
     }
     return true;
   }
