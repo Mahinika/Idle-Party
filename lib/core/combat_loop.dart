@@ -226,6 +226,18 @@ extension GameDirectorCombatLoop on GameDirector {
           BossHitStop.seconds,
         );
       }
+      // C1: the kill is an event — shake, then a beat of slow motion.
+      if (_spatial != null && _bossDiedThisStep(bossHpBefore, _spatial!)) {
+        pulseCombatShake(BossFinale.shake);
+        if (BossFinale.allow(
+          pace: pace,
+          debugScale: combatDebugScale,
+          vfx: _state.vfxQuality,
+          steps: steps,
+        )) {
+          _spatial!.slowMoSec = BossFinale.slowSeconds;
+        }
+      }
 
       // Live auto-flask (same threshold as AFK): avg living HP < 35%.
       if (step == 0 &&
