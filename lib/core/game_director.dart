@@ -2140,7 +2140,9 @@ class GameDirector extends ChangeNotifier {
         }
         return true;
       }
-      if (identical(next, _state)) return true;
+      // Nothing was granted and the item is not owned. Do not let Play
+      // acknowledge a purchase the player did not receive.
+      if (identical(next, _state)) return false;
       if (!_hasExistingSave) return false;
       final priorMeta = _state.metaDepth;
       _applyUpgrade(next, persist: false);
