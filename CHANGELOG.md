@@ -9,6 +9,7 @@ checks that this file changed.
 ## [Unreleased]
 
 - Analytics: TIP A FRIEND now sends `friend_invite_share`, `friend_code_apply` (typed or Play install link, with status) and `friend_invite_paid`, so invites can be counted in Firebase. No save, reward or UI change.
+- Reminders: the ping card now appears once the first boss is down (it waited for a second cave visit), and an opted-in player who stops opening the game gets one reminder after 3 days and one after 7 days at 19:00, then nothing more. Opening the game cancels both. Still opt-in, max 2 a day, quiet 22:00 to 08:00.
 
 - Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
