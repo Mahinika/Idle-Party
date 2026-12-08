@@ -57,6 +57,7 @@ Future<void> _refresh() async {
       liveEventMul: rc.getDouble(RemoteTune.keyLiveEventMul),
       liveEventStart: rc.getString(RemoteTune.keyLiveEventStart),
       liveEventEnd: rc.getString(RemoteTune.keyLiveEventEnd),
+      liveEventName: rc.getString(RemoteTune.keyLiveEventName),
       fromRemote: true,
     );
     await rc.fetch();

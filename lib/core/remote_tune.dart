@@ -24,6 +24,7 @@ abstract final class RemoteTune {
   static const String keyLiveEventMul = 'live_event_mul';
   static const String keyLiveEventStart = 'live_event_start_utc';
   static const String keyLiveEventEnd = 'live_event_end_utc';
+  static const String keyLiveEventName = 'live_event_name';
 
   static const int defaultDailyCap = 8;
   static const bool defaultTownEnabled = true;
@@ -49,6 +50,7 @@ abstract final class RemoteTune {
   static double _liveEventMul = 1;
   static String _liveEventStart = '';
   static String _liveEventEnd = '';
+  static String _liveEventName = '';
 
   static int get wispDailyCap => _dailyCap;
   static int get wispFirstDelayMs => _firstDelaySec * 1000;
@@ -72,14 +74,24 @@ abstract final class RemoteTune {
   static String get liveEventId => _liveEventId;
   static double get liveEventMultiplier => _liveEventMul;
 
-  /// True only inside a published window. Defaults are empty, so this is off.
-  static bool liveEventActive(DateTime utcNow) {
-    if (_liveEventId.isEmpty || _liveEventMul <= 1) return false;
+  /// Player-facing name. Empty means the hub shows a name made from the id.
+  static String get liveEventName => _liveEventName;
+
+  /// Published window, or null when the event is off or the window is bad.
+  static ({DateTime start, DateTime end})? get liveEventWindow {
+    if (_liveEventId.isEmpty || _liveEventMul <= 1) return null;
     final start = DateTime.tryParse(_liveEventStart)?.toUtc();
     final end = DateTime.tryParse(_liveEventEnd)?.toUtc();
-    if (start == null || end == null || !end.isAfter(start)) return false;
+    if (start == null || end == null || !end.isAfter(start)) return null;
+    return (start: start, end: end);
+  }
+
+  /// True only inside a published window. Defaults are empty, so this is off.
+  static bool liveEventActive(DateTime utcNow) {
+    final window = liveEventWindow;
+    if (window == null) return false;
     final now = utcNow.toUtc();
-    return !now.isBefore(start) && now.isBefore(end);
+    return !now.isBefore(window.start) && now.isBefore(window.end);
   }
 
   /// Out-of-cave town square (buildings). Off → fight-first rails instead.
@@ -106,6 +118,7 @@ abstract final class RemoteTune {
     keyLiveEventMul: 1.0,
     keyLiveEventStart: '',
     keyLiveEventEnd: '',
+    keyLiveEventName: '',
   };
 
   /// [fromRemote] is true only after a fetch this process accepted.
@@ -127,6 +140,7 @@ abstract final class RemoteTune {
     double? liveEventMul,
     String? liveEventStart,
     String? liveEventEnd,
+    String? liveEventName,
     bool fromRemote = false,
   }) {
     final first = _inRange(firstDelaySec, 15, 3600, defaultFirstDelaySec);
@@ -139,8 +153,7 @@ abstract final class RemoteTune {
     _intervalSec = defaultIntervalSec;
     _visibleSec = visible;
     _shopFeaturedId = ShopCatalog.byId.containsKey(id) ? id : '';
-    _firstClimbAutoContinue =
-        firstClimbAutoContinue ?? _firstClimbAutoContinue;
+    _firstClimbAutoContinue = firstClimbAutoContinue ?? _firstClimbAutoContinue;
     _firstClimbPlayNow = firstClimbPlayNow ?? _firstClimbPlayNow;
     _welcomeBackFirstReturnShort =
         welcomeBackFirstReturnShort ?? _welcomeBackFirstReturnShort;
@@ -153,24 +166,26 @@ abstract final class RemoteTune {
     _liveEventMul = (mul == null || mul < 1 || mul > 5) ? 1 : mul;
     _liveEventStart = (liveEventStart ?? _liveEventStart).trim();
     _liveEventEnd = (liveEventEnd ?? _liveEventEnd).trim();
+    _liveEventName = (liveEventName ?? _liveEventName).trim();
     _wispFromRemote =
         fromRemote &&
         (first != defaultFirstDelaySec || visible != defaultVisibleSec);
   }
 
   static void reset() => apply(
-        firstClimbAutoContinue: true,
-        firstClimbPlayNow: true,
-        welcomeBackFirstReturnShort: true,
-        townEnabled: defaultTownEnabled,
-        tutorialEnabled: defaultTutorialEnabled,
-        guaranteedFirstBoss: false,
-        vipPassListed: false,
-        liveEventId: '',
-        liveEventMul: 1,
-        liveEventStart: '',
-        liveEventEnd: '',
-      );
+    firstClimbAutoContinue: true,
+    firstClimbPlayNow: true,
+    welcomeBackFirstReturnShort: true,
+    townEnabled: defaultTownEnabled,
+    tutorialEnabled: defaultTutorialEnabled,
+    guaranteedFirstBoss: false,
+    vipPassListed: false,
+    liveEventId: '',
+    liveEventMul: 1,
+    liveEventStart: '',
+    liveEventEnd: '',
+    liveEventName: '',
+  );
 
   /// Bool feature flag from Remote Config. Web, tests, and a missing value
   /// keep [shippedDefault].

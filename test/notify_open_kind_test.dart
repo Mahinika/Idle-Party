@@ -12,6 +12,9 @@ void main() {
       ChestTray.id,
       LocalPing.capId,
       LocalPing.debugId,
+      LocalPing.lapse3Id,
+      LocalPing.lapse7Id,
+      LocalPing.liveEventId,
     ];
     final kinds = ids.map(LocalPing.kindFor).toList();
     expect(kinds.toSet(), hasLength(ids.length));
