@@ -42,7 +42,16 @@ String? storePriceLabel(String productId) => _products[productId]?.price;
 
 bool storeLists(String productId) => _products.containsKey(productId);
 
+/// Test seam that stands in for Play Billing on Android. When set, the store
+/// counts as available, [restore] is a no-op, and the past-purchase query
+/// returns these rows through the real grant path. Null in production.
+@visibleForTesting
+List<PurchaseDetails>? debugFakePastPurchases;
+
+bool get _fakeBilling => debugFakePastPurchases != null;
+
 bool get _platformOk {
+  if (_fakeBilling) return true;
   if (test_env.inFlutterTestProcess()) return false;
   if (kIsWeb) return false;
   return defaultTargetPlatform == TargetPlatform.android;
@@ -63,6 +72,12 @@ Future<void> warmup({
   if (!_platformOk) {
     storeAvailable = false;
     productsReady = false;
+    return;
+  }
+  if (_fakeBilling) {
+    storeAvailable = true;
+    _androidStore = true;
+    await _recoverUnfinishedPurchases();
     return;
   }
   final iap = InAppPurchase.instance;
@@ -142,6 +157,7 @@ Future<String?> restore() async {
   if (!_platformOk || !storeAvailable) {
     return 'Play Billing needs a Play Store install.';
   }
+  if (_fakeBilling) return null;
   try {
     await InAppPurchase.instance.restorePurchases();
     return null;
@@ -166,6 +182,11 @@ Future<void> replayAfterClipboardImport() async {
 /// then consume. Play does not return a purchase after it is consumed.
 Future<void> _recoverUnfinishedPurchases() async {
   if (!_androidStore) return;
+  final fake = debugFakePastPurchases;
+  if (fake != null) {
+    await _handlePurchases(fake, fromPastQuery: true);
+    return;
+  }
   try {
     final addition = InAppPurchase.instance
         .getPlatformAddition<InAppPurchaseAndroidPlatformAddition>();
