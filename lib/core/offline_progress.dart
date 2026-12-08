@@ -375,7 +375,48 @@ abstract final class OfflineProgress {
       rareFinds: (_rareGearCount(next) - _rareGearCount(before)).clamp(0, 999),
       awayGoldMultiplied: awayGoldMultiplied,
       materialsGained: GameLogic.apexMaterialGain(before, progressed),
+      newFinds: newGearRarestFirst(
+        before,
+        next,
+        limit: OfflineProgressResult.maxRevealFinds,
+      ),
     );
+  }
+
+  /// New pieces in [after] that [before] did not own, rarest first, then
+  /// highest item level. Stash and worn gear both count (AUTO EQUIP may
+  /// have put a find on a hero while the app was closed).
+  static List<EquipmentItem> newGearRarestFirst(
+    GameState before,
+    GameState after, {
+    int limit = OfflineProgressResult.maxRevealFinds,
+  }) {
+    final beforeIds = <String>{
+      for (final item in before.gearStash) item.id,
+      for (final hero in before.heroRoster)
+        for (final item in hero.equipped.values) item.id,
+    };
+    final seen = <String>{};
+    final found = <EquipmentItem>[];
+    void consider(EquipmentItem item) {
+      if (beforeIds.contains(item.id) || !seen.add(item.id)) return;
+      found.add(item);
+    }
+    for (final hero in after.heroRoster) {
+      for (final item in hero.equipped.values) {
+        consider(item);
+      }
+    }
+    for (final item in after.gearStash) {
+      consider(item);
+    }
+    found.sort((a, b) {
+      final r = b.rarity.index.compareTo(a.rarity.index);
+      if (r != 0) return r;
+      return b.effectiveItemLevel.compareTo(a.effectiveItemLevel);
+    });
+    if (limit <= 0) return const <EquipmentItem>[];
+    return found.length <= limit ? found : found.sublist(0, limit);
   }
 
   static int _rareGearCount(GameState state) {

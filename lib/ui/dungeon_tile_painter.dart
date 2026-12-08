@@ -36,7 +36,11 @@ class _TileRoomPainter extends CustomPainter {
     required this.layer,
     this.presentationCalm = false,
     this.cameraBottomInset = 0,
+    this.bossPreview = false,
   });
+
+  /// A2: paint the first boss past the floor-1 stairs (see [BossPreview]).
+  final bool bossPreview;
 
   final SpatialWorld world;
   final List<PartyHero> party;
@@ -533,6 +537,7 @@ class _TileRoomPainter extends CustomPainter {
     // numbers paint last so neither the glow nor the chip covers them.
     paintLingeringEpicGround(canvas, tile, originX, originY);
     paintSpellGlow(canvas, tile, originX, originY);
+    paintBossPreview(canvas, tile, originX, originY);
     paintDungeonProjectiles(canvas, tile, originX, originY);
     paintDungeonActors(canvas, tile, originX, originY);
     paintLingeringEpicChip(canvas, tile, originX, originY);
@@ -863,7 +868,8 @@ class _TileRoomPainter extends CustomPainter {
     return visualFrame != oldDelegate.visualFrame ||
         combatPaintEpoch != oldDelegate.combatPaintEpoch ||
         world.floaters.length != oldDelegate.world.floaters.length ||
-        cameraBottomInset != oldDelegate.cameraBottomInset;
+        cameraBottomInset != oldDelegate.cameraBottomInset ||
+        bossPreview != oldDelegate.bossPreview;
   }
 
   bool _sameOpenGates(_TileRoomPainter other) {
