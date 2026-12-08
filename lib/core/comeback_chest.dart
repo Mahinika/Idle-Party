@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'cinder_wallet.dart';
 import 'game_state.dart';
 
 /// One chest after a long absence. The highest band wins. It waits until claimed.
@@ -112,7 +113,7 @@ abstract final class ComebackChest {
       metaDepth: state.metaDepth.copyWith(
         comebackTier: 0,
         embers: state.metaDepth.embers + pay.embers,
-        cinders: min(9999, state.metaDepth.cinders + pay.cinders),
+        cinders: CinderWallet.earn(state.metaDepth.cinders, pay.cinders),
       ),
     );
   }

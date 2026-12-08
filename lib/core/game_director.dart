@@ -157,6 +157,11 @@ class GameDirector extends ChangeNotifier {
   /// pre-grant party back.
   int _saveEpoch = 0;
 
+  /// Bumps on every in-place change through [_applyUpgrade] (an ad reward, a
+  /// tap). An away credit that started before the change runs again from the
+  /// changed state, so the reward is not overwritten by the credited copy.
+  int _stateEdits = 0;
+
   /// Quick AUTO EQUIP wears inside this window share one toast.
   static const Duration autoEquipBatchWindow = Duration(seconds: 6);
   DateTime? _autoEquipToastAt;
@@ -349,6 +354,18 @@ class GameDirector extends ChangeNotifier {
   bool _welcomeBackAdBusy = false;
   bool _welcomeBackAdGranted = false;
 
+  /// The trip ([GameState.lastUpdated] it was credited from) of the Welcome
+  /// Back card on screen, and of the card whose watch already paid. A later
+  /// credit that shows no new card leaves the old card up; it must not pay
+  /// ×3 again because the absence flag above was cleared.
+  DateTime? _welcomeCardCreditFrom;
+  DateTime? _welcomeBackAdPaidFor;
+
+  bool get _welcomeBackCardPaid =>
+      _welcomeBackAdGranted ||
+      (_welcomeBackAdPaidFor != null &&
+          _welcomeBackAdPaidFor == _welcomeCardCreditFrom);
+
   @visibleForTesting
   bool get debugWelcomeBackAdGranted => _welcomeBackAdGranted;
 
@@ -387,6 +404,10 @@ class GameDirector extends ChangeNotifier {
 
   /// Shorter than this is an app switch, not a Welcome Back.
   static const int _awayCreditMinSec = 60;
+
+  /// Re-runs of an away credit after an in-place change lands mid-credit.
+  /// The last run finishes even if another change arrives.
+  static const int _awayCreditEditRetries = 3;
   final UiFeedback uiFeedback = UiFeedback();
   int? _playUpdateVersionCode;
   bool _mandatoryPlayUpdateRequired = false;
@@ -447,6 +468,14 @@ class GameDirector extends ChangeNotifier {
   /// Serializes SharedPreferences writes so overlapping unawaited saves cannot
   /// last-write-wins with a stale snapshot. False when the latest write failed.
   Future<bool> _saveChain = Future<bool>.value(true);
+
+  /// A persist turn that is queued and has not taken its snapshot yet.
+  /// A later persist while it is still the chain's tail joins it: that
+  /// turn writes the state as it is when it runs, so a second turn would
+  /// only write the same bytes again.
+  Future<bool>? _queuedPersistTurn;
+  int _queuedPersistToken = 0;
+  int _persistTurnSeq = 0;
 
   FriendReferralSync? _friendSync;
   Future<void> _friendChain = Future<void>.value();
@@ -2125,7 +2154,14 @@ class GameDirector extends ChangeNotifier {
       if (_durableSaveBlocked) return false;
       final item = ShopCatalog.byId[productId];
       if (item == null) return true;
-      final known = ShopBilling.alreadyGranted(_state, purchaseId);
+      final deviceGrants = item.isConsumable
+          ? ShopBilling.decodeDeviceGrants(
+              await _storage.loadExtra(GameStorage.grantedPurchasesKey),
+            )
+          : const <String>{};
+      final known =
+          ShopBilling.alreadyGranted(_state, purchaseId) ||
+          ShopBilling.grantedOnDevice(item, purchaseId, deviceGrants);
       if (!ShopBilling.shouldGrantPurchase(
         item: item,
         restored: restored,
@@ -2176,6 +2212,21 @@ class GameDirector extends ChangeNotifier {
         // stays unconsumed. A reload is not a durable receipt.
         _applyUpgrade(_state.copyWith(metaDepth: priorMeta), persist: false);
         return false;
+      }
+      final grantId = purchaseId.trim();
+      if (item.isConsumable && grantId.isNotEmpty) {
+        // The slot holds the grant. The device list keeps another slot or
+        // a new game from paying the same unconsumed pack again. A failed
+        // write here still lets the consume go ahead, which ends the replay.
+        try {
+          final recorded = await _storage.writeExtra(
+            GameStorage.grantedPurchasesKey,
+            ShopBilling.encodeDeviceGrants({...deviceGrants, grantId}),
+          );
+          if (!recorded) debugPrint('device purchase list was not saved');
+        } catch (e, st) {
+          debugPrint('device purchase list failed: $e\n$st');
+        }
       }
       _syncMeasurementUser();
       final paidCinders = _state.metaDepth.cinders > beforeCinders;
@@ -2798,6 +2849,7 @@ class GameDirector extends ChangeNotifier {
 
     final before = _state;
     _state = GameLogic.ensureShopHubOffer(updated);
+    _stateEdits++;
     final delta = DebugPlayLog.stateDelta(before, _state);
     if (delta != null) DebugPlayLog.event('state', delta);
     _syncDevicePrefs();

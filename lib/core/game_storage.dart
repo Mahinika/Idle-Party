@@ -155,12 +155,21 @@ abstract class GameStorage {
   static const String mirrorKey = 'idle_party_save_v2';
   static const String previousSlotPrefix = 'idle_party_save_prev_';
 
+  /// Device-level JSON list of consumable purchase ids already granted in
+  /// any save slot. Outside the slots, so a Play replay of an unconsumed
+  /// pack cannot pay again in another slot or a new game.
+  static const String grantedPurchasesKey = 'idle_party_granted_purchase_ids';
+
   static String previousKeyFor(int slot) => '$previousSlotPrefix$slot';
   static const String legacyMirrorKey = 'idle_party_save_v1';
   static const String mirrorCorruptKey = 'idle_party_save_v2_corrupt';
 
   static String slotCorruptKey(int slot) =>
       'idle_party_save_slot_${slot}_corrupt';
+
+  /// Where the previous quarantined copy goes when [key] is quarantined
+  /// again. At most two quarantined copies are kept per key.
+  static String olderCopyKey(String key) => '${key}_older';
 
   /// Slot 0 keeps the original key so a file written before the keys were
   /// split still resolves. An early build also stored every slot's journal
@@ -231,7 +240,9 @@ abstract class GameStorage {
 
   Future<GameState?> loadSlot(int index);
 
-  Future<void> clearSlot(int index);
+  /// Deletes one slot and its restore-previous snapshot. False when a
+  /// delete did not commit; the slot may then still hold its party.
+  Future<bool> clearSlot(int index);
 
   /// JSON kept when a cloud restore replaces the active slot. Not a sixth slot.
   /// An empty string clears it.
@@ -321,6 +332,15 @@ class SharedPreferencesGameStorage implements GameStorage {
 
   @override
   bool get hasUnprovenWrite => _unprovenWrite;
+
+  /// Whether a slot's bytes import, kept for the exact bytes it was read from.
+  final Map<int, ({String raw, bool readable})> _readableCache = {};
+
+  int _readableParses = 0;
+
+  /// Full save parses run for the title list and the unadopted-copy probe.
+  @visibleForTesting
+  int get debugSlotParseCount => debugSummaryParses + _readableParses;
 
   Future<SharedPreferences> get _prefs async =>
       _preferences ?? SharedPreferences.getInstance();
@@ -451,13 +471,23 @@ class SharedPreferencesGameStorage implements GameStorage {
   }
 
   /// False when the copy did not commit, including a throw. Does not remove
-  /// the original.
+  /// the original. A different copy already under [key] moves to
+  /// [GameStorage.olderCopyKey] first, so a second quarantine of the same
+  /// slot does not erase the first.
   Future<bool> _copyAside(
     SharedPreferences prefs,
     String key,
     String raw,
   ) async {
     try {
+      final earlier = prefs.getString(key);
+      if (earlier != null && earlier.isNotEmpty && earlier != raw) {
+        final kept = await prefs.setString(
+          GameStorage.olderCopyKey(key),
+          earlier,
+        );
+        if (!kept) return false;
+      }
       return await prefs.setString(key, raw);
     } catch (error, stack) {
       debugPrint('quarantine copy failed: $error\n$stack');
@@ -472,6 +502,14 @@ class SharedPreferencesGameStorage implements GameStorage {
     final raw = await encodeGameJson(state.toJson());
     final slotKey = _slotKey(_active);
     final previous = prefs.getString(slotKey);
+    // Each Android commit rewrites the whole preferences file. Bytes that
+    // already sit in the slot and the mirror were proven by an earlier
+    // commit (nothing is unproven), so writing them again only costs disk.
+    if (!_unprovenWrite &&
+        previous == raw &&
+        prefs.getString(_saveKey) == raw) {
+      return true;
+    }
     _dropSummary(_active);
     // commit() updates the native map before it reports the disk result.
     // A false return is not retried by reading that map back.
@@ -499,7 +537,9 @@ class SharedPreferencesGameStorage implements GameStorage {
       return false;
     }
     try {
-      final mirrorOk = await prefs.setString(_saveKey, raw);
+      final mirrorOk =
+          prefs.getString(_saveKey) == raw ||
+          await prefs.setString(_saveKey, raw);
       if (!mirrorOk) {
         debugPrint('save mirror was not committed');
       }
@@ -557,6 +597,8 @@ class SharedPreferencesGameStorage implements GameStorage {
 
   @override
   Future<bool> snapshotActiveSlot(GameState state) async {
+    // An optional copy. A successful commit would flush a rejected party.
+    if (_unprovenWrite) return false;
     final prefs = await _prefs;
     await _prepare(prefs);
     final raw = await encodeGameJson(state.toJson());
@@ -624,19 +666,29 @@ class SharedPreferencesGameStorage implements GameStorage {
   Future<void> clear() => clearSlot(_active);
 
   @override
-  Future<void> clearSlot(int index) async {
+  Future<bool> clearSlot(int index) async {
+    // A delete that commits writes the whole map, including a rejected party.
+    if (_unprovenWrite) return false;
     final prefs = await _prefs;
     await _prepare(prefs);
     final slot = _clampSlot(index);
     final key = _slotKey(slot);
     final raw = prefs.getString(key);
     _dropSummary(slot);
-    await prefs.remove(key);
-    if (raw != null && raw == prefs.getString(_saveKey)) {
-      await prefs.remove(_saveKey);
+    // The snapshot goes first. A restore-previous must not bring back an
+    // erased party, and a failure here leaves the slot as it was.
+    final previousKey = _prefsKey(GameStorage.previousKeyFor(slot));
+    if (prefs.getString(previousKey) != null &&
+        !await prefs.remove(previousKey)) {
+      return false;
     }
-    // RESTORE PREVIOUS must not bring the erased party back into this slot.
-    await prefs.remove(_prefsKey(GameStorage.previousKeyFor(slot)));
+    if (!await prefs.remove(key)) return false;
+    if (raw != null && raw == prefs.getString(_saveKey)) {
+      if (!await prefs.remove(_saveKey)) {
+        debugPrint('erase: legacy mirror was not removed');
+      }
+    }
+    return true;
   }
 
   @override
@@ -698,6 +750,24 @@ class SharedPreferencesGameStorage implements GameStorage {
     return read.summary;
   }
 
+  bool _slotReadable(int index, String raw) {
+    final cached = _readableCache[index];
+    if (cached != null && (identical(cached.raw, raw) || cached.raw == raw)) {
+      return cached.readable;
+    }
+    _readableParses++;
+    final readable =
+        GameLogic.importSaveJson(raw, keepCombatRandom: true) != null;
+    // Only a good read is remembered. A failed one is probed again, so a
+    // fixed build or a transient error is not stuck behind the gate.
+    if (readable) {
+      _readableCache[index] = (raw: raw, readable: true);
+    } else {
+      _readableCache.remove(index);
+    }
+    return readable;
+  }
+
   @override
   Future<bool> keepDisplacedSave(String json) => writeExtra(
     GameStorage.displacedKeyFor(_active),
@@ -737,8 +807,7 @@ class SharedPreferencesGameStorage implements GameStorage {
         return true;
       }
       final raw = prefs.getString(_slotKey(i));
-      if (filled(raw) &&
-          GameLogic.importSaveJson(raw!, keepCombatRandom: true) == null) {
+      if (filled(raw) && !_slotReadable(i, raw!)) {
         return true;
       }
     }
@@ -752,16 +821,25 @@ class SharedPreferencesGameStorage implements GameStorage {
     final slotKey = _slotKey(_active);
     final previous = prefs.getString(slotKey);
     _dropSummary(_active);
-    final slotOk = await prefs.setString(slotKey, json);
+    // Same bookkeeping as [save]: a false or thrown slot commit is unproven
+    // until the previous bytes are put back by a commit that returns true.
+    bool slotOk;
+    try {
+      slotOk = await prefs.setString(slotKey, json);
+    } catch (error, stack) {
+      _noteUnproven(_active, previous);
+      debugPrint('writeActiveRaw slot commit threw: $error\n$stack');
+      rethrow;
+    }
     if (!slotOk) {
+      _noteUnproven(_active, previous);
       // The map already holds the rejected bytes. Put the previous party
       // back before any later commit flushes the whole map.
       try {
-        if (previous == null) {
-          await prefs.remove(slotKey);
-        } else {
-          await prefs.setString(slotKey, previous);
-        }
+        final restored = previous == null
+            ? await prefs.remove(slotKey)
+            : await prefs.setString(slotKey, previous);
+        if (restored) _clearUnproven();
       } catch (error, stack) {
         debugPrint(
           'writeActiveRaw restore after a false commit failed: $error\n$stack',
@@ -793,8 +871,10 @@ class SharedPreferencesGameStorage implements GameStorage {
   @override
   Future<bool> writeSlotRaw(int index, String json) async {
     final slot = _clampSlot(index);
-    if (slot == _active) return writeActiveRaw(json);
+    // Checked before the active-slot branch: any commit that succeeds
+    // writes the whole map, including a rejected party.
     if (_unprovenWrite) return false;
+    if (slot == _active) return writeActiveRaw(json);
     final prefs = await _prefs;
     await _prepare(prefs);
     final key = _slotKey(slot);
@@ -1088,6 +1168,7 @@ class InMemoryGameStorage implements GameStorage {
 
   @override
   Future<bool> snapshotActiveSlot(GameState state) async {
+    if (_unprovenWrite) return false;
     final raw = GameLogic.exportSaveJson(state);
     _previousRaw[_active] = raw;
     return true;
@@ -1125,12 +1206,15 @@ class InMemoryGameStorage implements GameStorage {
   Future<void> clear() => clearSlot(_active);
 
   @override
-  Future<void> clearSlot(int index) async {
+  Future<bool> clearSlot(int index) async {
+    if (_unprovenWrite) return false;
     final slot = _clampSlot(index);
+    _previousRaw.remove(slot);
     _slots[slot] = null;
     _slotRaw[slot] = null;
     _previousRaw.remove(slot);
     if (slot == _active) _activeRaw = null;
+    return true;
   }
 
   @override

@@ -42,8 +42,20 @@ extension GameDirectorSave on GameDirector {
     // bytes. A later cloud install cannot be overwritten by a stale capture,
     // and a grant cannot change the bytes after this turn has read them.
     if (immediate) _saveFlushNow = true;
+    final queued = _queuedPersistTurn;
+    if (queued != null && identical(queued, _saveChain)) return;
+    final token = ++_persistTurnSeq;
+    void leaveQueue() {
+      if (_queuedPersistToken != token) return;
+      _queuedPersistToken = 0;
+      _queuedPersistTurn = null;
+    }
+
     _saveChain = _saveChain.then((_) async {
-      if (_durableSaveBlocked) return false;
+      if (_durableSaveBlocked) {
+        leaveQueue();
+        return false;
+      }
       if (!immediate && !test_env.inFlutterTestProcess()) {
         while (!_saveFlushNow) {
           final wait = SaveFlushGate.delayMs(
@@ -58,6 +70,8 @@ extension GameDirectorSave on GameDirector {
         }
       }
       _saveFlushNow = false;
+      // From here a new request needs its own turn: this one has its bytes.
+      leaveQueue();
       final snapshot = _stampCloudClock(_state);
       _state = snapshot;
       try {
@@ -96,6 +110,8 @@ extension GameDirectorSave on GameDirector {
         return false;
       }
     });
+    _queuedPersistTurn = _saveChain;
+    _queuedPersistToken = token;
   }
 
   /// Every save goes through here. Besides the cloud stamp, this is the one
@@ -521,7 +537,17 @@ extension GameDirectorSave on GameDirector {
   }
 
   /// Read the durable file again and resume only when the journal is gone.
-  Future<bool> retrySaveRecovery() {
+  Future<bool> retrySaveRecovery() async {
+    final ok = await _retrySaveRecoveryTurn();
+    // Purchases left unacknowledged while saving was paused can now be
+    // granted and acknowledged before Play refunds them.
+    if (ok && ShopBilling.billingReady) {
+      unawaited(ShopStore.retryUnsavedPurchases());
+    }
+    return ok;
+  }
+
+  Future<bool> _retrySaveRecoveryTurn() {
     return _enqueueSave(() async {
       if (!_durableSaveBlocked) return true;
       final legacyUnassigned = await SaveSwap.migrateLegacyGlobalJournal(
@@ -685,6 +711,7 @@ extension GameDirectorSave on GameDirector {
       GameStorage.mirrorKey,
       GameStorage.legacyMirrorKey,
       GameStorage.mirrorCorruptKey,
+      GameStorage.olderCopyKey(GameStorage.mirrorCorruptKey),
     ]) {
       await put(key, await _storage.loadExtra(key));
     }
@@ -693,6 +720,12 @@ extension GameDirectorSave on GameDirector {
       await put(
         'slot_${slot}_corrupt',
         await _storage.loadExtra(GameStorage.slotCorruptKey(slot)),
+      );
+      await put(
+        'slot_${slot}_corrupt_older',
+        await _storage.loadExtra(
+          GameStorage.olderCopyKey(GameStorage.slotCorruptKey(slot)),
+        ),
       );
       if (slot == 0) continue;
       await put(
@@ -837,6 +870,11 @@ extension GameDirectorSave on GameDirector {
       _foregroundSince = DateTime.now();
       _resumeBackgroundLoops();
       unawaited(_resumeFromBackground());
+      // A grant that could not save earlier stays unacknowledged, and Play
+      // refunds it after three days. Do not wait for the next cold start.
+      if (!_durableSaveBlocked && ShopBilling.billingReady) {
+        unawaited(ShopStore.retryUnsavedPurchases());
+      }
     }
   }
 
@@ -908,12 +946,36 @@ extension GameDirectorSave on GameDirector {
         final epoch = _saveEpoch;
         final base = _state;
         try {
-          final credited = await _creditAway(
+          var edits = _stateEdits;
+          var credited = await _creditAway(
             base,
             showCard: true,
-            stillCurrent: () => epoch == _saveEpoch && !_directorClosed,
+            stillCurrent: () =>
+                epoch == _saveEpoch && edits == _stateEdits && !_directorClosed,
           );
           if (_directorClosed) return;
+          // An ad reward or a tap changed the party in place while the
+          // credit ran. Credit again from that state, still measuring time
+          // away from when the app left, so the change is not overwritten.
+          for (
+            var retry = 0;
+            retry < GameDirector._awayCreditEditRetries &&
+                epoch == _saveEpoch &&
+                edits != _stateEdits;
+            retry++
+          ) {
+            edits = _stateEdits;
+            final last = retry == GameDirector._awayCreditEditRetries - 1;
+            credited = await _creditAway(
+              _state.copyWith(lastUpdated: base.lastUpdated),
+              showCard: true,
+              stillCurrent: () =>
+                  epoch == _saveEpoch &&
+                  (last || edits == _stateEdits) &&
+                  !_directorClosed,
+            );
+            if (_directorClosed) return;
+          }
           if (epoch != _saveEpoch) {
             final again = await _creditAway(
               _state,
@@ -1310,6 +1372,7 @@ extension GameDirectorSave on GameDirector {
     if (offline.hasSummary) {
       if (showCard) {
         uiFeedback.presentOffline(offline);
+        _welcomeCardCreditFrom = creditFrom;
         noteReviewWelcome(offline);
         final alreadyLogged =
             _welcomeAnalyticsCreditFrom != null &&
@@ -1467,7 +1530,14 @@ extension GameDirectorSave on GameDirector {
   }
 
   Future<void> _eraseSaveSlotTurn(int slot) async {
-    await _storage.clearSlot(slot);
+    if (!await _storage.clearSlot(slot)) {
+      // The file may still hold its party. Keep the live one so the title
+      // screen and the next autosave agree with what is on disk.
+      showToast('Could not erase that file. Try again.', life: 2.6);
+      _saveSlots = await _storage.listSlots();
+      _directorNotify();
+      return;
+    }
     if (slot == _activeSlot) {
       _friendEpoch++;
       _awaitingWipeChoice = false;

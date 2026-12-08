@@ -17,6 +17,7 @@ import '../models/meta_depth.dart';
 import '../models/mission.dart';
 import '../models/pet.dart';
 import 'ad_boost.dart';
+import 'cinder_wallet.dart';
 import 'day_clock.dart';
 import 'day_migrate.dart';
 import 'scroll_well.dart';
@@ -1490,7 +1491,10 @@ class GameLogic {
     return state.copyWith(
       metaDepth: state.metaDepth.copyWith(
         adTickets: state.metaDepth.adTickets - ticketCostPerCinder,
-        cinders: min(9999, state.metaDepth.cinders + cindersPerTicketPair),
+        cinders: CinderWallet.earn(
+          state.metaDepth.cinders,
+          cindersPerTicketPair,
+        ),
       ),
       lastUpdated: DateTime.now(),
     );
@@ -2539,7 +2543,7 @@ class GameLogic {
       next = _beginKeystoneRun(next);
     }
     next = DayMigrate.apply(next, _clock());
-    return MetaSystems.evaluateAchievements(
+    final cleaned = MetaSystems.evaluateAchievements(
       syncSpecUnlocks(
         ensureRogueHero(
           GearService.normalizeVisualSetIds(
@@ -2550,6 +2554,12 @@ class GameLogic {
         ),
       ),
     );
+    // Load-time cleanups stamp `lastUpdated` like a live action. The away
+    // credit measures time away from this field, so it must stay the saved
+    // value or a load would erase the player's offline time.
+    return cleaned.lastUpdated == loaded.lastUpdated
+        ? cleaned
+        : cleaned.copyWith(lastUpdated: loaded.lastUpdated);
   }
 
   /// Which save format this JSON is.
@@ -2614,7 +2624,14 @@ class GameLogic {
       EquipmentFactory.random = probe;
     }
     try {
-      final decoded = jsonDecode(raw);
+      final Object? decoded;
+      try {
+        decoded = jsonDecode(raw);
+      } on FormatException catch (e, st) {
+        // Not JSON at all (a bad paste or torn bytes). Not a code bug.
+        if (kDebugMode) debugPrint('GameLogic.importSaveJson failed: $e\n$st');
+        return null;
+      }
       if (decoded is! Map<String, dynamic>) return null;
       if (saveVersionOf(decoded) > GameState.saveVersion) {
         _noteSaveNeedsUpdate();
@@ -2625,7 +2642,10 @@ class GameLogic {
       _noteSaveNeedsUpdate();
       return null;
     } catch (e, st) {
+      // Valid JSON this build failed to migrate: a code bug that hides
+      // behind the recovery gate. Crashlytics keeps one line per process.
       if (kDebugMode) debugPrint('GameLogic.importSaveJson failed: $e\n$st');
+      CrashReport.recordNonFatal(e, st, reason: 'game_logic:import_save_json');
       return null;
     } finally {
       if (logic != null) {
