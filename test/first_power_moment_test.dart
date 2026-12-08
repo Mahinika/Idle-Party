@@ -140,7 +140,7 @@ void main() {
               .first,
         )
         .transform
-        .getMaxScaleOnAxis();
+        .storage[0]; // x scale (z stays 1, so not getMaxScaleOnAxis)
     expect(scaleOf(), lessThan(1.0));
     await tester.pumpAndSettle();
     expect(scaleOf(), closeTo(1.0, 0.001));
