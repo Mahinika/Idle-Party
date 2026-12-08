@@ -17,6 +17,7 @@ checks that this file changed.
 - First 10 minutes (A1): the first level-up in a new game gets its own beat — a longer fight freeze, a shake, the level sting and a LEVEL UP banner that pops in. Fires once per game, before the first boss and before any Ascend. Presentation only; no numbers change. In the HOME layout the banner shows over the cave fight (that layout has no toast row there). The banner is larger and keeps the slot for its full 4 s; a floor clear in the same beat waits behind it.
 - Ads (E2): right after a boss dies, the HUD WATCH chip reads WATCH +1 TICKET and logs placement `boss_down`. Same Ad Ticket, same daily cap and gates as WATCH; no new reward. When the chip shows, the party waits 4 s on the cleared boss floor before walking out, so it can be tapped.
 - Fight feel (C1): a boss kill is an event — a bigger shake, about a second of slow motion after the hit-stop, and gold coins raining over the boss (sparks, not loot). Skipped at 2× pace and with minimal VFX. Presentation only; kill gold, XP and drops do not change.
+- Fight feel (C2): a drop that beats what someone wears reads UPGRADE · name over the party, stays up longer, gets a green ring and the equip chime. Every hero who levels mid-fight gets a ring and rising sparks, not only the first. Crits keep their sound, shake and hit-stop. Presentation only.
 
 - Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
