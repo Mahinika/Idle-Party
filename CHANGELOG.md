@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Analytics: TIP A FRIEND now sends `friend_invite_share`, `friend_code_apply` (typed or Play install link, with status) and `friend_invite_paid`, so invites can be counted in Firebase. No save, reward or UI change.
+
 - Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
