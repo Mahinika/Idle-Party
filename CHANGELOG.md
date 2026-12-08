@@ -15,6 +15,7 @@ checks that this file changed.
 - Come back (B3, measurement): `notify_open` now names which ping was tapped (`kind`: morning, evening, gold_full, pet, fight_cap, chest_tray) and counts taps that launch a closed app (`cold_start`), which were not counted before. No change to what the pings say or when they fire.
 - Come back (B4): MENU → TODAY shows the Daily Vault, the Daily Run and the quests on one card, each with where it stands and its own button (CLAIM, VAULT, RUN, QUESTS). After the first boss only. The fight-rail chips stay; the three systems are unchanged.
 - Ads (E2): right after a boss dies, the HUD WATCH chip reads WATCH +1 TICKET and logs placement `boss_down`. Same Ad Ticket, same daily cap and gates as WATCH; no new reward.
+- First 10 minutes (A1): the first level-up in a new game gets its own beat — a longer fight freeze, a shake, the level sting and a LEVEL UP banner that pops in. Fires once per game, before the first boss and before any Ascend. Presentation only; no numbers change. In the HOME layout the banner shows over the cave fight (that layout has no toast row there).
 
 - Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
