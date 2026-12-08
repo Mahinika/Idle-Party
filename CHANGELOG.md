@@ -8,7 +8,7 @@ checks that this file changed.
 
 ## [Unreleased]
 
-- Ads (E2): right after a boss dies, the HUD WATCH chip reads WATCH +1 TICKET and logs placement `boss_down`. Same Ad Ticket, same daily cap and gates as WATCH; no new reward.
+- Ads (E2): right after a boss dies, the HUD WATCH chip reads WATCH +1 TICKET and logs placement `boss_down`. Same Ad Ticket, same daily cap and gates as WATCH; no new reward. When the chip shows, the party waits 4 s on the cleared boss floor before walking out, so it can be tapped.
 
 - Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 

@@ -43,4 +43,32 @@ void main() {
     expect(AnalyticsEvents.placementBossDown, 'boss_down');
     expect(AdOffer.bossDownLabel, startsWith(AdOffer.hudLabel));
   });
+
+  test('boss floor holds for the chip only when it would show', () {
+    final boss = _room(RoomType.boss).copyWith(bossVictories: 1);
+    expect(
+      AdOffer.holdForBossDown(boss, welcomeUp: false, wipeUp: false),
+      isTrue,
+    );
+    expect(
+      AdOffer.holdForBossDown(boss, welcomeUp: true, wipeUp: false),
+      isFalse,
+    );
+    expect(
+      AdOffer.holdForBossDown(
+        _room(RoomType.normal).copyWith(bossVictories: 1),
+        welcomeUp: false,
+        wipeUp: false,
+      ),
+      isFalse,
+    );
+    final adFree = boss.copyWith(
+      metaDepth: boss.metaDepth.copyWith(adFree: true),
+    );
+    expect(
+      AdOffer.holdForBossDown(adFree, welcomeUp: false, wipeUp: false),
+      isFalse,
+    );
+    expect(AdOffer.bossDownHoldSeconds, inInclusiveRange(2, 6));
+  });
 }
