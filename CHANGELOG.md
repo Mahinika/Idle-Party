@@ -9,6 +9,7 @@ checks that this file changed.
 ## [Unreleased]
 
 - Perf: rig pose crack/speck cleanup runs on a background isolate with no per-pixel allocation (same bytes); gutter floater label widths and lane fits are cached (bounded LRU, cleared on font change); title save-slot summaries are cached per slot on the exact save bytes so boot no longer re-migrates every slot on each list.
+- Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
 
