@@ -309,8 +309,17 @@ abstract final class AppAnalytics {
     return logEvent('store_purchase', params);
   }
 
-  static Future<void> notifyOpen({required String channel}) =>
-      logEvent(AnalyticsEvents.notifyOpen, {'channel': channel});
+  /// [kind] names the ping (morning, evening, gold_full, pet, fight_cap,
+  /// chest_tray). [coldStart] is a tap that launched a closed app.
+  static Future<void> notifyOpen({
+    required String channel,
+    String? kind,
+    bool coldStart = false,
+  }) => logEvent(AnalyticsEvents.notifyOpen, {
+    'channel': channel,
+    if (kind != null) 'kind': kind,
+    'cold_start': coldStart,
+  });
 
   static Future<void> notifyPromptShown() =>
       logEvent(AnalyticsEvents.notifyPromptShown);

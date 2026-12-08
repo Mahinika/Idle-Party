@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Come back (B3, measurement): `notify_open` now names which ping was tapped (`kind`: morning, evening, gold_full, pet, fight_cap, chest_tray) and counts taps that launch a closed app (`cold_start`), which were not counted before. No change to what the pings say or when they fire.
+
 - Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).

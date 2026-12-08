@@ -28,6 +28,18 @@ class LocalPing {
   final DateTime fireAt;
   final String title;
   final String body;
+
+  /// Analytics `kind` for a notification id: which ping was opened.
+  static String kindFor(int? id) => switch (id) {
+    goldId => 'gold_full',
+    morningId => 'morning',
+    petId => 'pet',
+    eveningId => 'evening',
+    ChestTray.id => 'chest_tray',
+    capId => 'fight_cap',
+    debugId => 'debug',
+    _ => 'unknown',
+  };
 }
 
 /// Silent chest line shown while hub gold fills. Not a ping.
