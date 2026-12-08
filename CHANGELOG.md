@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Ads (E2): right after a boss dies, the HUD WATCH chip reads WATCH +1 TICKET and logs placement `boss_down`. Same Ad Ticket, same daily cap and gates as WATCH; no new reward.
+
 - Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
