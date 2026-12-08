@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Fight feel (C1): a boss kill is an event — a bigger shake, about a second of slow motion after the hit-stop, and gold coins raining over the boss (sparks, not loot). Skipped at 2× pace and with minimal VFX. Presentation only; kill gold, XP and drops do not change.
+
 - Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).

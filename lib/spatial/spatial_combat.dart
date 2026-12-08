@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+import '../core/boss_finale.dart';
 import '../core/ability_mastery.dart';
 import '../core/audio_assets.dart';
 import '../core/blessing_constellation.dart';
@@ -1039,6 +1040,10 @@ class SpatialWorld {
   /// Seconds left on a boss-kill freeze. Presentation only. Combat
   /// stats, gold, and drops do not advance while this is above zero.
   double hitStopSec = 0;
+
+  /// C1: real seconds of boss-kill slow motion left. Presentation only;
+  /// see [BossFinale].
+  double slowMoSec = 0;
   double mendTimer;
   int activeChamber;
   final Set<int> openGateIds;
@@ -1375,7 +1380,7 @@ abstract final class SpatialCombat {
 
   static const int _maxFloaters =
       CombatFloaterLayout.maxGutterLaneFloaters * 2 + 4;
-  static const int _maxBursts = 16;
+  static const int _maxBursts = 28;
   static const int _maxProjectiles = 36;
   static const int _maxGroundFx = 6;
 
@@ -2104,6 +2109,28 @@ abstract final class SpatialCombat {
         life: 0.62,
         vx: math.cos(ang) * 2.6,
         vy: math.sin(ang) * 3.6,
+        kind: SpatialBurstKind.spark,
+      );
+    }
+  }
+
+  /// C1: gold coins fall over a dead boss. Sparks, not loot.
+  static void spawnBossGoldRain(SpatialWorld world, double x, double y) {
+    const count = BossFinale.coinCount;
+    for (var i = 0; i < count; i++) {
+      // Spread across about three tiles, staggered in height so they land
+      // one after another. Fixed offsets keep the sim deterministic.
+      final t = count == 1 ? 0.5 : i / (count - 1);
+      final dx = (t - 0.5) * 3.2 + ((i * 37) % 7 - 3) * 0.05;
+      spawnBurst(
+        world,
+        x: x + dx,
+        y: y - 2.1 - (i % 3) * 0.35,
+        argb: i % 3 == 0 ? 0xFFFFF0A8 : 0xFFFFC94A,
+        radius: 0.15,
+        life: 1.05 + (i % 4) * 0.08,
+        vx: ((i * 13) % 5 - 2) * 0.12,
+        vy: 0.6,
         kind: SpatialBurstKind.spark,
       );
     }
@@ -4060,6 +4087,11 @@ abstract final class SpatialCombat {
       _tickFloaters(world, slice);
       return _stepResult(world, state);
     }
+    if (world.slowMoSec > 0) {
+      final slow = BossFinale.slice(dt, world.slowMoSec);
+      world.slowMoSec = slow.slowLeft;
+      dt = slow.simDt;
+    }
     CombatAudioFeel.tick(world, dt);
     world.relicBossDamageMul = state.relicBossDamageMul;
     world.relicLowHpDr = state.relicLowHpDr;
@@ -5986,6 +6018,7 @@ abstract final class SpatialCombat {
           life: 0.38,
         );
         spawnBossLootFountain(world, enemy.x, enemy.y);
+        spawnBossGoldRain(world, enemy.x, enemy.y);
       } else if (enemy.role == EnemyRole.elite) {
         spawnRing(
           world,
