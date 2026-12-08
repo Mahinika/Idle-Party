@@ -31,8 +31,8 @@ abstract final class TutorialLayout {
   static double heightForScale(double textScale) {
     final scale = textScale < 1 ? 1.0 : textScale;
     const lineHeight = 1.2;
-    final counter = GameTheme.typeHint * scale * lineHeight;
-    final body = GameTheme.typeBody * scale * lineHeight * 2;
+    final counter = GameTheme.hintSize * scale * lineHeight;
+    final body = GameTheme.bodySize * scale * lineHeight * 2;
     final needed = 10 + counter + 4 + body + 8 + GameTheme.primaryTouch;
     return needed > cardHeight ? needed : cardHeight;
   }
@@ -43,7 +43,7 @@ abstract final class TutorialLayout {
     final scale = textScale < 1 ? 1.0 : textScale;
     final counter = _paintHeight('TIP', GameTheme.hint(), scale);
     final body = _paintHeight(text, GameTheme.readable(), scale);
-    final twoLines = GameTheme.typeBody * scale * 1.2 * 2;
+    final twoLines = GameTheme.bodySize * scale * 1.2 * 2;
     if (body <= twoLines + 0.5) return heightForScale(textScale);
     // The laid-out face can still be taller than this painter. _growToFit
     // adds that overflow. Do not also reserve a spare line here: at 1.45
