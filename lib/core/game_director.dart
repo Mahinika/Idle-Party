@@ -2468,7 +2468,10 @@ class GameDirector extends ChangeNotifier {
   /// Well steps 2 and 3 stay on the ladder. After the well, extra ads cap
   /// at [ScrollWell.extraAdCap] per UTC day. A watch before the well still
   /// grants one ticket and does not spend that cap (wipe ads neither).
-  Future<void> watchPowerupAd() async {
+  ///
+  /// [placement] tags where the tap came from (E2 boss-down chip). The
+  /// reward is the same ticket either way.
+  Future<void> watchPowerupAd({String? placement}) async {
     final wellAd = ScrollWell.canAdvanceWithAd(_state.metaDepth);
     final extraAd = !wellAd && ScrollWell.ladderComplete(_state.metaDepth);
     if (extraAd && !ScrollWell.canWatchExtraAd(_state.metaDepth)) {
@@ -2491,7 +2494,7 @@ class GameDirector extends ChangeNotifier {
     final result = await AdRewarded.showRewarded(
       placement: wellAd
           ? AnalyticsEvents.placementScrollWell
-          : AnalyticsEvents.placementPowerups,
+          : (placement ?? AnalyticsEvents.placementPowerups),
     );
     switch (result) {
       case AdWatchResult.rewarded:

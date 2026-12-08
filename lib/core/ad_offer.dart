@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../models/dungeon_room.dart';
 import 'ad_boost.dart';
 import 'game_state.dart';
 import 'gold_income.dart';
@@ -49,6 +50,16 @@ abstract final class AdOffer {
 
   /// Dungeon and hub HUD. One Ad Ticket. Hidden while another offer is up.
   static const String hudLabel = 'WATCH';
+
+  /// E2: the same chip right after a boss dies, on the walk to the stairs.
+  /// The player just won and wants more; the label names the prize.
+  static const String bossDownLabel = 'WATCH +1 TICKET';
+
+  /// Boss room, boss dead, stairs open. Normal caves and hunts alike.
+  static bool bossDownMoment(GameState state, {required bool awaitingExit}) =>
+      state.inDungeon &&
+      awaitingExit &&
+      state.currentRoom.type == RoomType.boss;
 
   /// After the first boss, with no combat scroll running, and no other ad
   /// offer already on screen. A live fight is not a break.

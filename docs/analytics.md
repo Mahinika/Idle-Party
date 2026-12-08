@@ -114,7 +114,8 @@ Fail card, same breakdown: `rewarded_load_fail` with `reason`
 not taps.
 
 Placements: `welcome_back`, `wisp_gift`, `powerups`, `camp_ad`,
-`scroll_well`, `quest_reroll`, `wipe_retry`, `wipe_revive`.
+`scroll_well`, `quest_reroll`, `wipe_retry`, `wipe_revive`, `boss_down`
+(the WATCH chip right after a boss dies; same ticket as `powerups`).
 
 The Welcome Back card also logs `welcome_back_ad_offer`,
 `welcome_back_ad_tap`, `welcome_back_ad`, and `welcome_back_ad_skip`.
