@@ -47,4 +47,21 @@ abstract final class FirstPowerMoment {
     if (name.isEmpty) return 'LEVEL UP! Lv ${levelsAfter[first]}';
     return 'LEVEL UP! $name Lv ${levelsAfter[first]}';
   }
+
+  /// HOME layout has no toast row over the cave fight. The banner still
+  /// shows there, over the fight, while [power] is up.
+  static bool homeShellShows({
+    required bool hasToast,
+    required bool inDungeon,
+    required bool routerOpen,
+    required bool power,
+  }) {
+    if (!hasToast) return false;
+    if (!inDungeon || routerOpen) return true;
+    return power;
+  }
+
+  /// Where the HOME-layout banner sits over the cave fight: under the
+  /// coach card, above the party.
+  static const double homeFightAlignY = -0.25;
 }

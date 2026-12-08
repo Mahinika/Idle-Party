@@ -149,4 +149,24 @@ void main() {
     expect(find.text('LEVEL UP! Brann Lv 2'), findsOneWidget);
     expect(find.byType(TweenAnimationBuilder<double>), findsNothing);
   });
+
+  test('HOME shows the banner over the cave fight, not other toasts', () {
+    bool shows({
+      bool toast = true,
+      bool cave = true,
+      bool open = false,
+      bool power = false,
+    }) =>
+        FirstPowerMoment.homeShellShows(
+          hasToast: toast,
+          inDungeon: cave,
+          routerOpen: open,
+          power: power,
+        );
+    expect(shows(power: true), isTrue);
+    expect(shows(), isFalse);
+    expect(shows(cave: false), isTrue);
+    expect(shows(open: true), isTrue);
+    expect(shows(toast: false, power: true), isFalse);
+  });
 }
