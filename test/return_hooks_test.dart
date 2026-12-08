@@ -110,13 +110,16 @@ void main() {
       base,
       const Duration(days: 14),
     );
-    // Catch-up stamps the chest from the credited window (the hub or fight
-    // offline cap). noteAbsence itself still opens the 14-day band.
+    // Gold still stops at the hub chest cap. The chest reads the whole
+    // absence, so 14 days away opens the 14-day band.
     expect(away.secondsApplied, GoldIncome.hubChestCapSec);
-    expect(
-      away.state.metaDepth.comebackTier,
-      ComebackChest.tierFor(away.secondsApplied),
+    expect(away.state.metaDepth.comebackTier, 14);
+    final threeDays = OfflineProgress.applyOfflineProgress(
+      base,
+      const Duration(days: 3, minutes: 1),
     );
+    expect(threeDays.secondsApplied, GoldIncome.hubChestCapSec);
+    expect(threeDays.state.metaDepth.comebackTier, 3);
     final short = OfflineProgress.applyOfflineProgress(
       base,
       const Duration(hours: 30),

@@ -20,8 +20,11 @@ void main() {
   tearDown(PlayGamesBridge.debugResetCloudHooks);
 
   group('cloud seal across a day rollover', () {
-    final day1 = DateTime.utc(2026, 12, 6, 12);
-    final day2 = DateTime.utc(2026, 12, 8, 12);
+    // Ahead of the real clock: the clock guard reads an earlier fake day as a
+    // clock set back, and then no daily counter rolls over.
+    final realNow = DateTime.now().toUtc();
+    final day1 = DateTime.utc(realNow.year, realNow.month, realNow.day + 10, 12);
+    final day2 = DateTime.utc(realNow.year, realNow.month, realNow.day + 12, 12);
 
     late DateTime? priorNow;
     setUp(() => priorNow = GameLogic.debugNow);
