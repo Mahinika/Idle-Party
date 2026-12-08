@@ -9,6 +9,7 @@ checks that this file changed.
 ## [Unreleased]
 
 - Saves: an empty phone offers to restore the Android Auto Backup copy before a new game can overwrite it (backup files now written atomically off the UI thread); automatic Play Games backup keeps working after midnight (cloud seal taken from the downloaded bytes, not the migrated save); RESTORE PREVIOUS now asks first, runs in the save queue, refuses while saving is paused, keeps paid ownership, cancels a pending upload, can be undone, and its copy is cleared on erase, new game, and cloud or device-copy restore.
+- Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
 
