@@ -3484,9 +3484,13 @@ class OfflineProgressResult {
     this.hubChestCapSec = 0,
     this.awayGoldMultiplied = false,
     this.materialsGained = const <String, int>{},
+    this.newFinds = const <EquipmentItem>[],
   });
 
   static const int maxHighlightRows = 3;
+
+  /// New pieces Welcome Back rolls out one at a time. Rarest first.
+  static const int maxRevealFinds = 5;
 
   final GameState state;
   final int secondsApplied;
@@ -3531,6 +3535,10 @@ class OfflineProgressResult {
 
   /// Craft materials gained while away, keyed by material id. Empty on a hub rest.
   final Map<String, int> materialsGained;
+
+  /// The rarest new pieces from this absence, at most [maxRevealFinds],
+  /// rarest first. [gearFinds] is the full count. Display only.
+  final List<EquipmentItem> newFinds;
 
   /// Welcome Back line for [materialsGained]. Empty when nothing dropped.
   String get materialsLine => ApexForge.materialGainLine(materialsGained);

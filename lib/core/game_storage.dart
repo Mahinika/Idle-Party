@@ -6,6 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'save_codec.dart';
+import 'flutter_test_env_stub.dart'
+    if (dart.library.io) 'flutter_test_env_io.dart'
+    as test_env;
 
 import '../models/dungeon_def.dart';
 import 'debug_play_log.dart';
@@ -62,36 +65,52 @@ class SaveSlotSummary {
   }
 
   /// Lightweight read so the title can list slots without a full migrate.
-  static SaveSlotSummary fromBlob(int index, String raw) {
+  static SaveSlotSummary fromBlob(int index, String raw) =>
+      _readBlob(index, raw).summary;
+
+  /// [fromBlob], plus whether the full migrate parsed the blob. Only a
+  /// clean parse is safe to cache: a failed one can note a save refusal
+  /// ([GameLogic.takeSaveRefusal]) that a later caller still expects.
+  static ({SaveSlotSummary summary, bool clean}) _readBlob(
+    int index,
+    String raw,
+  ) {
     try {
       final decoded = jsonDecode(raw);
-      if (decoded is! Map) return unreadable(index);
+      if (decoded is! Map) return (summary: unreadable(index), clean: false);
       final json = Map<String, dynamic>.from(decoded);
-      final level = partyLevelFromJson(json);
+      final full = _partyLevelFromJsonFull(json);
+      final level = full ?? _partyLevelFromJsonLegacy(json);
       final dungeonId = json['dungeonId'] as String? ?? 'sandy';
       final name = json['partyName'];
-      return SaveSlotSummary(
-        index: index,
-        partyName: name is String && name.trim().isNotEmpty
-            ? name.trim()
-            : 'The Party',
-        zoneName: DungeonCatalog.byId(dungeonId).name,
-        ascensionLevel: (json['ascensionLevel'] as num?)?.toInt() ?? 0,
-        partyLevel: level,
+      return (
+        summary: SaveSlotSummary(
+          index: index,
+          partyName: name is String && name.trim().isNotEmpty
+              ? name.trim()
+              : 'The Party',
+          zoneName: DungeonCatalog.byId(dungeonId).name,
+          ascensionLevel: (json['ascensionLevel'] as num?)?.toInt() ?? 0,
+          partyLevel: level,
+        ),
+        clean: full != null,
       );
     } catch (_) {
-      return unreadable(index);
+      return (summary: unreadable(index), clean: false);
     }
   }
 
   /// Active-party mean for the title row. Uses the same migrate path as play
   /// ([GameLogic.stateFromJson]) so labels match the fight party. Display only.
-  static int partyLevelFromJson(Map<String, dynamic> json) {
+  static int partyLevelFromJson(Map<String, dynamic> json) =>
+      _partyLevelFromJsonFull(json) ?? _partyLevelFromJsonLegacy(json);
+
+  static int? _partyLevelFromJsonFull(Map<String, dynamic> json) {
     try {
       final state = GameLogic.stateFromJson(json);
       return GameLogic.partyMeanLevel(state);
     } catch (_) {
-      return _partyLevelFromJsonLegacy(json);
+      return null;
     }
   }
 
@@ -181,8 +200,25 @@ abstract class GameStorage {
   /// Copies [state] beside the live slot. Autosave does not call this.
   Future<bool> snapshotActiveSlot(GameState state) async => false;
 
-  /// Loads the last snapshot over the live slot. Null when there is none.
-  Future<GameState?> restorePreviousSlot() async => null;
+  /// Raw JSON of the active slot's previous copy (RESTORE PREVIOUS). Null
+  /// when there is none. Does not touch the live slot.
+  Future<String?> loadPreviousRaw() async => null;
+
+  /// Replaces the active slot's previous copy. Null or empty clears it.
+  /// False when the bytes did not land, or while a slot commit is unproven.
+  Future<bool> writePreviousRaw(String? json) async => false;
+
+  /// Drops the previous copy kept for [index]. A new party in that slot
+  /// must not be able to restore the party that was there before.
+  Future<bool> clearPreviousSlot(int index) async => true;
+
+  /// The Android Auto Backup copy of [index], as last mirrored by [save].
+  /// Null when there is none or the platform has no backup file.
+  Future<String?> loadDeviceBackup(int index) async => null;
+
+  /// While [hold] is true, [save] does not mirror into the Auto Backup
+  /// files. Boot holds it while a restored backup has not been offered.
+  void holdDeviceBackupMirror(bool hold) {}
 
   /// True when the active slot has a persisted blob.
   Future<bool> hasSave();
@@ -436,6 +472,7 @@ class SharedPreferencesGameStorage implements GameStorage {
     final raw = await encodeGameJson(state.toJson());
     final slotKey = _slotKey(_active);
     final previous = prefs.getString(slotKey);
+    _dropSummary(_active);
     // commit() updates the native map before it reports the disk result.
     // A false return is not retried by reading that map back.
     bool slotOk;
@@ -470,11 +507,42 @@ class SharedPreferencesGameStorage implements GameStorage {
       debugPrint('save mirror failed: $error\n$stack');
     }
     _clearUnproven();
-    unawaited(_mirrorBackupFile(_active, raw));
+    if (!_backupMirrorHeld) unawaited(_mirrorBackupFile(_active, raw));
     return true;
   }
 
   static const _backupChannel = MethodChannel('idle_party/screen');
+
+  bool _backupMirrorHeld = false;
+
+  @override
+  void holdDeviceBackupMirror(bool hold) {
+    _backupMirrorHeld = hold;
+  }
+
+  /// Under `flutter test` an unmocked platform channel never answers inside
+  /// a widget test's fake clock, so the boot scan would hang. Tests that mock
+  /// the backup channel turn this on.
+  @visibleForTesting
+  static bool debugReadDeviceBackupInTests = false;
+
+  @override
+  Future<String?> loadDeviceBackup(int index) async {
+    if (test_env.inFlutterTestProcess() && !debugReadDeviceBackupInTests) {
+      return null;
+    }
+    try {
+      final raw = await _backupChannel.invokeMethod<String>(
+        'readSaveBackup',
+        {'slot': _clampSlot(index)},
+      );
+      if (raw == null || raw.isEmpty) return null;
+      return raw;
+    } catch (_) {
+      // Tests and web have no Android backup file.
+      return null;
+    }
+  }
 
   Future<void> _mirrorBackupFile(int slot, String raw) async {
     try {
@@ -499,15 +567,34 @@ class SharedPreferencesGameStorage implements GameStorage {
   }
 
   @override
-  Future<GameState?> restorePreviousSlot() async {
+  Future<String?> loadPreviousRaw() async {
     final prefs = await _prefs;
     await _prepare(prefs);
     final raw = prefs.getString(_prefsKey(GameStorage.previousKeyFor(_active)));
     if (raw == null || raw.isEmpty) return null;
-    final parsed = GameLogic.importSaveJson(raw);
-    if (parsed == null) return null;
-    final ok = await save(parsed);
-    return ok ? parsed : null;
+    return raw;
+  }
+
+  @override
+  Future<bool> writePreviousRaw(String? json) async {
+    // A successful commit writes every key. A rejected slot string may
+    // still be the only copy in the map.
+    if (_unprovenWrite) return false;
+    final prefs = await _prefs;
+    await _prepare(prefs);
+    final key = _prefsKey(GameStorage.previousKeyFor(_active));
+    if (json == null || json.isEmpty) return prefs.remove(key);
+    return prefs.setString(key, json);
+  }
+
+  @override
+  Future<bool> clearPreviousSlot(int index) async {
+    if (_unprovenWrite) return false;
+    final prefs = await _prefs;
+    await _prepare(prefs);
+    return prefs.remove(
+      _prefsKey(GameStorage.previousKeyFor(_clampSlot(index))),
+    );
   }
 
   @override
@@ -543,10 +630,13 @@ class SharedPreferencesGameStorage implements GameStorage {
     final slot = _clampSlot(index);
     final key = _slotKey(slot);
     final raw = prefs.getString(key);
+    _dropSummary(slot);
     await prefs.remove(key);
     if (raw != null && raw == prefs.getString(_saveKey)) {
       await prefs.remove(_saveKey);
     }
+    // RESTORE PREVIOUS must not bring the erased party back into this slot.
+    await prefs.remove(_prefsKey(GameStorage.previousKeyFor(slot)));
   }
 
   @override
@@ -575,9 +665,37 @@ class SharedPreferencesGameStorage implements GameStorage {
     ];
   }
 
+  /// Last summary per slot and the exact bytes it was read from. The title
+  /// list is read several times during boot and after save actions; each
+  /// miss runs a full migrate of that slot. A hit needs the same bytes
+  /// (identity first, then string equality), so any write is seen even if
+  /// it bypassed this class. Writes and clears below also drop the entry.
+  final List<({String raw, SaveSlotSummary summary})?> _summaries =
+      List<({String raw, SaveSlotSummary summary})?>.filled(
+        GameStorage.slotCount,
+        null,
+      );
+
+  void _dropSummary(int slot) {
+    if (slot >= 0 && slot < _summaries.length) _summaries[slot] = null;
+  }
+
+  @visibleForTesting
+  int debugSummaryParses = 0;
+
   SaveSlotSummary _summary(int index, String? raw) {
-    if (raw == null || raw.isEmpty) return SaveSlotSummary.empty(index);
-    return SaveSlotSummary.fromBlob(index, raw);
+    if (raw == null || raw.isEmpty) {
+      _summaries[index] = null;
+      return SaveSlotSummary.empty(index);
+    }
+    final hit = _summaries[index];
+    if (hit != null && (identical(hit.raw, raw) || hit.raw == raw)) {
+      return hit.summary;
+    }
+    debugSummaryParses++;
+    final read = SaveSlotSummary._readBlob(index, raw);
+    _summaries[index] = read.clean ? (raw: raw, summary: read.summary) : null;
+    return read.summary;
   }
 
   @override
@@ -633,6 +751,7 @@ class SharedPreferencesGameStorage implements GameStorage {
     await _prepare(prefs);
     final slotKey = _slotKey(_active);
     final previous = prefs.getString(slotKey);
+    _dropSummary(_active);
     final slotOk = await prefs.setString(slotKey, json);
     if (!slotOk) {
       // The map already holds the rejected bytes. Put the previous party
@@ -679,6 +798,7 @@ class SharedPreferencesGameStorage implements GameStorage {
     final prefs = await _prefs;
     await _prepare(prefs);
     final key = _slotKey(slot);
+    _dropSummary(slot);
     final wrote = await prefs.setString(key, json);
     if (!wrote) return false;
     await prefs.reload();
@@ -941,10 +1061,30 @@ class InMemoryGameStorage implements GameStorage {
       return false;
     }
     _unprovenWrite = false;
+    if (!backupMirrorHeld) deviceBackups[_active] = _activeRaw!;
     return true;
   }
 
   final Map<int, String> _previousRaw = {};
+
+  /// Test seam. Android Auto Backup files by slot. [save] mirrors into
+  /// this map unless the mirror is held, like the Android file.
+  final Map<int, String> deviceBackups = <int, String>{};
+
+  /// Test seam. True while [holdDeviceBackupMirror] holds the mirror.
+  bool backupMirrorHeld = false;
+
+  @override
+  void holdDeviceBackupMirror(bool hold) {
+    backupMirrorHeld = hold;
+  }
+
+  @override
+  Future<String?> loadDeviceBackup(int index) async {
+    final raw = deviceBackups[_clampSlot(index)];
+    if (raw == null || raw.isEmpty) return null;
+    return raw;
+  }
 
   @override
   Future<bool> snapshotActiveSlot(GameState state) async {
@@ -954,30 +1094,42 @@ class InMemoryGameStorage implements GameStorage {
   }
 
   @override
-  Future<GameState?> restorePreviousSlot() async {
+  Future<String?> loadPreviousRaw() async {
     final raw = _previousRaw[_active];
     if (raw == null || raw.isEmpty) return null;
-    final parsed = GameLogic.importSaveJson(raw);
-    if (parsed == null) return null;
-    final ok = await save(parsed);
-    return ok ? parsed : null;
+    return raw;
+  }
+
+  @override
+  Future<bool> writePreviousRaw(String? json) async {
+    if (_unprovenWrite) return false;
+    if (json == null || json.isEmpty) {
+      _previousRaw.remove(_active);
+    } else {
+      _previousRaw[_active] = json;
+    }
+    return true;
+  }
+
+  @override
+  Future<bool> clearPreviousSlot(int index) async {
+    if (_unprovenWrite) return false;
+    _previousRaw.remove(_clampSlot(index));
+    return true;
   }
 
   @override
   Future<bool> hasSave() async => _slots[_active] != null;
 
   @override
-  Future<void> clear() async {
-    _slots[_active] = null;
-    _activeRaw = null;
-    _slotRaw[_active] = null;
-  }
+  Future<void> clear() => clearSlot(_active);
 
   @override
   Future<void> clearSlot(int index) async {
     final slot = _clampSlot(index);
     _slots[slot] = null;
     _slotRaw[slot] = null;
+    _previousRaw.remove(slot);
     if (slot == _active) _activeRaw = null;
   }
 

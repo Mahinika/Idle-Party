@@ -3,6 +3,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 
+import '../../core/flutter_test_env_stub.dart'
+    if (dart.library.io) '../../core/flutter_test_env_io.dart'
+    as test_env;
 import '../../models/hero.dart';
 import '../../ui/decoded_image_cache.dart';
 import '../body_family.dart';
@@ -17,8 +20,13 @@ import 'hero_rig_library.dart';
 import 'rig_data.dart';
 import 'rig_draw.dart';
 import 'rig_part_cache.dart';
+import 'rig_pixel_cleanup.dart';
 import 'rig_pose.dart';
 import 'rig_sampler.dart';
+
+/// When true, rig pose cleanup uses an isolate even inside a test.
+@visibleForTesting
+bool debugRigCleanupOnIsolate = false;
 
 /// Paints one hero into a 256 source image (1 pixel = 1 texel), then scales it up.
 abstract final class HeroRigPainter {
@@ -32,7 +40,6 @@ abstract final class HeroRigPainter {
   static final Map<String, ui.Image> _solid = {};
   static final Map<String, ui.Image> _lastByHero = {};
   static final Map<String, int> _stamp = {};
-  static final List<Future<void>> _strips = [];
   static Future<void> _stripGate = Future<void>.value();
   static Future<void> _warmGate = Future<void>.value();
   static final Map<String, Future<void>> _warming = {};
@@ -85,11 +92,10 @@ abstract final class HeroRigPainter {
   }
 
   /// Waits until cached frames have dropped 1px rotation debris.
-  static Future<void> settle() async {
-    final pending = List<Future<void>>.of(_strips);
-    _strips.clear();
-    await Future.wait(pending);
-  }
+  ///
+  /// Strips run one at a time on [_stripGate], so its tail completes after
+  /// every strip queued so far. Tests call this; the app does not.
+  static Future<void> settle() => _stripGate;
 
   /// Drop cached frames that [DecodedImageCache.clear] disposed, so paint
   /// does not call [Canvas.drawImage] on a non-genuine image after a resume.
@@ -480,7 +486,7 @@ abstract final class HeroRigPainter {
         !_frames.values.any((cached) => identical(cached, previous))) {
       previous.dispose();
     }
-    _strips.add(_enqueueStrip(cacheKey, image));
+    _enqueueStrip(cacheKey, image);
     return image;
   }
 
@@ -515,23 +521,26 @@ abstract final class HeroRigPainter {
 
   /// One GPU readback at a time. A new floor used to read every fresh pose
   /// back in parallel and stall the opening of the fight.
-  static Future<void> _enqueueStrip(String key, ui.Image image) {
-    final done = _stripGate.then((_) => _strip(key, image));
-    _stripGate = done.catchError((Object _) {});
-    return done;
+  static void _enqueueStrip(String key, ui.Image image) {
+    _stripGate = _stripGate
+        .then((_) => _strip(key, image))
+        .catchError((Object _) {});
   }
 
   static Future<void> _strip(String key, ui.Image image) async {
     final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
     if (data == null || _frames[key] != image) return;
     final bytes = data.buffer.asUint8List();
-    final closed = _closeCracks(bytes, source);
-    final kill = _slivers(bytes, source);
-    if (!closed && kill.isEmpty) return;
-    for (final index in kill) {
-      bytes[index * 4 + 3] = 0;
-    }
-    final clean = await _decode(bytes, source, source);
+    // Crack fill and speck removal run off the UI isolate. The result is
+    // byte-identical to the old in-line pass (see rig_pixel_cleanup_test).
+    // Under `flutter test` it stays in-line, like [encodeGameJson], so a
+    // widget test's fixed pumps see the same timing as before.
+    final job = RigCleanupJob(bytes, source);
+    final cleaned = debugRigCleanupOnIsolate || !test_env.inFlutterTestProcess()
+        ? await compute(cleanRigPixels, job, debugLabel: 'rigPixelCleanup')
+        : cleanRigPixels(job);
+    if (cleaned == null || _frames[key] != image) return;
+    final clean = await _decode(cleaned, source, source);
     if (_frames[key] != image) {
       clean.dispose();
       return;
@@ -550,88 +559,6 @@ abstract final class HeroRigPainter {
       done.complete,
     );
     return done.future;
-  }
-
-  /// Fills a one-pixel crack a rotation leaves inside the plate.
-  ///
-  /// A clear pixel is filled only when three neighbors on the cross are
-  /// already solid, so the gap between an arm and the chest stays open.
-  static bool _closeCracks(Uint8List bytes, int size) {
-    var changed = false;
-    for (var pass = 0; pass < 2; pass++) {
-      final prior = Uint8List.fromList(bytes);
-      var step = false;
-      for (var y = 1; y < size - 1; y++) {
-        for (var x = 1; x < size - 1; x++) {
-          final index = (y * size + x) * 4;
-          if (prior[index + 3] > 40) continue;
-          final cols = <int>[];
-          for (final next in [
-            index - 4,
-            index + 4,
-            index - size * 4,
-            index + size * 4,
-          ]) {
-            if (prior[next + 3] <= 40) continue;
-            cols.add(next);
-          }
-          if (cols.length < 3) continue;
-          cols.sort((a, b) {
-            final la = prior[a] + prior[a + 1] + prior[a + 2];
-            final lb = prior[b] + prior[b + 1] + prior[b + 2];
-            return la.compareTo(lb);
-          });
-          final pick = cols[cols.length ~/ 2];
-          bytes[index] = prior[pick];
-          bytes[index + 1] = prior[pick + 1];
-          bytes[index + 2] = prior[pick + 2];
-          bytes[index + 3] = 255;
-          step = true;
-        }
-      }
-      if (!step) break;
-      changed = true;
-    }
-    return changed;
-  }
-
-  /// Connected specks a rotation leaves behind. The plate itself is never this small.
-  static List<int> _slivers(Uint8List bytes, int size) {
-    final count = size * size;
-    final on = List<bool>.filled(count, false);
-    for (var i = 0; i < count; i++) {
-      on[i] = bytes[i * 4 + 3] > 40;
-    }
-    final seen = List<bool>.filled(count, false);
-    final kill = <int>[];
-    for (var i = 0; i < count; i++) {
-      if (!on[i] || seen[i]) continue;
-      final cells = <int>[i];
-      seen[i] = true;
-      var cursor = 0;
-      var minX = size;
-      var maxX = 0;
-      var minY = size;
-      var maxY = 0;
-      while (cursor < cells.length) {
-        final here = cells[cursor++];
-        final x = here % size;
-        final y = here ~/ size;
-        if (x < minX) minX = x;
-        if (x > maxX) maxX = x;
-        if (y < minY) minY = y;
-        if (y > maxY) maxY = y;
-        for (final next in [here - 1, here + 1, here - size, here + size]) {
-          if (next < 0 || next >= count || seen[next] || !on[next]) continue;
-          if ((next % size - x).abs() + (next ~/ size - y).abs() != 1) continue;
-          seen[next] = true;
-          cells.add(next);
-        }
-      }
-      final span = (maxX - minX) < (maxY - minY) ? maxX - minX : maxY - minY;
-      if (span <= 4 && cells.length < 40) kill.addAll(cells);
-    }
-    return kill;
   }
 
   static void _drawStack(

@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:idle_party/core/analytics_events.dart';
+import 'package:idle_party/core/app_analytics.dart';
 import 'package:idle_party/core/friend_referral.dart';
 import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/game_logic.dart';
@@ -247,6 +249,38 @@ void main() {
     final joined = await friend.sync(stuck);
     expect(joined.state.metaDepth.friendInviteUsed, code);
     expect(gateway.book.claimsOf(code), 1);
+  });
+
+  test('invite share, claim, and payout send analytics events', () async {
+    final hits = <String, Map<String, Object>?>{};
+    AppAnalytics.debugSink = (name, params) => hits[name] = params;
+    addTearDown(() => AppAnalytics.debugSink = null);
+
+    final gateway = MemoryFriendReferralGateway();
+    final inviter = FriendReferralSync(
+      gateway: gateway,
+      readDeviceId: () async => FriendReferral.deviceKey('inviter'),
+      readInstallReferrer: () async => null,
+      share: (message) async {},
+      random: math.Random(2),
+    );
+    final invited = await inviter.shareInvite(GameLogic.createInitialState());
+    expect(hits.containsKey(AnalyticsEvents.friendInviteShare), isTrue);
+
+    final code = invited.state.metaDepth.friendCode;
+    final friend = FriendReferralSync(
+      gateway: gateway,
+      readDeviceId: () async => FriendReferral.deviceKey('friend'),
+      readInstallReferrer: () async => 'ref=$code',
+    );
+    await friend.sync(GameLogic.createInitialState());
+    expect(hits[AnalyticsEvents.friendCodeApply], {
+      'source': 'install',
+      'status': 'accepted',
+    });
+
+    await inviter.sync(invited.state);
+    expect(hits[AnalyticsEvents.friendInvitePaid], {'friends': 1});
   });
 
   test('ticket grant lands on the live save, not the old snapshot', () {

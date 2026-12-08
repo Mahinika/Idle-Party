@@ -137,8 +137,28 @@ abstract final class PlayGamesScores {
   }
 
   /// Stable identity of a save, ignoring clocks that move without play.
-  static String progressSeal(GameState state) {
-    final json = state.toJson();
+  ///
+  /// This is [progressSealOfJson] of the bytes `GameLogic.exportSaveJson`
+  /// writes, so an uploaded state and its downloaded bytes seal the same.
+  /// A cloud snapshot must be sealed from its downloaded bytes: a decoded
+  /// state has already been migrated (a new day rolls the daily quest), so
+  /// its seal would not match the one stored when it was uploaded.
+  static String progressSeal(GameState state) =>
+      progressSealOfJson(jsonEncode(state.toJson()));
+
+  /// [progressSeal] of raw save JSON, without parsing it into a [GameState].
+  /// Empty when [raw] is not a JSON object.
+  static String progressSealOfJson(String raw) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return '';
+      return _sealOf(Map<String, dynamic>.from(decoded));
+    } catch (_) {
+      return '';
+    }
+  }
+
+  static String _sealOf(Map<String, dynamic> json) {
     json.remove('lastUpdated');
     final meta = json['metaDepth'];
     if (meta is Map) {
@@ -204,8 +224,19 @@ abstract final class PlayGamesScores {
       for (final code in b.redeemedCoupons)
         if (!a.redeemedCoupons.contains(code)) code,
     ];
+    // VIP pass is paid ownership like Ad-free: kept when either file has it.
+    // [Roi2Persist.vipPerkSplit] false with Ad-free means old grandfathered
+    // VIP perks. Keep that only when one file really had it, so a merge can
+    // never pair one file's Ad-free with the other's unsplit flag.
+    final grandfathered =
+        (a.adFree && !a.roi2.vipPerkSplit) ||
+        (b.adFree && !b.roi2.vipPerkSplit);
     return chosen.copyWith(
       metaDepth: a.copyWith(
+        roi2: a.roi2.copyWith(
+          vipPass: a.roi2.vipPass || b.roi2.vipPass,
+          vipPerkSplit: !grandfathered,
+        ),
         adFree: a.adFree || b.adFree,
         paidSeasonPass: a.paidSeasonPass || b.paidSeasonPass,
         shopLongAway: a.shopLongAway || b.shopLongAway,
@@ -221,8 +252,10 @@ abstract final class PlayGamesScores {
 
   /// Clipboard import. [imported] supplies the party. Play-backed ownership
   /// stays on [device] (this phone), then the caller asks Play to restore
-  /// real purchases. A pasted file must not grant ad-free, Long Away, the
-  /// season pass, the Cinder pouch flag, bag slots, or purchase ids.
+  /// real purchases. A pasted file must not grant ad-free, the VIP pass,
+  /// Long Away, the season pass, the Cinder pouch flag, bag slots, or
+  /// purchase ids. The VIP perk split flag stays on [device] too, and Cinders
+  /// (paid currency) are the lower of the two files.
   ///
   /// FOREVERSCROLLS is a local coupon, not a Play SKU. If [imported] records
   /// that redemption, its `shopPermScrolls` bits are kept (OR the device
@@ -246,6 +279,11 @@ abstract final class PlayGamesScores {
         : local.shopPermScrolls;
     return imported.copyWith(
       metaDepth: incoming.copyWith(
+        roi2: incoming.roi2.copyWith(
+          vipPass: local.roi2.vipPass,
+          vipPerkSplit: local.roi2.vipPerkSplit,
+        ),
+        cinders: min(incoming.cinders, local.cinders),
         adFree: local.adFree,
         paidSeasonPass: local.paidSeasonPass,
         shopLongAway: local.shopLongAway,
@@ -359,7 +397,7 @@ enum SaveProgressRelation { localAhead, cloudAhead, tie, diverged }
 enum CloudReadKind { unavailable, signedOut, empty, failed, needsUpdate, ready }
 
 class CloudRead {
-  const CloudRead._(this.kind, this.state);
+  const CloudRead._(this.kind, this.state, [this.raw]);
 
   const CloudRead.unavailable() : this._(CloudReadKind.unavailable, null);
 
@@ -372,10 +410,29 @@ class CloudRead {
   /// The snapshot was written by a newer app. Do not load or replace it.
   const CloudRead.needsUpdate() : this._(CloudReadKind.needsUpdate, null);
 
-  const CloudRead.ready(GameState state) : this._(CloudReadKind.ready, state);
+  /// [raw] is the downloaded JSON when there was one. [seal] uses it.
+  const CloudRead.ready(GameState state, {String? raw})
+    : this._(CloudReadKind.ready, state, raw);
 
   final CloudReadKind kind;
   final GameState? state;
+
+  /// Snapshot bytes as downloaded, before any migration. Null when the
+  /// read was built from a state already in memory.
+  final String? raw;
+
+  /// [PlayGamesScores.progressSeal] of the snapshot as it was uploaded.
+  /// Comes from [raw] so a day rollover during decode does not change it.
+  /// Empty when there is no snapshot.
+  String get seal {
+    final bytes = raw;
+    if (bytes != null && bytes.isNotEmpty) {
+      final sealed = PlayGamesScores.progressSealOfJson(bytes);
+      if (sealed.isNotEmpty) return sealed;
+    }
+    final decoded = state;
+    return decoded == null ? '' : PlayGamesScores.progressSeal(decoded);
+  }
 
   bool get blocksAutomaticUpload =>
       kind == CloudReadKind.failed ||
