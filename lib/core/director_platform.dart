@@ -733,6 +733,9 @@ extension GameDirectorPlatform on GameDirector {
     }
     _applyCommittedRestore(next, toast: 'Restored from Play Games');
     _hasDisplacedDeviceSave = previousJson.isNotEmpty;
+    // The device party is the displaced copy. RESTORE PREVIOUS must not
+    // bring an older snapshot of it back over the cloud party.
+    await _storage.clearPreviousSlot(_storage.activeSlotIndex);
     _saveSlots = await _storage.listSlots();
     _directorNotify();
     return true;
@@ -801,9 +804,7 @@ extension GameDirectorPlatform on GameDirector {
     }
     final stored = await _rememberBackupLineage(
       _state,
-      replacedCloudSeal: cloud == null
-          ? ''
-          : PlayGamesScores.progressSeal(cloud),
+      replacedCloudSeal: read.seal,
     );
     if (!stored) {
       showToast(
@@ -871,7 +872,9 @@ extension GameDirectorPlatform on GameDirector {
   bool _automaticCloudContinue(CloudRead read) {
     final cloud = read.state;
     if (cloud == null) return read.kind == CloudReadKind.empty;
-    final cloudSeal = PlayGamesScores.progressSeal(cloud);
+    // The downloaded bytes, not the migrated state: a day rollover during
+    // decode would otherwise break every stored seal.
+    final cloudSeal = read.seal;
     final localSeal = PlayGamesScores.progressSeal(_state);
     if (cloudSeal == localSeal) return true;
     final known = _state.metaDepth.cloudBackupSeal;
@@ -921,9 +924,7 @@ extension GameDirectorPlatform on GameDirector {
         PlayGamesScores.progressSeal(_state) == seal) {
       return;
     }
-    final replaced = _lastCloudRead.state == null
-        ? ''
-        : PlayGamesScores.progressSeal(_lastCloudRead.state!);
+    final replaced = _lastCloudRead.seal;
     await _rememberBackupLineage(uploaded, replacedCloudSeal: replaced);
   }
 
@@ -1069,6 +1070,7 @@ extension GameDirectorPlatform on GameDirector {
     }
     _hasDisplacedDeviceSave = true;
     _applyCommittedRestore(next, toast: 'Restored the save from this device');
+    await _storage.clearPreviousSlot(_storage.activeSlotIndex);
     _saveSlots = await _storage.listSlots();
     _directorNotify();
     return true;

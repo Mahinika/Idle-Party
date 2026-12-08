@@ -536,6 +536,14 @@ class _GameHomePageState extends State<GameHomePage>
 
   void _openNewGamePicker() {
     if (_phase != _AppPhase.startMenu && _phase != _AppPhase.pickSave) return;
+    if (_deviceBackupPending) {
+      unawaited(
+        _offerDeviceBackup().then((startNew) {
+          if (startNew && mounted) _openNewGamePicker();
+        }),
+      );
+      return;
+    }
     final empty = _director.saveSlots.indexWhere((slot) => !slot.occupied);
     if (empty < 0) return;
     _director.armNewGameSlot(empty);
@@ -547,6 +555,8 @@ class _GameHomePageState extends State<GameHomePage>
   /// No save yet: default party, straight into Sandy. Class and race wait.
   Future<void> _playDefaultParty() async {
     if (_phase != _AppPhase.startMenu) return;
+    if (_deviceBackupPending && !await _offerDeviceBackup()) return;
+    if (!mounted || _phase != _AppPhase.startMenu) return;
     final empty = _director.saveSlots.indexWhere((slot) => !slot.occupied);
     if (empty < 0) {
       _savesFull();
@@ -563,6 +573,65 @@ class _GameHomePageState extends State<GameHomePage>
     _director.enterDungeon();
     setState(() => _phase = _AppPhase.play);
     _director.ensureCombatLoop();
+  }
+
+  bool get _deviceBackupPending =>
+      !_director.hasAnySave && _director.deviceBackupSlots.isNotEmpty;
+
+  /// Android restored the backup files on this phone, not the saves. Ask
+  /// before a new game's first save replaces them. True means start new.
+  Future<bool> _offerDeviceBackup() async {
+    final found = _director.deviceBackupSlots;
+    final lines = [
+      for (final slot in found)
+        [
+          slot.label,
+          slot.partyName ?? 'The Party',
+          if (slot.detail != null) slot.detail!,
+        ].join(' · '),
+    ].join('\n');
+    WebClickBridge.pushLayer();
+    bool? restore;
+    try {
+      restore = await showDialog<bool>(
+        context: context,
+        barrierColor: MenuChrome.scrim,
+        builder: (ctx) => MenuChrome.dialog(
+          title: 'Restore device backup?',
+          content: Text(
+            'This phone has a backup of your saves:\n$lines',
+            style: GameTheme.readable(color: GameTheme.parchment),
+          ),
+          actions: [
+            MenuChrome.dialogCancel(
+              label: 'START NEW',
+              onPressed: () => Navigator.pop(ctx, false),
+            ),
+            GameButton(
+              label: 'RESTORE',
+              expanded: false,
+              onPressed: () => Navigator.pop(ctx, true),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      WebClickBridge.popLayer();
+    }
+    if (!mounted || restore == null) return false;
+    if (!restore) {
+      _director.declineDeviceBackup();
+      return true;
+    }
+    final ok = await _director.restoreDeviceBackup();
+    if (!mounted) return false;
+    if (!ok) {
+      _director.showToast('Could not restore the device backup', life: 2.4);
+      setState(() {});
+      return false;
+    }
+    _continueGame();
+    return false;
   }
 
   String? _continueSummary() {
@@ -632,10 +701,8 @@ class _GameHomePageState extends State<GameHomePage>
   Future<void> _restorePrevious() async {
     final ok = await _director.restorePreviousSave();
     if (!mounted) return;
-    _director.showToast(
-      ok ? 'Previous save restored' : 'No previous save',
-      life: 2.2,
-    );
+    // A restore toasts on its own.
+    if (!ok) _director.showToast('No previous save', life: 2.2);
     if (ok) setState(() {});
   }
 
