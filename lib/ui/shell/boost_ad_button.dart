@@ -21,7 +21,8 @@ class BoostAdButton extends StatefulWidget {
 }
 
 class _BoostAdButtonState extends State<BoostAdButton> {
-  bool _prepared = false;
+  /// Placement the offer was prepared for; null when hidden.
+  String? _prepared;
 
   bool _fightLive(GameDirector director) {
     if (!director.state.inDungeon) return false;
@@ -47,26 +48,32 @@ class _BoostAdButtonState extends State<BoostAdButton> {
         final director = widget.director;
         final show = _show(director);
         if (!show) {
-          _prepared = false;
+          _prepared = null;
           return const SizedBox.shrink();
         }
-        if (!_prepared) {
-          _prepared = true;
-          unawaited(
-            AdRewarded.prepareOffer(
-              placement: AnalyticsEvents.placementPowerups,
-            ),
-          );
+        // E2: right after a boss dies the chip names the prize.
+        final bossDown = AdOffer.bossDownMoment(
+          director.state,
+          awaitingExit: director.spatial?.awaitingExit == true,
+        );
+        final placement = bossDown
+            ? AnalyticsEvents.placementBossDown
+            : AnalyticsEvents.placementPowerups;
+        if (_prepared != placement) {
+          _prepared = placement;
+          unawaited(AdRewarded.prepareOffer(placement: placement));
         }
         return CoachPulse(
           active: !director.state.reducedVfx,
           child: GameButton(
-            label: AdOffer.hudLabel,
+            label: bossDown ? AdOffer.bossDownLabel : AdOffer.hudLabel,
             expanded: false,
             dense: true,
             tip: 'Watch a short ad for 1 Ad Ticket',
             onPressed: () {
-              unawaited(director.watchPowerupAd());
+              unawaited(
+                director.watchPowerupAd(placement: bossDown ? placement : null),
+              );
             },
           ),
         );
