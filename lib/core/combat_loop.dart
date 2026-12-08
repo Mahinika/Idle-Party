@@ -284,6 +284,19 @@ extension GameDirectorCombatLoop on GameDirector {
         GameAudio.noteFloorClear(_state.currentRoom.floorNumber);
         _state = GameLogic.healPartyAtStairs(_state);
         // Corner CLEAR + HOLD own the walk — no second center “congrats” yet.
+        // E2: give the WATCH +1 TICKET chip a beat before the walk out.
+        final exitWorld = _spatial;
+        if (exitWorld != null &&
+            AdOffer.holdForBossDown(
+              _state,
+              welcomeUp: offlineSummary != null,
+              wipeUp: _awaitingWipeChoice,
+            )) {
+          exitWorld.exitHoldSec = math.max(
+            exitWorld.exitHoldSec,
+            AdOffer.bossDownHoldSeconds,
+          );
+        }
       }
       if (result.state.gearStash.length > _lastStashLen) {
         if (!playedLoot) {

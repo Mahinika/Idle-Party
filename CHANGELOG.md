@@ -8,6 +8,7 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Ads (E2): right after a boss dies, the HUD WATCH chip reads WATCH +1 TICKET and logs placement `boss_down`. Same Ad Ticket, same daily cap and gates as WATCH; no new reward. When the chip shows, the party waits 4 s on the cleared boss floor before walking out, so it can be tapped.
 - Come back (B4): MENU → TODAY shows the Daily Vault, the Daily Run and the quests on one card, each with where it stands and its own button (CLAIM, VAULT, RUN, QUESTS). After the first boss only. The fight-rail chips stay; the three systems are unchanged.
 - Come back (B3, measurement): `notify_open` now names which ping was tapped (`kind`: morning, evening, gold_full, pet, fight_cap, chest_tray) and counts taps that launch a closed app (`cold_start`), which were not counted before. No change to what the pings say or when they fire.
 - Come back (B2): Welcome Back rolls the new gear out one piece at a time — rarest first (up to 5), in rarity colour with that rarity's loot sting — instead of one Best find line; the rest is "+N more in the bag". Display only; rewards and claiming are unchanged.
