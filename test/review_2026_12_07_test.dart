@@ -298,7 +298,7 @@ void main() {
         expect(await storage.save(state), isTrue);
         expect(await storage.snapshotActiveSlot(state), isTrue);
         expect(await storage.clearSlot(storage.activeSlotIndex), isTrue);
-        expect(await storage.restorePreviousSlot(), isNull);
+        expect(await storage.loadPreviousRaw(), isNull);
         expect(await storage.hasSave(), isFalse);
       }
     });

@@ -59,7 +59,7 @@ void main() {
         expect(await storage.snapshotActiveSlot(richer), isTrue);
         expect(await storage.clearSlot(1), isTrue);
         expect(await storage.hasSave(), isFalse);
-        expect(await storage.restorePreviousSlot(), isNull);
+        expect(await storage.loadPreviousRaw(), isNull);
         expect((await storage.loadSlot(0))!.gold, state.gold);
       });
 
@@ -68,10 +68,9 @@ void main() {
         expect(await storage.save(state), isTrue);
         expect(await storage.snapshotActiveSlot(state), isTrue);
         expect(await storage.save(richer), isTrue);
-        final restored = await storage.restorePreviousSlot();
-        expect(restored, isNotNull);
-        expect(restored!.gold, state.gold);
-        expect((await storage.load())!.gold, state.gold);
+        final previous = await storage.loadPreviousRaw();
+        expect(previous, isNotNull);
+        expect(GameLogic.importSaveJson(previous!)!.gold, state.gold);
       });
 
       test('raw slot writes round-trip', () async {
