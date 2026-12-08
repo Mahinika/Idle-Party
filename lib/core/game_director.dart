@@ -34,6 +34,7 @@ import 'build_stamp.dart';
 import 'crash_report.dart';
 import 'debug_play_log.dart';
 import 'boss_hit_stop.dart';
+import 'first_power_moment.dart';
 import 'fight_frame_budget.dart';
 import 'funnel_analytics.dart';
 import 'game_logic.dart';
@@ -750,6 +751,9 @@ class GameDirector extends ChangeNotifier {
 
   bool get celebrating => uiFeedback.celebrating;
 
+  /// The first-power banner is up (pops in instead of just appearing).
+  bool get powerMoment => uiFeedback.powerMoment;
+
   /// Celebrate notice text (same slot as [toast] when kind is celebrate).
   String? get clearSummary => uiFeedback.clearSummary;
 
@@ -777,6 +781,14 @@ class GameDirector extends ChangeNotifier {
   /// Floor / KEY / zone payoff — same slot as [showToast], celebrate style.
   void presentClear(String text, {double life = 2.8}) {
     showToast(text, life: life, kind: NoticeKind.celebrate);
+  }
+
+  /// First-power banner. Same slot as [presentClear], drawn with a pop-in.
+  void presentPower(String text, {double life = 4.0}) {
+    if (!uiFeedback.presentPower(text, life: life)) return;
+    DebugPlayLog.toast(text);
+    _ensureUiTimer();
+    notifyListeners();
   }
 
   /// Last five floor payoffs, oldest first. Painted as the dungeon loot log.
@@ -2934,6 +2946,10 @@ class GameDirector extends ChangeNotifier {
 
   @visibleForTesting
   Future<void> debugResumeFromBackground() => _resumeFromBackground();
+
+  /// Register the shop grant callback as a real boot does.
+  @visibleForTesting
+  Future<void> debugWarmupShopStore() => _warmupShopStore();
 
   /// Capture panel / HTTP toggles; no-op when capture gate is off.
   void refreshCaptureUi() {

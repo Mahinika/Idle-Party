@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/chase_dispatcher.dart';
+import '../../core/first_power_moment.dart';
 import '../../core/game_director.dart';
 import '../../core/hub_chase.dart';
 import '../../core/hub_primary_cta.dart';
@@ -20,6 +21,7 @@ import '../../visual/rig/hero_rig_painter.dart';
 import '../hub_screen.dart';
 import '../is2_shell.dart';
 import 'app_bottom_bar.dart';
+import 'leave_card_dialog.dart';
 import 'menu_surface.dart';
 import 'wisp_gift_overlay.dart';
 import 'play_nav.dart';
@@ -41,7 +43,6 @@ class _PlayShellState extends State<PlayShell> {
   GameDirector get director => widget.director;
   MenuRouter get router => widget.router;
   late bool _inDungeon;
-  DateTime? _lastExitBack;
 
   @override
   void initState() {
@@ -280,6 +281,7 @@ class _PlayShellState extends State<PlayShell> {
           child: FeedbackToast(
             message: director.toast!,
             kind: director.noticeKind,
+            pop: director.powerMoment,
             maxLines: inDungeon ? 2 : 3,
             alignment: noticeAlign,
           ),
@@ -287,25 +289,18 @@ class _PlayShellState extends State<PlayShell> {
     ];
 
     final atRoot = !router.isOpen && router.homeDepth == 0;
-    final homeDoubleBackExit = director.state.homeLayout == HomeLayout.home &&
-        !inDungeon &&
-        atRoot;
+    // B1: backing out at the root opens the leave card (town or cave).
+    final leaveCardOnBack =
+        director.state.homeLayout == HomeLayout.home && atRoot;
 
     return _withRecoveryGate(
       PopScope(
-        canPop: atRoot && !homeDoubleBackExit,
+        canPop: atRoot && !leaveCardOnBack,
         onPopInvokedWithResult: (didPop, _) {
           if (didPop) return;
-          if (homeDoubleBackExit) {
-            final now = DateTime.now();
-            if (_lastExitBack != null &&
-                now.difference(_lastExitBack!) <
-                    const Duration(seconds: 2)) {
-              SystemNavigator.pop();
-              return;
-            }
-            _lastExitBack = now;
+          if (leaveCardOnBack) {
             director.showToast('Press back again to exit', life: 2);
+            unawaited(showLeaveCard(context, director));
             return;
           }
           router.back();
@@ -320,9 +315,15 @@ class _PlayShellState extends State<PlayShell> {
                 child: ListenableBuilder(
                   listenable: director,
                   builder: (context, _) {
-                    final showToast =
-                        director.toast != null &&
-                        !(inDungeon && !router.isOpen);
+                    // A1: the first-power banner also shows over the cave
+                    // fight, where HOME has no toast row of its own.
+                    final showToast = FirstPowerMoment.homeShellShows(
+                      hasToast: director.toast != null,
+                      inDungeon: inDungeon,
+                      routerOpen: router.isOpen,
+                      power: director.powerMoment,
+                    );
+                    final overFight = inDungeon && !router.isOpen;
                     return Stack(
                       fit: StackFit.expand,
                       children: [
@@ -358,8 +359,14 @@ class _PlayShellState extends State<PlayShell> {
                               child: FeedbackToast(
                                 message: director.toast!,
                                 kind: director.noticeKind,
+                                pop: director.powerMoment,
                                 maxLines: inDungeon ? 2 : 3,
-                                alignment: noticeAlign,
+                                alignment: overFight
+                                    ? const Alignment(
+                                        0,
+                                        FirstPowerMoment.homeFightAlignY,
+                                      )
+                                    : noticeAlign,
                               ),
                             ),
                           ),
