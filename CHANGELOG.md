@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Come back (B2): Welcome Back rolls the new gear out one piece at a time — rarest first (up to 5), in rarity colour with that rarity's loot sting — instead of one Best find line; the rest is "+N more in the bag". Display only; rewards and claiming are unchanged.
+
 - Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
