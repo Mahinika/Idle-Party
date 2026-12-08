@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- Come back (B1): backing out of the app at the root (town or cave) opens a leave card with the vault picture and what waits next time — today's unclaimed vault, tomorrow's check-in by name and prize, or the first boss — plus where the party keeps fighting. STAY / EXIT; back again still exits. Copy only; no rewards change.
+
 - Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
