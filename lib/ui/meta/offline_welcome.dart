@@ -27,6 +27,7 @@ import '../shell/home/upgrade_panel.dart';
 import '../shell/shell_layout.dart';
 import '../shell/play_nav.dart';
 import '../web_click_bridge.dart';
+import 'welcome_loot_reveal.dart';
 
 /// Short Welcome Back: wow lead, ≤3 highlights, one Up next, dismiss.
 /// Test keys for the WELCOME BACK dialog.
@@ -244,7 +245,14 @@ Future<void> showOfflineProgressDialog(
                   style: GameTheme.section(color: GameTheme.torchHot),
                 ),
               ],
-              if (summary.bestDrop.isNotEmpty) ...[
+              // B2: finds roll out one at a time, rarest first.
+              if (summary.newFinds.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                WelcomeLootReveal(
+                  finds: summary.newFinds,
+                  totalFinds: summary.gearFinds,
+                ),
+              ] else if (summary.bestDrop.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Text(
                   'Best find: ${summary.bestDrop}',

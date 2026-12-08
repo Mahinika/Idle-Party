@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../core/ad_boost.dart';
+import '../core/boss_preview.dart';
 import '../core/debug_play_log.dart';
 import '../core/game_director.dart';
 import 'dungeon_bar_layout.dart';
@@ -1058,6 +1059,9 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
                                 layer: layer,
                                 presentationCalm: presentationCalm,
                                 cameraBottomInset: widget.cameraBottomInset,
+                                bossPreview: BossPreview.show(
+                                  widget.director.state,
+                                ),
                               );
                               final mapSize = Size(
                                 constraints.maxWidth,
