@@ -133,8 +133,8 @@ void main() {
     double scaleOf() => tester
         .widget<Transform>(
           find
-              .ancestor(
-                of: find.text('LEVEL UP! Brann Lv 2'),
+              .descendant(
+                of: find.byType(TweenAnimationBuilder<double>),
                 matching: find.byType(Transform),
               )
               .first,
@@ -147,5 +147,6 @@ void main() {
 
     await tester.pumpWidget(host(pop: false));
     expect(find.text('LEVEL UP! Brann Lv 2'), findsOneWidget);
+    expect(find.byType(TweenAnimationBuilder<double>), findsNothing);
   });
 }
