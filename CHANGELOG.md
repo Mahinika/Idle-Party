@@ -8,6 +8,8 @@ checks that this file changed.
 
 ## [Unreleased]
 
+- First 10 minutes (A2): on floor 1 of the first climb the cave paints the zone boss as a dark, breathing silhouette past the stairs out, labelled BOSS · F2. Presentation only — not an enemy, not in the sim; gone after the first boss kill or any Ascend.
+
 - Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
 - CI: docs-only skip no longer applies when tests read the changed path (or a parent directory they scan, such as `docs/weeks`).
