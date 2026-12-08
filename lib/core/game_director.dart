@@ -2944,6 +2944,10 @@ class GameDirector extends ChangeNotifier {
   @visibleForTesting
   Future<void> debugResumeFromBackground() => _resumeFromBackground();
 
+  /// Register the shop grant callback as a real boot does.
+  @visibleForTesting
+  Future<void> debugWarmupShopStore() => _warmupShopStore();
+
   /// Capture panel / HTTP toggles; no-op when capture gate is off.
   void refreshCaptureUi() {
     if (!filmCaptureActive) return;
