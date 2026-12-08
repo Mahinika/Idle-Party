@@ -386,9 +386,10 @@ void main() {
       director.setAppPaused(true);
       await Future<void>.delayed(Duration.zero);
       expect(director.state.metaDepth.notifyPingMs, isNotEmpty);
+      // Up to 4 pings inside the 36 h horizon plus the day 3 and day 7 win-backs.
       expect(
         director.state.metaDepth.notifyPingMs.length,
-        lessThanOrEqualTo(4),
+        lessThanOrEqualTo(4 + 2),
       );
       director.setAppPaused(false);
       await Future<void>.delayed(Duration.zero);
