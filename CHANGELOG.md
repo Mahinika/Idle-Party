@@ -19,6 +19,7 @@ checks that this file changed.
 - Fight feel (C1): a boss kill is an event — a bigger shake, about a second of slow motion after the hit-stop, and gold coins raining over the boss (sparks, not loot). Skipped at 2× pace and with minimal VFX. Presentation only; kill gold, XP and drops do not change.
 - Fight feel (C2): a drop that beats what someone wears reads UPGRADE · name over the party, stays up longer, gets a green ring and the equip chime. Every hero who levels mid-fight gets a ring and rising sparks, not only the first. Crits keep their sound, shake and hit-stop. Presentation only.
 - Goals (D1): in the cave, a thin bar under TRAIN fills with gold toward the next TRAIN buy (the BEST track) and turns green when it can be bought. The next floor and the next boss keep their own lines. Read only; prices do not change.
+- Party (D2): the new-game picker, the roster pick list and the SWAP HERO sheet say what a class brings ("Brings: Shield wall — hold the line.") before the armor and resource line. Copy only; kits and stats do not change.
 
 - Tests: target strip layout tests no longer depend on the week's floor-1 layout. They wake the first pack when every pack starts dormant (failed on all PRs from 2026-12-07).
 
