@@ -33,7 +33,9 @@ import 'onboarding_funnel.dart';
 import 'build_stamp.dart';
 import 'crash_report.dart';
 import 'debug_play_log.dart';
+import 'boss_finale.dart';
 import 'boss_hit_stop.dart';
+import 'first_power_moment.dart';
 import 'fight_frame_budget.dart';
 import 'funnel_analytics.dart';
 import 'game_logic.dart';
@@ -750,6 +752,9 @@ class GameDirector extends ChangeNotifier {
 
   bool get celebrating => uiFeedback.celebrating;
 
+  /// The first-power banner is up (pops in instead of just appearing).
+  bool get powerMoment => uiFeedback.powerMoment;
+
   /// Celebrate notice text (same slot as [toast] when kind is celebrate).
   String? get clearSummary => uiFeedback.clearSummary;
 
@@ -777,6 +782,14 @@ class GameDirector extends ChangeNotifier {
   /// Floor / KEY / zone payoff — same slot as [showToast], celebrate style.
   void presentClear(String text, {double life = 2.8}) {
     showToast(text, life: life, kind: NoticeKind.celebrate);
+  }
+
+  /// First-power banner. Same slot as [presentClear], drawn with a pop-in.
+  void presentPower(String text, {double life = 4.0}) {
+    if (!uiFeedback.presentPower(text, life: life)) return;
+    DebugPlayLog.toast(text);
+    _ensureUiTimer();
+    notifyListeners();
   }
 
   /// Last five floor payoffs, oldest first. Painted as the dungeon loot log.
@@ -2127,7 +2140,9 @@ class GameDirector extends ChangeNotifier {
         }
         return true;
       }
-      if (identical(next, _state)) return true;
+      // Nothing was granted and the item is not owned. Do not let Play
+      // acknowledge a purchase the player did not receive.
+      if (identical(next, _state)) return false;
       if (!_hasExistingSave) return false;
       final priorMeta = _state.metaDepth;
       _applyUpgrade(next, persist: false);
@@ -2456,7 +2471,10 @@ class GameDirector extends ChangeNotifier {
   /// Well steps 2 and 3 stay on the ladder. After the well, extra ads cap
   /// at [ScrollWell.extraAdCap] per UTC day. A watch before the well still
   /// grants one ticket and does not spend that cap (wipe ads neither).
-  Future<void> watchPowerupAd() async {
+  ///
+  /// [placement] tags where the tap came from (E2 boss-down chip). The
+  /// reward is the same ticket either way.
+  Future<void> watchPowerupAd({String? placement}) async {
     final wellAd = ScrollWell.canAdvanceWithAd(_state.metaDepth);
     final extraAd = !wellAd && ScrollWell.ladderComplete(_state.metaDepth);
     if (extraAd && !ScrollWell.canWatchExtraAd(_state.metaDepth)) {
@@ -2479,7 +2497,7 @@ class GameDirector extends ChangeNotifier {
     final result = await AdRewarded.showRewarded(
       placement: wellAd
           ? AnalyticsEvents.placementScrollWell
-          : AnalyticsEvents.placementPowerups,
+          : (placement ?? AnalyticsEvents.placementPowerups),
     );
     switch (result) {
       case AdWatchResult.rewarded:
@@ -2931,6 +2949,10 @@ class GameDirector extends ChangeNotifier {
 
   @visibleForTesting
   Future<void> debugResumeFromBackground() => _resumeFromBackground();
+
+  /// Register the shop grant callback as a real boot does.
+  @visibleForTesting
+  Future<void> debugWarmupShopStore() => _warmupShopStore();
 
   /// Capture panel / HTTP toggles; no-op when capture gate is off.
   void refreshCaptureUi() {

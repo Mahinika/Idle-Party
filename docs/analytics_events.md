@@ -86,7 +86,7 @@ list is marked done and emits nothing.
 | `rewarded_tap` | `placement` | User started a rewarded watch. |
 | `rewarded_complete` | `placement`, `reward_gold`, `tickets_granted`, `income_minutes`, `tickets_today`, `wisp_claims_today` | Full watch. Gold and ticket counts are 0 when that placement does not grant them. `income_minutes` is a bucket of hub-income minutes (`0`, `lt_30m`, `30_60m`, `1_2h`, `2_4h`, `4h_plus`). `tickets_today` is extra ticket ads used today; an extra-ticket watch counts itself. `wisp_claims_today` is lantern taps today. |
 | `rewarded_skip` | `placement` | Dismissed before reward. |
-| `rewarded_load_fail` | `placement`, `reason` (`preload`, `load`, `show`, `not_ready`, `timeout`) | One failure. A preload fail is not a second event. |
+| `rewarded_load_fail` | `placement`, `reason` (`preload`, `load`, `show`, `not_ready`, `timeout`), `code` (AdMob error code, load failures only) | One failure. A preload fail is not a second event. After a failed load, background preloads back off 30 s, doubling to 10 min; a tap still tries once. |
 
 Placements: `welcome_back`, `reinstall_pouch`, `wisp_gift`, `powerups`, `camp_ad`, `scroll_well`, `quest_reroll`, `wipe_retry`, `wipe_revive`.
 
@@ -124,6 +124,9 @@ Placements: `welcome_back`, `reinstall_pouch`, `wisp_gift`, `powerups`, `camp_ad
 | `offline_hold` | `gold` | First empty Welcome Back. |
 | `notify_open` | `channel` (`away_ping`, `chest_tray`) | Local notification opened. |
 | `notify_opt_in` / `notify_opt_out` | `source`, optional `reason` | Away reminders. |
+| `friend_invite_share` | none | TIP A FRIEND: the share sheet opened with this save's code. |
+| `friend_code_apply` | `source` (`typed`, `install`), `status` (`accepted`, `duplicate`, `self`, `full`, `unknownCode`) | A friend code was claimed. |
+| `friend_invite_paid` | `friends` | New friends were paid out to the inviter (10 Ad Tickets each). |
 | `review_prompt` | `source` | Rating ask. |
 | `remote_tune` | (lantern keys) | Remote Config applied. |
 | `earn_virtual_currency` / `spend_virtual_currency` | `virtual_currency_name` (`gold`), `value`, `source` | Gold wallet grant or spend (`EconomyService.logGoldDelta`). Sampled 1 in 10 to stay under event limits. |
