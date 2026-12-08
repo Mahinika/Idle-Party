@@ -256,9 +256,12 @@ abstract final class AppAnalytics {
   static Future<void> rewardedLoadFail(
     String placement, {
     String reason = 'load',
+    int? code,
   }) => logEvent(AnalyticsEvents.rewardedLoadFail, {
     'placement': placement,
     'reason': reason,
+    // AdMob error code (3 = no fill, 2 = network). Only on load failures.
+    'code': ?code,
   });
 
   /// SHOP tab opened. One event per visit.
