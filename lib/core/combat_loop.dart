@@ -303,15 +303,15 @@ extension GameDirectorCombatLoop on GameDirector {
         _state = GameLogic.healPartyAtStairs(_state);
         // Corner CLEAR + HOLD own the walk — no second center “congrats” yet.
         // E2: give the WATCH +1 TICKET chip a beat before the walk out.
-        final world = _spatial;
-        if (world != null &&
+        final exitWorld = _spatial;
+        if (exitWorld != null &&
             AdOffer.holdForBossDown(
               _state,
               welcomeUp: offlineSummary != null,
               wipeUp: _awaitingWipeChoice,
             )) {
-          world.exitHoldSec = math.max(
-            world.exitHoldSec,
+          exitWorld.exitHoldSec = math.max(
+            exitWorld.exitHoldSec,
             AdOffer.bossDownHoldSeconds,
           );
         }
