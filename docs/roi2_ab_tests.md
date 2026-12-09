@@ -4,7 +4,7 @@ Nothing is started in the Firebase console. These keys already exist in `RemoteT
 
 | Experiment | Remote Config key | Shipped default | What the code does today |
 |------------|-------------------|-----------------|--------------------------|
-| WISP cadence | `wisp_daily_cap`, `wisp_interval_sec` | 8 and 480 | **Ignored.** `RemoteTune.apply` forces 8 and 480. Keys stay in the template so a later build can honor them. Do not expect an A/B of these two to change the live lantern until that code change. |
+| WISP cadence | `wisp_daily_cap`, `wisp_interval_sec` | 8 and 480 | Honored in builds after this change (not yet released). Cap 1–12, interval 60–3600 s; a value outside the range keeps 8 / 480. Older builds still force 8 / 480, so limit an experiment to app versions that read the keys. |
 | First climb Play now | `first_climb_play_now` | true | Honored. Bool. |
 | Welcome floor | `welcome_back_first_return_short` | true | Honored for the first-return short card. The gold floor itself is code: `min(30, minutes away) × hub gold per minute`, still ×3. There is no RC number for that floor yet. Add `welcome_floor_minutes` only when a build reads it. |
 
