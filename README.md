@@ -1,12 +1,18 @@
 # Idle Party
 
+[![CI](https://github.com/Mahinika/Idle-Party/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Mahinika/Idle-Party/actions/workflows/ci.yml)
+[![Google Play](https://img.shields.io/badge/Google_Play-com.idleparty.app-34A853?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.idleparty.app)
+[![Flutter 3.47.9](https://img.shields.io/badge/Flutter-3.47.9-02569B?logo=flutter&logoColor=white)](.flutter-version)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
+[![Art: all rights reserved](https://img.shields.io/badge/art-all_rights_reserved-lightgrey)](LICENSE-ASSETS.md)
+
 **Your party walks real dungeon floors and keeps fighting while the app is closed.**
 
 Idle Party is a portrait Android idle RPG. Install from Google Play — not from GitHub.
 
 **[Get it on Google Play](https://play.google.com/store/apps/details?id=com.idleparty.app)** · `com.idleparty.app`
 
-**Live on Play: 1.15.0 (253)** (sent to production 2026-11-30 as `completed` at 100%; tag `v1.15.0`; status: [docs/PLAY_STORE.md](docs/PLAY_STORE.md)). **Main carries 1.16.0+254** in `pubspec.yaml` after the 1.16.0 release prep PR merges, matching `ChangelogCatalog.currentVersion` in `lib/core/changelog.dart`. What’s New in the game is that catalog (`MENU → INFO → PATCH NOTES`); Play's notes are in `.github/play/`.
+**Latest Play release: 1.16.0 (254)**, sent to production on 2026-12-06 (tag [`v1.16.0`](https://github.com/Mahinika/Idle-Party/releases/tag/v1.16.0)). Play status and history: [docs/PLAY_STORE.md](docs/PLAY_STORE.md). `pubspec.yaml` and `ChangelogCatalog.currentVersion` in `lib/core/changelog.dart` carry the version on `main`. In-game What's New is that catalog (`MENU → INFO → PATCH NOTES`); Play's notes are in `.github/play/`. Merge notes are in [CHANGELOG.md](CHANGELOG.md).
 
 <p align="center">
   <img src="tool/art_backups/app_icon.png" alt="Idle Party app icon" width="160" />
@@ -89,6 +95,14 @@ Saves are on-device (`SharedPreferences`, five slots). Package `com.idleparty.ap
 
 Privacy: [docs/PRIVACY.md](docs/PRIVACY.md).
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Agents also read [AGENTS.md](AGENTS.md).
+
 ## License
 
-Game code is [MIT](LICENSE). Art under `assets/custom/` is all rights reserved. Do not add sprites, audio, or code from other games.
+Game code is [MIT](LICENSE). Art, audio, and other assets are covered by
+[LICENSE-ASSETS.md](LICENSE-ASSETS.md): Idle Party's own art under
+`assets/custom/` is all rights reserved, and the few third-party parts (LPC
+sprite layers, OFL fonts) keep their own licenses. Do not add sprites, audio,
+or code from other games.

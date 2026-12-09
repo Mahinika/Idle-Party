@@ -2,7 +2,7 @@
 
 Same consent gate as [ANALYTICS.md](ANALYTICS.md): UMP / **SETTINGS → AD PRIVACY**.
 Web, Flutter tests, and builds without `google-services.json` send nothing.
-Install funnel and the Firebase explorations: [analytics.md](analytics.md).
+Install funnel and the Firebase explorations: [ANALYTICS_FUNNELS.md](ANALYTICS_FUNNELS.md).
 
 Flutter tests set `FLUTTER_TEST`, so the Android SDK is never created.
 `debugSink` in tests records names locally only. A debug or emulator build
