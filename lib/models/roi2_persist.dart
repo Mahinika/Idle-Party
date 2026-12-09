@@ -69,10 +69,12 @@ class Roi2Persist {
   /// UMP has been offered once (after the first fight).
   final bool consentPrompted;
 
-  /// Fewer ambient particles. The fight sim is unchanged.
+  /// Settings → Battery saver: no ambient cave motes. The fight sim is
+  /// unchanged.
   final bool batterySaver;
 
-  /// Body text uses the bundled OFL VT323 face.
+  /// Settings → Readable text: section, body and hint text one step larger
+  /// (`GameTheme.readableType`).
   final bool readableType;
 
   /// Wall millis of the last rotating backup copy.
