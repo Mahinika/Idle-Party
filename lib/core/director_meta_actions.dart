@@ -104,13 +104,27 @@ extension GameDirectorMetaActions on GameDirector {
     }
   }
 
+  /// Equip an Apex piece that sits in the bag. It goes through the vault,
+  /// so a piece no hero can wear yet still ends up listed there.
+  void equipApexFromBag(String itemId, {int? heroIndex}) {
+    if (_isLoading) return;
+    final moved = GameLogic.moveBagApexToVault(_state, itemId);
+    if (identical(moved, _state)) return;
+    _applyUpgrade(moved);
+    equipFromApexVault(itemId, heroIndex: heroIndex);
+  }
+
   void autoEquipAllApex() {
     if (_isLoading) return;
-    if (_state.apexVault.isEmpty) {
+    var start = _state;
+    for (final item in _state.gearStash) {
+      if (item.isApex) start = GameLogic.moveBagApexToVault(start, item.id);
+    }
+    if (start.apexVault.isEmpty) {
       showToast('Apex vault is empty', life: 1.6);
       return;
     }
-    final result = GameLogic.autoEquipAllApexVault(_state);
+    final result = GameLogic.autoEquipAllApexVault(start);
     _applyUpgrade(result.state);
     if (result.equipped > 0) {
       GameAudio.equip();
