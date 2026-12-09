@@ -1,0 +1,1 @@
+- Home: a short "STRONGER +N / POWER N" line appears for a few seconds when the party gets stronger (new gear, level, TRAIN), so the player sees progress right away.
