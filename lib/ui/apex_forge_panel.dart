@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../core/apex_forge.dart';
@@ -55,6 +57,11 @@ class ApexHubPanel extends StatefulWidget {
     );
   }
 
+  /// The NEXT RANK delta line, for tests.
+  @visibleForTesting
+  static String statDeltaForTest(EquipmentItem from, EquipmentItem to) =>
+      _ApexHubPanelState._statDelta(from, to);
+
   const ApexHubPanel({super.key, required this.director});
 
   final GameDirector director;
@@ -68,7 +75,27 @@ class _ApexHubPanelState extends State<ApexHubPanel> {
   SpecRoleTag _apexRole = SpecRoleTag.tank;
   EquipmentSlot _apexSlot = EquipmentSlot.weapon;
 
+  /// After CRAFT or UPGRADE the button turns into the next UPGRADE. A fast
+  /// second tap must not spend mats on a rank the player never saw quoted,
+  /// or replace the success toast (IP-074).
+  static const _primaryTapGap = Duration(milliseconds: 700);
+  Timer? _primaryCooldown;
+
   GameDirector get director => widget.director;
+
+  /// Runs [action] unless the primary button was tapped a moment ago.
+  void _guardedPrimary(VoidCallback action) {
+    if (_primaryCooldown?.isActive ?? false) return;
+    _primaryCooldown = Timer(_primaryTapGap, () {});
+    action();
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _primaryCooldown?.cancel();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -264,14 +291,13 @@ class _ApexHubPanelState extends State<ApexHubPanel> {
     if (existingItem == null) {
       primaryLabel = 'CRAFT R1';
       primaryAction = canCraft
-          ? () {
-              director.craftApex(
+          ? () => _guardedPrimary(
+              () => director.craftApex(
                 classId: _apexClass,
                 role: _apexRole,
                 slot: _apexSlot,
-              );
-              setState(() {});
-            }
+              ),
+            )
           : null;
     } else if (ownedRank >= rankCap) {
       primaryLabel = 'MAX RANK';
@@ -279,10 +305,7 @@ class _ApexHubPanelState extends State<ApexHubPanel> {
     } else {
       primaryLabel = 'UPGRADE → R$pricingRank';
       primaryAction = canUpgrade
-          ? () {
-              director.upgradeApex(existingItem.id);
-              setState(() {});
-            }
+          ? () => _guardedPrimary(() => director.upgradeApex(existingItem.id))
           : null;
     }
 
@@ -482,29 +505,35 @@ class _ApexHubPanelState extends State<ApexHubPanel> {
 
   static String _statDelta(EquipmentItem from, EquipmentItem to) {
     final bits = <String>[];
-    if (from.itemLevel != to.itemLevel) {
-      bits.add('i${from.itemLevel}→i${to.itemLevel}');
+    // Same numbers as the NOW chips ([EquipmentItem.statsLine]): a legacy
+    // piece keeps Armor and Sta in its old fields, so compare the resolved
+    // values, or the row quotes a gain the piece already has (IP-236).
+    final fromLevel = from.effectiveItemLevel;
+    final toLevel = to.effectiveItemLevel;
+    if (fromLevel != toLevel) {
+      bits.add('i$fromLevel→i$toLevel');
     } else {
-      bits.add('i${to.itemLevel}');
+      bits.add('i$toLevel');
     }
-    void add(String name, int before, int after) {
+    void add(String name, int before, int after, {String unit = ''}) {
       final delta = after - before;
       if (delta == 0) return;
-      bits.add('${delta > 0 ? '+' : ''}$delta $name');
+      bits.add('${delta > 0 ? '+' : ''}$delta$unit $name');
     }
 
     add('Str', from.strengthBonus, to.strengthBonus);
     add('Agi', from.agilityBonus, to.agilityBonus);
-    add('Sta', from.staminaBonus, to.staminaBonus);
+    add('Sta', from.resolvedStamina, to.resolvedStamina);
     add('Int', from.intellectBonus, to.intellectBonus);
     add('Spi', from.spiritBonus, to.spiritBonus);
     add('SP', from.spellPowerBonus, to.spellPowerBonus);
-    add('Armor', from.armorBonus, to.armorBonus);
+    add('Armor', from.resolvedArmor, to.resolvedArmor);
     add('AP', from.attackBonus, to.attackBonus);
     add('Mp5', from.mp5Bonus, to.mp5Bonus);
-    add('CRIT', from.critChanceBonus, to.critChanceBonus);
+    add('CRIT', from.critChanceBonus, to.critChanceBonus, unit: '%');
     add('Mastery', from.masteryBonus, to.masteryBonus);
-    add('Haste', from.attackSpeedBonus, to.attackSpeedBonus);
+    add('Haste', from.attackSpeedBonus, to.attackSpeedBonus, unit: '%');
+    add('MOVE', from.moveSpeedBonus, to.moveSpeedBonus, unit: '%');
     return bits.join(' · ');
   }
 
@@ -690,14 +719,20 @@ class _ApexHubPanelState extends State<ApexHubPanel> {
     );
   }
 
+  /// Unworn Apex: the vault plus any piece an old save or bag overflow left
+  /// in the bag. The recipe line already says "in bag", so the list and the
+  /// equip buttons must show that piece too (IP-075, IP-076).
   Widget _vaultSection(GameState state) {
+    final bagApex = [
+      for (final item in state.gearStash)
+        if (item.isApex) item,
+    ];
+    final count = state.apexVault.length + bagApex.length;
     return MenuChrome.fold(
-      title: 'VAULT (${state.apexVault.length})',
-      subtitle: state.apexVault.isEmpty
-          ? 'Empty — craft to fill'
-          : 'Equip crafted Apex',
+      title: 'VAULT ($count)',
+      subtitle: count == 0 ? 'Empty — craft to fill' : 'Equip crafted Apex',
       children: [
-        if (state.apexVault.isEmpty)
+        if (count == 0)
           Text(
             'Empty — craft to fill. Auto-equip runs after craft when a hero matches.',
             style: GameTheme.hint(color: GameTheme.parchmentDim),
@@ -712,7 +747,9 @@ class _ApexHubPanelState extends State<ApexHubPanel> {
             },
           ),
           const SizedBox(height: 6),
-          for (final item in state.apexVault) _vaultCard(state, item),
+          for (final item in state.apexVault)
+            _vaultCard(state, item, inBag: false),
+          for (final item in bagApex) _vaultCard(state, item, inBag: true),
         ],
       ],
     );
@@ -904,22 +941,18 @@ class _ApexHubPanelState extends State<ApexHubPanel> {
     );
   }
 
-  Widget _vaultCard(GameState state, EquipmentItem item) {
-    final inVault = state.apexVault.any((g) => g.id == item.id);
-    String? wornBy;
-    for (final h in state.heroes) {
-      for (final e in h.equipped.entries) {
-        if (e.value.id == item.id) {
-          wornBy = h.roleLabel;
-          break;
-        }
-      }
-      if (wornBy != null) break;
-    }
-    final status = wornBy != null
-        ? 'Equipped · $wornBy'
-        : (inVault ? 'In vault' : 'Equipped');
+  Widget _vaultCard(
+    GameState state,
+    EquipmentItem item, {
+    required bool inBag,
+  }) {
     final bestHero = GameLogic.apexBestHeroIndexForItem(state, item);
+    final blockReason = bestHero != null
+        ? null
+        : GameLogic.apexEquipBlockReason(
+            inBag ? GameLogic.moveBagApexToVault(state, item.id) : state,
+            item.id,
+          );
 
     return Container(
       margin: const EdgeInsets.only(bottom: 6),
@@ -932,22 +965,26 @@ class _ApexHubPanelState extends State<ApexHubPanel> {
             '${item.name}  R${item.apexRank}',
             style: GameTheme.section(color: GameTheme.torchHot),
           ),
-          Text(status, style: GameTheme.hint(color: GameTheme.parchmentDim)),
-          if (inVault) ...[
-            const SizedBox(height: 4),
-            GameButton(
-              label: bestHero != null
-                  ? 'Equip on ${state.heroes[bestHero].roleLabel}'
-                  : (GameLogic.apexEquipBlockReason(state, item.id) ??
-                        'No matching hero in party'),
-              onPressed: bestHero != null
-                  ? () {
+          Text(
+            inBag ? 'In bag' : 'In vault',
+            style: GameTheme.hint(color: GameTheme.parchmentDim),
+          ),
+          const SizedBox(height: 4),
+          GameButton(
+            label: bestHero != null
+                ? 'Equip on ${state.heroes[bestHero].roleLabel}'
+                : (blockReason ?? 'No matching hero in party'),
+            onPressed: bestHero != null
+                ? () {
+                    if (inBag) {
+                      director.equipApexFromBag(item.id, heroIndex: bestHero);
+                    } else {
                       director.equipFromApexVault(item.id, heroIndex: bestHero);
-                      setState(() {});
                     }
-                  : null,
-            ),
-          ],
+                    setState(() {});
+                  }
+                : null,
+          ),
         ],
       ),
     );
