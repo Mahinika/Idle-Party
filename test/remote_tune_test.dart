@@ -40,15 +40,42 @@ void main() {
     expect(WispGift.firstDelayMs, 20 * 1000);
   });
 
-  test('a published lantern interval does not replace the shipped cadence', () {
+  test('a published lantern cap and interval replace the shipped cadence', () {
     RemoteTune.apply(intervalSec: 120, dailyCap: 3, fromRemote: true);
 
-    expect(RemoteTune.wispFromRemote, isFalse);
-    expect(RemoteTune.wispIntervalMs, RemoteTune.defaultIntervalSec * 1000);
+    expect(RemoteTune.wispFromRemote, isTrue);
+    expect(RemoteTune.wispIntervalMs, 120 * 1000);
+    expect(RemoteTune.wispDailyCap, 3);
+    // A published number turns off the debug fast loop, so it lands.
+    expect(WispGift.intervalMs, 120 * 1000);
+    expect(WispGift.dailyCap, 3);
+  });
+
+  test('lantern cap and interval accept only the allowed range', () {
+    RemoteTune.apply(dailyCap: 1, intervalSec: 60, fromRemote: true);
+    expect(RemoteTune.wispDailyCap, 1);
+    expect(RemoteTune.wispIntervalMs, 60 * 1000);
+
+    RemoteTune.apply(dailyCap: 12, intervalSec: 3600, fromRemote: true);
+    expect(RemoteTune.wispDailyCap, 12);
+    expect(RemoteTune.wispIntervalMs, 3600 * 1000);
+
+    RemoteTune.apply(dailyCap: 13, intervalSec: 59, fromRemote: true);
     expect(RemoteTune.wispDailyCap, RemoteTune.defaultDailyCap);
-    expect(WispGift.intervalMs, 20 * 1000);
-    // Debug builds keep the fast loop. A published cap of 3 must not land.
+    expect(RemoteTune.wispIntervalMs, RemoteTune.defaultIntervalSec * 1000);
+    expect(RemoteTune.wispFromRemote, isFalse);
+  });
+
+  test('the published template (8 / 480) is the shipped game', () {
+    RemoteTune.apply(dailyCap: 8, intervalSec: 480, fromRemote: true);
+    expect(RemoteTune.wispFromRemote, isFalse);
     expect(WispGift.dailyCap, 1000000);
+  });
+
+  test('a non-remote apply never leaves the debug fast loop', () {
+    RemoteTune.apply(dailyCap: 3, intervalSec: 120);
+    expect(RemoteTune.wispDailyCap, 3);
+    expect(RemoteTune.wispFromRemote, isFalse);
   });
 
   test('feature flags default on and can turn off', () {
