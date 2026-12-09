@@ -52,7 +52,7 @@ flutter build appbundle --release --flavor prod
 
 - **START BOSS SCENE** — pick zone + layout seed, drops you on the zone boss floor
   with a max-level party (in-memory only; no durable save while the scene runs).
-- **ARM BURST ON NEXT KILL** — uses real loot rolls and ground drops at the chosen rarity.
+- **ARM BURST ON BOSS KILL** — uses real loot rolls and ground drops at the chosen rarity.
 - Speed slider: **0.25×** slow-mo through **4×** fast-forward (sim dt; real VFX/SFX).
 - **Hide HUD** / **Lock camera on boss** / zoom slider (up to 2× in, crisp pixel scaling).
 - **Crit display** — hide gutter CRIT spam or keep large crit payoffs only.

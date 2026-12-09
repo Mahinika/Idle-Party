@@ -93,12 +93,23 @@ class Text:
         return "drawtext=" + ":".join(parts)
 
 
+HOOK_CHARS = 15  # Press Start 2P at 64 px is ~64 px a glyph on 1080 px
+
+
 def wrap_hook(hook: str) -> list[str]:
-    words = hook.upper().split()
-    if len(words) <= 3:
-        return [" ".join(words)]
-    mid = (len(words) + 1) // 2
-    return [" ".join(words[:mid]), " ".join(words[mid:])]
+    """Greedy wrap so no line is wider than the frame."""
+    lines: list[str] = []
+    for word in hook.upper().split():
+        if lines and len(lines[-1]) + 1 + len(word) <= HOOK_CHARS:
+            lines[-1] += " " + word
+        else:
+            lines.append(word)
+    return lines
+
+
+def hook_size(lines: list[str]) -> int:
+    longest = max(len(ln) for ln in lines)
+    return min(64, (L.W - 80) // max(longest, 1))
 
 
 def finish(fc: list[str], base: str, length: float, hook: str, txt: Text,
@@ -114,8 +125,10 @@ def finish(fc: list[str], base: str, length: float, hook: str, txt: Text,
         f"offset={length - 2 * LOOP_FADE:.3f}[looped]",
     ]
     draws = []
-    for i, ln in enumerate(wrap_hook(hook)):
-        draws.append(txt.line(ln, y=hook_y + i * 92, size=64,
+    lines = wrap_hook(hook)
+    size = hook_size(lines)
+    for i, ln in enumerate(lines):
+        draws.append(txt.line(ln, y=hook_y + i * int(size * 1.45), size=size,
                               enable=f"lt(t,{cta_at:.3f})"))
     draws += extra or []
     cta = f"gte(t,{cta_at:.3f})"

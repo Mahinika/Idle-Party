@@ -6066,7 +6066,8 @@ abstract final class SpatialCombat {
       }
     }
     var drops = payout.drops;
-    if (filmCaptureActive) {
+    // Shorts: the armed burst lands on the boss, the payoff the clip cuts on.
+    if (filmCaptureActive && enemy.role == EnemyRole.boss) {
       final burst = FilmRuntime.takeBurstDrops(
         battleNumber: state.battleNumber,
         ascensionLevel: state.ascensionLevel,

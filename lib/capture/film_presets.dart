@@ -23,7 +23,7 @@ class FilmPreset {
     this.zoomCols = 3,
     this.burstRarity,
     this.burstCount = 0,
-    this.invulnerable = false,
+    this.invulnerable = true,
     this.winnable = true,
   });
 
@@ -79,7 +79,6 @@ abstract final class FilmPresets {
       zone: 'sandy',
       heroLevel: 1,
       winnable: false,
-      invulnerable: true,
       critMode: 0,
       zoomCols: 2,
     ),

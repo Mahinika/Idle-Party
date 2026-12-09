@@ -64,6 +64,8 @@ extension GameDirectorCaptureBridge on GameDirector {
       'bossAlive': bossAlive,
       'bossKills': FilmRuntime.bossKills,
       'partyLevel': GameLogic.partyMeanLevel(_state),
+      'wipeCard': _awaitingWipeChoice,
+      'uiPaused': _uiPaused,
     };
   }
 
@@ -74,6 +76,9 @@ extension GameDirectorCaptureBridge on GameDirector {
   }
 
   void _applyCaptureScene(GameState next) {
+    // A wipe card left over from an earlier take freezes the sim; a scene
+    // always starts a fresh fight.
+    _awaitingWipeChoice = false;
     _flushHubIdle();
     _state = next;
     _lastStashLen = _state.gearStash.length;
