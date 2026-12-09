@@ -18,8 +18,7 @@ property 553483182 (Firebase project idle-party-4a2e9).
 
 Event params are only queryable as dimensions after they are registered as
 custom dimensions in GA4 (Admin -> Custom definitions). Registered today:
-reason, cohort, step_id. Not registered: placement, build_mode, so the ads
-section can't split by placement yet.
+reason, cohort, step_id, placement (2026-12-09). Not registered: build_mode.
 """
 
 from __future__ import annotations

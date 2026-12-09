@@ -27,8 +27,8 @@ Access (set 2026-12-09): Google Analytics Data API enabled in Cloud project
 
 An event param is only a report dimension after it is registered in GA4 →
 Admin → Custom definitions, and only from that day on. Registered:
-`reason`, `cohort`, `step_id`. Not registered: `placement`, `build_mode`.
-The ads section prints the per-placement split by itself once `placement` exists.
+`reason`, `cohort`, `step_id`, and `placement` (from 2026-12-09). Not registered: `build_mode`.
+The ads section prints the per-placement split; it fills from 2026-12-09 on.
 
 BigQuery export stays off ([ANALYTICS.md](ANALYTICS.md): Spark plan, no BigQuery).
 Crashlytics has no read API without BigQuery, so crash detail lives in the
