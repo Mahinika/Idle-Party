@@ -103,7 +103,7 @@ Idle-RPG: ditt hjälteparty rensar grottor, smider gear och slåss när du är A
 
 ### Full description
 
-Live en-US (2210 characters), sent 2026-12-06:
+Live en-US (2249 characters), sent 2026-12-09 (Discord line added; the other nine listings got the same line):
 
 ```
 Idle RPG and dungeon crawler for phones. Build a hero party, watch them fight on screen, and come back to loot — they keep fighting while you're away.
@@ -139,11 +139,12 @@ FAIR PLAY
 
 Start your party and take one more floor.
 
+Discord: https://discord.gg/YMz5ZMkEG9
 Cognifox Studio · cognifoxstudio@gmail.com
 Privacy: https://github.com/Mahinika/Idle-Party/blob/main/docs/PRIVACY.md
 ```
 
-Live sv-SE (2293 characters), sent 2026-12-06:
+Live sv-SE (2332 characters), sent 2026-12-09:
 
 ```
 Idle-RPG och dungeon crawler för mobilen. Bygg ett hjälteparty, se dem slåss på skärmen och kom tillbaka till loot — de fortsätter strida medan du är borta.
@@ -179,6 +180,7 @@ RÄTTVIST SPEL
 
 Starta ditt party och ta en våning till.
 
+Discord: https://discord.gg/YMz5ZMkEG9
 Cognifox Studio · cognifoxstudio@gmail.com
 Privacy: https://github.com/Mahinika/Idle-Party/blob/main/docs/PRIVACY.md
 ```
