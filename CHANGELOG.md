@@ -42,6 +42,8 @@ checks that this file changed.
 
 - Release tooling: `play-upload.yml` upload/promote/set_fraction (halt/resume rollout), `scripts/release_preflight` (Play whatsnew diff vs last tag), CI `release-preflight` on prep PRs, `docs/RELEASE.md`, tag `release-report.md` on GitHub Releases.
 
+- Repo: README gets CI, Play, Flutter and license badges and names 1.16.0 (254) as the latest Play release; `LICENSE` is plain MIT so GitHub detects it, and asset terms moved to `LICENSE-ASSETS.md` (now also listing the OGA-BY LPC layers, CC0 audio and OFL fonts); new `CONTRIBUTING.md`; `docs/analytics.md` renamed to `docs/ANALYTICS_FUNNELS.md` so it no longer clashes with `docs/ANALYTICS.md` on Windows and macOS.
+
 ## [1.16.0] — 2026-12-06
 
 - Release prep for 1.16.0 (254): version bump, in-game patch notes, Play What's New (en-US, sv-SE), `docs/RELEASE_1.16.0_CHECKLIST.md`.
