@@ -130,6 +130,7 @@ class Take:
     path: Path
     payoff_sec: float | None
     duration_sec: float
+    slow: float = 1.0
     status_log: list = field(default_factory=list)
 
     def save_meta(self) -> Path:
@@ -140,6 +141,7 @@ class Take:
                     "preset": self.preset,
                     "payoff_sec": self.payoff_sec,
                     "duration_sec": self.duration_sec,
+                    "slow": self.slow,
                     "status_log": self.status_log[-40:],
                 },
                 indent=2,
@@ -157,13 +159,18 @@ def record_take(
     tail: float = 7.0,
     fixed: float = 10.0,
     start_lag: float = 0.4,
+    slow: float = 0.5,
 ) -> Take:
     """Applies [preset] in the capture build and screen-records it.
 
     With [wait_payoff] the take ends [tail] seconds after the boss dies
     (`/status` bossAlive true -> false). Otherwise it records [fixed] seconds.
     [start_lag] is how long `screenrecord` takes to write its first frame.
+    [slow] runs the game at that fraction of the preset speed; the clip
+    builder speeds it back up, so the emulator's dropped frames don't show.
     """
+    tail = tail / slow
+    fixed = fixed / slow
     RAW.mkdir(parents=True, exist_ok=True)
     # The capture server listens on the device; forward the host port to it.
     # (`adb reverse` would claim the device port and the app could not bind.)
@@ -195,6 +202,11 @@ def record_take(
     if base is None:
         raise SystemExit("capture server not reachable on :9473 (app running? adb forward?)")
     capture_call("POST", "/preset", {"name": preset})
+    if slow != 1.0:
+        speed = next((p.get("speed", 1.0) for p in capture_call("GET", "/presets")
+                      if p.get("name") == preset), 1.0)
+        capture_call("POST", "/speed", {"scale": max(0.25, speed * slow)})
+        slow = max(0.25, speed * slow) / speed
     log = []
     payoff = None
     end_at = t0 + (max_wait if wait_payoff else fixed + 0.8)
@@ -218,7 +230,7 @@ def record_take(
     time.sleep(1.0)
     adb("pull", remote, str(local), serial=serial)
     adb("shell", "rm", remote, serial=serial, check=False)
-    take = Take(preset, local, payoff, probe_duration(local), log)
+    take = Take(preset, local, payoff, probe_duration(local), slow, log)
     take.save_meta()
     return take
 

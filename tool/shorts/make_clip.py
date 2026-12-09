@@ -46,13 +46,35 @@ ZONE_NAMES = {
 }
 
 
-def take_start(path: Path, fallback: float, lead: float = LEAD) -> float:
+def take_meta(path: Path) -> dict:
     meta = path.with_suffix(".json")
-    if meta.exists():
-        payoff = json.loads(meta.read_text()).get("payoff_sec")
-        if payoff is not None:
-            return max(0.0, float(payoff) - lead)
+    return json.loads(meta.read_text()) if meta.exists() else {}
+
+
+def take_slow(path: Path) -> float:
+    """Game speed factor the take was recorded at (0.5 = half speed, played
+    back 2x so the emulator's dropped frames don't show)."""
+    return float(take_meta(path).get("slow") or 1.0)
+
+
+def take_start(path: Path, fallback: float, lead: float = LEAD) -> float:
+    """Raw-file second to cut from: [lead] output seconds before the payoff."""
+    payoff = take_meta(path).get("payoff_sec")
+    if payoff is not None:
+        return max(0.0, float(payoff) - lead / take_slow(path))
     return fallback
+
+
+def seg(i: int, path: Path, start_raw: float, out_len: float, tail: str) -> str:
+    """One input cut to [out_len] output seconds at normal game speed."""
+    slow = take_slow(path)
+    return (f"[{i}:v]trim=start={start_raw:.3f}:duration={out_len / slow:.3f},"
+            f"setpts=(PTS-STARTPTS)*{slow:.4f},fps={L.FPS},{tail}")
+
+
+def usable(path: Path, start_raw: float) -> float:
+    """Output seconds available after [start_raw]."""
+    return (L.probe_duration(path) - start_raw) * take_slow(path)
 
 
 def fit(w: int, h: int) -> str:
@@ -189,11 +211,10 @@ def build_payoff(take: Path, hook: str, out: Path, *, seconds=9.0,
                  start=None, music=True) -> float:
     L.check_hook(hook)
     s = start if start is not None else take_start(take, 2.0)
-    length = clamp_len(seconds, L.probe_duration(take) - s)
+    length = clamp_len(seconds, usable(take, s))
     with tempfile.TemporaryDirectory(dir=L.ROOT / "tool" / "out") as tmp:
         txt = Text(Path(tmp))
-        fc = [f"[0:v]trim=start={s:.3f}:duration={length:.3f},"
-              f"setpts=PTS-STARTPTS,fps={L.FPS},{fit(L.W, L.H)}[base]"]
+        fc = [seg(0, take, s, length, f"{fit(L.W, L.H)}[base]")]
         graph, total = finish(fc, "base", length, hook, txt)
         render([take], graph, total, out, music, L.MUSIC_DROP_SEC - LEAD)
     return total
@@ -205,16 +226,14 @@ def build_versus(takes: list[Path], labels: list[str], hook: str, out: Path,
     if len(takes) != 2 or len(labels) != 2:
         raise SystemExit("versus needs exactly two takes and two labels")
     starts = [take_start(t, 1.5) for t in takes]
-    avail = min(L.probe_duration(t) - s for t, s in zip(takes, starts))
+    avail = min(usable(t, s) for t, s in zip(takes, starts))
     length = clamp_len(seconds, avail)
     half = L.H // 2
     with tempfile.TemporaryDirectory(dir=L.ROOT / "tool" / "out") as tmp:
         txt = Text(Path(tmp))
         fc = []
         for i, (t, s) in enumerate(zip(takes, starts)):
-            fc.append(
-                f"[{i}:v]trim=start={s:.3f}:duration={length:.3f},"
-                f"setpts=PTS-STARTPTS,fps={L.FPS},{fit(L.W, half)}[v{i}]")
+            fc.append(seg(i, t, s, length, f"{fit(L.W, half)}[v{i}]"))
         fc.append("[v0][v1]vstack=inputs=2,"
                   f"drawbox=x=0:y={half - 4}:w=iw:h=8:color=0xffd27a:t=fill[base]")
         labels_draw = [
@@ -246,9 +265,7 @@ def build_montage(takes: list[Path], hook: str, out: Path, *, beat=0.7,
             name = ZONE_NAMES.get(zone.removeprefix("tour_"), "")
             label = txt.line(name.upper(), y=L.H - 260, size=44, box=True) \
                 if name else "null"
-            fc.append(
-                f"[{i}:v]trim=start={s:.3f}:duration={beat:.3f},"
-                f"setpts=PTS-STARTPTS,fps={L.FPS},{fit(L.W, L.H)},{label}[m{i}]")
+            fc.append(seg(i, t, s, beat, f"{fit(L.W, L.H)},{label}[m{i}]"))
         # first beat again at the end so the loop seam has frames to fade into
         fc.append("".join(f"[m{i}]" for i in range(n))
                   + f"concat=n={n}:v=1:a=0[cat]")

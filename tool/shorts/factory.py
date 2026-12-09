@@ -73,6 +73,7 @@ def record_recipe(recipe: dict) -> list[Path]:
             t["preset"],
             wait_payoff=t.get("wait_payoff", True),
             fixed=t.get("fixed", 10.0),
+            slow=t.get("slow", 0.5),
         )
         if t.get("wait_payoff", True) and take.payoff_sec is None:
             print(f"  ! no boss kill seen in {t['preset']}; cutting from 2 s")
