@@ -20,8 +20,10 @@ Run the tests you touch while you work. CI runs the full suite
 
 - Branch from `main`. Name the branch for the change (`fix/…`, `feat/…`,
   `docs/…`; agent branches use `claude/…` or `cursor/…`).
-- Add one bullet under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md). CI
-  fails a PR to `main` without it.
+- Add a changelog entry as a new file in [changelog.d/](changelog.d/README.md),
+  such as `changelog.d/my-change.md` with one bullet. Do not edit
+  `CHANGELOG.md` directly; the fragments are folded in at release. CI fails
+  a PR to `main` without an entry.
 - Player-facing changes also need a line in `lib/core/changelog.dart`
   (`ChangelogCatalog`) when they ship in a release.
 - PRs are squash-merged, so the PR title becomes the commit on `main`. Write

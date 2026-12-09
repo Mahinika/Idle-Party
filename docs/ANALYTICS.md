@@ -85,7 +85,7 @@ These were already in the app. Same consent gate.
 | `offline_hold` | First Welcome Back with no gold. Once. |
 | `review_prompt` | Rating card. `source` is `card` or `settings`. |
 | `notify_opt_in` / `notify_opt_out` | Away-reminder choice. |
-| `notify_open` | A reminder was tapped. `channel` (`away_ping` / `chest_tray`), `kind` (`morning`, `evening`, `gold_full`, `pet`, `fight_cap`, `chest_tray`), `cold_start` 1 when the tap launched a closed app (counted from launch details; before this, those taps were missed). |
+| `notify_open` | A reminder was tapped. `channel` (`away_ping` / `chest_tray`), `kind` (`morning`, `evening`, `gold_full`, `pet`, `fight_cap`, `chest_tray`, `lapse_3d`, `lapse_7d`, `live_event`), `cold_start` 1 when the tap launched a closed app (counted from launch details; before this, those taps were missed). |
 | `friend_invite_share` / `friend_code_apply` / `friend_invite_paid` | TIP A FRIEND: share sheet opened, code claimed (`source`, `status`), friends paid (`friends`). |
 | `remote_tune` | A Remote Config fetch applied. Lantern numbers only. |
 

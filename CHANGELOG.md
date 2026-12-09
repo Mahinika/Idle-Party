@@ -3,13 +3,15 @@
 Short human notes for each merge to `main`. In-game What's New stays
 `lib/core/changelog.dart` (`ChangelogCatalog`).
 
-Add one bullet under `[Unreleased]` in every PR that targets `main`. CI
-checks that this file changed.
+Every PR that targets `main` adds one file in `changelog.d/` (see
+`changelog.d/README.md`) instead of editing this file, so open PRs do not
+conflict. At release, `python3 tool/changelog_assemble.py` folds the
+fragments in under `[Unreleased]`. CI checks that a PR adds a fragment or
+changes this file.
 
 ## [Unreleased]
 
-- LPC hero art (debug only, off in release): the LPC warrior now shows what it wears. Each slot (helm, chest, legs, boots, bracers, shoulders, cloak, sword, shield) maps from material and rarity to an LPC layer, and the fight sheet is baked on a background isolate when gear changes (`lpc_layer_cache.dart`). Stacking the old tier recipes reproduces the tier frames exactly (`tool/lpc_layers/export.py --check`), and the Dart bake matches the Python reference pixel for pixel. Until a bake is ready, the tier frames draw. All new parts are OGA-BY 3.0 and listed in Credits.
-- LPC hero art (debug only, off in release): the mage gets restyled LPC fight frames like the warrior — robe, hood, staff and cape in three gear tiers (none / low / high), with idle, walk, a 7-frame spellcast, a ward for block/parry, dodge, hurt and death. Only CC0 / OGA-BY / CC-BY parts; `tool/lpc_mage/build.py` builds the frames and `tool/lpc_mage/credits.py` adds them to the credit CSVs and the in-game Credits list. The LPC artifact tests now write to `build/lpc_artifacts` instead of `/opt/cursor/artifacts`, so `lpc_warrior_scene_artifacts_test.dart` passes outside one machine.
+- Live events: while a Remote Config gold event is on, a gold strip under the top bar (town and cave, and the classic hub) shows the event name, the multiplier and the time left (`WINTER GOLD · x2 GOLD`, `Ends in 2d 12h`). New key `live_event_name` (empty uses the id). Opted-in players get one ping when the window opens, inside the existing 2-a-day cap and quiet hours. `notify_open` now names `live_event` and the 3/7-day lapse pings (`lapse_3d`, `lapse_7d`), which reported `unknown`. Shipped off: no template change means no strip, no ping, no gold change.
 - Remote Config: `wisp_daily_cap` (1–12) and `wisp_interval_sec` (60–3600 s) are read again instead of forced to 8 / 480, so the WISP cadence A/B in `docs/roi2_ab_tests.md` can run. Out-of-range values keep 8 / 480; the published template is 8 / 480, so live play does not change.
 - Settings: two saved toggles are now wired in. COMBAT LOOK → Battery saver turns off the drifting snow, embers and dust over the cave (fights play the same). DISPLAY → Readable text makes menu section, body and hint text one step larger; titles, buttons and combat numbers keep their size. RESET DISPLAY DEFAULTS turns both off. No save schema change (`roi2.batterySaver` / `roi2.readableType` already existed).
 - CRAFT (Apex Forge) fixes IP-074/075/076/236: a fast second tap after CRAFT or UPGRADE is ignored for 0.7 s, so it no longer spends mats on the next rank or replaces the success toast; Apex left in the bag (old saves, bag overflow) is listed under VAULT with its own Equip button, and EQUIP ALL takes it too; the NEXT RANK row reads legacy Armor/Sta fields and item level the same way as NOW, so it no longer quotes a gain the piece already has. No economy values or save schema changed.
