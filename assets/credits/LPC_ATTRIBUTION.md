@@ -23,3 +23,17 @@ owner-approved prototype).
 - **Rebuild:** copy prototype → `tool/lpc_warrior/import_prototype_frames.sh`,
   then `python3 tool/lpc_warrior/build_shipped_credits.py`. Override sheet root with
   `LPC_SPRITESHEETS=/path/to/ulpc/spritesheets` when running `prototype/build.py`.
+## Mage (debug prototype)
+
+Frames: `assets/custom/char/mage/lpc/frames/` (132 PNGs, 128×128), built by
+`tool/lpc_mage/build.py` from the same ULPC checkout and restyle code as the
+warrior. Parts: male body + human head, plain hair, longsleeve, pants, plain
+skirt, robe belt, cloth hood, solid cape + trim, mantal shoulders, simple staff.
+Licences: OGA-BY 3.0, except the simple staff (CC0). The classic wizard hat and
+robe (CC-BY-SA/GPL only) and the celestial hat (credits bigbeargames/Napsio) are
+not used. Rebuild, after any warrior credit rebuild:
+
+```bash
+python3 tool/lpc_mage/build.py
+python3 tool/lpc_mage/credits.py
+```

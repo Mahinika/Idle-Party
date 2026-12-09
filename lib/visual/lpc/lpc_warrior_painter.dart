@@ -28,7 +28,8 @@ abstract final class LpcWarriorPainter {
     bool dodging = false,
     bool parrying = false,
   }) {
-    if (pose.bodyFamily != BodyFamily.warrior) return false;
+    final family = pose.bodyFamily;
+    if (family == null || !LpcWarriorCatalog.supports(family)) return false;
 
     final tier = LpcWarriorGearTierResolver.forHero(hero);
     final stem = LpcWarriorAnim.stem(
@@ -36,11 +37,12 @@ abstract final class LpcWarriorPainter {
       dodging: dodging,
       parrying: parrying,
     );
-    final frame = LpcWarriorAnim.frameIndex(pose.anim, stem);
+    final frame = LpcWarriorAnim.frameIndex(pose.anim, stem, family: family);
     final path = LpcWarriorCatalog.framePath(
       tier: tier,
       stem: stem,
       frameIndex: frame,
+      family: family,
     );
     final image = images[path];
     if (image == null) return false;
@@ -71,7 +73,15 @@ abstract final class LpcWarriorPainter {
   static Set<String> pathsForHero(PartyHero hero, HeroAnimPose anim) {
     final tier = LpcWarriorGearTierResolver.forHero(hero);
     final stem = LpcWarriorAnim.stem(pose: anim);
-    final frame = LpcWarriorAnim.frameIndex(anim, stem);
-    return {LpcWarriorCatalog.framePath(tier: tier, stem: stem, frameIndex: frame)};
+    final family = BodyFamilyCatalog.familyFor(hero);
+    final frame = LpcWarriorAnim.frameIndex(anim, stem, family: family);
+    return {
+      LpcWarriorCatalog.framePath(
+        tier: tier,
+        stem: stem,
+        frameIndex: frame,
+        family: family,
+      ),
+    };
   }
 }

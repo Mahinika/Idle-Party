@@ -1,3 +1,4 @@
+import '../body_family.dart';
 import '../hero_anim_state.dart';
 import 'lpc_warrior_catalog.dart';
 
@@ -22,8 +23,12 @@ abstract final class LpcWarriorAnim {
     };
   }
 
-  static int frameIndex(HeroAnimPose pose, String stem) {
-    final count = LpcWarriorCatalog.frameCount(stem);
+  static int frameIndex(
+    HeroAnimPose pose,
+    String stem, {
+    BodyFamily family = BodyFamily.warrior,
+  }) {
+    final count = LpcWarriorCatalog.frameCount(stem, family: family);
     if (count <= 1) return 0;
     final p = pose.progress.clamp(0.0, 1.0);
     switch (stem) {
