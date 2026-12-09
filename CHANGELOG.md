@@ -3,8 +3,11 @@
 Short human notes for each merge to `main`. In-game What's New stays
 `lib/core/changelog.dart` (`ChangelogCatalog`).
 
-Add one bullet under `[Unreleased]` in every PR that targets `main`. CI
-checks that this file changed.
+Every PR that targets `main` adds one file in `changelog.d/` (see
+`changelog.d/README.md`) instead of editing this file, so open PRs do not
+conflict. At release, `python3 tool/changelog_assemble.py` folds the
+fragments in under `[Unreleased]`. CI checks that a PR adds a fragment or
+changes this file.
 
 ## [Unreleased]
 

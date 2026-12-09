@@ -85,6 +85,10 @@ if ! grep -q "## \\[${VERSION_NAME}\\]" CHANGELOG.md; then
   FAILURES+=("CHANGELOG.md missing section ## [${VERSION_NAME}]")
 fi
 
+if ! python3 tool/changelog_assemble.py --check >/dev/null; then
+  FAILURES+=("changelog.d has fragments: run python3 tool/changelog_assemble.py, then move [Unreleased] into ## [${VERSION_NAME}]")
+fi
+
 if ! grep -q "currentVersion = '${VERSION_NAME}'" lib/core/changelog.dart && \
    ! grep -q "currentVersion = \"${VERSION_NAME}\"" lib/core/changelog.dart; then
   FAILURES+=("lib/core/changelog.dart currentVersion must be ${VERSION_NAME}")
