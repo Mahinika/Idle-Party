@@ -165,19 +165,24 @@ abstract final class StoryLore {
     required int rewardEssence,
     required int godHandLevel,
     required int blessings,
+    bool paragonPoint = true,
   }) {
     assert(godHandLevel >= 0);
+    final paragon = paragonPoint
+        ? ', 1 STAR NODES point and 1 PARAGON point'
+        : ' and 1 STAR NODES point';
     return 'AL stays ${GameLogic.maxAscensionLevel}. Blessing stays ×$blessings.\n\n'
         'Keep: party levels/XP, open caves, essence, Embers, Cinders, relics, '
         'CAMP, unlocked specs, pets, soulbound, shop buys, tickets, Star Nodes, '
         'Apex, God Hand, settings. '
         'Gold, bag, GOLD tracks, and floor progress reset.\n\n'
-        'You get +${rewardEssence}e and 1 STAR NODES point.\n\n'
+        'You get +${rewardEssence}e$paragon.\n\n'
         'Rebuild the bag by looting.';
   }
 
-  static String rebornToast({required int essence}) {
-    return 'Reborn · bag reset · +${essence}e · +1 STAR';
+  static String rebornToast({required int essence, bool paragonPoint = false}) {
+    return 'Reborn · bag reset · +${essence}e · +1 STAR'
+        '${paragonPoint ? ' · +1 PARAGON' : ''}';
   }
 
   static const String loreTipBody =

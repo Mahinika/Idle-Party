@@ -33,7 +33,7 @@ Existing Ad-free buyers keep VIP perks (grandfather). A new Ad-free purchase doe
 
 Ascend stops at AL20. Reborn already wipes the bag and keeps heroes and Apex.
 
-Proposal: each Reborn grants 1 Paragon point. Spend is a small tree next to Blessing, cap 20 points. Each point is +1% gold find or +1% essence, player's choice, one point per Reborn. No new combat rating. Kept on later Reborns. Not built.
+Proposal: each Reborn grants 1 Paragon point. Spend is a small tree next to Blessing, cap 20 points. Each point is +1% gold find or +1% essence, player's choice, one point per Reborn. No new combat rating. Kept on later Reborns. Built 2026-12-08 (`lib/core/paragon.dart`): essence % scales the Reborn reward, job essence and timed KEY bonus; old saves get one point per Reborn already done (`lifetimeAscends` − 20).
 
 ## R2-101 Local prices (proposal only)
 

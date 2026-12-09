@@ -4,6 +4,7 @@ import 'ad_boost.dart';
 import 'blessing_constellation.dart';
 import 'game_state.dart';
 import 'game_logic.dart';
+import 'paragon.dart';
 
 /// Hub gold rate and AFK yield — one formula for live ticks, CAMP preview,
 /// and sanctuary offline. Dungeon combat gold is separate.
@@ -148,6 +149,7 @@ abstract final class GoldIncome {
       ('Essence', state.sanctuaryGoldBonusPercent),
       ('Blessing', state.ascendBlessingGoldPercent),
       ('Stars', BlessingConstellation.goldFindPercent(state)),
+      ('Paragon', Paragon.goldFindPercent(state)),
       ('gear', state.gearGoldFindPercent),
       ('pet', state.petGoldFindPercent),
       ('Relic', state.relicOfflineGoldPercent),

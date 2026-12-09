@@ -7,6 +7,7 @@ import 'game_logic.dart';
 import 'game_state.dart';
 import 'logic_notices.dart';
 import 'meta_systems.dart';
+import 'paragon.dart';
 
 /// Fixed board roles: Daily (0) · Bounty (1) · Side (2) · Week (3) · Contract (4).
 abstract final class MissionBoard {
@@ -790,7 +791,9 @@ abstract final class MissionBoard {
     return state.copyWith(
       gold: state.gold + mission.goldReward,
       lifetimeGoldEarned: state.lifetimeGoldEarned + mission.goldReward,
-      essence: state.essence + mission.essenceReward + chainBonus,
+      essence:
+          state.essence +
+          Paragon.scaleEssence(state, mission.essenceReward + chainBonus),
       missions: missions,
       metaDepth: state.metaDepth.copyWith(
         jobChainCount: nextChain,

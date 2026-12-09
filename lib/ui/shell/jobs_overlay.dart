@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/game_director.dart';
 import '../../core/game_state.dart';
+import '../../core/paragon.dart';
 import '../../core/mission_board.dart';
 import '../../models/mission.dart';
 import '../game_icon.dart';
@@ -256,7 +257,10 @@ class JobsOverlay extends StatelessWidget {
                   ),
                   if (mission.essenceReward > 0) ...[
                     const SizedBox(width: 4),
-                    _rewardChip(UiIcon.essence, '+${mission.essenceReward}'),
+                    _rewardChip(
+                      UiIcon.essence,
+                      '+${Paragon.scaleEssence(director.state, mission.essenceReward)}',
+                    ),
                   ],
                 ],
               ),

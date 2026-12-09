@@ -94,6 +94,7 @@ import 'wipe_advice.dart';
 import 'wisp_gift.dart';
 import 'ashen_crown.dart';
 import 'blessing_constellation.dart';
+import 'paragon.dart';
 import 'god_hand_mastery.dart';
 import 'ad_consent_tutorial_gate.dart';
 import 'tutorial_machine.dart';
@@ -1282,6 +1283,20 @@ class GameDirector extends ChangeNotifier {
       'Craft Trial · party Lv${GameLogic.maxHeroLevel} · Apex gear only',
       life: 2.6,
     );
+  }
+
+  /// Spend one Paragon point on [track] ([Paragon.gold] or [Paragon.essence]).
+  void spendParagon(String track) {
+    final before = Paragon.pointsSpent(_state);
+    _applyUpgrade(Paragon.spend(_state, track));
+    if (Paragon.pointsSpent(_state) > before) {
+      showToast(
+        track == Paragon.gold
+            ? 'Paragon · +1% gold'
+            : 'Paragon · +1% essence',
+        life: 2.0,
+      );
+    }
   }
 
   void lightConstellationNode(String id) {
@@ -2737,6 +2752,7 @@ class GameDirector extends ChangeNotifier {
     if (!GameLogic.canRebornAtCap(_state)) {
       return;
     }
+    final before = _state;
     final updated = GameLogic.rebornAtCap(_state);
     if (identical(updated, _state)) {
       return;
@@ -2748,7 +2764,12 @@ class GameDirector extends ChangeNotifier {
       'AL${_state.ascensionLevel} · e ${_state.essence}',
     );
     showToast(
-      StoryLore.rebornToast(essence: GameLogic.rebornEssenceReward()),
+      StoryLore.rebornToast(
+        essence: Paragon.scaleEssence(before, GameLogic.rebornEssenceReward()),
+        paragonPoint:
+            _state.metaDepth.paragonPointsEarned >
+            before.metaDepth.paragonPointsEarned,
+      ),
       life: 3.6,
     );
     final payoffs = LogicNotices.takeMetaPayoffs();

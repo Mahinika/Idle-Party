@@ -27,6 +27,7 @@ import 'relics.dart';
 import 'dungeon_generator.dart';
 import 'economy_service.dart';
 import 'blessing_constellation.dart';
+import 'paragon.dart';
 import 'crash_report.dart';
 import 'game_state.dart';
 import 'tutorial_progress.dart';
@@ -2372,7 +2373,10 @@ class GameLogic {
       final timed = before.keystoneTimerMs <= before.keystoneParMs;
       final key = before.keystoneRunLevel;
       if (timed) {
-        final bonus = Keystone.timedClearBonus(key);
+        final bonus = Paragon.scaleEssence(
+          next,
+          Keystone.timedClearBonus(key),
+        );
         essence += bonus;
         preferredKey = min(Keystone.maxLevel, max(preferredKey, key + 1));
         bestTimed = max(bestTimed, key);

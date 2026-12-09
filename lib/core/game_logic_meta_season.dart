@@ -70,6 +70,7 @@ GameState _ensureWeeklyContract(GameState state, {DateTime? now}) {
   }
   next = AshenCrown.ensureWeek(next, now: t);
   next = BlessingConstellation.ensure(next);
+  next = Paragon.ensure(next);
   return GameLogic.ensureDailyVault(next, now: t);
 }
 
