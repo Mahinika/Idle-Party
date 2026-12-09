@@ -999,7 +999,7 @@ abstract final class TutorialPresenter {
   /// TRAIN step while the party is in the cave: the button is under the
   /// fight, so the card points there instead of at the town MARKET.
   static const trainInCave =
-      'TRAIN spends gold on run power. Tap TRAIN under the fight and buy one.';
+      'TRAIN makes the whole party stronger. Tap TRAIN under the fight and buy one.';
 
   static const copy = <String, String>{
     TutorialSteps.enterCave:
@@ -1011,7 +1011,7 @@ abstract final class TutorialPresenter {
     TutorialSteps.beatBoss:
         'Boss floors pay better loot. Clear this boss.',
     TutorialSteps.trainPower:
-        'TRAIN spends gold on run power. Open MARKET and buy a TRAIN power.',
+        'TRAIN makes the whole party stronger. Tap MARKET and buy a TRAIN power.',
     TutorialSteps.wearGear:
         'Better gear raises stats. Tap HEROES and equip it.',
     TutorialSteps.farmOrPush:

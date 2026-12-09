@@ -83,12 +83,10 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('town-market')));
     await tester.pump();
     expect(router.route, MenuRoute.gold);
-    expect(router.goldPanel, GoldPanel.market);
+    // The guide's MARKET step lands on the TRAIN tab, not gear listings.
+    expect(router.goldPanel, GoldPanel.tracks);
     expect(director.state.tutorialProgress.stepId, TutorialSteps.trainPower);
-    expect(
-      find.text('TRAIN spends gold on power. Tap TRAIN and buy one.'),
-      findsOneWidget,
-    );
+    expect(find.text('Buy a TRAIN power with gold.'), findsOneWidget);
     expect(
       tester.getRect(find.byKey(const ValueKey('tutorial-next-action'))).overlaps(
         tester.getRect(
