@@ -824,6 +824,20 @@ abstract final class ApexForge {
     return next.copyWith(lastUpdated: DateTime.now());
   }
 
+  /// Moves an Apex piece from the bag into the vault, where CRAFT can
+  /// list and equip it. Old saves and bag overflow can leave Apex in the bag.
+  static GameState moveBagApexToVault(GameState state, String itemId) {
+    final idx = state.gearStash.indexWhere((g) => g.id == itemId && g.isApex);
+    if (idx < 0) return state;
+    final stash = [...state.gearStash];
+    final item = stash.removeAt(idx);
+    return state.copyWith(
+      gearStash: stash,
+      apexVault: [...state.apexVault, item],
+      lastUpdated: DateTime.now(),
+    );
+  }
+
   /// Taken-off gear uses the bag cap. Apex still goes to the vault.
   static GameState _holdDisplaced(GameState state, EquipmentItem? item) {
     if (item == null) return state;
