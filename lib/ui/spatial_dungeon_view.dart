@@ -1058,6 +1058,12 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
                                 floorEpoch: epoch,
                                 layer: layer,
                                 presentationCalm: presentationCalm,
+                                batterySaver: widget
+                                    .director
+                                    .state
+                                    .metaDepth
+                                    .roi2
+                                    .batterySaver,
                                 cameraBottomInset: widget.cameraBottomInset,
                                 bossPreview: BossPreview.show(
                                   widget.director.state,

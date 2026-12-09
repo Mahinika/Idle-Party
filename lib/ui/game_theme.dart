@@ -479,14 +479,31 @@ abstract final class GameTheme {
   static TextStyle title({Color color = parchment}) =>
       menuTitle(size: typeTitle, color: color);
 
+  /// Settings → Readable text. Section, body and hint grow one step so
+  /// menu copy is easier to read; titles, buttons and combat stay put.
+  /// Mirrors `roi2.readableType`; `_LiveTextScale` in main.dart syncs it and
+  /// rebuilds the tree when it flips.
+  static bool readableType = false;
+
+  /// Extra size added to the body roles while [readableType] is on.
+  static const double readableBoost = 2;
+
+  /// Live sizes for the body roles. Layout math that sizes a box for
+  /// [readable] or [hint] text should use these, not the const ramp.
+  static double get sectionSize => readableType ? typeSection + 1 : typeSection;
+  static double get bodySize =>
+      readableType ? typeBody + readableBoost : typeBody;
+  static double get hintSize =>
+      readableType ? typeHint + readableBoost : typeHint;
+
   static TextStyle section({Color color = parchment}) =>
-      body(size: typeSection, color: color);
+      body(size: sectionSize, color: color);
 
   static TextStyle readable({Color color = parchment}) =>
-      body(size: typeBody, color: color);
+      body(size: bodySize, color: color);
 
   static TextStyle hint({Color color = parchmentDim}) =>
-      body(size: typeHint, color: color);
+      body(size: hintSize, color: color);
 
   /// Brief combat labels. [comfort] is the only larger combat step.
   static TextStyle combat({
