@@ -1243,7 +1243,9 @@ metaDepth.roi2.highestWallMs
 metaDepth.roi2.lastGoodSnapshotMs
 metaDepth.roi2.lastSessionUptimeMs
 metaDepth.roi2.lastSessionWallMs
+metaDepth.roi2.monthPassUntilMs
 metaDepth.roi2.readableType
+metaDepth.roi2.starterPackOwned
 metaDepth.roi2.tzHonoredDay
 metaDepth.roi2.tzOffsetMinutes
 metaDepth.roi2.tzPinnedDay
