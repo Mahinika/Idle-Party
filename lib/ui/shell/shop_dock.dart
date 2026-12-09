@@ -153,7 +153,9 @@ class _ShopDockState extends State<ShopDock> {
       for (final item in ShopCatalog.offered)
         if (ShopStore.storeLists(item.id)) item.id,
     };
-    final items = RemoteTune.pin(ShopCatalog.shelf(playListed: playListed));
+    final items = RemoteTune.pin(
+      ShopCatalog.shelf(playListed: playListed, state: widget.director.state),
+    );
     final ids = [for (final item in items) item.id];
     if (listEquals(ids, _pendingProductViewLog)) return;
     _pendingProductViewLog = ids;
@@ -196,7 +198,9 @@ class _ShopDockState extends State<ShopDock> {
                   if (ShopStore.storeLists(item.id)) item.id,
               }
             : null;
-        final items = RemoteTune.pin(ShopCatalog.shelf(playListed: playListed));
+        final items = RemoteTune.pin(
+          ShopCatalog.shelf(playListed: playListed, state: state),
+        );
         _scheduleProductViewLog();
         final featured = ShopHubOffer.featuredItem(state);
         final showFeatured =
@@ -435,6 +439,8 @@ class _ShopRow extends StatelessWidget {
     if (item.kind == ShopOfferKind.adFree) return UiIcon.heart;
     if (item.kind == ShopOfferKind.vipPass) return UiIcon.star;
     if (item.kind == ShopOfferKind.longAway) return UiIcon.campfire;
+    if (item.kind == ShopOfferKind.starterPack) return UiIcon.chest;
+    if (item.kind == ShopOfferKind.monthPass) return UiIcon.tome;
     if (item.kind == ShopOfferKind.supporterQol) return UiIcon.trophy;
     if (item.kind == ShopOfferKind.boostHours) return UiIcon.flask;
     if (item.kind == ShopOfferKind.cinders) return UiIcon.gold;
@@ -466,6 +472,8 @@ class _ShopRow extends StatelessWidget {
       ShopOfferKind.adFree => 'permanent',
       ShopOfferKind.vipPass => 'not for sale yet',
       ShopOfferKind.longAway => '16h cave · 24h chest · once',
+      ShopOfferKind.starterPack => '48h after first boss · once',
+      ShopOfferKind.monthPass => '30 days · no auto-renew',
       ShopOfferKind.supporterQol =>
         '+${item.bagSlots} bag · +${item.boostHours}h · once',
       ShopOfferKind.cinders =>

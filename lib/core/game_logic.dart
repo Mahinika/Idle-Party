@@ -49,6 +49,7 @@ import 'market_listings_service.dart';
 import 'gear/gear_cleanup.dart';
 import 'gear_service.dart';
 import 'mission_board.dart';
+import 'month_pass.dart';
 import 'loot_pipeline.dart';
 import 'offline_progress.dart';
 import 'pet_service.dart';

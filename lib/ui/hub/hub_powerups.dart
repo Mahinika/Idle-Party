@@ -8,6 +8,7 @@ import '../../core/ad_rewarded.dart';
 import '../../core/build_stamp.dart';
 import '../../core/game_director.dart';
 import '../../core/menu_router.dart';
+import '../../core/month_pass.dart';
 import '../../core/scroll_well.dart';
 import '../../core/shop_store.dart';
 import '../../core/reinstall_pouch.dart';
@@ -42,7 +43,8 @@ class HubPowerupsFab extends StatelessWidget {
   /// Line under the title. Names the next rewarded step without opening SHOP.
   static String hint(GameState state, {DateTime? now}) {
     final md = state.metaDepth;
-    if (md.adFree && AdBoost.canClaimAdFreeDaily(md, now: now)) {
+    if ((md.adFree || MonthPass.active(md, now: now)) &&
+        AdBoost.canClaimAdFreeDaily(md, now: now)) {
       return 'Free ticket is ready';
     }
     if (ScrollWell.canClaimFree(md, now: now)) {
@@ -176,6 +178,7 @@ class _TicketBadge extends StatelessWidget {
 /// Copy and keys for the SCROLLS sheet.
 abstract final class ScrollsSheet {
   static const Key ticketPillKey = ValueKey('scrolls-ticket-pill');
+  static const Key passClaimKey = ValueKey('scrolls-pass-claim');
   static final GlobalKey pouchSectionKey = GlobalKey(
     debugLabel: 'scrolls-pouch-section',
   );
@@ -621,9 +624,24 @@ class _ScrollWellBlock extends StatelessWidget {
     final canWellAd = ScrollWell.canAdvanceWithAd(md);
     final extraLeft = ScrollWell.extraAdsRemaining(md);
 
+    final passLine = MonthPass.statusLine(md);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (passLine.isNotEmpty) ...[
+          Text(passLine, style: GameTheme.hint(color: GameTheme.parchmentDim)),
+          const SizedBox(height: 4),
+        ],
+        if (canDaily) ...[
+          GameButton(
+            key: ScrollsSheet.passClaimKey,
+            label: 'PASS · CLAIM ${AdBoost.adFreeDailyTickets} TICKETS',
+            style: GameButtonStyle.go,
+            primary: true,
+            onPressed: onClaimDaily,
+          ),
+          const SizedBox(height: 8),
+        ],
         Text(progress, style: GameTheme.section(color: GameTheme.torchHot)),
         const SizedBox(height: 4),
         Text(

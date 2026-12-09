@@ -4,6 +4,7 @@ import '../models/meta_depth.dart';
 import '../models/roi2_persist.dart';
 import 'day_clock.dart';
 import 'scroll_well.dart';
+import 'month_pass.dart';
 
 /// POWERUPS: Ad Tickets from rewarded ads, spent on timed buffs.
 ///
@@ -153,8 +154,7 @@ abstract final class AdBoost {
       speedActive(md, nowMs: nowMs);
 
   static bool anyBuffActive(MetaDepthState md, {int? nowMs}) =>
-      combatBoostActive(md, nowMs: nowMs) ||
-      awayBonusReady(md, nowMs: nowMs);
+      combatBoostActive(md, nowMs: nowMs) || awayBonusReady(md, nowMs: nowMs);
 
   static bool awayBonusReady(MetaDepthState md, {int? nowMs}) {
     if (hasPerm(md, permRest)) return true;
@@ -166,12 +166,8 @@ abstract final class AdBoost {
   }
 
   /// Short FAB label under the scroll glyph.
-  static String fabStatus(
-    MetaDepthState md, {
-    int? nowMs,
-    DateTime? now,
-  }) {
-    if (md.hasVipPerks && canClaimAdFreeDaily(md, now: now)) return 'READY';
+  static String fabStatus(MetaDepthState md, {int? nowMs, DateTime? now}) {
+    if (canClaimAdFreeDaily(md, now: now)) return 'READY';
     if (!md.adFree && ScrollWell.canClaimFree(md, now: now)) return 'READY';
     final n = md.adTickets;
     if (n > 0) return n == 1 ? '1 TICKET' : '$n TICKETS';
@@ -182,7 +178,12 @@ abstract final class AdBoost {
   /// All HUD scrolls, catalog order. Inactive chips stay visible (gray).
   static List<AdScrollHudChip> hudChips(MetaDepthState md, {int? nowMs}) {
     final now = nowMs ?? AdBoost.nowMs();
-    AdScrollHudChip timed(AdBuffId id, int untilMs, String shortLabel, int permBit) {
+    AdScrollHudChip timed(
+      AdBuffId id,
+      int untilMs,
+      String shortLabel,
+      int permBit,
+    ) {
       final timer = isActive(untilMs, nowMs: now);
       final perm = hasPerm(md, permBit);
       final on = timer || perm;
@@ -212,8 +213,8 @@ abstract final class AdBoost {
         timeLabel: !restOn
             ? ''
             : (restPerm
-                ? 'ON'
-                : (exp <= 0 ? 'RDY' : formatChipRemaining(exp, nowMs: now))),
+                  ? 'ON'
+                  : (exp <= 0 ? 'RDY' : formatChipRemaining(exp, nowMs: now))),
         active: restOn,
       ),
     ];
@@ -226,15 +227,20 @@ abstract final class AdBoost {
   /// historical; this is not a UTC calendar day. Persisted field names
   /// such as `extraTicketAdsUtc` stay unchanged.
   static String utcDayKey([DateTime? now, Roi2Persist? roi]) {
-    return DayClock.effective(roi ?? const Roi2Persist(), now ?? DateTime.now());
+    return DayClock.effective(
+      roi ?? const Roi2Persist(),
+      now ?? DateTime.now(),
+    );
   }
 
+  /// VIP, or a running 30-day pass ([MonthPass]). The pass does not skip
+  /// ads; it only adds this daily claim.
+  static bool hasDailyTicketClaim(MetaDepthState md, {DateTime? now}) =>
+      md.hasVipPerks || MonthPass.active(md, now: now);
+
   static bool canClaimAdFreeDaily(MetaDepthState md, {DateTime? now}) {
-    if (!md.hasVipPerks) return false;
-    return DayClock.isLaterDay(
-      md.adFreeDailyClaimUtc,
-      utcDayKey(now, md.roi2),
-    );
+    if (!hasDailyTicketClaim(md, now: now)) return false;
+    return DayClock.isLaterDay(md.adFreeDailyClaimUtc, utcDayKey(now, md.roi2));
   }
 
   /// Hub SCROLLS overlay spend/claim readiness (ad-free quiet check).
@@ -248,6 +254,7 @@ abstract final class AdBoost {
   static bool showHubFab(MetaDepthState md, {DateTime? now}) {
     if (anyBuffActive(md) || md.adTickets > 0) return true;
     if (md.hasVipPerks) return canClaimAdFreeDaily(md, now: now);
+    if (canClaimAdFreeDaily(md, now: now)) return true;
     return true;
   }
 
@@ -325,14 +332,10 @@ class AdBuffOffer {
 
   /// One-line sheet subtitle (phone width).
   String get effect => switch (id) {
-    AdBuffId.atk =>
-      '+${AdBoost.attackPercent}% ATK · ${AdBoost.splitHours}h',
-    AdBuffId.gold =>
-      '×${AdBoost.goldMul} gold · ${AdBoost.goldRushHours}h',
-    AdBuffId.xp =>
-      '+${AdBoost.xpPercent}% party XP · ${AdBoost.splitHours}h',
-    AdBuffId.move =>
-      '+${AdBoost.movePercent}% walk · ${AdBoost.splitHours}h',
+    AdBuffId.atk => '+${AdBoost.attackPercent}% ATK · ${AdBoost.splitHours}h',
+    AdBuffId.gold => '×${AdBoost.goldMul} gold · ${AdBoost.goldRushHours}h',
+    AdBuffId.xp => '+${AdBoost.xpPercent}% party XP · ${AdBoost.splitHours}h',
+    AdBuffId.move => '+${AdBoost.movePercent}% walk · ${AdBoost.splitHours}h',
     AdBuffId.loot =>
       '+${AdBoost.lootFindPercent}% item find · ${AdBoost.splitHours}h',
     AdBuffId.speed =>
@@ -414,6 +417,5 @@ abstract final class AdBuffCatalog {
     ),
   ];
 
-  static AdBuffOffer byId(AdBuffId id) =>
-      offered.firstWhere((e) => e.id == id);
+  static AdBuffOffer byId(AdBuffId id) => offered.firstWhere((e) => e.id == id);
 }

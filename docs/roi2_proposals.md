@@ -4,6 +4,8 @@ Nothing here is chargeable, flagged on, or saved. Prices are proposals for Rober
 
 ## R2-047 Starter pack after the first boss
 
+Built (`lib/core/starter_pack.dart`), off until Remote Config `starter_pack_listed` and a Play product `starter_pack`.
+
 Window: 48 hours on the hub, starting when the first boss dies. One purchase. Hidden after the window or after buy.
 
 Contents (proposal):
@@ -15,6 +17,8 @@ Contents (proposal):
 Price proposal: the same shelf as a small consumable, about the cost of two rewarded sessions of value. Not a new SKU until Robert picks a Play price. Do not reuse `ad_free`.
 
 ## R2-124 Monthly pass, designed with the VIP pass
+
+Built as the 30-day pass (`lib/core/month_pass.dart`, Play consumable `month_pass`), off until Remote Config `month_pass_listed`.
 
 VIP pass (catalog id `vip_pass`, flag `vip_pass_listed`, default off, not chargeable): 5 tickets a day, lantern gold on tap, Welcome Back ×3, 5 CAMP levels a day, free quest rerolls.
 

@@ -20,6 +20,8 @@ abstract final class RemoteTune {
   static const String keyTutorialEnabled = 'tutorial_enabled';
   static const String keyGuaranteedFirstBoss = 'first_boss_guaranteed_drop';
   static const String keyVipPassListed = 'vip_pass_listed';
+  static const String keyStarterPackListed = 'starter_pack_listed';
+  static const String keyMonthPassListed = 'month_pass_listed';
   static const String keyLiveEventId = 'live_event_id';
   static const String keyLiveEventMul = 'live_event_mul';
   static const String keyLiveEventStart = 'live_event_start_utc';
@@ -52,6 +54,8 @@ abstract final class RemoteTune {
   static bool _tutorialEnabled = defaultTutorialEnabled;
   static bool _guaranteedFirstBoss = false;
   static bool _vipPassListed = false;
+  static bool _starterPackListed = false;
+  static bool _monthPassListed = false;
   static String _liveEventId = '';
   static double _liveEventMul = 1;
   static String _liveEventStart = '';
@@ -76,6 +80,12 @@ abstract final class RemoteTune {
 
   /// VIP pass row. Off until a Play product exists. Not chargeable while off.
   static bool get vipPassListed => _vipPassListed;
+
+  /// Starter pack row (R2-047). Off until a Play product exists.
+  static bool get starterPackListed => _starterPackListed;
+
+  /// 30-day pass row (R2-124). Off until a Play product exists.
+  static bool get monthPassListed => _monthPassListed;
 
   static String get liveEventId => _liveEventId;
   static double get liveEventMultiplier => _liveEventMul;
@@ -120,6 +130,8 @@ abstract final class RemoteTune {
     keyTutorialEnabled: defaultTutorialEnabled,
     keyGuaranteedFirstBoss: false,
     keyVipPassListed: false,
+    keyStarterPackListed: false,
+    keyMonthPassListed: false,
     keyLiveEventId: '',
     keyLiveEventMul: 1.0,
     keyLiveEventStart: '',
@@ -142,6 +154,8 @@ abstract final class RemoteTune {
     bool? tutorialEnabled,
     bool? guaranteedFirstBoss,
     bool? vipPassListed,
+    bool? starterPackListed,
+    bool? monthPassListed,
     String? liveEventId,
     double? liveEventMul,
     String? liveEventStart,
@@ -172,6 +186,8 @@ abstract final class RemoteTune {
     _tutorialEnabled = tutorialEnabled ?? _tutorialEnabled;
     _guaranteedFirstBoss = guaranteedFirstBoss ?? _guaranteedFirstBoss;
     _vipPassListed = vipPassListed ?? _vipPassListed;
+    _starterPackListed = starterPackListed ?? _starterPackListed;
+    _monthPassListed = monthPassListed ?? _monthPassListed;
     _liveEventId = (liveEventId ?? _liveEventId).trim();
     final mul = liveEventMul;
     _liveEventMul = (mul == null || mul < 1 || mul > 5) ? 1 : mul;
@@ -194,6 +210,8 @@ abstract final class RemoteTune {
     tutorialEnabled: defaultTutorialEnabled,
     guaranteedFirstBoss: false,
     vipPassListed: false,
+    starterPackListed: false,
+    monthPassListed: false,
     liveEventId: '',
     liveEventMul: 1,
     liveEventStart: '',

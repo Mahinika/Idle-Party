@@ -3,6 +3,7 @@ import 'game_state.dart';
 import 'shop_billing.dart';
 import 'shop_catalog.dart';
 import 'shop_store.dart';
+import 'starter_pack.dart';
 
 /// 24h hub SHOP highlight after first boss / Ascend unlock.
 abstract final class ShopHubOffer {
@@ -29,7 +30,6 @@ abstract final class ShopHubOffer {
 
   static bool showHubBadge(GameState state, {DateTime? now}) {
     if (!GameLogic.showDailyChase(state)) return false;
-    if (!windowOpen(state, now: now)) return false;
     final item = featuredItem(state, now: now);
     if (item == null) return false;
     // A dot on SHOP means Play will sell this pack. Sideload and a
@@ -40,9 +40,17 @@ abstract final class ShopHubOffer {
     return !ShopBilling.isOwned(state, item);
   }
 
-  static String countdownLine(GameState state, {DateTime? now}) {
+  static String countdownLine(
+    GameState state, {
+    DateTime? now,
+    bool? playListsStarter,
+  }) {
+    if (_starterFeatured(state, now: now, playLists: playListsStarter)) {
+      return StarterPack.countdownLine(state, now: now);
+    }
     if (!windowOpen(state, now: now)) return '';
-    final left = endsAtMs(state) -
+    final left =
+        endsAtMs(state) -
         (now ?? DateTime.now()).toUtc().millisecondsSinceEpoch;
     final hours = (left / (3600 * 1000)).ceil().clamp(0, 48);
     if (hours <= 0) return 'Offer ends soon';
@@ -53,17 +61,35 @@ abstract final class ShopHubOffer {
     GameState state, {
     DateTime? now,
     bool? playListsAdFree,
+    bool? playListsStarter,
   }) {
+    if (_starterFeatured(state, now: now, playLists: playListsStarter)) {
+      return ShopCatalog.byId[StarterPack.productId];
+    }
     if (!windowOpen(state, now: now)) return null;
     final adFree = ShopCatalog.byId['ad_free'];
     final supporter = ShopCatalog.byId['supporter_qol'];
     if (adFree == null || supporter == null) return null;
     if (!ShopBilling.isOwned(state, adFree)) {
-      final listed = playListsAdFree ??
+      final listed =
+          playListsAdFree ??
           (ShopStore.storeAvailable && ShopStore.storeLists(adFree.id));
       if (listed) return adFree;
     }
     return supporter;
+  }
+
+  /// R2-047 starter pack leads the hub offer for its own 48h window, only
+  /// when Remote Config lists it and Play sells it.
+  static bool _starterFeatured(
+    GameState state, {
+    DateTime? now,
+    bool? playLists,
+  }) {
+    if (!StarterPack.offerable(state, now: now)) return false;
+    return playLists ??
+        (ShopStore.storeAvailable &&
+            ShopStore.storeLists(StarterPack.productId));
   }
 
   static String featuredTitle(ShopCatalogItem item) {

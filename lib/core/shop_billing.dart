@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'cinder_wallet.dart';
 import 'game_logic.dart';
 import 'game_state.dart';
+import 'month_pass.dart';
+import 'starter_pack.dart';
 import 'shop_catalog.dart';
 
 /// Apply a successful SHOP purchase to [state].
@@ -47,6 +49,13 @@ abstract final class ShopBilling {
         md = md.copyWith(
           roi2: md.roi2.copyWith(vipPass: true, vipPerkSplit: true),
         );
+      case ShopOfferKind.starterPack:
+        // A paid purchase is always granted, even after the 48h window.
+        if (md.roi2.starterPackOwned) return state;
+        return StarterPack.grant(state, now: clock);
+      case ShopOfferKind.monthPass:
+        // Consumable: each purchase id adds 30 days once.
+        return MonthPass.grant(state, now: clock);
       case ShopOfferKind.supporterQol:
         // Restore must not stack bag slots again.
         if (md.shopBagBonusSlots > 0) return state;
@@ -190,6 +199,8 @@ abstract final class ShopBilling {
       ShopOfferKind.boostHours => item.oneTime && md.shopStarterClaimed,
       ShopOfferKind.adFree => md.adFree,
       ShopOfferKind.vipPass => md.roi2.vipPass,
+      ShopOfferKind.starterPack => md.roi2.starterPackOwned,
+      ShopOfferKind.monthPass => false,
       ShopOfferKind.supporterQol => md.shopBagBonusSlots > 0,
       ShopOfferKind.cinders => false,
       ShopOfferKind.permScroll =>

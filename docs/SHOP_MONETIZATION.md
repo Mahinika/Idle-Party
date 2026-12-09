@@ -58,6 +58,8 @@ Play shows the player a localized price; the game never hard-codes one.
 | `perm_scroll_atk` (and gold/xp/move/loot/haste/rest) | Non-consumable | not in Play | — | — | Forever that SCROLLS effect | Coupon `FOREVERSCROLLS` only; on the shelf only if Play ever lists the id |
 | `perm_scrolls_all` | Non-consumable | not in Play | — | — | All seven forever scrolls | Same as above |
 | `vip_pass` | Non-consumable | not in Play | — | — | 5 tickets a day, lantern gold, Welcome Back ×3, free CAMP levels and rerolls | Hidden behind Remote Config `vip_pass_listed` (off, not in the template) and a Play product |
+| `starter_pack` | Non-consumable | not in Play | — | — | 6h Scroll of Battle + 2 Ad Tickets + 500 gold (R2-047) | Shown for 48h after the first boss and leads the hub offer then. Needs Remote Config `starter_pack_listed` true **and** the Play product. Price is Robert's pick |
+| `month_pass` | Consumable | not in Play | — | — | 30 days: claim 5 Ad Tickets a day in SCROLLS, +10 essence per Daily Vault (R2-124) | Not Ad-free, no gold multiplier. Each buy adds 30 days. Needs `month_pass_listed` true **and** the Play product. Price is Robert's pick |
 
 Boost duration still caps at **24h** remaining (`AdBoost.maxStackMs`), same as tickets.
 
