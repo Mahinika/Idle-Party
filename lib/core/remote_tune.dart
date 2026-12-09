@@ -32,6 +32,12 @@ abstract final class RemoteTune {
   static const int defaultIntervalSec = 8 * 60;
   static const int defaultVisibleSec = 10;
 
+  /// Allowed Remote Config ranges (docs/PLAY_STORE.md). Outside → shipped.
+  static const int minDailyCap = 1;
+  static const int maxDailyCap = 12;
+  static const int minIntervalSec = 60;
+  static const int maxIntervalSec = 3600;
+
   static int _dailyCap = defaultDailyCap;
   static int _firstDelaySec = defaultFirstDelaySec;
   static int _intervalSec = defaultIntervalSec;
@@ -129,14 +135,19 @@ abstract final class RemoteTune {
     String? liveEventEnd,
     bool fromRemote = false,
   }) {
+    final cap = _inRange(dailyCap, minDailyCap, maxDailyCap, defaultDailyCap);
     final first = _inRange(firstDelaySec, 15, 3600, defaultFirstDelaySec);
+    final every = _inRange(
+      intervalSec,
+      minIntervalSec,
+      maxIntervalSec,
+      defaultIntervalSec,
+    );
     final visible = _inRange(visibleSec, 5, 30, defaultVisibleSec);
     final id = (shopFeaturedId ?? '').trim();
-    // dailyCap and intervalSec stay in the signature so a later experiment
-    // can read them. Shipped play ignores both.
-    _dailyCap = defaultDailyCap;
+    _dailyCap = cap;
     _firstDelaySec = first;
-    _intervalSec = defaultIntervalSec;
+    _intervalSec = every;
     _visibleSec = visible;
     _shopFeaturedId = ShopCatalog.byId.containsKey(id) ? id : '';
     _firstClimbAutoContinue =
@@ -155,7 +166,10 @@ abstract final class RemoteTune {
     _liveEventEnd = (liveEventEnd ?? _liveEventEnd).trim();
     _wispFromRemote =
         fromRemote &&
-        (first != defaultFirstDelaySec || visible != defaultVisibleSec);
+        (cap != defaultDailyCap ||
+            first != defaultFirstDelaySec ||
+            every != defaultIntervalSec ||
+            visible != defaultVisibleSec);
   }
 
   static void reset() => apply(
