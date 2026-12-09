@@ -37,7 +37,7 @@ is the Monetization row. Do not add those two amounts together.
 
 Full catalog with params: [analytics_events.md](analytics_events.md).
 The install funnel, user properties, and the Firebase explorations to
-create: [analytics.md](analytics.md).
+create: [ANALYTICS_FUNNELS.md](ANALYTICS_FUNNELS.md).
 
 Firebase also auto-collects `first_open`, `session_start`, and engagement
 time when collection is on. The app does not log `first_open` itself
