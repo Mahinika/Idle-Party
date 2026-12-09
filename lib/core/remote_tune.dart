@@ -27,6 +27,7 @@ abstract final class RemoteTune {
   static const String keyLiveEventStart = 'live_event_start_utc';
   static const String keyLiveEventEnd = 'live_event_end_utc';
   static const String keyLiveEventName = 'live_event_name';
+  static const String keyRankChangeStrip = 'rank_change_strip';
 
   static const int defaultDailyCap = 8;
   static const bool defaultTownEnabled = true;
@@ -61,6 +62,7 @@ abstract final class RemoteTune {
   static String _liveEventStart = '';
   static String _liveEventEnd = '';
   static String _liveEventName = '';
+  static bool _rankChangeStrip = true;
 
   static int get wispDailyCap => _dailyCap;
   static int get wispFirstDelayMs => _firstDelaySec * 1000;
@@ -86,6 +88,9 @@ abstract final class RemoteTune {
 
   /// 30-day pass row (R2-124). Off until a Play product exists.
   static bool get monthPassListed => _monthPassListed;
+
+  /// Home line "Up 3 places on PARTY" after launch. Shipped on.
+  static bool get rankChangeStrip => _rankChangeStrip;
 
   static String get liveEventId => _liveEventId;
   static double get liveEventMultiplier => _liveEventMul;
@@ -137,6 +142,7 @@ abstract final class RemoteTune {
     keyLiveEventStart: '',
     keyLiveEventEnd: '',
     keyLiveEventName: '',
+    keyRankChangeStrip: true,
   };
 
   /// [fromRemote] is true only after a fetch this process accepted.
@@ -161,6 +167,7 @@ abstract final class RemoteTune {
     String? liveEventStart,
     String? liveEventEnd,
     String? liveEventName,
+    bool? rankChangeStrip,
     bool fromRemote = false,
   }) {
     final cap = _inRange(dailyCap, minDailyCap, maxDailyCap, defaultDailyCap);
@@ -194,6 +201,7 @@ abstract final class RemoteTune {
     _liveEventStart = (liveEventStart ?? _liveEventStart).trim();
     _liveEventEnd = (liveEventEnd ?? _liveEventEnd).trim();
     _liveEventName = (liveEventName ?? _liveEventName).trim();
+    _rankChangeStrip = rankChangeStrip ?? _rankChangeStrip;
     _wispFromRemote =
         fromRemote &&
         (cap != defaultDailyCap ||
@@ -217,6 +225,7 @@ abstract final class RemoteTune {
     liveEventStart: '',
     liveEventEnd: '',
     liveEventName: '',
+    rankChangeStrip: true,
   );
 
   /// Bool feature flag from Remote Config. Web, tests, and a missing value

@@ -63,6 +63,7 @@ Future<void> _refresh() async {
       liveEventStart: rc.getString(RemoteTune.keyLiveEventStart),
       liveEventEnd: rc.getString(RemoteTune.keyLiveEventEnd),
       liveEventName: rc.getString(RemoteTune.keyLiveEventName),
+      rankChangeStrip: rc.getBool(RemoteTune.keyRankChangeStrip),
       fromRemote: true,
     );
     await rc.fetch();

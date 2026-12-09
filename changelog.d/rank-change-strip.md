@@ -1,0 +1,1 @@
+- HOME: Once per launch, when Play Games is signed in, a line under the top bar shows how your rank moved since last time: `Up 3 places on KEY · Now #12`, or `2 players passed you on PARTY`. No move, no line. Tap or 12 seconds hides it. Remote Config `rank_change_strip` (on by default) turns it off.

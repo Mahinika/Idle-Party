@@ -241,8 +241,11 @@ Same Firebase project. The Android app fetches at boot and again after the conse
 | `live_event_start_utc` | String | empty | ISO-8601 UTC, such as `2026-12-12T10:00:00Z` |
 | `live_event_end_utc` | String | empty | ISO-8601 UTC, after the start |
 | `live_event_name` | String | empty | player-facing name; empty shows the id as words (`WINTER GOLD`) |
+| `rank_change_strip` | Boolean | true | `false` hides the launch rank line |
 
 **Live event:** all of `live_event_id`, `live_event_mul` (above 1), and a valid start/end window must be set, or nothing happens. Inside the window, gold is multiplied and a gold strip under the top bar (town and cave) reads `NAME · x2 GOLD` with `Ends in …`. Opted-in players get one ping when the window opens (counts toward the 2-a-day cap, moved out of 22:00–08:00, skipped if the window is over by then). The phone reads the template at most every 12 hours and applies it on the next launch, so publish at least a day before the start. Clear `live_event_id` after the event.
+
+**Rank line:** once per launch, a few seconds after the home screen opens and only when Play Games is already signed in, the app reads the player's own rank on this month's KEY, GAUNTLET, GR and the PARTY board and compares it with the last launch (kept on the phone, not in the save). The biggest climb shows as `Up 3 places on KEY` · `Now #12` under the top bar; with no climb, the biggest drop shows as `2 players passed you on KEY`. No move, no line. Tap or 12 seconds hides it. `rank_change_strip` `false` turns it off.
 
 Empty `shop_featured_id` lights the forever-scrolls bundle. That row stays off the SHOP shelf until Play returns the product, so no row is lit until then. Publish the template in Firebase for a change to ship. Debug `flutter run` keeps the fast lantern until a WISP number above actually differs. Release reads at most every 12 hours. A successful fetch logs `remote_tune`.
 
