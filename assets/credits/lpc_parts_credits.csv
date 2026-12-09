@@ -1,14 +1,19 @@
 part,credit_key,authors,licence,link
 Bracers,arms/bracers,Matthew Krohn (makrohn); Johannes Sjölund (wulax); JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+Cuffs,arms/wrists/cuffs,bluecarrot16; JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-pirates
 Medium Beard,beards/beard/medium,ElizaWy,OGA-BY 3.0,https://opengameart.org/content/lpc-expanded-sit-run-jump-more
 Body Color,body/bodies/male,bluecarrot16; JaidynReiman; Benjamin K. Smith (BenCreating); Evert; Eliza Wyatt (ElizaWy); TheraHedwig; MuffinElZangano; Durrani; Johannes Sjölund (wulax); Stephen Challener (Redshrike); Sander Frenken (castelonia),OGA-BY 3.0,https://opengameart.org/content/lpc-expanded-sit-run-jump-more
 Solid,cape/solid,Nila122; JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more
+Tattered,cape/tattered,Nila122; JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more
 Cape Trim,cape/trim,bluecarrot16; JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more
 Armour,feet/armour/plate,Matthew Krohn (makrohn); Johannes Sjölund (wulax),OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
 Basic Boots,feet/boots/basic,JaidynReiman; bluecarrot16; Nila122,OGA-BY 3.0,https://opengameart.org/content/lpc-clothes-and-hair
+Folded Rim Boots,feet/boots/fold,JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-kimono-relm
+Sandals,feet/sandals,Nila122; JaidynReiman; Matthew Krohn (makrohn); Johannes Sjölund (wulax),OGA-BY 3.0,https://opengameart.org/content/lpc-expanded-socks-shoes
 Basic Shoes,feet/shoes,JaidynReiman; bluecarrot16; Johannes Sjölund (wulax),OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
 Plain,hair/plain,JaidynReiman; Manuel Riecke (MrBeast); Joe White,OGA-BY 3.0,https://opengameart.org/content/ponytail-and-plain-hairstyles
 Hood,hat/cloth/hood,Johannes Sjölund (wulax); JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+Leather Cap Feather,hat/cloth/leather_cap,Johannes Sjölund (wulax); Matthew Krohn (Makrohn); JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
 Maximus,hat/helmet/maximus,bluecarrot16,OGA-BY 3.0,https://opengameart.org/content/lpc-helmets
 Nasal helm,hat/helmet/nasal,bluecarrot16,OGA-BY 3.0,https://opengameart.org/content/lpc-helmets
 Norman helm,hat/helmet/norman,ElizaWy; Sander Frenken (castelonia),OGA-BY 3.0,https://opengameart.org/content/lpc-realistic-helmet-pack
@@ -16,6 +21,8 @@ Spangenhelm,hat/helmet/spangenhelm,bluecarrot16,OGA-BY 3.0,https://opengameart.o
 Human Male,head/heads/human/male,JaidynReiman; bluecarrot16; Benjamin K. Smith (BenCreating); Stephen Challener (Redshrike); Sander Frenken (castelonia),OGA-BY 3.0,https://opengameart.org/content/lpc-expanded-sit-run-jump-more
 Pants,legs/pants/male,bluecarrot16; JaidynReiman; ElizaWy; Matthew Krohn (makrohn); Johannes Sjölund (wulax); Stephen Challener (Redshrike),OGA-BY 3.0,https://opengameart.org/content/lpc-expanded-pants
 Plain skirt,legs/skirts/plain,bluecarrot16; Pierre Vigier (pvigier); Johannes Sjölund (wulax); Ahmad3366; JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+Cross amulet,neck/amulet/cross,bluecarrot16,CC0 1.0,https://opengameart.org/content/lpc-jewelry
+Quiver,quiver,Johannes Sjölund (wulax),OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
 Revised Heater Shield Paint,shield/heater/revised/paint,bluecarrot16; ElizaWy; JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-shields
 revised_per_bend,shield/heater/revised/pattern,bluecarrot16; Sander Frenken (castelonia); ElizaWy; JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-shields
 Revised Heater Shield Trim,shield/heater/revised/trim,bluecarrot16; Sander Frenken (castelonia); ElizaWy; JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-shields
@@ -24,7 +31,13 @@ Mantal,shoulders/mantal,bluecarrot16; JaidynReiman,OGA-BY 3.0,https://opengamear
 Pauldrons,shoulders/pauldrons,Matthew Krohn (makrohn); Johannes Sjölund (wulax); bluecarrot16; JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
 Leather,torso/armour/leather,Johannes Sjölund (wulax); bluecarrot16; JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
 Longsleeve,torso/clothes/longsleeve/longsleeve/male,JaidynReiman; Johannes Sjölund (wulax),OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+Sleeveless laced,torso/clothes/sleeveless/laced,bluecarrot16; Matthew Krohn (makrohn); JaidynReiman; Marcel van de Steeg (MadMarcel); Nila122; Johannes Sjölund (wulax); Stephen Challener (Redshrike),OGA-BY 3.0,https://opengameart.org/content/lpc-female-orcogregoblintroll-base-walkcycle
 Tabard,torso/jacket/tabard,bluecarrot16; Johannes Sjölund (wulax),OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+Leather Belt,torso/waist/belt_leather,bluecarrot16; Johannes Sjölund (wulax); Matthew Krohn (makrohn),OGA-BY 3.0,https://opengameart.org/content/lpc-combat-armor-for-women
 Robe Belt,torso/waist/belt_robe,Johannes Sjölund (wulax); Matthew Krohn (makrohn),OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+Mace,weapon/blunt/mace,Johannes Sjölund (wulax); bluecarrot16,OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
 Simple staff,weapon/magic/simple,bluecarrot16; Dr. Jamgo,CC0 1.0,https://opengameart.org/content/lpc-simple-staff
+Ammo,weapon/ranged/bow/arrow,Johannes Sjölund (wulax),OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+Normal,weapon/ranged/bow/normal,Johannes Sjölund (wulax); Pierre Vigier (pvigier),OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
 Arming Sword,weapon/sword/arming,ElizaWy; walk and down by JaidynReiman,OGA-BY 3.0,https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+Dagger,weapon/sword/dagger,bluecarrot16; Johannes Sjölund (wulax); Matthew Krohn (makrohn),OGA-BY 3.0,https://opengameart.org/content/lpc-medieval-fantasy-character-sprites

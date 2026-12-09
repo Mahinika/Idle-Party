@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../body_family.dart';
+
 /// One recoloured LPC sheet in one material, as a strip with a cell per
 /// output frame (`assets/custom/char/warrior/lpc/layers/<file>`).
 ///
@@ -108,6 +110,7 @@ class LpcLayerManifest {
     required this.stems,
     required this.frames,
     required this.parts,
+    this.stemOverrides = const {},
   });
 
   factory LpcLayerManifest.parse(String source) {
@@ -132,11 +135,23 @@ class LpcLayerManifest {
         for (final p in j['parts'] as List)
           LpcLayerPart.fromJson(p as Map<String, dynamic>),
       ],
+      stemOverrides: {
+        for (final e
+            in ((j['stem_overrides'] as Map<String, dynamic>?) ?? const {})
+                .entries)
+          e.key: (e.value as Map<String, dynamic>).cast<String, String>(),
+      },
     );
   }
 
   static const root = 'assets/custom/char/warrior/lpc/layers';
   static const assetPath = '$root/layers.json';
+
+  static String rootFor(BodyFamily family) =>
+      'assets/custom/char/${family.name}/lpc/layers';
+
+  static String assetPathFor(BodyFamily family) =>
+      '${rootFor(family)}/layers.json';
 
   final int cell;
 
@@ -151,14 +166,48 @@ class LpcLayerManifest {
   final List<LpcLayerFrame> frames;
   final List<LpcLayerPart> parts;
 
+  /// Worn variant → (clip stem → clip to play instead), e.g. a bow turns
+  /// `attack` into `attack_ranged`.
+  final Map<String, Map<String, String>> stemOverrides;
+
   int get frameCount => frames.length;
 
   Set<String> get variants => {for (final p in parts) p.variant};
 
   List<LpcLayerPart> partsFor(Iterable<String> variants) {
     final want = variants.toSet();
-    return [for (final p in parts) if (want.contains(p.variant)) p];
+    return [
+      for (final p in parts)
+        if (want.contains(p.variant)) p,
+    ];
   }
 
   static String pathOf(LpcLayerPart part) => '$root/${part.file}';
+
+  static String pathIn(BodyFamily family, LpcLayerPart part) =>
+      '${rootFor(family)}/${part.file}';
+
+  /// Whether any worn part is a weapon or shield.
+  bool armed(Iterable<String> variants) {
+    final want = variants.toSet();
+    return parts.any(
+      (p) =>
+          want.contains(p.variant) &&
+          (p.kind == 'weapon' || p.kind == 'shield'),
+    );
+  }
+
+  /// The clip to play for [stem] given what is worn: weapon overrides
+  /// first, then `<stem>_unarmed` when nothing is held, else [stem].
+  String resolveStem(String stem, Iterable<String> variants, {bool? armed}) {
+    for (final v in variants) {
+      final to = stemOverrides[v]?[stem];
+      if (to != null && stems.containsKey(to)) return to;
+    }
+    final isArmed = armed ?? this.armed(variants);
+    if (!isArmed && stems.containsKey('${stem}_unarmed')) {
+      return '${stem}_unarmed';
+    }
+    return stems.containsKey(stem) ? stem : 'idle';
+  }
 }

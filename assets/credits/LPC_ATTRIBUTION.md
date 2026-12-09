@@ -53,3 +53,20 @@ python3 tool/lpc_layers/export.py
 python3 tool/lpc_layers/export.py --fixtures test/visual/fixtures/lpc_layers
 python3 tool/lpc_layers/credits.py
 ```
+
+## Rogue and healer gear layers (debug prototype)
+
+`assets/custom/char/rogue/lpc/layers/` and `assets/custom/char/healer/lpc/layers/`
+use the same per-slot layer system as the warrior, with their own palettes
+and clips. The rogue adds a dagger, a bow with arrow and quiver, a laced
+jerkin, folded boots, a leather cap, a tattered cape and a leather belt. The
+healer adds a white robe (longsleeve + plain skirt), mantle, cuffs, sandals,
+a cross amulet, the simple staff and a mace. All are OGA-BY 3.0 except the
+staff and the amulet (CC0). Rebuild:
+
+```bash
+python3 tool/lpc_layers/export.py --family rogue    # --preview out.png for a contact sheet
+python3 tool/lpc_layers/export.py --family healer
+python3 tool/lpc_layers/credits.py --family rogue
+python3 tool/lpc_layers/credits.py --family healer
+```

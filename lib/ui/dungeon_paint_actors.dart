@@ -165,9 +165,7 @@ extension _DungeonPaintActors on _TileRoomPainter {
       canvas.drawCircle(
         c + Offset(0, -size * 0.12),
         tile * 0.1,
-        _fill(
-          const Color(0xFFE8A040).withValues(alpha: 0.35 + 0.4 * glow),
-        ),
+        _fill(const Color(0xFFE8A040).withValues(alpha: 0.35 + 0.4 * glow)),
       );
     }
     if (_bossPreviewLabelTile != tile) {
@@ -649,7 +647,7 @@ extension _DungeonPaintActors on _TileRoomPainter {
             );
             var drew = false;
             if (LpcWarriorPaperdollFlags.enabled &&
-                LpcWarriorCatalog.supportsHero(partyHero)) {
+                LpcWarriorCatalog.drawsHeroInFight(partyHero)) {
               drew = LpcWarriorPainter.paint(
                 canvas,
                 c,
