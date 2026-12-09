@@ -187,7 +187,7 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
     const decodeW = 128;
 
     final isLpcWarrior = LpcWarriorPaperdollFlags.enabled &&
-        BodyFamilyCatalog.familyFor(widget.hero) == BodyFamily.warrior;
+        LpcWarriorCatalog.supportsHero(widget.hero);
 
     ui.Image? body;
     final overlays = <String, ui.Image>{};
@@ -206,6 +206,7 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
         if (isLpcWarrior)
           ...LpcWarriorCatalog.pathsForIdleTier(
             LpcWarriorGearTierResolver.forHero(widget.hero),
+            family: BodyFamilyCatalog.familyFor(widget.hero),
           )
         else ...[
           if (pose.bodyTintAsset != null) pose.bodyTintAsset!,
@@ -254,6 +255,7 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
         tier: tier,
         stem: 'idle',
         frameIndex: 0,
+        family: BodyFamilyCatalog.familyFor(widget.hero),
       );
       body = overlays[idlePath];
     } else {
@@ -387,7 +389,7 @@ class _OwnedDollPainter extends CustomPainter {
     );
     final images = Map<String, ui.Image>.of(overlays);
     final isLpcWarrior = LpcWarriorPaperdollFlags.enabled &&
-        BodyFamilyCatalog.familyFor(hero) == BodyFamily.warrior;
+        LpcWarriorCatalog.supportsHero(hero);
     if (!isLpcWarrior) {
       final idle = pose.bodyIdleAsset;
       if (idle != null) images[idle] = body;

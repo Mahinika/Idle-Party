@@ -4,12 +4,16 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
 from PIL import Image
 
-ART = Path('/opt/cursor/artifacts')
+ART = Path(
+    os.environ.get('LPC_ARTIFACT_DIR')
+    or Path(__file__).resolve().parents[2] / 'build' / 'lpc_artifacts'
+)
 RECTS = ART / 'lpc_capture_rects.json'
 MIN_TANK_DIFF = 500
 

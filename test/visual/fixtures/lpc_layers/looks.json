@@ -1,0 +1,46 @@
+{
+ "low": [
+  "body",
+  "legs_cloth",
+  "boots_low",
+  "shirt",
+  "chest_leather",
+  "bracers_leather",
+  "head",
+  "beard",
+  "hair",
+  "helm_nasal",
+  "sword_iron",
+  "shield_wood"
+ ],
+ "high": [
+  "body",
+  "boots_high",
+  "legs_metal",
+  "shirt",
+  "chest_metal",
+  "pauldrons_metal",
+  "bracers_metal",
+  "head",
+  "beard",
+  "helm_maximus",
+  "sword_steel",
+  "shield_paint"
+ ],
+ "mixed": [
+  "body",
+  "boots_plate",
+  "legs_leather",
+  "shirt",
+  "chest_tabard",
+  "pauldrons_gold",
+  "bracers_leather",
+  "head",
+  "beard",
+  "helm_spangen",
+  "cape",
+  "cape_trim",
+  "sword_gold",
+  "shield_paint"
+ ]
+}

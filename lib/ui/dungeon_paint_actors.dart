@@ -649,7 +649,7 @@ extension _DungeonPaintActors on _TileRoomPainter {
             );
             var drew = false;
             if (LpcWarriorPaperdollFlags.enabled &&
-                BodyFamilyCatalog.familyFor(partyHero) == BodyFamily.warrior) {
+                LpcWarriorCatalog.supportsHero(partyHero)) {
               drew = LpcWarriorPainter.paint(
                 canvas,
                 c,

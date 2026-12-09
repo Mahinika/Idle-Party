@@ -69,7 +69,11 @@ void main() {
     expect(csv.existsSync(), isTrue);
     expect(kShippedPartRows, greaterThanOrEqualTo(18));
     for (final row in kLpcCreditRows) {
-      expect(row.licence, contains('OGA-BY'));
+      // OGA-BY for most parts; the mage staff is CC0. No share-alike.
+      expect(
+        const {'OGA-BY 3.0', 'CC-BY 3.0', 'CC-BY 4.0', 'CC0 1.0'},
+        contains(row.licence),
+      );
       expect(row.link, startsWith('https://'));
     }
   });

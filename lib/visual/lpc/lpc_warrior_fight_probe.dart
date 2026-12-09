@@ -3,11 +3,11 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../../models/hero.dart';
-import '../body_family.dart';
 import '../character_visual_pose.dart';
 import '../hero_anim_state.dart';
 import 'lpc_warrior_flags.dart';
 import '../rig/hero_rig_painter.dart';
+import 'lpc_warrior_catalog.dart';
 import 'lpc_warrior_painter.dart';
 
 /// Single-frame LPC vs rig preview at fight map span (artifact / QA).
@@ -65,7 +65,7 @@ class _LpcWarriorFightProbePainter extends CustomPainter {
   final useLpc =
         flagOn &&
         LpcWarriorPaperdollFlags.enabled &&
-        BodyFamilyCatalog.familyFor(hero) == BodyFamily.warrior;
+        LpcWarriorCatalog.supportsHero(hero);
     if (useLpc &&
         LpcWarriorPainter.paint(
           canvas,
