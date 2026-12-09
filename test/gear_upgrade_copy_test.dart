@@ -5,14 +5,17 @@ import 'package:idle_party/models/hero_spec.dart';
 import 'package:idle_party/core/game_logic.dart';
 
 void main() {
-  test('forgeNextFloorLine names combat stat', () {
+  test('forgeNextBuyLine names the stat the card title uses', () {
     final state = GameDirector.preview().state;
-    final line = GearUpgradeCopy.forgeNextFloorLine(
+    final line = GearUpgradeCopy.forgeNextBuyLine(
       state,
       PartyUpgradeType.attack,
     );
-    expect(line.toLowerCase(), contains('atk'));
-    expect(line, contains('next floor'));
+    expect(line, contains(' AP '));
+    expect(line, isNot(contains('ATK')));
+    // A TRAIN buy lasts until Ascend, not one floor.
+    expect(line, isNot(contains('next floor')));
+    expect(line, contains('whole party'));
   });
 
   test('spec versus line calls out role change', () {

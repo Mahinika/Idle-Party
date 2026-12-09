@@ -356,7 +356,7 @@ class _ForgeOverlayState extends State<ForgeOverlay> {
       detail: shortGold > 0
           ? null
           : onPressed != null
-          ? GearUpgradeCopy.forgeNextFloorLine(state, type)
+          ? GearUpgradeCopy.forgeNextBuyLine(state, type)
           : null,
       selected: recommended,
       dense: true,

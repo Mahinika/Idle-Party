@@ -151,7 +151,7 @@ class _TownViewportState extends State<TownViewport> {
           return;
         }
         _clearLocked();
-        router.open(MenuRoute.gold, gold: GoldPanel.market);
+        router.open(MenuRoute.gold, gold: townMarketPanel(state));
       case TownBuildingId.inn:
         if (!TownAccess.innOpen(state)) {
           _showLocked(
@@ -554,6 +554,20 @@ const Key townHeaderKey = ValueKey('town-card-header');
 
 /// Red wash on the square when the next cave is Hell's Gate.
 const Key townHellWashKey = ValueKey('town-hell-wash');
+
+/// The town MARKET opens on TRAIN while the guide's "buy a TRAIN power"
+/// step is still open. The card says "Tap MARKET and buy a TRAIN power",
+/// and the gear listings tab made new players tap TRAIN a second time.
+GoldPanel townMarketPanel(GameState state) {
+  final progress = state.tutorialProgress;
+  if (progress.status == TutorialStatus.active &&
+      !progress.settledStep(TutorialSteps.trainPower) &&
+      !GameLogic.hasForgePurchases(state) &&
+      TutorialPresenter.chainStep(state) == TutorialSteps.trainPower) {
+    return GoldPanel.tracks;
+  }
+  return GoldPanel.market;
+}
 
 /// Town ENTER shows the FARM strength picker when the button starts a
 /// normal cave run, at least one floor is cleared and KEY is +0.
