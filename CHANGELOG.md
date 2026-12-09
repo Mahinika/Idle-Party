@@ -3,15 +3,15 @@
 Short human notes for each merge to `main`. In-game What's New stays
 `lib/core/changelog.dart` (`ChangelogCatalog`).
 
-Add one bullet under `[Unreleased]` in every PR that targets `main`. CI
-checks that this file changed.
+Every PR that targets `main` adds one file in `changelog.d/` (see
+`changelog.d/README.md`) instead of editing this file, so open PRs do not
+conflict. At release, `python3 tool/changelog_assemble.py` folds the
+fragments in under `[Unreleased]`. CI checks that a PR adds a fragment or
+changes this file.
 
 ## [Unreleased]
 
-- Readable text: the fight target strip's second line keeps only the last bit ("6 to the door") instead of cutting "swarm · 6 to the door" to "6 to the do…" on an A56 with the DPS pill and a quest chip. The pack job still shows as the role tag on line 1. Off: unchanged.
-- Analytics fix: 1.15/1.16 turned Firebase collection on at boot with storage consent still denied and applied the UMP answer only after the deferred consent form, so `first_open` and `session_start` went out denied and GA4 counted no new users on those builds. Collection now waits for the UMP answer, and the consent form (EEA/UK only, once) shows at launch again, before the guided tutorial, as in 1.14. Events logged before the answer are queued (max 200) and sent right after.
-- First TRAIN (onboarding): the guided TRAIN step no longer sends the party out of the cave ("Leave the cave. Then open TRAIN."). In the cave it points at TRAIN under the fight ("Tap TRAIN under the fight and buy one.") and the TRAIN segment of the gold dock is now a tutorial target. Town still works. Data before the change: 1.16 showed the step to every new player and none finished it; only 3 of 50 new players ever left a cave.
-- Come back (day 1): on install day and the day after, an opted-in player gets one ping about 23 h after leaving (near the hour they played, out of quiet hours) naming the gold and the check-in prize. It takes one of the two daily slots. `notify_open` kind `day1_same_hour`; the day 3/7 win-back pings now report `lapse_3d` / `lapse_7d` instead of `unknown`.
+- Live events: while a Remote Config gold event is on, a gold strip under the top bar (town and cave, and the classic hub) shows the event name, the multiplier and the time left (`WINTER GOLD · x2 GOLD`, `Ends in 2d 12h`). New key `live_event_name` (empty uses the id). Opted-in players get one ping when the window opens, inside the existing 2-a-day cap and quiet hours. `notify_open` now names `live_event` and the 3/7-day lapse pings (`lapse_3d`, `lapse_7d`), which reported `unknown`. Shipped off: no template change means no strip, no ping, no gold change.
 - Remote Config: `wisp_daily_cap` (1–12) and `wisp_interval_sec` (60–3600 s) are read again instead of forced to 8 / 480, so the WISP cadence A/B in `docs/roi2_ab_tests.md` can run. Out-of-range values keep 8 / 480; the published template is 8 / 480, so live play does not change.
 - Settings: two saved toggles are now wired in. COMBAT LOOK → Battery saver turns off the drifting snow, embers and dust over the cave (fights play the same). DISPLAY → Readable text makes menu section, body and hint text one step larger; titles, buttons and combat numbers keep their size. RESET DISPLAY DEFAULTS turns both off. No save schema change (`roi2.batterySaver` / `roi2.readableType` already existed).
 - CRAFT (Apex Forge) fixes IP-074/075/076/236: a fast second tap after CRAFT or UPGRADE is ignored for 0.7 s, so it no longer spends mats on the next rank or replaces the success toast; Apex left in the bag (old saves, bag overflow) is listed under VAULT with its own Equip button, and EQUIP ALL takes it too; the NEXT RANK row reads legacy Armor/Sta fields and item level the same way as NOW, so it no longer quotes a gain the piece already has. No economy values or save schema changed.
@@ -44,6 +44,8 @@ checks that this file changed.
 - CI: docs-only PRs (docs/**, Markdown, Play whatsnew / fastlane metadata text) skip Flutter analyze/test, Kotlin compile, and the PR app bundle build. `changelog-main` and `release-preflight` are unchanged; pushes to main, release, and test/combined branches still run the full suite.
 
 - Release tooling: `play-upload.yml` upload/promote/set_fraction (halt/resume rollout), `scripts/release_preflight` (Play whatsnew diff vs last tag), CI `release-preflight` on prep PRs, `docs/RELEASE.md`, tag `release-report.md` on GitHub Releases.
+
+- Repo: README gets CI, Play, Flutter and license badges and names 1.16.0 (254) as the latest Play release; `LICENSE` is plain MIT so GitHub detects it, and asset terms moved to `LICENSE-ASSETS.md` (now also listing the OGA-BY LPC layers, CC0 audio and OFL fonts); new `CONTRIBUTING.md`; `docs/analytics.md` renamed to `docs/ANALYTICS_FUNNELS.md` so it no longer clashes with `docs/ANALYTICS.md` on Windows and macOS.
 
 ## [1.16.0] — 2026-12-06
 

@@ -5,6 +5,7 @@ import 'funnel_analytics.dart';
 import 'game_logic.dart';
 import 'game_state.dart';
 import 'gold_income.dart';
+import 'live_event.dart';
 import 'offline_progress.dart';
 import 'return_week.dart';
 
@@ -25,7 +26,8 @@ class LocalPing {
   static const debugId = 7;
   static const lapse3Id = 8;
   static const lapse7Id = 9;
-  static const day1Id = 10;
+  static const liveEventId = 10;
+  static const day1Id = 11;
 
   final int id;
   final DateTime fireAt;
@@ -43,6 +45,7 @@ class LocalPing {
     debugId => 'debug',
     lapse3Id => 'lapse_3d',
     lapse7Id => 'lapse_7d',
+    liveEventId => 'live_event',
     day1Id => 'day1_same_hour',
     _ => 'unknown',
   };
@@ -197,6 +200,8 @@ abstract final class LocalReminders {
         rank: 0,
       ));
     }
+    final eventPing = _liveEventPing(now);
+    if (eventPing != null) candidates.add((ping: eventPing, rank: 0));
     if (_schedulesFightCap(state)) {
       final capSec = OfflineProgress.dungeonAwayCapSec(state);
       final capAt = state.lastUpdated.add(Duration(seconds: capSec));
@@ -326,6 +331,23 @@ abstract final class LocalReminders {
             'and what it earned is still yours.',
       ),
     ];
+  }
+
+  /// One ping when a published live event opens. Quiet hours still apply;
+  /// a window that would be over by the time the ping lands gets none.
+  static LocalPing? _liveEventPing(DateTime now) {
+    final startUtc = LiveEvent.upcomingStart(now);
+    final endUtc = LiveEvent.windowEnd();
+    if (startUtc == null || endUtc == null) return null;
+    final start = now.isUtc ? startUtc : startUtc.toLocal();
+    final at = _deliverAt(start, now);
+    if (at == null || !at.toUtc().isBefore(endUtc)) return null;
+    return LocalPing(
+      id: LocalPing.liveEventId,
+      fireAt: start,
+      title: title,
+      body: LiveEvent.startPingBody(),
+    );
   }
 
   static GameState recordPlan(

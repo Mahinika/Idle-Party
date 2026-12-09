@@ -41,6 +41,7 @@ void main() {
   test('release_preflight script mentions core checks', () {
     final sh = File('scripts/release_preflight').readAsStringSync();
     expect(sh, contains('CHANGELOG.md'));
+    expect(sh, contains('changelog_assemble.py --check'));
     expect(sh, contains('whatsnew-en-US'));
     expect(sh, contains('currentVersion'));
     expect(sh, contains('Idle Party'));

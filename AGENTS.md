@@ -29,7 +29,7 @@ symbols (`debugSymbolLevel FULL`). Do not pass `--obfuscate`. In-app update gate
 UPDATE**, and the rating ask are in `docs/PLAY_STORE.md`. Play
 Games and Firebase are there and in `docs/PRIVACY.md`. Event names
 are in `docs/ANALYTICS.md`. The install funnel to build in Firebase is
-`docs/analytics.md`.
+`docs/ANALYTICS_FUNNELS.md`.
 
 **Legal:** owned `assets/custom/` only. No foreign dumps, sprites, audio, or
 decompiled code. See `.cursor/rules/00-locks.mdc`.
@@ -47,8 +47,10 @@ A batch runs `flutter analyze lib test --no-fatal-infos` and the matching
 tests in `.cursor/rules/30-done.mdc`. CI runs `flutter test --exclude-tags sim`
 plus the Android compile on main. Do not treat that list as a command to
 build an APK. Do not merge agent PRs into `main` unless the owner says yes in that turn. The old integration branch `test/fight-ui-stack` was merged as 1.14.0 in PR #112 (2026-11-21); do not treat it as an open integration target.
-`CHANGELOG.md` at repo root is required on PRs to `main` (separate from in-game
-`ChangelogCatalog`).
+A changelog entry is required on PRs to `main` (separate from in-game
+`ChangelogCatalog`): add a new file in `changelog.d/` (see
+`changelog.d/README.md`), not a bullet in `CHANGELOG.md`, so open PRs do not
+conflict.
 
 Tag `sim` is nightly (`.github/workflows/sim-nightly.yml`), not missing CI.
 Sideload test APKs stay in `.github/workflows/test-apk-prerelease.yml`
