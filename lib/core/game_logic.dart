@@ -2046,6 +2046,15 @@ class GameLogic {
         .where((e) => e.role == EnemyRole.elite || e.role == EnemyRole.boss)
         .fold<double>(0, (s, e) => s + e.rewardShare)
         .round();
+    // R2-084 Daily jobs: the chest room, and a fought floor nobody fell on.
+    final chestsOpened = room.type == RoomType.treasure ? 1 : 0;
+    final flawlessFloors =
+        room.type != RoomType.treasure &&
+            state.enemies.isNotEmpty &&
+            state.heroes.isNotEmpty &&
+            state.heroes.every((h) => h.currentHp > 0)
+        ? 1
+        : 0;
 
     late GameState awarded;
     late List<LootDrop> drops;
@@ -2170,6 +2179,8 @@ class GameLogic {
         goldEarned: goldAwarded,
         floorsCleared: 1,
         elitesDefeated: elitesDefeated,
+        chestsOpened: chestsOpened,
+        flawlessFloors: flawlessFloors,
       );
     }
 
@@ -2278,6 +2289,8 @@ class GameLogic {
       goldEarned: goldAwarded,
       floorsCleared: 1,
       elitesDefeated: elitesDefeated,
+      chestsOpened: chestsOpened,
+      flawlessFloors: flawlessFloors,
       gauntletFloors: gauntlet ? 1 : 0,
       timedKeys:
           (state.keystoneRunActive &&
@@ -2856,14 +2869,26 @@ class GameLogic {
     String itemId, {
     int heroIndex = 0,
     EquipmentSlot? intoSlot,
-  }) => _seedAutoSellCeilingIfNewSave(
-    GearService.equipFromStash(
-      state,
-      itemId,
-      heroIndex: heroIndex,
-      intoSlot: intoSlot,
-    ),
-  );
+  }) {
+    // Counts for the Daily "Wear upgrades" job only when AUTO EQUIP would
+    // have worn this piece on this hero too.
+    final upgrade =
+        state.gearStash.any((g) => g.id == itemId) &&
+        autoEquipWouldWear(state, itemId, heroIndex: heroIndex);
+    final next = _seedAutoSellCeilingIfNewSave(
+      GearService.equipFromStash(
+        state,
+        itemId,
+        heroIndex: heroIndex,
+        intoSlot: intoSlot,
+      ),
+    );
+    final worn =
+        upgrade &&
+        !identical(next, state) &&
+        !next.gearStash.any((g) => g.id == itemId);
+    return worn ? applyMissionProgress(next, upgradesWorn: 1) : next;
+  }
 
   /// New saves start at 0 until the first time worn gear changes.
   static GameState _seedAutoSellCeilingIfNewSave(GameState state) {
@@ -2973,14 +2998,17 @@ class GameLogic {
   static int gearPlanSignature(GameState state) =>
       GearService.gearPlanSignature(state);
   static GameState autoEquipBetterGear(GameState state) =>
-      GearService.autoEquipBetterGear(state);
+      autoEquipBetterGearResult(state).state;
 
   static ({GameState state, int equipped, List<String> names})
   autoEquipBetterGearResult(GameState state) {
     final result = GearService.autoEquipBetterGearResult(state);
-    final seeded = _seedAutoSellCeilingIfNewSave(result.state);
-    if (identical(seeded, result.state)) return result;
-    return (state: seeded, equipped: result.equipped, names: result.names);
+    var next = _seedAutoSellCeilingIfNewSave(result.state);
+    if (result.equipped > 0) {
+      next = applyMissionProgress(next, upgradesWorn: result.equipped);
+    }
+    if (identical(next, result.state)) return result;
+    return (state: next, equipped: result.equipped, names: result.names);
   }
 
   /// Wear ready upgrades when AUTO EQUIP is on. Ranked GR never swaps mid-run.
@@ -3264,6 +3292,10 @@ class GameLogic {
     int riftClears = 0,
     int greaterRiftClears = 0,
     int ashenClears = 0,
+    int chestsOpened = 0,
+    int flasksUsed = 0,
+    int flawlessFloors = 0,
+    int upgradesWorn = 0,
   }) => MissionBoard.applyMissionProgress(
     state,
     enemiesDefeated: enemiesDefeated,
@@ -3276,6 +3308,10 @@ class GameLogic {
     riftClears: riftClears,
     greaterRiftClears: greaterRiftClears,
     ashenClears: ashenClears,
+    chestsOpened: chestsOpened,
+    flasksUsed: flasksUsed,
+    flawlessFloors: flawlessFloors,
+    upgradesWorn: upgradesWorn,
   );
   static GameState claimMission(
     GameState state,
@@ -3448,8 +3484,15 @@ class GameLogic {
   // —— Market and flasks: moved to market_service.dart ——
   static bool canUseConsumable(GameState state) =>
       MarketService.canUseConsumable(state);
-  static GameState useConsumable(GameState state, {int? heroIndex}) =>
-      MarketService.useConsumable(state, heroIndex: heroIndex);
+
+  /// Drinks a flask (or bandage). In the cave it counts for the Daily
+  /// "Use flasks" job.
+  static GameState useConsumable(GameState state, {int? heroIndex}) {
+    final next = MarketService.useConsumable(state, heroIndex: heroIndex);
+    if (identical(next, state) || !state.inDungeon) return next;
+    return applyMissionProgress(next, flasksUsed: 1);
+  }
+
   static bool isBandageConsumable(EquipmentItem item) =>
       MarketService.isBandageConsumable(item);
   static int marketFlaskCost(GameState state) =>

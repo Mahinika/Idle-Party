@@ -91,7 +91,7 @@ Branch: `cursor/roi2-approved-6fa7` → base `cursor/roi2-fixes-747b` (PR #142, 
 | R2-081 | deferred-with-real-reason | Body text already uses the bundled OFL VT323 face. A second face needs an owner pick |
 | R2-082 | deferred-with-real-reason | `roi2.batterySaver` is saved and round-trips. Skipping particles is a fight-look change and needs an A56 check |
 | R2-083 | fixed | `test/roi2_approved_test.dart` round-trips every roi2 field and a missing map |
-| R2-084 | draft-doc | Types, targets, and rewards in `docs/roi2_proposals.md`. Not built |
+| R2-084 | built | Daily slot rotates through chests, flasks, clean floors, and worn upgrades (`MissionBoard.dailyVariantTypes`). Notes in `docs/roi2_proposals.md` |
 | R2-085 | declined | Owner kept the payout. The pin test and `docs/roi2_daily_vault.md` stay |
 | R2-086 | deferred-with-real-reason | The watch path already toasts “Loading ad…”. An 8s second line is a widget change across every ad button |
 | R2-087 | deferred-with-real-reason | Town torch labels wait on the town art board |

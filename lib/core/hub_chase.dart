@@ -1210,6 +1210,10 @@ class HubChase {
       MissionType.clearRifts => 'One Farm Rift left — Contract',
       MissionType.clearGreaterRifts => 'One Ranked GR left — Contract',
       MissionType.ashenCrown => 'Beat Ashen Crown — Contract',
+      MissionType.openChests => 'One chest left — Contract',
+      MissionType.useFlasks => 'One flask left — Contract',
+      MissionType.flawlessFloors => 'One clean floor left — Contract',
+      MissionType.wearUpgrades => 'One upgrade left — Contract',
     };
   }
 

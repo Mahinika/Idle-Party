@@ -3248,7 +3248,15 @@ void main() {
       random: Random(1),
     );
     expect(board, hasLength(5));
-    expect(board[0].target, 100);
+    // R2-084: the endgame Daily can roll a variant job; the kill one is 100.
+    expect(
+      MissionBoard.dailyKillTarget(ascensionLevel: 20, endgame: true),
+      100,
+    );
+    if (board[0].type == MissionType.defeatEnemies) {
+      expect(board[0].target, 100);
+    }
+    expect(MissionBoard.isDailyType(board[0].type), isTrue);
     expect(board[1].target, 100);
     expect(board[4].title, startsWith('Contract:'));
     expect(
