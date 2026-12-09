@@ -454,6 +454,17 @@ class _SettingsOverlayState extends State<SettingsOverlay>
             );
           },
         ),
+        const SizedBox(height: 8),
+        _SettingsToggle(
+          label: 'Readable text',
+          value: state.metaDepth.roi2.readableType,
+          onChanged: director.setReadableType,
+        ),
+        Text(
+          'Menu body and hint text one step larger. Titles, buttons and '
+          'combat numbers keep their size.',
+          style: GameTheme.hint(color: GameTheme.parchmentDim),
+        ),
         const SizedBox(height: 10),
         _SettingsCycle(
           label: DungeonZoom.labelForCols(state.viewCols),
@@ -473,6 +484,16 @@ class _SettingsOverlayState extends State<SettingsOverlay>
           label: state.vfxQuality.settingsLabel,
           hint: state.vfxQuality.settingsHint,
           onCycle: director.cycleVfxQuality,
+        ),
+        const SizedBox(height: 8),
+        _SettingsToggle(
+          label: 'Battery saver',
+          value: state.metaDepth.roi2.batterySaver,
+          onChanged: director.setBatterySaver,
+        ),
+        Text(
+          'No drifting snow, embers or dust over the cave. Fights play the same.',
+          style: GameTheme.hint(color: GameTheme.parchmentDim),
         ),
         const SizedBox(height: 8),
         _SettingsCycle(
@@ -536,7 +557,8 @@ class _SettingsOverlayState extends State<SettingsOverlay>
           label: 'RESET DISPLAY DEFAULTS',
           tip:
               'Text 100% · Zoom Normal · Full VFX · combat numbers Fewer · '
-              'colorblind off · heal numbers on. '
+              'colorblind off · heal numbers on · battery saver off · '
+              'readable text off. '
               'Also resets SOUND: Music Low · sound on · haptics on',
           style: GameButtonStyle.grey,
           onPressed: _resetDisplayDefaults,
