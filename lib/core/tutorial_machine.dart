@@ -996,6 +996,11 @@ class TutorialCard {
 }
 
 abstract final class TutorialPresenter {
+  /// TRAIN step while the party is in the cave: the button is under the
+  /// fight, so the card points there instead of at the town MARKET.
+  static const trainInCave =
+      'TRAIN spends gold on run power. Tap TRAIN under the fight and buy one.';
+
   static const copy = <String, String>{
     TutorialSteps.enterCave:
         'ENTER starts the cave run. Tap ENTER DUNGEON.',
@@ -1233,10 +1238,11 @@ abstract final class TutorialPresenter {
             anchor: 'sheetClose',
           );
         }
+        // TRAIN is under the fight. Do not send the party home for it.
         return const TutorialRecovery(
           stepId: TutorialSteps.trainPower,
-          text: 'Leave the cave. Then open TRAIN.',
-          anchor: 'fight',
+          text: TutorialPresenter.trainInCave,
+          anchor: 'train',
         );
       }
       if (sheet) {
@@ -1538,7 +1544,9 @@ abstract final class TutorialPresenter {
   }) {
     return TutorialCard(
       id: id,
-      text: copy[id] ?? '',
+      text: id == TutorialSteps.trainPower && state.inDungeon
+          ? trainInCave
+          : copy[id] ?? '',
       counter: _counterLabel(state, id),
       skipsTutorial: skipsTutorial,
     );

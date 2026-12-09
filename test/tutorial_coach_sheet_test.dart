@@ -57,32 +57,47 @@ void main() {
     }
   });
 
-  test('train recovery in cave without a sheet says leave the cave', () {
+  test('train step in the cave points at TRAIN, not out of the cave', () {
     final state = GameLogic.createInitialState().copyWith(
       inDungeon: true,
       homeLayout: HomeLayout.home,
+      bossVictories: 1,
+      highestFloorCleared: 2,
       tutorialProgress: TutorialProgress.newGame.copyWith(
         started: true,
         stepId: TutorialSteps.trainPower,
         settled: [
           for (final s in TutorialSteps.chain)
             if (s != TutorialSteps.trainPower) s,
+          TutorialSteps.trainAbout,
         ],
       ),
     );
     final router = MenuRouter();
     addTearDown(router.dispose);
     final card = TutorialPresenter.card(state, router: router);
-    final line = TutorialPresenter.recovery(state, router: router);
-    // The TRAIN lesson is the one hint while the drawer is open. The
-    // recovery line is the fallback, and it must not call the drawer a sheet.
+    final line = TutorialPresenter.recovery(
+      state,
+      router: router,
+      hasAnchor: (_) => false,
+    );
+    // The recovery line is the fallback, and it must not call the drawer a
+    // sheet or send the party out of the cave.
     expect(line?.text, isNot(contains('Close this sheet')));
-    if (card == null) {
-      expect(line?.text, contains('Leave the cave'));
-    } else {
-      expect(card.id, TutorialSteps.trainAbout);
-      expect(line, isNull);
-    }
+    expect(line?.text, isNot(contains('Leave the cave')));
+    expect(line?.text, TutorialPresenter.trainInCave);
+    expect(line?.anchor, 'train');
+    // TRAIN is on screen under the fight: the step card shows right here.
+    expect(card?.id, TutorialSteps.trainPower);
+    expect(card?.text, TutorialPresenter.trainInCave);
+    expect(card?.text, isNot(contains('MARKET')));
+    // No TRAIN button laid out yet: no card, the line still names TRAIN.
+    final hidden = TutorialPresenter.card(
+      state,
+      router: router,
+      hasAnchor: (_) => false,
+    );
+    expect(hidden?.id, isNot(TutorialSteps.trainPower));
   });
 
   test('shop tip card schedules after the upgrade drawer closes', () {

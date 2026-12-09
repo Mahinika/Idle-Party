@@ -884,8 +884,14 @@ void main() {
     await trainDirector.boot(deferCombatLoop: true);
     await _pump(tester, trainDirector, trainRouter);
     await _waitForFloor(tester, trainDirector);
+    // TRAIN is locked before the first boss, so no TRAIN button is laid
+    // out and the lesson explains it. With the button up, the step shows.
     expect(
-      TutorialPresenter.card(trainDirector.state, router: trainRouter)?.id,
+      TutorialPresenter.card(
+        trainDirector.state,
+        router: trainRouter,
+        hasAnchor: (id) => id != TutorialSteps.trainPower,
+      )?.id,
       TutorialSteps.trainAbout,
     );
     await shoot(trainDirector, 'lesson-train_about.png', router: trainRouter);

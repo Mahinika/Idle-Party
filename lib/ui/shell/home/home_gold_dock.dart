@@ -66,6 +66,23 @@ class HomeGoldDock extends StatelessWidget {
               selectedIndex: -1,
               onSelect: (i) => _openSheet(context, HomeGoldPanel.values[i]),
             ),
+            // The first-TRAIN tutorial step rings this segment in the cave.
+            // Without it the step only knew the town MARKET and sent the
+            // party home, which almost nobody did. Paints nothing.
+            if (MenuTabs.showGold(director.state))
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: FractionallySizedBox(
+                    alignment: Alignment.centerLeft,
+                    // TRAIN is the first of three equal segments.
+                    widthFactor: 1 / 3,
+                    child: const TutorialSpot(
+                      id: TutorialAnchor.train,
+                      child: SizedBox.expand(),
+                    ),
+                  ),
+                ),
+              ),
             // D1: gold toward the next TRAIN buy, under the TRAIN segment.
             // Painted over the row, so the row keeps its height.
             if (NextGoal.showTrainMeter(director.state))

@@ -167,7 +167,17 @@ String homeFightPlateKicker({
   // Zone name stays on the hub; the target strip keeps the fight job only.
   final bit = fightBit.isNotEmpty ? fightBit : keyBit;
   if (bit.isEmpty) return '';
-  return bit.startsWith(' · ') ? bit.substring(3) : bit;
+  final line = bit.startsWith(' · ') ? bit.substring(3) : bit;
+  return GameTheme.readableType ? readableKicker(line) : line;
+}
+
+/// Readable text grows the hint font, and on an A56 with the DPS pill and
+/// a quest chip on the same row "swarm · 6 to the door" cut to
+/// "6 to the do…". Keep only the last bit (the door count, or the room):
+/// the pack job already shows as the role tag on line 1.
+String readableKicker(String line) {
+  final at = line.lastIndexOf(' · ');
+  return at < 0 ? line : line.substring(at + 3);
 }
 
 /// Drop a one-glyph prefix (`↻ FARM` → `FARM`) so the classic row fits.
