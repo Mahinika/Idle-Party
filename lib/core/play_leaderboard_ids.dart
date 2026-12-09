@@ -42,35 +42,110 @@ abstract final class PlayLeaderboardIds {
           gauntlet: 'CgkIhuXGvNocEAIQAQ',
           greaterRift: 'CgkIhuXGvNocEAIQAw',
         ),
+        // 2027: placeholders until Play Console boards exist. A field that is
+        // still `XXXX_…` falls back to the newest live id for that board type,
+        // so scores keep landing on the 2026 boards. Replace each placeholder
+        // with the Android ID from Console (see docs/PLAY_STORE.md).
+        '2027-01': (
+          timedKey: 'XXXX_2027_01_KEY',
+          gauntlet: 'XXXX_2027_01_GAUNTLET',
+          greaterRift: 'XXXX_2027_01_GR',
+        ),
+        '2027-02': (
+          timedKey: 'XXXX_2027_02_KEY',
+          gauntlet: 'XXXX_2027_02_GAUNTLET',
+          greaterRift: 'XXXX_2027_02_GR',
+        ),
+        '2027-03': (
+          timedKey: 'XXXX_2027_03_KEY',
+          gauntlet: 'XXXX_2027_03_GAUNTLET',
+          greaterRift: 'XXXX_2027_03_GR',
+        ),
+        '2027-04': (
+          timedKey: 'XXXX_2027_04_KEY',
+          gauntlet: 'XXXX_2027_04_GAUNTLET',
+          greaterRift: 'XXXX_2027_04_GR',
+        ),
+        '2027-05': (
+          timedKey: 'XXXX_2027_05_KEY',
+          gauntlet: 'XXXX_2027_05_GAUNTLET',
+          greaterRift: 'XXXX_2027_05_GR',
+        ),
+        '2027-06': (
+          timedKey: 'XXXX_2027_06_KEY',
+          gauntlet: 'XXXX_2027_06_GAUNTLET',
+          greaterRift: 'XXXX_2027_06_GR',
+        ),
+        '2027-07': (
+          timedKey: 'XXXX_2027_07_KEY',
+          gauntlet: 'XXXX_2027_07_GAUNTLET',
+          greaterRift: 'XXXX_2027_07_GR',
+        ),
+        '2027-08': (
+          timedKey: 'XXXX_2027_08_KEY',
+          gauntlet: 'XXXX_2027_08_GAUNTLET',
+          greaterRift: 'XXXX_2027_08_GR',
+        ),
+        '2027-09': (
+          timedKey: 'XXXX_2027_09_KEY',
+          gauntlet: 'XXXX_2027_09_GAUNTLET',
+          greaterRift: 'XXXX_2027_09_GR',
+        ),
+        '2027-10': (
+          timedKey: 'XXXX_2027_10_KEY',
+          gauntlet: 'XXXX_2027_10_GAUNTLET',
+          greaterRift: 'XXXX_2027_10_GR',
+        ),
+        '2027-11': (
+          timedKey: 'XXXX_2027_11_KEY',
+          gauntlet: 'XXXX_2027_11_GAUNTLET',
+          greaterRift: 'XXXX_2027_11_GR',
+        ),
+        '2027-12': (
+          timedKey: 'XXXX_2027_12_KEY',
+          gauntlet: 'XXXX_2027_12_GAUNTLET',
+          greaterRift: 'XXXX_2027_12_GR',
+        ),
       };
 
-  /// Newest month key in [byMonth] (lexicographic `yyyy-MM`).
-  static String? get _newestMonthKey {
-    if (byMonth.isEmpty) return null;
-    final keys = byMonth.keys.toList()..sort();
-    return keys.last;
-  }
+  /// Month keys in [byMonth], newest first (lexicographic `yyyy-MM`).
+  static List<String> get _monthsNewestFirst =>
+      byMonth.keys.toList()..sort((a, b) => b.compareTo(a));
 
-  /// Row for [monthKey], else newest month with live ids (soft-fail guard).
-  static ({String timedKey, String gauntlet, String greaterRift})? _rowFor(
+  /// [pick] from [monthKey]'s row when live, else the newest live value of the
+  /// same board type (soft-fail guard for missing or placeholder rows).
+  static String _idFor(
     String monthKey,
+    String Function(({String timedKey, String gauntlet, String greaterRift}))
+        pick,
   ) {
     final direct = byMonth[monthKey];
-    if (direct != null) return direct;
-    final fallbackKey = _newestMonthKey;
-    if (fallbackKey == null) return null;
-    return byMonth[fallbackKey];
+    if (direct != null && isLiveBoardId(pick(direct))) return pick(direct);
+    for (final key in _monthsNewestFirst) {
+      final id = pick(byMonth[key]!);
+      if (isLiveBoardId(id)) return id;
+    }
+    return '';
   }
 
-  /// True when [monthKey] has no dedicated row and scores reuse [fallbackKey].
+  /// True when [monthKey]'s row has its own live KEY and Gauntlet ids.
+  static bool _hasOwnLiveRow(String monthKey) {
+    final row = byMonth[monthKey];
+    return row != null &&
+        isLiveBoardId(row.timedKey) &&
+        isLiveBoardId(row.gauntlet);
+  }
+
+  /// True when [monthKey] has no live row of its own and scores reuse the
+  /// newest live boards.
   static bool usesFallbackMonth(String monthKey) {
-    if (byMonth.containsKey(monthKey)) return false;
-    return _rowFor(monthKey) != null;
+    if (_hasOwnLiveRow(monthKey)) return false;
+    return hasBoards(monthKey);
   }
 
   /// Soft honesty when this month reuses another month's Play board.
   static String? reusedBoardNotice(String monthKey) {
-    if (byMonth.containsKey(monthKey)) {
+    if (_hasOwnLiveRow(monthKey)) {
       if (monthKey == '2026-09' || monthKey == '2026-10') {
         return 'This month shares KEY and Gauntlet boards with an earlier month.';
       }
@@ -101,12 +176,14 @@ abstract final class PlayLeaderboardIds {
     return monthBoardsPendingMessage;
   }
 
-  static String timedKeyId(String monthKey) => _rowFor(monthKey)?.timedKey ?? '';
+  static String timedKeyId(String monthKey) =>
+      _idFor(monthKey, (r) => r.timedKey);
 
-  static String gauntletId(String monthKey) => _rowFor(monthKey)?.gauntlet ?? '';
+  static String gauntletId(String monthKey) =>
+      _idFor(monthKey, (r) => r.gauntlet);
 
   static String greaterRiftId(String monthKey) =>
-      _rowFor(monthKey)?.greaterRift ?? '';
+      _idFor(monthKey, (r) => r.greaterRift);
 
   /// True when [id] is a real Console board id (not empty / placeholder).
   static bool isLiveBoardId(String id) {
@@ -115,11 +192,8 @@ abstract final class PlayLeaderboardIds {
     return true;
   }
 
-  static bool hasBoards(String monthKey) {
-    final row = _rowFor(monthKey);
-    if (row == null) return false;
-    return isLiveBoardId(row.timedKey) && isLiveBoardId(row.gauntlet);
-  }
+  static bool hasBoards(String monthKey) =>
+      isLiveBoardId(timedKeyId(monthKey)) && isLiveBoardId(gauntletId(monthKey));
 
   static bool hasGreaterRiftBoard(String monthKey) =>
       isLiveBoardId(greaterRiftId(monthKey));
