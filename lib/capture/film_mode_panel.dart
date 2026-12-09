@@ -8,6 +8,7 @@ import '../models/loot.dart';
 import '../ui/game_button.dart';
 import '../ui/menu_chrome.dart';
 import '../ui/theme.dart';
+import 'film_presets.dart';
 
 /// In-app controls for the capture flavor (loaded only from [main_capture.dart]).
 class FilmModePanel extends StatefulWidget {
@@ -25,6 +26,7 @@ class _FilmModePanelState extends State<FilmModePanel> {
   LootRarity _burstRarity = LootRarity.legendary;
   int _burstCount = 8;
   double _speed = 1.0;
+  String _preset = FilmPresets.all.first.name;
 
   @override
   void initState() {
@@ -47,6 +49,28 @@ class _FilmModePanelState extends State<FilmModePanel> {
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
+          initialValue: _preset,
+          items: [
+            for (final p in FilmPresets.all)
+              DropdownMenuItem(
+                value: p.name,
+                child: Text('${p.name} · ${p.hook}'),
+              ),
+          ],
+          onChanged: (v) => setState(() => _preset = v ?? _preset),
+          decoration: const InputDecoration(labelText: 'Shorts preset'),
+        ),
+        const SizedBox(height: 8),
+        GameButton(
+          label: 'PLAY PRESET',
+          style: GameButtonStyle.go,
+          onPressed: () {
+            FilmPresets.apply(d, _preset);
+            setState(() => _speed = FilmRuntime.timeScale);
+          },
+        ),
+        const SizedBox(height: 16),
+        DropdownButtonFormField<String>(
           initialValue: _zoneId,
           items: [
             for (final z in DungeonCatalog.all)
@@ -67,10 +91,7 @@ class _FilmModePanelState extends State<FilmModePanel> {
           label: 'START BOSS SCENE',
           style: GameButtonStyle.go,
           onPressed: () {
-            d.startCaptureBossScene(
-              dungeonId: _zoneId,
-              layoutSeed: _seed,
-            );
+            d.startCaptureBossScene(dungeonId: _zoneId, layoutSeed: _seed);
           },
         ),
         const SizedBox(height: 8),
@@ -91,11 +112,13 @@ class _FilmModePanelState extends State<FilmModePanel> {
         TextFormField(
           initialValue: '$_burstCount',
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'Burst count on kill'),
+          decoration: const InputDecoration(
+            labelText: 'Burst count on boss kill',
+          ),
           onChanged: (v) => _burstCount = int.tryParse(v) ?? _burstCount,
         ),
         GameButton(
-          label: 'ARM BURST ON NEXT KILL',
+          label: 'ARM BURST ON BOSS KILL',
           style: GameButtonStyle.grey,
           onPressed: () {
             d.armCaptureDropBurst(rarity: _burstRarity, count: _burstCount);

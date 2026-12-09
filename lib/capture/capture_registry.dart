@@ -12,20 +12,22 @@ import 'film_scene.dart';
 void registerCaptureModule() {
   if (!filmCaptureActive) return;
   FilmCaptureDelegate.installBootstrap = _install;
-  FilmCaptureDelegate.buildBossScene = ({
-    required state,
-    required dungeonId,
-    layoutSeed,
-    required winnable,
-  }) =>
-      FilmScene.prepareCaptureScene(
+  FilmCaptureDelegate.buildBossScene =
+      ({
+        required state,
+        required dungeonId,
+        layoutSeed,
+        required winnable,
+        heroLevel,
+      }) => FilmScene.prepareCaptureScene(
         state: state,
         dungeonId: dungeonId,
         layoutSeed: layoutSeed,
         winnable: winnable,
+        heroLevel: heroLevel,
       );
-  FilmCaptureDelegate.buildSettingsSection =
-      (director) => FilmModePanel(director: director);
+  FilmCaptureDelegate.buildSettingsSection = (director) =>
+      FilmModePanel(director: director);
   FilmCaptureDelegate.runBootstrap();
 }
 

@@ -5988,6 +5988,9 @@ abstract final class SpatialCombat {
         if (caster != null) caster.livingBombArmed = 0;
       }
     }
+    if (filmCaptureActive && enemy.role == EnemyRole.boss) {
+      FilmRuntime.bossKills++;
+    }
     final index = world.enemies.indexOf(enemy);
     final unit = index >= 0 && index < state.enemies.length
         ? state.enemies[index]
@@ -6063,7 +6066,8 @@ abstract final class SpatialCombat {
       }
     }
     var drops = payout.drops;
-    if (filmCaptureActive) {
+    // Shorts: the armed burst lands on the boss, the payoff the clip cuts on.
+    if (filmCaptureActive && enemy.role == EnemyRole.boss) {
       final burst = FilmRuntime.takeBurstDrops(
         battleNumber: state.battleNumber,
         ascensionLevel: state.ascensionLevel,

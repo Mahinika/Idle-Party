@@ -14,6 +14,7 @@ abstract final class FilmCaptureDelegate {
     required String dungeonId,
     int? layoutSeed,
     required bool winnable,
+    int? heroLevel,
   })?
   buildBossScene;
   static void Function(GameDirector)? onDirectorCreated;

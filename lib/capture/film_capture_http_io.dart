@@ -6,6 +6,7 @@ import '../core/game_director.dart';
 import '../models/dungeon_def.dart';
 import '../models/loot.dart';
 import '../core/film_capture_gate.dart';
+import 'film_presets.dart';
 
 /// Localhost-only control plane for adb port-forward recording scripts (VM / desktop).
 abstract final class FilmCaptureHttp {
@@ -68,13 +69,34 @@ abstract final class FilmCaptureHttp {
       switch ('${req.method} $path') {
         case 'POST /scene':
           d.startCaptureBossScene(
-            dungeonId:
-                json['zone'] as String? ?? FilmRuntime.sceneZoneId,
+            dungeonId: json['zone'] as String? ?? FilmRuntime.sceneZoneId,
             layoutSeed: json['seed'] as int?,
             invulnerable: json['invulnerable'] as bool?,
             winnable: json['winnable'] as bool?,
+            heroLevel: (json['heroLevel'] as num?)?.toInt(),
           );
           break;
+        case 'POST /preset':
+          final name = json['name'] as String? ?? '';
+          if (!FilmPresets.apply(d, name)) {
+            req.response.statusCode = HttpStatus.notFound;
+            req.response.write('unknown preset: $name');
+            await req.response.close();
+            return;
+          }
+          break;
+        case 'GET /presets':
+          req.response.headers.contentType = ContentType.json;
+          req.response.write(
+            jsonEncode([for (final p in FilmPresets.all) p.toJson()]),
+          );
+          await req.response.close();
+          return;
+        case 'GET /status':
+          req.response.headers.contentType = ContentType.json;
+          req.response.write(jsonEncode(d.captureStatus()));
+          await req.response.close();
+          return;
         case 'POST /burst':
           final rarityName = (json['rarity'] as String? ?? 'legendary')
               .toLowerCase();
@@ -107,9 +129,7 @@ abstract final class FilmCaptureHttp {
           break;
         case 'GET /zones':
           req.response.write(
-            jsonEncode([
-              for (final z in DungeonCatalog.all) z.id,
-            ]),
+            jsonEncode([for (final z in DungeonCatalog.all) z.id]),
           );
           await req.response.close();
           return;

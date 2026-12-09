@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/chase_contract.dart';
 import '../../../core/chase_dispatcher.dart';
+import '../../../core/film_capture_gate.dart';
+import '../../../core/film_runtime.dart';
 import '../../../core/first_climb_coach.dart';
 import '../../../core/return_week.dart';
 import '../../../core/game_director.dart';
@@ -38,6 +40,10 @@ import '../tutorial_spot.dart';
 class HomeShell extends StatefulWidget {
   /// BACK strip above the nav (tests check it clears the FIGHT button).
   static const backRowKey = ValueKey('home-back-row');
+
+  /// Capture builds with HIDE HUD on: no top bar, seam, panel, prompts, or
+  /// nav. Always false on Play builds (compile-time gate).
+  static bool get filmCleanFrame => filmCaptureActive && FilmRuntime.hudHidden;
 
   /// The town card's one big button label (same rule as [TownViewport]).
   static String townCtaLabel(GameState state) =>
@@ -199,7 +205,10 @@ class _HomeShellState extends State<HomeShell> {
     final interceptGold = state.inDungeon && route == MenuRoute.gold;
     final sheet = route != MenuRoute.none && !interceptGold;
     final townSquare = RemoteTune.townSquareActive(state.inDungeon);
-    final showPanel = !sheet && (state.inDungeon || !RemoteTune.townEnabled);
+    // Capture builds only (Shorts): HIDE HUD leaves nothing but the cave.
+    final film = HomeShell.filmCleanFrame;
+    final showPanel =
+        !film && !sheet && (state.inDungeon || !RemoteTune.townEnabled);
     final full = state.homePanelFull;
     // OS text above the app cap on a short phone: drop the split town
     // strip so the cave and nav stay inside the viewport (audit P010).
@@ -221,19 +230,20 @@ class _HomeShellState extends State<HomeShell> {
         children: [
           Column(
             children: [
-              Column(
-                key: _topChromeKey,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TutorialSpot(
-                    id: TutorialAnchor.hud,
-                    child: HomeTopBar(director: director, router: router),
-                  ),
-                  _climbRow(state, sheet: sheet),
-                  // Remote Config gold event. Paints nothing when off.
-                  if (!sheet) const LiveEventStrip(compact: true),
-                ],
-              ),
+              if (!film)
+                Column(
+                  key: _topChromeKey,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TutorialSpot(
+                      id: TutorialAnchor.hud,
+                      child: HomeTopBar(director: director, router: router),
+                    ),
+                    _climbRow(state, sheet: sheet),
+                    // Remote Config gold event. Paints nothing when off.
+                    if (!sheet) const LiveEventStrip(compact: true),
+                  ],
+                ),
               Expanded(
                 child: Stack(
                   fit: StackFit.expand,
@@ -315,27 +325,29 @@ class _HomeShellState extends State<HomeShell> {
                     ),
                     if (sheet) _sheet(),
                     const IgnorePointer(child: SizedBox.shrink()),
-                    HomePromptHost(director: director, router: router),
+                    if (!film)
+                      HomePromptHost(director: director, router: router),
                     const LootGlowLayer(),
                   ],
                 ),
               ),
-              if (_showBack) _backRow(),
-              HomeNavBar(
-                state: state,
-                router: router,
-                alerts: alerts,
-                onTownFight: state.inDungeon
-                    ? null
-                    : () {
-                        final zoneId = GameLogic.recommendedDungeonId(state);
-                        if (!ChaseDispatcher.zoneUnlocked(state, zoneId)) {
-                          return;
-                        }
-                        router.close();
-                        director.enterDungeon(dungeonId: zoneId);
-                      },
-              ),
+              if (_showBack && !film) _backRow(),
+              if (!film)
+                HomeNavBar(
+                  state: state,
+                  router: router,
+                  alerts: alerts,
+                  onTownFight: state.inDungeon
+                      ? null
+                      : () {
+                          final zoneId = GameLogic.recommendedDungeonId(state);
+                          if (!ChaseDispatcher.zoneUnlocked(state, zoneId)) {
+                            return;
+                          }
+                          router.close();
+                          director.enterDungeon(dungeonId: zoneId);
+                        },
+                ),
             ],
           ),
           TutorialOverlay(director: director, router: router),
@@ -347,6 +359,8 @@ class _HomeShellState extends State<HomeShell> {
   /// First fight and first vault claim. One line, and CLAIM while the
   /// party is still in the cave. Camp already has CLAIM VAULT.
   Widget _climbRow(GameState state, {required bool sheet}) {
+    // Shorts never show tutorial or coach lines (capture builds only).
+    if (filmCaptureActive) return const SizedBox.shrink();
     final climb = FirstClimbCoach.line(state, inDungeon: state.inDungeon);
     // A tutorial card replaces the session tip so the town column still
     // fits. The first-climb line stays, so "Boss on floor 2." is on screen.
@@ -372,10 +386,8 @@ class _HomeShellState extends State<HomeShell> {
     final recovery = !state.inDungeon && climb == null
         ? TutorialPresenter.recovery(state, router: router)
         : null;
-    final tip = !state.inDungeon &&
-            climb == null &&
-            back == null &&
-            recovery == null
+    final tip =
+        !state.inDungeon && climb == null && back == null && recovery == null
         ? FirstSessionTips.active(state, inDungeon: false, router: router)
         : null;
     final text =

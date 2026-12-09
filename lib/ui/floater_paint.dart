@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+import '../core/film_capture_gate.dart';
+import '../core/film_runtime.dart';
 import '../models/vfx_quality.dart';
 import '../spatial/combat_floater_layout.dart';
 import '../spatial/spatial_combat.dart';
@@ -62,8 +64,8 @@ abstract final class FloaterMeasureCache {
 
   static final LinkedHashMap<(String, double), double> _widths =
       LinkedHashMap<(String, double), double>();
-  static final LinkedHashMap<(String, double, double), GutterLaneLabel>
-  _lanes = LinkedHashMap<(String, double, double), GutterLaneLabel>();
+  static final LinkedHashMap<(String, double, double), GutterLaneLabel> _lanes =
+      LinkedHashMap<(String, double, double), GutterLaneLabel>();
   static bool _listening = false;
 
   @visibleForTesting
@@ -359,10 +361,7 @@ abstract final class FloaterHold {
       if (held == null) {
         live[id] = HeldFloater(
           born: frame,
-          span: _spanFor(
-            floater.life,
-            gutter: floater.placement.isGutter,
-          ),
+          span: _spanFor(floater.life, gutter: floater.placement.isGutter),
           text: floater.text,
           argb: floater.argb,
           priority: floater.priority,
@@ -523,10 +522,8 @@ double gutterLaneMaxWidthPx({
   final byFrac = viewWidthPx * CombatFloaterLayout.gutterLaneMaxWidthFraction;
   final byTile = tile * CombatFloaterLayout.gutterLaneMaxWidthTiles;
   final cap = byFrac < byTile ? byFrac : byTile;
-  final scrumL =
-      viewWidthPx * CombatFloaterLayout.scrumBandLeftFraction;
-  final scrumR =
-      viewWidthPx * CombatFloaterLayout.scrumBandRightFraction;
+  final scrumL = viewWidthPx * CombatFloaterLayout.scrumBandLeftFraction;
+  final scrumR = viewWidthPx * CombatFloaterLayout.scrumBandRightFraction;
   final laneRoom = leftLane
       ? (scrumL - inset - 6).clamp(tile, viewWidthPx)
       : (viewWidthPx - inset - scrumR - 6).clamp(tile, viewWidthPx);
@@ -564,8 +561,7 @@ Rect gutterLabelRect({
   } else {
     x = x.clamp(inset, maxX);
   }
-  final scrumL =
-      viewWidthPx * CombatFloaterLayout.scrumBandLeftFraction;
+  final scrumL = viewWidthPx * CombatFloaterLayout.scrumBandLeftFraction;
   var w = width;
   if (leftLane) {
     final maxRight = scrumL - 6;
@@ -739,6 +735,8 @@ void paintFloaterLabels({
           CombatFloaterLayout.isAbsorbWord(floater.text);
       final rare = floater.priority >= 3;
       final lane = isLaneHeld(floater);
+      // Shorts clean frame: no side feeds, only what happens on the floor.
+      if (lane && filmCaptureActive && FilmRuntime.hudHidden) continue;
       if (vfxQuality == VfxQuality.minimal && !mitigation && !rare) continue;
       if (!showBursts &&
           floater.placement == CombatFloaterPlacement.gutterEnemy &&
@@ -756,8 +754,7 @@ void paintFloaterLabels({
     final leftLane = <HeldFloater>[];
     final rightLane = <HeldFloater>[];
     for (final f in visible) {
-      if (f.placement.isLeftGutter ||
-          f.x == CombatFloaterLayout.laneLeftX) {
+      if (f.placement.isLeftGutter || f.x == CombatFloaterLayout.laneLeftX) {
         leftLane.add(f);
       } else if (f.placement.isRightGutter ||
           f.x == CombatFloaterLayout.laneRightX) {
@@ -837,7 +834,8 @@ void paintFloaterLabels({
           ? gutterLaneMaxWidthPx(
               tile: tile,
               viewWidthPx: viewWidthPx,
-              leftLane: floater.placement.isLeftGutter ||
+              leftLane:
+                  floater.placement.isLeftGutter ||
                   floater.x == CombatFloaterLayout.laneLeftX,
             )
           : (isPill ? pillMaxW : maxW);
@@ -947,7 +945,8 @@ void paintFloaterLabels({
       late Offset anchor;
       final lanePaint = isLaneHeld(floater);
       if (lanePaint) {
-        final left = floater.placement.isLeftGutter ||
+        final left =
+            floater.placement.isLeftGutter ||
             floater.x == CombatFloaterLayout.laneLeftX;
         final lane = left ? leftLane : rightLane;
         final idx = lane.indexOf(floater);

@@ -52,14 +52,14 @@ flutter build appbundle --release --flavor prod
 
 - **START BOSS SCENE** — pick zone + layout seed, drops you on the zone boss floor
   with a max-level party (in-memory only; no durable save while the scene runs).
-- **ARM BURST ON NEXT KILL** — uses real loot rolls and ground drops at the chosen rarity.
+- **ARM BURST ON BOSS KILL** — uses real loot rolls and ground drops at the chosen rarity.
 - Speed slider: **0.25×** slow-mo through **4×** fast-forward (sim dt; real VFX/SFX).
 - **Hide HUD** / **Lock camera on boss** / zoom slider (up to 2× in, crisp pixel scaling).
 - **Crit display** — hide gutter CRIT spam or keep large crit payoffs only.
 
 ## HTTP (localhost only)
 
-With `adb reverse tcp:9473 tcp:9473`:
+With `adb forward tcp:9473 tcp:9473` (the server runs on the device):
 
 | Method | Path | Body (JSON) |
 |--------|------|-------------|
@@ -70,6 +70,23 @@ With `adb reverse tcp:9473 tcp:9473`:
 | `POST` | `/crit` | `mode` (0 hide, 1 big only) |
 | `POST` | `/camera` | `lockBoss`, `zoomCols` |
 | `GET` | `/zones` | zone id list |
+| `POST` | `/preset` | `name` (see `lib/capture/film_presets.dart`) |
+| `GET` | `/presets` | preset list as JSON |
+| `GET` | `/status` | `bossAlive`, `enemiesAlive`, `zone`, `preset`, … |
+
+`/scene` also takes `heroLevel` (null = max level) for the weak half of a
+before/after clip. Scenes open the chosen zone in memory, so a fresh capture
+save can film any cave.
+
+## Shorts presets and the clip factory
+
+A preset sets zone, seed, party level, speed, HUD, crit mode, camera and an
+optional loot burst in one call (also SETTINGS → **Shorts preset** →
+**PLAY PRESET**). With **Hide HUD** on, the home layout shows only the cave:
+no top bar, seam, gold panel, prompts or nav. Coach and tutorial lines never
+show in a capture build.
+
+`tool/shorts/` turns presets into finished clips; see `tool/shorts/README.md`.
 
 Binding is `127.0.0.1:9473` only.
 
