@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../models/dungeon_def.dart';
 import '../models/mission.dart';
 import '../models/meta_depth.dart';
 import 'day_clock.dart';
@@ -49,6 +50,87 @@ abstract final class MissionBoard {
   static bool isEndgameType(MissionType type) =>
       endgameContractTypes.contains(type);
 
+  /// R2-084: jobs that only roll in the Daily slot, beside the kill job.
+  static const List<MissionType> dailyVariantTypes = <MissionType>[
+    MissionType.openChests,
+    MissionType.useFlasks,
+    MissionType.flawlessFloors,
+    MissionType.wearUpgrades,
+  ];
+
+  /// Daily slot types: the kill job plus [dailyVariantTypes].
+  static bool isDailyType(MissionType type) =>
+      type == MissionType.defeatEnemies || dailyVariantTypes.contains(type);
+
+  /// Chance (of 100) that an unlocked Daily stays a kill job.
+  static const int dailyKillChancePercent = 40;
+
+  /// First floor with a chest room ([DungeonGenerator]: every 6th floor).
+  static const int dailyVariantUnlockFloor = 6;
+
+  /// Fresh saves keep the plain kill Daily until they have seen a chest
+  /// floor (or Ascended), so the first hour reads the same as before.
+  static bool dailyVariantsUnlocked({
+    required int ascensionLevel,
+    int highestFloorCleared = 1,
+    bool endgame = false,
+  }) =>
+      endgame ||
+      ascensionLevel > 0 ||
+      highestFloorCleared >= dailyVariantUnlockFloor;
+
+  /// True when a zone push passes a chest floor (every 6th floor) before
+  /// the boss. At AL0 and AL1 the boss sits on floor 5 or 6, so it does not.
+  static bool chestFloorReachable({
+    required int ascensionLevel,
+    bool endgame = false,
+  }) => endgame || DungeonCatalog.bossFloor(ascensionLevel) > 6;
+
+  /// Variant jobs the player can finish today. The no-flask challenge drops
+  /// the flask job; the chest job waits until a chest floor is reachable.
+  static List<MissionType> dailyVariantPool({
+    bool noFlask = false,
+    int ascensionLevel = 0,
+    bool endgame = false,
+  }) => [
+    for (final t in dailyVariantTypes)
+      if (!(noFlask && t == MissionType.useFlasks) &&
+          !(t == MissionType.openChests &&
+              !chestFloorReachable(
+                ascensionLevel: ascensionLevel,
+                endgame: endgame,
+              )))
+        t,
+  ];
+
+  /// Depth-0 numbers from docs/roi2_proposals.md R2-084; gold and essence
+  /// grow with depth like the Daily kill job.
+  static ({int target, int gold, int essence}) dailyVariantBase(
+    MissionType type,
+    int depth,
+  ) {
+    final d = max(0, depth);
+    return switch (type) {
+      MissionType.openChests => (
+        target: min(4, 2 + d ~/ 12),
+        gold: 32 + d * 10,
+        essence: 3 + d,
+      ),
+      MissionType.useFlasks => (target: 3, gold: 24 + d * 10, essence: 3 + d),
+      MissionType.flawlessFloors => (
+        target: min(5, 1 + d ~/ 6),
+        gold: 36 + d * 10,
+        essence: 4 + d,
+      ),
+      MissionType.wearUpgrades => (
+        target: 2,
+        gold: 28 + d * 10,
+        essence: 3 + d,
+      ),
+      _ => (target: 1, gold: 24 + d * 10, essence: 3 + d),
+    };
+  }
+
   /// Builds the 5-slot QUESTS board.
   static List<Mission> createMissionBoard({
     required int ascensionLevel,
@@ -57,6 +139,7 @@ abstract final class MissionBoard {
     int hardmodeLevel = 0,
     int bountyRung = 0,
     bool endgame = false,
+    bool noFlask = false,
     Random? random,
   }) {
     final rng = random ?? GameLogic.random;
@@ -93,6 +176,7 @@ abstract final class MissionBoard {
         highestFloorCleared: highestFloorCleared,
         hardmodeLevel: hardmodeLevel,
         endgame: endgame,
+        noFlask: noFlask,
         random: rng,
       ),
       createBountyMission(
@@ -121,6 +205,7 @@ abstract final class MissionBoard {
       hardmodeLevel: state.hardmodeLevel,
       bountyRung: state.metaDepth.bountyRung,
       endgame: GameLogic.endgameUnlocked(state),
+      noFlask: state.challengeNoFlask,
       random: random,
     );
   }
@@ -136,7 +221,7 @@ abstract final class MissionBoard {
     )) {
       return true;
     }
-    return missions[dailySlot].type != MissionType.defeatEnemies ||
+    return !isDailyType(missions[dailySlot].type) ||
         missions[bountySlot].type != MissionType.defeatEnemies ||
         missions[sideSlot].type == MissionType.defeatEnemies ||
         !missions[weekSlot].title.startsWith('Week:') ||
@@ -199,16 +284,26 @@ abstract final class MissionBoard {
       MissionType.clearGreaterRifts =>
         n == 1 ? 'Clear 1 Ranked GR' : 'Clear $n Ranked GR',
       MissionType.ashenCrown => 'Beat Ashen Crown',
+      MissionType.openChests => n == 1 ? 'Open 1 chest' : 'Open $n chests',
+      MissionType.useFlasks => n == 1 ? 'Use 1 flask' : 'Use $n flasks',
+      MissionType.flawlessFloors =>
+        n == 1 ? 'Clear 1 floor, no one down' : 'Clear $n floors, no one down',
+      MissionType.wearUpgrades =>
+        n == 1 ? 'Wear 1 upgrade' : 'Wear $n upgrades',
     };
     return '$prefix$body';
   }
 
+  /// Daily slot. Fresh saves get the kill job; later the slot rotates
+  /// through [dailyVariantTypes] too. [avoid] skips that type on a reroll.
   static Mission createDailyMission({
     required int ascensionLevel,
     int highestDungeonCleared = 0,
     int highestFloorCleared = 1,
     int hardmodeLevel = 0,
     bool endgame = false,
+    bool noFlask = false,
+    MissionType? avoid,
     Random? random,
   }) {
     final rng = random ?? GameLogic.random;
@@ -218,6 +313,35 @@ abstract final class MissionBoard {
       highestFloorCleared: highestFloorCleared,
       hardmodeLevel: hardmodeLevel,
     );
+    if (dailyVariantsUnlocked(
+      ascensionLevel: ascensionLevel,
+      highestFloorCleared: highestFloorCleared,
+      endgame: endgame,
+    )) {
+      final variants = dailyVariantPool(
+        noFlask: noFlask,
+        ascensionLevel: ascensionLevel,
+        endgame: endgame,
+      )..remove(avoid);
+      final keepKill =
+          variants.isEmpty ||
+          (avoid != MissionType.defeatEnemies &&
+              rng.nextInt(100) < dailyKillChancePercent);
+      if (!keepKill) {
+        final type = variants[rng.nextInt(variants.length)];
+        final base = dailyVariantBase(type, depth);
+        return Mission(
+          id: 'daily_s0_${type.name}_${rng.nextInt(1 << 20)}',
+          type: type,
+          title: goalTitle(type: type, target: base.target, prefix: 'Daily: '),
+          target: base.target,
+          progress: 0,
+          goldReward: max(1, base.gold),
+          essenceReward: max(1, base.essence),
+          tier: 0,
+        );
+      }
+    }
     final target = dailyKillTarget(
       ascensionLevel: ascensionLevel,
       endgame: endgame,
@@ -508,6 +632,17 @@ abstract final class MissionBoard {
         essenceReward: scaleEssence(10 + depth),
         tierOverride: max(tier, 1),
       ),
+      MissionType.openChests ||
+      MissionType.useFlasks ||
+      MissionType.flawlessFloors ||
+      MissionType.wearUpgrades => () {
+        final base = dailyVariantBase(type, depth);
+        return typed(
+          target: scaleTarget(base.target),
+          goldReward: scaleGold(base.gold),
+          essenceReward: scaleEssence(base.essence),
+        );
+      }(),
     };
   }
 
@@ -527,6 +662,8 @@ abstract final class MissionBoard {
         highestFloorCleared: state.highestFloorCleared,
         hardmodeLevel: state.hardmodeLevel,
         endgame: endgame,
+        noFlask: state.challengeNoFlask,
+        avoid: avoid,
         random: rng,
       );
     }
@@ -622,6 +759,7 @@ abstract final class MissionBoard {
         highestFloorCleared: state.highestFloorCleared,
         hardmodeLevel: state.hardmodeLevel,
         endgame: GameLogic.endgameUnlocked(state),
+        noFlask: state.challengeNoFlask,
       );
       md = md.copyWith(dailyQuestDate: day);
       changed = true;
@@ -669,6 +807,10 @@ abstract final class MissionBoard {
     int riftClears = 0,
     int greaterRiftClears = 0,
     int ashenClears = 0,
+    int chestsOpened = 0,
+    int flasksUsed = 0,
+    int flawlessFloors = 0,
+    int upgradesWorn = 0,
   }) {
     state = ensureDailyQuest(state);
     if (state.missions.isEmpty) {
@@ -683,7 +825,11 @@ abstract final class MissionBoard {
         gauntletFloors <= 0 &&
         riftClears <= 0 &&
         greaterRiftClears <= 0 &&
-        ashenClears <= 0) {
+        ashenClears <= 0 &&
+        chestsOpened <= 0 &&
+        flasksUsed <= 0 &&
+        flawlessFloors <= 0 &&
+        upgradesWorn <= 0) {
       return state;
     }
 
@@ -703,6 +849,10 @@ abstract final class MissionBoard {
         MissionType.clearRifts => riftClears,
         MissionType.clearGreaterRifts => greaterRiftClears,
         MissionType.ashenCrown => ashenClears,
+        MissionType.openChests => chestsOpened,
+        MissionType.useFlasks => flasksUsed,
+        MissionType.flawlessFloors => flawlessFloors,
+        MissionType.wearUpgrades => upgradesWorn,
       };
       if (add <= 0) {
         return mission;
@@ -850,6 +1000,8 @@ abstract final class MissionBoard {
         highestFloorCleared: state.highestFloorCleared,
         hardmodeLevel: state.hardmodeLevel,
         endgame: GameLogic.endgameUnlocked(state),
+        noFlask: state.challengeNoFlask,
+        avoid: mission.type,
       );
     } else {
       missions[slotIndex] = rollReplacementMission(

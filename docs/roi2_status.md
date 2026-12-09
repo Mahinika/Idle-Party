@@ -91,7 +91,7 @@ Branch: `cursor/roi2-approved-6fa7` → base `cursor/roi2-fixes-747b` (PR #142, 
 | R2-081 | approved-implemented | Settings → DISPLAY → Readable text grows section/body/hint one step (`GameTheme.readableType`). Same VT323 face; a second face still needs an owner pick |
 | R2-082 | approved-implemented | Settings → COMBAT LOOK → Battery saver skips the ambient cave motes. Fight sim unchanged. A56 look check still owed |
 | R2-083 | fixed | `test/roi2_approved_test.dart` round-trips every roi2 field and a missing map |
-| R2-084 | draft-doc | Types, targets, and rewards in `docs/roi2_proposals.md`. Not built |
+| R2-084 | built | Daily slot rotates through chests, flasks, clean floors, and worn upgrades (`MissionBoard.dailyVariantTypes`). Notes in `docs/roi2_proposals.md` |
 | R2-085 | declined | Owner kept the payout. The pin test and `docs/roi2_daily_vault.md` stay |
 | R2-086 | deferred-with-real-reason | The watch path already toasts “Loading ad…”. An 8s second line is a widget change across every ad button |
 | R2-087 | deferred-with-real-reason | Town torch labels wait on the town art board |

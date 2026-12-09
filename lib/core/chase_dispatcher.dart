@@ -238,7 +238,11 @@ abstract final class ChaseDispatcher {
       MissionType.clearFloors ||
       MissionType.defeatEnemies ||
       MissionType.defeatElites ||
-      MissionType.earnGold =>
+      MissionType.earnGold ||
+      MissionType.openChests ||
+      MissionType.useFlasks ||
+      MissionType.flawlessFloors ||
+      MissionType.wearUpgrades =>
         ChasePlan(
           label: 'ENTER',
           op: ChaseOp.enter,
