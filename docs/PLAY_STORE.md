@@ -227,13 +227,13 @@ DebugView (optional): `adb shell setprop debug.firebase.analytics.app com.idlepa
 
 Same Firebase project. The Android app fetches at boot and again after the consent form closes; the fetch does not wait on ad consent. A missing template, a failed fetch, or a number outside the allowed range keeps the shipped game. Gold piles are not keys.
 
-**Published template (v2, 2026-11-30, with the 1.15.0 release):** `wisp_daily_cap` **8** and `wisp_interval_sec` **480** (owner yes). v1 (2026-11-24) had 6 / 600. The 1.15.0 code forces 8 / 480 anyway; 1.14.0 players who have not updated now also get 8 / 480 with the 1.14.0 WISP reward. The template also has `wisp_first_delay_sec` 90, `wisp_visible_sec` 10, `shop_featured_id` empty, `first_climb_auto_continue`, `first_climb_play_now`, `welcome_back_first_return_short`, and `town_enabled` (all `true`), unchanged. `vip_pass_listed` and the `live_event_*` keys are not in the template, so the shipped defaults (off) apply. Add the five `live_event_*` keys below to run an event.
+**Published template (v2, 2026-11-30, with the 1.15.0 release):** `wisp_daily_cap` **8** and `wisp_interval_sec` **480** (owner yes). v1 (2026-11-24) had 6 / 600. The 1.15.0 code forces 8 / 480 anyway (later builds read both keys within the allowed range); 1.14.0 players who have not updated now also get 8 / 480 with the 1.14.0 WISP reward. The template also has `wisp_first_delay_sec` 90, `wisp_visible_sec` 10, `shop_featured_id` empty, `first_climb_auto_continue`, `first_climb_play_now`, `welcome_back_first_return_short`, and `town_enabled` (all `true`), unchanged. `vip_pass_listed` and the `live_event_*` keys are not in the template, so the shipped defaults (off) apply. Add the five `live_event_*` keys below to run an event.
 
 | Key | Type | Shipped | Allowed |
 |-----|------|---------|---------|
-| `wisp_daily_cap` | Number | 8 (forced in code) | 1–12 |
+| `wisp_daily_cap` | Number | 8 | 1–12 |
 | `wisp_first_delay_sec` | Number | 90 | 15–3600 |
-| `wisp_interval_sec` | Number | 480 (forced in code) | 60–3600 |
+| `wisp_interval_sec` | Number | 480 | 60–3600 |
 | `wisp_visible_sec` | Number | 10 | 5–30 |
 | `shop_featured_id` | String | empty | a SHOP product id, such as `ad_free` |
 | `live_event_id` | String | empty (off) | any id, such as `winter_gold` |
