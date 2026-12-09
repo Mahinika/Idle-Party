@@ -84,6 +84,98 @@ void main() {
     expect(find.text('MAX RANK'), findsOneWidget);
     expect(find.byType(FittedBox), findsNothing);
   });
+
+  testWidgets('a fast second tap after CRAFT does not upgrade (IP-074)', (
+    tester,
+  ) async {
+    final mats = <String, int>{
+      for (final mat in ApexCraft.materials)
+        if (mat.id != ApexCraft.shardAnyId) mat.id: 999,
+    };
+    final state = _craftState().copyWith(craftMaterials: mats);
+    final director = await _pumpCraft(tester, state, boot: true);
+    await tester.ensureVisible(find.text('CRAFT R1'));
+    await tester.pump();
+    await tester.tap(find.text('CRAFT R1'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(director.toast, contains('Crafted'));
+    expect(find.textContaining('UPGRADE → R2'), findsOneWidget);
+    await tester.tap(find.textContaining('UPGRADE → R2'));
+    await tester.pump();
+    final pieceId = ApexCraft.pieceId(
+      classId: HeroClassId.warrior,
+      role: SpecRoleTag.tank,
+      slot: EquipmentSlot.weapon,
+    );
+    expect(GameLogic.ownedApexPiece(director.state, pieceId)?.apexRank, 1);
+    expect(director.toast, contains('Crafted'));
+
+    // After the guard, the same button upgrades.
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.tap(find.textContaining('UPGRADE → R2'));
+    await tester.pump();
+    expect(GameLogic.ownedApexPiece(director.state, pieceId)?.apexRank, 2);
+    director.dispose();
+  });
+
+  testWidgets('Apex in the bag is listed in VAULT and can equip (IP-075/076)', (
+    tester,
+  ) async {
+    final piece = ApexCraft.buildItem(
+      classId: HeroClassId.warrior,
+      role: SpecRoleTag.tank,
+      slot: EquipmentSlot.weapon,
+      rank: 1,
+      ascensionLevel: 0,
+    );
+    final base = _craftState();
+    final state = base.copyWith(gearStash: [...base.gearStash, piece]);
+    final director = await _pumpCraft(tester, state, boot: true);
+    expect(find.text('VAULT (1)'), findsOneWidget);
+    await tester.ensureVisible(find.text('SHOW').last);
+    await tester.pump();
+    await tester.tap(find.text('SHOW').last);
+    await tester.pump();
+    expect(find.text('In bag'), findsOneWidget);
+    final equip = find.textContaining('Equip on');
+    await tester.ensureVisible(equip);
+    await tester.tap(equip);
+    await tester.pump();
+    expect(director.state.gearStash.any((g) => g.id == piece.id), isFalse);
+    expect(director.state.apexVault.any((g) => g.id == piece.id), isFalse);
+    expect(
+      director.state.heroes.any(
+        (h) => h.equipped.values.any((g) => g.id == piece.id),
+      ),
+      isTrue,
+    );
+    director.dispose();
+  });
+
+  test('NEXT RANK row reads legacy Armor and Sta like NOW (IP-236)', () {
+    final fresh = ApexCraft.buildItem(
+      classId: HeroClassId.warrior,
+      role: SpecRoleTag.tank,
+      slot: EquipmentSlot.chest,
+      rank: 1,
+      ascensionLevel: 0,
+    );
+    // An old save keeps the same totals in the legacy fields.
+    final legacy = fresh.copyWith(
+      armorBonus: 0,
+      defenseBonus: fresh.armorBonus,
+      staminaBonus: 0,
+      vitalityBonus: fresh.staminaBonus,
+    );
+    expect(
+      ApexHubPanel.statDeltaForTest(legacy, fresh),
+      isNot(contains('Armor')),
+    );
+    expect(
+      ApexHubPanel.statDeltaForTest(legacy, fresh),
+      isNot(contains('Sta')),
+    );
+  });
 }
 
 GameState _craftState({int al = 0, int? pieceRank}) {
@@ -108,10 +200,11 @@ GameState _craftState({int al = 0, int? pieceRank}) {
   );
 }
 
-Future<void> _pumpCraft(
+Future<GameDirector> _pumpCraft(
   WidgetTester tester,
   GameState state, {
   bool bindView = true,
+  bool boot = false,
 }) async {
   if (bindView) {
     tester.view.physicalSize = const Size(360, 640);
@@ -120,7 +213,11 @@ Future<void> _pumpCraft(
     addTearDown(tester.view.resetDevicePixelRatio);
   }
   final director = GameDirector.preview(initialState: state);
-  addTearDown(director.dispose);
+  if (boot) {
+    await director.boot();
+  } else {
+    addTearDown(director.dispose);
+  }
   await tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
@@ -133,4 +230,5 @@ Future<void> _pumpCraft(
     ),
   );
   await tester.pump();
+  return director;
 }

@@ -367,6 +367,8 @@ void main() {
       expect(find.text('NEXT RANK'), findsOneWidget);
       expect(find.textContaining('Item Lv'), findsWidgets);
 
+      // A tap right after CRAFT is ignored (IP-074); wait out the guard.
+      await tester.pump(const Duration(milliseconds: 800));
       await tester.ensureVisible(find.text('UPGRADE → R2'));
       await tester.pump();
       await tester.tap(find.text('UPGRADE → R2'));
