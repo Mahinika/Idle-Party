@@ -1,0 +1,1 @@
+- Tools: `tool/analytics_report.py` (GA4 Data API: overview, install funnel, weekly retention, rewarded ads, SHOP, stability and per-version play) and `tool/play_vitals_report.py` (Play crash/ANR rates per versionCode and top error issues, `--fail-above` for a release gate). Both read only, through the shared service account in `tool/google_sa.py`. No app change.
