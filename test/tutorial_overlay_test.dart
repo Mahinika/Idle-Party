@@ -43,7 +43,7 @@ void main() {
     final skip = tester.getSize(find.byKey(const ValueKey('tutorial-skip')));
     expect(skip.height, greaterThanOrEqualTo(GameTheme.primaryTouch));
     expect(skip.width, greaterThanOrEqualTo(GameTheme.primaryTouch));
-    expect(find.text('1/7'), findsOneWidget);
+    expect(find.text('Step 1 of 7'), findsOneWidget);
     expect(find.textContaining('ENTER'), findsWidgets);
 
     final fight = tester.getCenter(find.text('FIGHT'));

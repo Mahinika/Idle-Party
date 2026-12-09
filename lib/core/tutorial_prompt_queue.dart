@@ -5,7 +5,7 @@ import 'tutorial_progress.dart';
 /// First-session modal pacing for tutorial cards, tips, and lessons.
 abstract final class TutorialPromptQueue {
   static const int maxConsecutiveFirstSession = 2;
-  static const int firstSessionChainTotal = 5;
+  static const int firstSessionChainTotal = 4;
 
   /// Counts toward the two-in-a-row cap like a dismissed tutorial modal.
   static const String achievementToastBurstId = '_achievement_toast';
@@ -50,7 +50,7 @@ abstract final class TutorialPromptQueue {
 
   /// Hub tips like SCROLLS/FARM/CAMP wait until God Hand is done. Building
   /// cards keep their open-building rules on the live chain.
-  /// Town square TIP waits until TRAIN 4/5 has been dismissed once.
+  /// Town square TIP waits until TRAIN step 4 has been dismissed once.
   static bool deferTownSquareLesson(GameState state, TutorialProgress progress) {
     if (!firstSession(state)) return false;
     if (progress.settledStep(TutorialSteps.townReturn)) return false;
@@ -62,7 +62,7 @@ abstract final class TutorialPromptQueue {
   }
 
   /// Boss TIPs wait until the first TRAIN detour is done. That keeps the
-  /// cave→town walk to two modals (4/5 TRAIN, then town square TIP).
+  /// cave→town walk to two modals (step 4 TRAIN, then town square TIP).
   static bool deferBossLessonsUntilTrainDetour(GameState state, String id) {
     if (!TutorialSteps.bossLessons.contains(id)) return false;
     if (!firstSession(state)) return false;
@@ -92,19 +92,19 @@ abstract final class TutorialPromptQueue {
     return false;
   }
 
-  /// One stable n/5 counter for the new-game chain (wear is not numbered).
+  /// One stable "Step n of 4" label for the new-game chain (wear shares 4).
   static String? newGameChainCounter(String id) {
     final slot = switch (id) {
       TutorialSteps.enterCave => 1,
       TutorialSteps.watchFight => 2,
       TutorialSteps.reachBoss || TutorialSteps.beatBoss => 3,
       TutorialSteps.trainPower || TutorialSteps.wearGear => 4,
-      TutorialSteps.godHand => 5,
-      TutorialSteps.farmOrPush => 5,
+      // God Hand and FARM/PUSH are ordinary tips, not numbered steps. The
+      // numbered tour ends at the first TRAIN buy (4 steps).
       _ => null,
     };
     if (slot == null) return null;
-    return '$slot/$firstSessionChainTotal';
+    return 'Step $slot of $firstSessionChainTotal';
   }
 
   static bool countsTowardBurst(String id) {
