@@ -385,6 +385,30 @@ void main() {
       );
     });
 
+    test('2027 placeholder rows fall back to the newest live boards', () {
+      for (var m = 1; m <= 12; m++) {
+        final month = '2027-${m.toString().padLeft(2, '0')}';
+        expect(PlayLeaderboardIds.byMonth.containsKey(month), isTrue);
+        expect(PlayLeaderboardIds.hasBoards(month), isTrue);
+        expect(PlayLeaderboardIds.usesFallbackMonth(month), isTrue);
+        expect(
+          PlayLeaderboardIds.timedKeyId(month),
+          PlayLeaderboardIds.timedKeyId('2026-12'),
+        );
+        expect(
+          PlayLeaderboardIds.gauntletId(month),
+          PlayLeaderboardIds.gauntletId('2026-12'),
+        );
+        expect(
+          PlayLeaderboardIds.greaterRiftId(month),
+          PlayLeaderboardIds.greaterRiftId('2026-12'),
+        );
+        expect(PlayLeaderboardIds.reusedBoardNotice(month), isNotNull);
+      }
+      expect(PlayLeaderboardIds.usesFallbackMonth('2026-12'), isFalse);
+      expect(PlayLeaderboardIds.timedKeyId('2028-03'), isNot(contains('XXXX')));
+    });
+
     test('legacy save defaults Play Games fields', () {
       final md = MetaDepthState.fromJson(<String, dynamic>{
         'gauntletBestFloor': 3,
