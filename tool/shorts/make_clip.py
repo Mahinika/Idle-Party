@@ -195,7 +195,7 @@ def render(inputs: list[Path], graph: str, total: float, out: Path,
         + ["-filter_complex", graph, *maps, "-t", f"{total:.3f}",
            "-r", str(L.FPS), "-c:v", "libx264", "-preset", "slow", "-crf", "18",
            "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-           "-c:a", "aac", "-b:a", "192k", str(out)]
+           "-c:a", "aac", "-b:a", "192k", "-shortest", str(out)]
     )
 
 

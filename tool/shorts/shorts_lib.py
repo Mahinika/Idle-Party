@@ -156,7 +156,7 @@ def record_take(
     serial: str = DEFAULT_SERIAL,
     wait_payoff: bool = True,
     max_wait: float = 90.0,
-    tail: float = 7.0,
+    tail: float = 10.0,
     fixed: float = 10.0,
     start_lag: float = 0.4,
     slow: float = 0.5,
