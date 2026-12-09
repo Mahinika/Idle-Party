@@ -95,10 +95,11 @@ Future<void> init() async {
     //
     // Collection stays off (manifest) until the UMP answer is applied.
     // 1.15 and 1.16 turned it on here, under denied storage, and applied
-    // the answer only after the deferred consent form (end of the guided
-    // tutorial). first_open and session_start fire once, when collection
-    // turns on, so they went out denied and GA4 counted no new users at
-    // all on those builds. Events logged before that wait in [_preConsent].
+    // the answer only after the consent form, which waited for the end of
+    // the guided tutorial. first_open and session_start fire once, when
+    // collection turns on, so they went out denied and GA4 counted no new
+    // users on those builds. [_bootConsent] now asks at launch. Events
+    // logged before the answer wait in [_preConsent].
     await _analytics!.setConsent(
       analyticsStorageConsentGranted: false,
       adStorageConsentGranted: false,
@@ -147,17 +148,18 @@ final List<(String, Map<String, Object>?)> _preConsent =
 const int _preConsentCap = 200;
 bool _consentApplied = false;
 
-/// Boot: ask UMP for the stored or regional answer without showing the
-/// form (the form still waits for the end of the guided tutorial), then
-/// apply it and turn collection on. Outside the EEA/UK that is granted;
-/// a player who must still answer stays denied until the form.
+/// Boot: ask UMP for the stored or regional answer and, where the law
+/// needs one (EEA/UK, first launch), show Google's consent form now,
+/// before the guided tutorial, as 1.14 did (owner 2026-12-09). Then apply
+/// the answer and turn collection on, so `first_open` is counted with
+/// the player's real answer. The form shows once; later calls only read
+/// the stored answer. Elsewhere no form shows and consent is granted.
 Future<void> _bootConsent() async {
   try {
     await runUmpConsentGate(
       requestUpdate: _requestConsentInfoUpdate,
-      showForm: () async {},
-      resync: () async {},
-      showFormOnSuccess: false,
+      showForm: _showStartupConsentForm,
+      resync: _resyncAfterConsentForm,
     );
   } catch (e, st) {
     CrashReport.recordNonFatal(e, st, reason: 'app_analytics_io:boot_consent');
