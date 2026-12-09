@@ -90,14 +90,17 @@ abstract final class GearUpgradeCopy {
     return 'Score ${_formatDelta(best.powerDelta)}';
   }
 
-  /// One combat sentence for the next FORGE buy (presentation only).
-  static String forgeNextFloorLine(
+  /// One combat sentence for the next TRAIN buy (presentation only).
+  ///
+  /// A TRAIN buy lasts until Ascend and lifts every hero, so the line says
+  /// so. The old "for the next floor" read as a one-floor buff.
+  static String forgeNextBuyLine(
     GameState state,
     PartyUpgradeType type,
   ) {
     final (_, nextRaw, _) = _forgeGainParts(state, type);
     final stat = switch (type) {
-      PartyUpgradeType.attack => 'ATK',
+      PartyUpgradeType.attack => 'AP',
       PartyUpgradeType.defense => 'Armor',
       PartyUpgradeType.vitality => 'STA',
       PartyUpgradeType.moveSpeed => 'MOVE',
@@ -106,7 +109,7 @@ abstract final class GearUpgradeCopy {
       PartyUpgradeType.mastery => 'MASTERY',
     };
     final next = nextRaw.replaceFirst('+', '');
-    return '+$next $stat for the next floor';
+    return '+$next $stat for the whole party';
   }
 
   static (String now, String next, bool soft) _forgeGainParts(

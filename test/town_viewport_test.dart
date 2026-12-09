@@ -9,6 +9,7 @@ import 'package:idle_party/core/game_state.dart';
 import 'package:idle_party/core/menu_alerts.dart';
 import 'package:idle_party/core/menu_router.dart';
 import 'package:idle_party/core/town_access.dart';
+import 'package:idle_party/core/tutorial_progress.dart';
 import 'package:idle_party/models/mission.dart';
 import 'package:idle_party/models/town_building.dart';
 import 'package:idle_party/ui/shell/home/town_viewport.dart';
@@ -313,7 +314,13 @@ void main() {
     });
 
     testWidgets('unlocked MARKET opens listings', (tester) async {
-      director = GameDirector.preview(initialState: afterBoss());
+      director = GameDirector.preview(
+        initialState: afterBoss().copyWith(
+          tutorialProgress: TutorialProgress.newGame.copyWith(
+            status: TutorialStatus.completed,
+          ),
+        ),
+      );
       router = MenuRouter();
       await pumpTown(tester);
       await tapBuilding(tester, TownBuildingId.market);
@@ -488,6 +495,21 @@ void main() {
       expect(find.text('QUESTS'), findsOneWidget);
       expect(find.text('ENTER'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('townMarketPanel', () {
+    test('opens TRAIN while the guide asks for the first TRAIN buy', () {
+      expect(townMarketPanel(afterBoss()), GoldPanel.tracks);
+    });
+
+    test('opens listings once the guide is done', () {
+      final done = afterBoss().copyWith(
+        tutorialProgress: TutorialProgress.newGame.copyWith(
+          status: TutorialStatus.completed,
+        ),
+      );
+      expect(townMarketPanel(done), GoldPanel.market);
     });
   });
 }
