@@ -17,6 +17,10 @@ written permission.
 | Path | What | License | Credits |
 |------|------|---------|---------|
 | `assets/custom/char/warrior/lpc/frames/` | Restyled Universal LPC sprite layers | [OGA-BY 3.0](https://static.opengameart.org/OGA-BY-3.0.txt) | [`assets/credits/LPC_ATTRIBUTION.md`](assets/credits/LPC_ATTRIBUTION.md), `assets/credits/lpc_credits.csv`, and in game under SETTINGS → ACCOUNT → Credits |
+| `assets/custom/char/warrior/lpc/layers/` | Restyled Universal LPC gear layers (per slot) | [OGA-BY 3.0](https://static.opengameart.org/OGA-BY-3.0.txt) | same as above |
+| `assets/custom/char/mage/lpc/frames/` | Restyled Universal LPC sprite layers | [OGA-BY 3.0](https://static.opengameart.org/OGA-BY-3.0.txt); the staff is [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | same as above |
+| `assets/custom/char/rogue/lpc/layers/` | Restyled Universal LPC gear layers (per slot) | [OGA-BY 3.0](https://static.opengameart.org/OGA-BY-3.0.txt) | same as above |
+| `assets/custom/char/healer/lpc/layers/` | Restyled Universal LPC gear layers (per slot) | [OGA-BY 3.0](https://static.opengameart.org/OGA-BY-3.0.txt); the staff and cross amulet are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | same as above |
 | `assets/custom/audio/` (files marked CC0) | Music and SFX from OpenGameArt | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [`assets/custom/audio/ATTRIBUTION.md`](assets/custom/audio/ATTRIBUTION.md) |
 | `assets/fonts/Cinzel-Bold.ttf` | Cinzel | [SIL OFL 1.1](assets/fonts/OFL-Cinzel.txt) | |
 | `assets/fonts/PressStart2P-Regular.ttf` | Press Start 2P | [SIL OFL 1.1](assets/fonts/OFL-PressStart2P.txt) | |

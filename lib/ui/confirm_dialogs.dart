@@ -6,6 +6,7 @@ import '../core/game_state.dart';
 import '../core/gauntlet_pact.dart';
 import '../core/ashen_crown.dart';
 import '../core/blessing_constellation.dart';
+import '../core/paragon.dart';
 import '../core/meta_systems.dart';
 import '../core/rift.dart';
 import '../core/greater_rift.dart';
@@ -136,7 +137,10 @@ Future<void> confirmRebornAtCap(
   final nav = Navigator.of(context);
   nav.popUntil((route) => route is! ModalBottomSheetRoute);
 
-  final reward = GameLogic.rebornEssenceReward();
+  final reward = Paragon.scaleEssence(
+    state,
+    GameLogic.rebornEssenceReward(),
+  );
   WebClickBridge.pushLayer();
   try {
     final ok = await showDialog<bool>(
@@ -162,6 +166,8 @@ Future<void> confirmRebornAtCap(
                 rewardEssence: reward,
                 godHandLevel: state.godHandLevel,
                 blessings: state.metaDepth.ascendBlessings,
+                paragonPoint:
+                    state.metaDepth.paragonPointsEarned < Paragon.cap,
               ),
               style: GameTheme.readable(color: GameTheme.parchment),
             ),

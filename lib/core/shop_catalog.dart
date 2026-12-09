@@ -4,7 +4,10 @@
 library;
 
 import 'ad_boost.dart';
+import 'game_state.dart';
+import 'month_pass.dart';
 import 'remote_tune.dart';
+import 'starter_pack.dart';
 
 enum ShopOfferKind {
   /// Timed Full Boost (same ×2 gold / +ATK as POWERUPS ticket spend).
@@ -30,6 +33,14 @@ enum ShopOfferKind {
 
   /// VIP perks. Catalog only until a Play product exists.
   vipPass,
+
+  /// R2-047: one-time pack, 48h after the first boss. Catalog only until a
+  /// Play product exists and Remote Config lists it.
+  starterPack,
+
+  /// R2-124: 30 days of daily tickets plus vault essence. Repeatable
+  /// (each buy adds 30 days). Catalog only until a Play product exists.
+  monthPass,
 }
 
 class ShopCatalogItem {
@@ -73,7 +84,8 @@ class ShopCatalogItem {
   /// Repeatable boost packs — `buyConsumable`. Everything else is non-consumable.
   bool get isConsumable =>
       (kind == ShopOfferKind.boostHours && !oneTime) ||
-      kind == ShopOfferKind.cinders;
+      kind == ShopOfferKind.cinders ||
+      kind == ShopOfferKind.monthPass;
 }
 
 /// Today's offers are a cheap convenience ladder. Larger packs are a
@@ -204,6 +216,38 @@ abstract final class ShopCatalog {
       oneTime: true,
     ),
     ShopCatalogItem(
+      id: StarterPack.productId,
+      name: 'Starter pack',
+      description:
+          '${StarterPack.battleHours} hours Scroll of Battle, '
+          '${StarterPack.adTickets} Ad Tickets and ${StarterPack.gold} gold. '
+          'One purchase, offered for 48 hours after your first boss.',
+      shelfBullets: [
+        '${StarterPack.battleHours}h Scroll of Battle',
+        '${StarterPack.adTickets} Ad Tickets',
+        '${StarterPack.gold} gold',
+      ],
+      kind: ShopOfferKind.starterPack,
+      boostHours: StarterPack.battleHours,
+      oneTime: true,
+    ),
+    ShopCatalogItem(
+      id: MonthPass.productId,
+      name: '30-day pass',
+      description:
+          'For ${MonthPass.days} days: claim ${AdBoost.adFreeDailyTickets} '
+          'free Ad Tickets each day in SCROLLS and get '
+          '+${MonthPass.vaultEssence} essence on every Daily Vault claim. '
+          'No gold boost and no gear. Not Ad-free. Buying again adds 30 days. '
+          'Not a subscription.',
+      shelfBullets: [
+        '${AdBoost.adFreeDailyTickets} tickets a day',
+        '+${MonthPass.vaultEssence} essence per vault',
+        '30 days, no auto-renew',
+      ],
+      kind: ShopOfferKind.monthPass,
+    ),
+    ShopCatalogItem(
       id: 'long_away',
       name: 'Long Away',
       description:
@@ -283,16 +327,35 @@ abstract final class ShopCatalog {
   /// yet (sideload, or the catalog is still loading): the three chargeable
   /// packs stay up, and anything Play has not activated stays hidden.
   /// Hour packs are never shown.
-  static List<ShopCatalogItem> shelf({Set<String>? playListed}) {
+  ///
+  /// [state] is needed for the starter pack window; without it the starter
+  /// pack stays hidden.
+  static List<ShopCatalogItem> shelf({
+    Set<String>? playListed,
+    GameState? state,
+    DateTime? now,
+  }) {
     final listed = playListed ?? const <String>{};
     return [
       for (final item in offered)
-        if (_onShelf(item, listed)) item,
+        if (_onShelf(item, listed, state, now)) item,
     ];
   }
 
-  static bool _onShelf(ShopCatalogItem item, Set<String> listed) {
+  static bool _onShelf(
+    ShopCatalogItem item,
+    Set<String> listed,
+    GameState? state,
+    DateTime? now,
+  ) {
     if (item.kind == ShopOfferKind.boostHours) return false;
+    if (item.kind == ShopOfferKind.starterPack) {
+      if (state == null || !listed.contains(item.id)) return false;
+      return StarterPack.offerable(state, now: now);
+    }
+    if (item.kind == ShopOfferKind.monthPass) {
+      return MonthPass.listed && listed.contains(item.id);
+    }
     if (item.kind == ShopOfferKind.vipPass) {
       return RemoteTune.vipPassListed && listed.contains(item.id);
     }
@@ -314,6 +377,12 @@ abstract final class ShopCatalog {
     if (item == null || item.kind == ShopOfferKind.boostHours) return false;
     if (item.kind == ShopOfferKind.vipPass) {
       return RemoteTune.vipPassListed && playLists;
+    }
+    if (item.kind == ShopOfferKind.starterPack) {
+      return RemoteTune.starterPackListed && playLists;
+    }
+    if (item.kind == ShopOfferKind.monthPass) {
+      return MonthPass.listed && playLists;
     }
     if (item.kind == ShopOfferKind.permScroll ||
         item.kind == ShopOfferKind.cinders ||

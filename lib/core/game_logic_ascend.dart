@@ -221,7 +221,9 @@ GameState _rebornAtCapGameState(GameState state, {DateTime? now}) {
   }
 
   final clock = (now ?? DateTime.now()).toUtc();
-  final essence = state.essence + GameLogic.rebornEssenceReward();
+  final essence =
+      state.essence +
+      Paragon.scaleEssence(state, GameLogic.rebornEssenceReward());
   var base = _applyPrestigeRunWipe(GameLogic.leaveDungeon(state));
   var nextMeta = base.metaDepth.copyWith(
     lifetimeAscends: base.metaDepth.lifetimeAscends + 1,
@@ -248,6 +250,7 @@ GameState _rebornAtCapGameState(GameState state, {DateTime? now}) {
     lastUpdated: now ?? DateTime.now(),
   );
   withMeta = BlessingConstellation.grantPoints(withMeta, 1);
+  withMeta = Paragon.grantReborn(withMeta);
   return _finishPrestigeState(
     ApexForge.rebakeOwnedForAscend(withMeta, withMeta.ascensionLevel),
     now: now,

@@ -11,7 +11,7 @@ fi
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "$tmpdir"' EXIT
 unzip -q "$aab" -d "$tmpdir"
-mapfile -t hits < <(find "$tmpdir" -path '*/lpc/frames/*.png' 2>/dev/null | sort)
+mapfile -t hits < <(find "$tmpdir" -path '*/char/warrior/lpc/frames/*.png' 2>/dev/null | sort)
 count="${#hits[@]}"
 echo "LPC frame PNG paths in AAB: $count"
 printf '%s\n' "${hits[@]}"

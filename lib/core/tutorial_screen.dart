@@ -1,3 +1,4 @@
+import 'game_logic.dart';
 import 'game_state.dart';
 import 'menu_router.dart';
 import 'tutorial_progress.dart';
@@ -104,12 +105,17 @@ abstract final class TutorialScreen {
     MenuRouter? router,
     required bool anchorRegistered,
   }) {
+    // TRAIN sits under the fight. Almost no new player leaves the cave
+    // (Dec 2026 data), so the first buy is offered right there when the
+    // TRAIN button is on screen. Town still works for those who walk home.
+    if (stepId == TutorialSteps.trainPower) {
+      if (!state.inDungeon) return true;
+      // TRAIN unlocks with the first boss (MenuTabs.showGold).
+      return GameLogic.showDailyChase(state) && anchorRegistered;
+    }
     if (stepWantsDungeon(stepId) != state.inDungeon) return false;
     if (TutorialSteps.isTownBuilding(stepId)) {
       return _buildingIsForeground(stepId, router);
-    }
-    if (stepId == TutorialSteps.trainPower) {
-      return !state.inDungeon;
     }
     if (stepId == TutorialSteps.enterCave || stepId == TutorialSteps.townReturn) {
       return !state.inDungeon;

@@ -71,7 +71,7 @@ class _LpcCreditsScreenState extends State<LpcCreditsScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
-                  'Universal LPC layers shipped with the warrior paperdoll art.',
+                  'Universal LPC layers shipped with the warrior and mage art.',
                   textAlign: TextAlign.center,
                   style: GameTheme.hint(),
                 ),

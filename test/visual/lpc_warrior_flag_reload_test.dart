@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:idle_party/visual/lpc/lpc_layer_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/ui/decoded_image_cache.dart';
 import 'package:idle_party/visual/body_family.dart';
@@ -26,6 +27,9 @@ Future<ui.Image> _loadPng(String path) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   tearDown(LpcWarriorPaperdollFlags.resetForTest);
+  // These tests cover the tier composites; the per-slot bake has its own.
+  setUp(() => LpcLayerCache.enabled = false);
+  tearDown(() => LpcLayerCache.enabled = true);
 
   test('merge LPC paths after flag on (fight image map)', () async {
     LpcWarriorPaperdollFlags.setDebugSessionForTest(false);

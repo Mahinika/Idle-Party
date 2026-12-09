@@ -90,19 +90,27 @@ Future<void> init() async {
   try {
     await FirebaseBoot.ensureInitialized();
     _analytics = FirebaseAnalytics.instance;
-    // Consent Mode v2 denied until UMP. Collection is on so those pings
-    // exist. Crash reports are on for a later decline too, with no ad ID.
+    // Consent Mode v2 denied until UMP. Crash reports are on for a later
+    // decline too, with no ad ID.
+    //
+    // Collection stays off (manifest) until the UMP answer is applied.
+    // 1.15 and 1.16 turned it on here, under denied storage, and applied
+    // the answer only after the consent form, which waited for the end of
+    // the guided tutorial. first_open and session_start fire once, when
+    // collection turns on, so they went out denied and GA4 counted no new
+    // users on those builds. [_bootConsent] now asks at launch. Events
+    // logged before the answer wait in [_preConsent].
     await _analytics!.setConsent(
       analyticsStorageConsentGranted: false,
       adStorageConsentGranted: false,
       adUserDataConsentGranted: false,
       adPersonalizationSignalsConsentGranted: false,
     );
-    await _analytics!.setAnalyticsCollectionEnabled(true);
     await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
     _installCrashHandlers();
     _ready = true;
     await _flushUserProps();
+    unawaited(_bootConsent());
     debugPrint('Firebase Analytics ready');
   } catch (e, st) {
     CrashReport.recordNonFatal(e, st, reason: 'app_analytics_io:init');
@@ -133,6 +141,50 @@ Future<void> syncConsent() async {
   }
 }
 
+/// Events logged before the consent answer is applied. Sent, in order,
+/// right after collection turns on. Capped so a stuck boot cannot grow it.
+final List<(String, Map<String, Object>?)> _preConsent =
+    <(String, Map<String, Object>?)>[];
+const int _preConsentCap = 200;
+bool _consentApplied = false;
+
+/// Boot: ask UMP for the stored or regional answer and, where the law
+/// needs one (EEA/UK, first launch), show Google's consent form now,
+/// before the guided tutorial, as 1.14 did (owner 2026-12-09). Then apply
+/// the answer and turn collection on, so `first_open` is counted with
+/// the player's real answer. The form shows once; later calls only read
+/// the stored answer. Elsewhere no form shows and consent is granted.
+Future<void> _bootConsent() async {
+  try {
+    await runUmpConsentGate(
+      requestUpdate: _requestConsentInfoUpdate,
+      showForm: _showStartupConsentForm,
+      resync: _resyncAfterConsentForm,
+    );
+  } catch (e, st) {
+    CrashReport.recordNonFatal(e, st, reason: 'app_analytics_io:boot_consent');
+  }
+  try {
+    await _applyMeasurementConsent();
+  } catch (e, st) {
+    CrashReport.recordNonFatal(e, st, reason: 'app_analytics_io:boot_apply');
+  }
+}
+
+Future<void> _flushPreConsent() async {
+  final analytics = _analytics;
+  if (analytics == null) return;
+  final queued = List<(String, Map<String, Object>?)>.from(_preConsent);
+  _preConsent.clear();
+  for (final (name, params) in queued) {
+    try {
+      await analytics.logEvent(name: name, parameters: params);
+    } catch (e, st) {
+      CrashReport.recordNonFatal(e, st, reason: 'app_analytics_io:flush');
+    }
+  }
+}
+
 Future<void> _applyMeasurementConsent() async {
   final analytics = _analytics;
   if (analytics == null) return;
@@ -147,6 +199,10 @@ Future<void> _applyMeasurementConsent() async {
     adPersonalizationSignalsConsentGranted: consent.adPersonalization,
   );
   await analytics.setAnalyticsCollectionEnabled(consent.analyticsCollection);
+  if (!_consentApplied) {
+    _consentApplied = true;
+    await _flushPreConsent();
+  }
   await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
   ImmersiveGate.allowed = canRequestAds;
   debugPrint('Firebase Analytics consent granted: ${consent.granted}');
@@ -189,6 +245,12 @@ Future<void> logEvent(String name, [Map<String, Object>? params]) async {
   if (!AnalyticsGuard.shouldSend(name)) return;
   final analytics = _analytics;
   if (analytics == null) return;
+  if (!_consentApplied) {
+    if (_preConsent.length < _preConsentCap) {
+      _preConsent.add((name, AnalyticsGuard.params(params)));
+    }
+    return;
+  }
   try {
     await analytics.logEvent(
       name: name,

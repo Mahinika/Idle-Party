@@ -15,10 +15,12 @@ abstract final class LpcWarriorBodyArt {
   static List<String> idlePathsForParty(Iterable<PartyHero> heroes) {
     final out = <String>[];
     for (final hero in heroes) {
-      if (BodyFamilyCatalog.familyFor(hero) != BodyFamily.warrior) continue;
+      final family = BodyFamilyCatalog.familyFor(hero);
+      if (!LpcWarriorCatalog.supports(family)) continue;
       out.addAll(
         LpcWarriorCatalog.pathsForIdleTier(
           LpcWarriorGearTierResolver.forHero(hero),
+          family: family,
         ),
       );
     }
@@ -56,7 +58,7 @@ abstract final class LpcWarriorBodyArt {
 
   static bool partyNeedsLpc(Iterable<PartyHero> heroes) {
     for (final h in heroes) {
-      if (BodyFamilyCatalog.familyFor(h) == BodyFamily.warrior) return true;
+      if (LpcWarriorCatalog.supportsHero(h)) return true;
     }
     return false;
   }

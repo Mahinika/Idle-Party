@@ -9,6 +9,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:idle_party/visual/lpc/lpc_layer_cache.dart';
 import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/menu_router.dart';
 import 'package:idle_party/models/hero_spec.dart';
@@ -21,7 +22,7 @@ import '../shell_golden_harness.dart';
 import '../support/role_icons_fight_harness.dart';
 import 'lpc_warrior_tier_harness.dart';
 
-const _out = '/opt/cursor/artifacts/ingame';
+String get _out => '$lpcArtifactDir/ingame';
 
 Future<void> _saveShot(WidgetTester tester, GlobalKey key, String name) async {
   await pumpGoldenFrames(tester, ms: 200);
@@ -62,6 +63,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(ensureShellGoldenFonts);
   tearDown(LpcWarriorPaperdollFlags.resetForTest);
+  // These tests cover the tier composites; the per-slot bake has its own.
+  setUp(() => LpcLayerCache.enabled = false);
+  tearDown(() => LpcLayerCache.enabled = true);
 
   setUp(() {
     debugHoldFloorBake();

@@ -5,7 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'app_analytics.dart';
 import 'firebase_boot.dart';
 import 'flutter_test_env_stub.dart'
-    if (dart.library.io) 'flutter_test_env_io.dart' as test_env;
+    if (dart.library.io) 'flutter_test_env_io.dart'
+    as test_env;
 import 'remote_tune.dart';
 
 Future<void>? _inFlight;
@@ -32,8 +33,9 @@ Future<void> _refresh() async {
     await rc.setConfigSettings(
       RemoteConfigSettings(
         fetchTimeout: const Duration(seconds: 10),
-        minimumFetchInterval:
-            kDebugMode ? Duration.zero : const Duration(hours: 12),
+        minimumFetchInterval: kDebugMode
+            ? Duration.zero
+            : const Duration(hours: 12),
       ),
     );
     await rc.setDefaults(RemoteTune.defaults);
@@ -47,12 +49,15 @@ Future<void> _refresh() async {
       shopFeaturedId: rc.getString(RemoteTune.keyShopFeatured),
       firstClimbAutoContinue: rc.getBool(RemoteTune.keyFirstClimbAutoContinue),
       firstClimbPlayNow: rc.getBool(RemoteTune.keyFirstClimbPlayNow),
-      welcomeBackFirstReturnShort:
-          rc.getBool(RemoteTune.keyWelcomeBackFirstReturnShort),
+      welcomeBackFirstReturnShort: rc.getBool(
+        RemoteTune.keyWelcomeBackFirstReturnShort,
+      ),
       townEnabled: rc.getBool(RemoteTune.keyTownEnabled),
       tutorialEnabled: rc.getBool(RemoteTune.keyTutorialEnabled),
       guaranteedFirstBoss: rc.getBool(RemoteTune.keyGuaranteedFirstBoss),
       vipPassListed: rc.getBool(RemoteTune.keyVipPassListed),
+      starterPackListed: rc.getBool(RemoteTune.keyStarterPackListed),
+      monthPassListed: rc.getBool(RemoteTune.keyMonthPassListed),
       liveEventId: rc.getString(RemoteTune.keyLiveEventId),
       liveEventMul: rc.getDouble(RemoteTune.keyLiveEventMul),
       liveEventStart: rc.getString(RemoteTune.keyLiveEventStart),

@@ -19,6 +19,18 @@ enum MissionType {
 
   /// Ashen Crown weekly ticket clear.
   ashenCrown,
+
+  /// Treasure floors cleared (the chest room every 6th floor). Daily only.
+  openChests,
+
+  /// Flasks or bandages used in the cave. Daily only.
+  useFlasks,
+
+  /// Floors cleared with every hero still standing. Daily only.
+  flawlessFloors,
+
+  /// Bag pieces worn that AUTO EQUIP rates as upgrades. Daily only.
+  wearUpgrades,
 }
 
 class Mission {

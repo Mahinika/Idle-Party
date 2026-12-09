@@ -20,6 +20,8 @@ class Roi2Persist {
     this.batterySaver = false,
     this.readableType = false,
     this.lastGoodSnapshotMs = 0,
+    this.starterPackOwned = false,
+    this.monthPassUntilMs = 0,
   });
 
   /// Sentinel: this save has not recorded a time-zone offset yet.
@@ -80,6 +82,12 @@ class Roi2Persist {
   /// Wall millis of the last rotating backup copy.
   final int lastGoodSnapshotMs;
 
+  /// SHOP starter pack (R2-047) was bought. One purchase per save.
+  final bool starterPackOwned;
+
+  /// Wall millis when the 30-day pass (R2-124) ends. 0 means never bought.
+  final int monthPassUntilMs;
+
   Roi2Persist copyWith({
     bool? vipPass,
     bool? vipPerkSplit,
@@ -97,6 +105,8 @@ class Roi2Persist {
     bool? batterySaver,
     bool? readableType,
     int? lastGoodSnapshotMs,
+    bool? starterPackOwned,
+    int? monthPassUntilMs,
   }) {
     return Roi2Persist(
       vipPass: vipPass ?? this.vipPass,
@@ -116,6 +126,8 @@ class Roi2Persist {
       batterySaver: batterySaver ?? this.batterySaver,
       readableType: readableType ?? this.readableType,
       lastGoodSnapshotMs: lastGoodSnapshotMs ?? this.lastGoodSnapshotMs,
+      starterPackOwned: starterPackOwned ?? this.starterPackOwned,
+      monthPassUntilMs: monthPassUntilMs ?? this.monthPassUntilMs,
     );
   }
 
@@ -136,6 +148,8 @@ class Roi2Persist {
     'batterySaver': batterySaver,
     'readableType': readableType,
     'lastGoodSnapshotMs': lastGoodSnapshotMs,
+    'starterPackOwned': starterPackOwned,
+    'monthPassUntilMs': monthPassUntilMs,
   };
 
   /// [adFree] is the legacy purchase flag on the same save object.
@@ -155,7 +169,8 @@ class Roi2Persist {
       lastSessionWallMs: _nonNeg(json['lastSessionWallMs']),
       lastSessionUptimeMs: _nonNeg(json['lastSessionUptimeMs']),
       dayKeysAreLocal: json['dayKeysAreLocal'] == true,
-      tzOffsetMinutes: (json['tzOffsetMinutes'] as num?)?.toInt() ?? unsetOffset,
+      tzOffsetMinutes:
+          (json['tzOffsetMinutes'] as num?)?.toInt() ?? unsetOffset,
       tzHonoredDay: (json['tzHonoredDay'] as String?) ?? '',
       tzPinnedDay: (json['tzPinnedDay'] as String?) ?? '',
       dailyRefillHoldUntilMs: _nonNeg(json['dailyRefillHoldUntilMs']),
@@ -164,6 +179,8 @@ class Roi2Persist {
       batterySaver: json['batterySaver'] == true,
       readableType: json['readableType'] == true,
       lastGoodSnapshotMs: _nonNeg(json['lastGoodSnapshotMs']),
+      starterPackOwned: json['starterPackOwned'] == true,
+      monthPassUntilMs: _nonNeg(json['monthPassUntilMs']),
     );
   }
 

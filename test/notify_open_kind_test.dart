@@ -15,6 +15,7 @@ void main() {
       LocalPing.lapse3Id,
       LocalPing.lapse7Id,
       LocalPing.liveEventId,
+      LocalPing.day1Id,
     ];
     final kinds = ids.map(LocalPing.kindFor).toList();
     expect(kinds.toSet(), hasLength(ids.length));

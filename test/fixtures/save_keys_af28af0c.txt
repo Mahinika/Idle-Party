@@ -1200,6 +1200,9 @@ metaDepth.notifyPingMs
 metaDepth.notifyPrompted
 metaDepth.offlineHighlightBonus
 metaDepth.paidSeasonPass
+metaDepth.paragonEssence
+metaDepth.paragonGold
+metaDepth.paragonPointsEarned
 metaDepth.partySlot5Unlocked
 metaDepth.pendingHeroReveals
 metaDepth.petErrandEmbers
@@ -1243,7 +1246,9 @@ metaDepth.roi2.highestWallMs
 metaDepth.roi2.lastGoodSnapshotMs
 metaDepth.roi2.lastSessionUptimeMs
 metaDepth.roi2.lastSessionWallMs
+metaDepth.roi2.monthPassUntilMs
 metaDepth.roi2.readableType
+metaDepth.roi2.starterPackOwned
 metaDepth.roi2.tzHonoredDay
 metaDepth.roi2.tzOffsetMinutes
 metaDepth.roi2.tzPinnedDay

@@ -55,7 +55,7 @@ Branch: `cursor/roi2-approved-6fa7` → base `cursor/roi2-fixes-747b` (PR #142, 
 | R2-044 | deferred-with-real-reason | Session-end Tomorrow card needs the A56 reminder flow. R2-006 already arms the first-boss reminder |
 | R2-045 | approved-implemented | Immersive only after consent. UMP after the first fight, still before the ad request |
 | R2-046 | fixed | Parent branch |
-| R2-047 | draft-doc | Starter pack proposal in `docs/roi2_proposals.md`. Not sold |
+| R2-047 | approved-implemented | `lib/core/starter_pack.dart`. Off until RC `starter_pack_listed` and a Play `starter_pack` product. Price not set |
 | R2-048 | approved-implemented | `coach_step` and `boss_clear` send `elapsed_s`. Guaranteed blue drop is behind `first_boss_guaranteed_drop`, default false. Floor 2 is already the first boss |
 | R2-049 | approved-implemented | Hour-pack rows removed. Unknown ids ignored. Forever bundle stays, not chargeable until Play lists it |
 | R2-050 | fixed | Parent branch |
@@ -91,7 +91,7 @@ Branch: `cursor/roi2-approved-6fa7` → base `cursor/roi2-fixes-747b` (PR #142, 
 | R2-081 | approved-implemented | Settings → DISPLAY → Readable text grows section/body/hint one step (`GameTheme.readableType`). Same VT323 face; a second face still needs an owner pick |
 | R2-082 | approved-implemented | Settings → COMBAT LOOK → Battery saver skips the ambient cave motes. Fight sim unchanged. A56 look check still owed |
 | R2-083 | fixed | `test/roi2_approved_test.dart` round-trips every roi2 field and a missing map |
-| R2-084 | draft-doc | Types, targets, and rewards in `docs/roi2_proposals.md`. Not built |
+| R2-084 | built | Daily slot rotates through chests, flasks, clean floors, and worn upgrades (`MissionBoard.dailyVariantTypes`). Notes in `docs/roi2_proposals.md` |
 | R2-085 | declined | Owner kept the payout. The pin test and `docs/roi2_daily_vault.md` stay |
 | R2-086 | deferred-with-real-reason | The watch path already toasts “Loading ad…”. An 8s second line is a widget change across every ad button |
 | R2-087 | deferred-with-real-reason | Town torch labels wait on the town art board |
@@ -131,7 +131,7 @@ Branch: `cursor/roi2-approved-6fa7` → base `cursor/roi2-fixes-747b` (PR #142, 
 | R2-121 | deferred-with-real-reason | Systrace needs a device |
 | R2-122 | deferred-with-real-reason | App Check needs the Firebase console |
 | R2-123 | draft-doc | `docs/roi2_range_balance.md`. Numbers already in the tree. No further coeff change |
-| R2-124 | draft-doc | Monthly pass next to VIP in `docs/roi2_proposals.md` |
+| R2-124 | approved-implemented | `lib/core/month_pass.dart` (30-day pass). Off until RC `month_pass_listed` and a Play `month_pass` consumable. Price not set |
 | R2-125 | draft-doc | Paragon point per Reborn, not built |
 | R2-126 | deferred-with-real-reason | Colour-blind rarity is a palette change and needs an A56 pair |
 | R2-127 | deferred-with-real-reason | Hub weekly rank needs Play boards and sign-in |
