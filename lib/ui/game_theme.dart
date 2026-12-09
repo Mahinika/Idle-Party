@@ -11,6 +11,8 @@ final bool bundledGoogleFonts = () {
 /// Shared Idle Party visual tokens. **Color literals live here** — other UI
 /// files should use these names (combat VFX may still paint raw hex).
 abstract final class GameTheme {
+  // Button faces, chunky stone and buy-gold are IdlePalette colours
+  // (lib/ui/idle_palette.dart); the rest moves over in later PRs.
   // —— Surfaces (cooler charcoal with warm torch accents) ——————————————
   static const Color ink = Color(0xFF0B0709);
 
@@ -123,12 +125,12 @@ abstract final class GameTheme {
   static const Color tooltipSheet = Color(0xF0140C08);
 
   /// GameButton faces.
-  static const Color buttonBrownTop = Color(0xFF6E4C2E);
-  static const Color buttonBrownBottom = Color(0xFF40291A);
-  static const Color buttonGreyTop = Color(0xFF382D33);
-  static const Color buttonGreyBottom = Color(0xFF211A1E);
-  static const Color buttonRedTop = Color(0xFF94402D);
-  static const Color buttonRedBottom = Color(0xFF62261A);
+  static const Color buttonBrownTop = Color(0xFF74472A);
+  static const Color buttonBrownBottom = Color(0xFF3F200E);
+  static const Color buttonGreyTop = Color(0xFF3C3533);
+  static const Color buttonGreyBottom = Color(0xFF26201F);
+  static const Color buttonRedTop = Color(0xFFC03A22);
+  static const Color buttonRedBottom = Color(0xFF7A1E14);
   static const Color buttonDisabledTop = Color(0xFF211A1E);
   static const Color buttonDisabledBottom = Color(0xFF120D10);
   // ≥ 4.5:1 on the disabled face: a dead button reads as dead, not absent.
@@ -139,9 +141,9 @@ abstract final class GameTheme {
   /// gold = buy / can afford, grey = locked / cannot afford, rose = the
   /// picked toggle (×1 / ×10 / MAX), purple = level and progress, green =
   /// the gain a buy gives, red = leave / danger.
-  static const Color buyGoldTop = Color(0xFFD8B566);
-  static const Color buyGoldBottom = Color(0xFFA47C3A);
-  static const Color buyGoldShine = Color(0xFFEED79E);
+  static const Color buyGoldTop = Color(0xFFEAC054);
+  static const Color buyGoldBottom = Color(0xFFC89632);
+  static const Color buyGoldShine = Color(0xFFFCE28C);
   static const Color buyGoldEdge = Color(0xFF2A190B);
   static const Color buyGoldText = Color(0xFF24140A);
 
@@ -187,8 +189,8 @@ abstract final class GameTheme {
   static const Color statSpeed = Color(0xFFC49A4E); // muted gold
   static const Color statCrit = Color(0xFFC8693A); // pumpkin
   static const Color statMastery = Color(0xFF8F74B8); // dusk violet
-  static const Color chunkyStoneTop = Color(0xFF382B31);
-  static const Color chunkyStoneBottom = Color(0xFF231A1F);
+  static const Color chunkyStoneTop = Color(0xFF3C3533);
+  static const Color chunkyStoneBottom = Color(0xFF26201F);
   static const Color boostOrangeTop = Color(0xFFD88238);
   static const Color boostOrangeBottom = Color(0xFFC47030);
   static const Color levelAccent = Color(0xFF9C88CC);

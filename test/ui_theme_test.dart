@@ -44,38 +44,43 @@ void main() {
   final choiceChip = RegExp(r'\bChoiceChip\s*\(');
   final expansionTile = RegExp(r'\bExpansionTile\s*\(');
 
-  test('lib/ui chrome does not use Material Icons, TextButton, ChoiceChip, or ExpansionTile', () {
-    for (final file in dartFiles()) {
-      final text = file.readAsStringSync();
-      expect(
-        materialIcon.hasMatch(text),
-        isFalse,
-        reason: '${file.path} uses Icons. — use GameIcon / UiIcon',
-      );
-      expect(
-        textButton.hasMatch(text),
-        isFalse,
-        reason: '${file.path} uses TextButton — use GameButton / MenuChrome.dialog',
-      );
-      if (!file.uri.pathSegments.last.startsWith('dev_')) {
+  test(
+    'lib/ui chrome does not use Material Icons, TextButton, ChoiceChip, or ExpansionTile',
+    () {
+      for (final file in dartFiles()) {
+        final text = file.readAsStringSync();
         expect(
-          choiceChip.hasMatch(text),
+          materialIcon.hasMatch(text),
           isFalse,
-          reason: '${file.path} uses ChoiceChip — use MenuChrome.segmented / chip',
+          reason: '${file.path} uses Icons. — use GameIcon / UiIcon',
+        );
+        expect(
+          textButton.hasMatch(text),
+          isFalse,
+          reason:
+              '${file.path} uses TextButton — use GameButton / MenuChrome.dialog',
+        );
+        if (!file.uri.pathSegments.last.startsWith('dev_')) {
+          expect(
+            choiceChip.hasMatch(text),
+            isFalse,
+            reason:
+                '${file.path} uses ChoiceChip — use MenuChrome.segmented / chip',
+          );
+        }
+        expect(
+          expansionTile.hasMatch(text),
+          isFalse,
+          reason: '${file.path} uses ExpansionTile — use MenuChrome.fold',
         );
       }
-      expect(
-        expansionTile.hasMatch(text),
-        isFalse,
-        reason: '${file.path} uses ExpansionTile — use MenuChrome.fold',
-      );
-    }
-  });
+    },
+  );
 
   test('raw Color(0x) lives in GameTheme or combat VFX files', () {
     for (final file in dartFiles()) {
       final name = file.uri.pathSegments.last;
-      if (name == 'game_theme.dart') continue;
+      if (name == 'game_theme.dart' || name == 'idle_palette.dart') continue;
       if (vfxAllow.contains(name)) continue;
       final text = file.readAsStringSync();
       expect(
@@ -91,7 +96,8 @@ void main() {
       expect(
         chromeEmoji.hasMatch(file.readAsStringSync()),
         isFalse,
-        reason: '${file.path} still has emoji chrome — use GameIcon / plain text',
+        reason:
+            '${file.path} still has emoji chrome — use GameIcon / plain text',
       );
     }
     for (final path in [
