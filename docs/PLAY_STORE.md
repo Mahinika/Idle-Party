@@ -227,7 +227,7 @@ DebugView (optional): `adb shell setprop debug.firebase.analytics.app com.idlepa
 
 Same Firebase project. The Android app fetches at boot and again after the consent form closes; the fetch does not wait on ad consent. A missing template, a failed fetch, or a number outside the allowed range keeps the shipped game. Gold piles are not keys.
 
-**Published template (v2, 2026-11-30, with the 1.15.0 release):** `wisp_daily_cap` **8** and `wisp_interval_sec` **480** (owner yes). v1 (2026-11-24) had 6 / 600. The 1.15.0 code forces 8 / 480 anyway (later builds read both keys within the allowed range); 1.14.0 players who have not updated now also get 8 / 480 with the 1.14.0 WISP reward. The template also has `wisp_first_delay_sec` 90, `wisp_visible_sec` 10, `shop_featured_id` empty, `first_climb_auto_continue`, `first_climb_play_now`, `welcome_back_first_return_short`, and `town_enabled` (all `true`), unchanged. `vip_pass_listed` and the `live_event_*` keys are not in the template, so the shipped defaults (off) apply.
+**Published template (v2, 2026-11-30, with the 1.15.0 release):** `wisp_daily_cap` **8** and `wisp_interval_sec` **480** (owner yes). v1 (2026-11-24) had 6 / 600. The 1.15.0 code forces 8 / 480 anyway (later builds read both keys within the allowed range); 1.14.0 players who have not updated now also get 8 / 480 with the 1.14.0 WISP reward. The template also has `wisp_first_delay_sec` 90, `wisp_visible_sec` 10, `shop_featured_id` empty, `first_climb_auto_continue`, `first_climb_play_now`, `welcome_back_first_return_short`, and `town_enabled` (all `true`), unchanged. `vip_pass_listed` and the `live_event_*` keys are not in the template, so the shipped defaults (off) apply. Add the five `live_event_*` keys below to run an event.
 
 | Key | Type | Shipped | Allowed |
 |-----|------|---------|---------|
@@ -236,6 +236,13 @@ Same Firebase project. The Android app fetches at boot and again after the conse
 | `wisp_interval_sec` | Number | 480 | 60–3600 |
 | `wisp_visible_sec` | Number | 10 | 5–30 |
 | `shop_featured_id` | String | empty | a SHOP product id, such as `ad_free` |
+| `live_event_id` | String | empty (off) | any id, such as `winter_gold` |
+| `live_event_mul` | Number | 1 (off) | above 1, at most 5 (gold multiplier) |
+| `live_event_start_utc` | String | empty | ISO-8601 UTC, such as `2026-12-12T10:00:00Z` |
+| `live_event_end_utc` | String | empty | ISO-8601 UTC, after the start |
+| `live_event_name` | String | empty | player-facing name; empty shows the id as words (`WINTER GOLD`) |
+
+**Live event:** all of `live_event_id`, `live_event_mul` (above 1), and a valid start/end window must be set, or nothing happens. Inside the window, gold is multiplied and a gold strip under the top bar (town and cave) reads `NAME · x2 GOLD` with `Ends in …`. Opted-in players get one ping when the window opens (counts toward the 2-a-day cap, moved out of 22:00–08:00, skipped if the window is over by then). The phone reads the template at most every 12 hours and applies it on the next launch, so publish at least a day before the start. Clear `live_event_id` after the event.
 
 Empty `shop_featured_id` lights the forever-scrolls bundle. That row stays off the SHOP shelf until Play returns the product, so no row is lit until then. Publish the template in Firebase for a change to ship. Debug `flutter run` keeps the fast lantern until a WISP number above actually differs. Release reads at most every 12 hours. A successful fetch logs `remote_tune`.
 
