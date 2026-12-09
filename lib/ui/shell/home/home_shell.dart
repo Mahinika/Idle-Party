@@ -22,6 +22,7 @@ import '../../game_theme.dart';
 import '../../loot_glow_layer.dart';
 import '../../web_click_bridge.dart';
 import '../live_event_strip.dart';
+import '../rank_change_strip.dart';
 import '../menu_surface.dart';
 import 'director_select.dart';
 import 'fight_seam.dart';
@@ -198,6 +199,13 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
+  static String _rankMonthKey(GameState state) {
+    final season = state.metaDepth.leaderboardSeasonKey;
+    return season.isNotEmpty
+        ? season
+        : GameLogic.isoMonthKey(DateTime.now().toUtc());
+  }
+
   Widget _buildShell(BuildContext context) {
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final state = director.state;
@@ -242,6 +250,12 @@ class _HomeShellState extends State<HomeShell> {
                     _climbRow(state, sheet: sheet),
                     // Remote Config gold event. Paints nothing when off.
                     if (!sheet) const LiveEventStrip(compact: true),
+                    // Play board rank moved since last launch. Once a session.
+                    if (!sheet)
+                      RankChangeStrip(
+                        compact: true,
+                        monthKey: _rankMonthKey(state),
+                      ),
                   ],
                 ),
               Expanded(

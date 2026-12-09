@@ -290,6 +290,40 @@ abstract final class PlayGamesBridge {
     }
   }
 
+  /// Test seam for [loadMyRanks].
+  @visibleForTesting
+  static Future<Map<String, int>> Function(List<String> ids)? debugLoadMyRanks;
+
+  /// The player's own rank on each board in [ids] (board id → rank).
+  ///
+  /// Only when Play Games is already signed in: this never shows a sign-in
+  /// screen. A board with no score of theirs, or a failed read, is left out.
+  static Future<Map<String, int>> loadMyRanks(List<String> ids) async {
+    final hooked = debugLoadMyRanks;
+    if (hooked != null) return hooked(ids);
+    if (!isSupported) return const <String, int>{};
+    if (!_signedInCache && !await refreshSignedIn()) {
+      return const <String, int>{};
+    }
+    final out = <String, int>{};
+    for (final id in ids) {
+      if (!PlayLeaderboardIds.isLiveBoardId(id)) continue;
+      try {
+        final mine = await Leaderboards.getPlayerScoreObject(
+          androidLeaderboardID: id,
+          scope: PlayerScope.global,
+          timeScope: TimeScope.allTime,
+        );
+        if (mine != null && mine.rawScore > 0 && mine.rank > 0) {
+          out[id] = mine.rank;
+        }
+      } catch (e, st) {
+        if (kDebugMode) debugPrint('PlayGames my rank skipped: $e\n$st');
+      }
+    }
+    return out;
+  }
+
   static const MethodChannel _ranksChannel = MethodChannel('idle_party/ranks');
 
   /// Full public board for the in-game list. Never opens the Play screen.
