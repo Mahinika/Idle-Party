@@ -37,3 +37,19 @@ not used. Rebuild, after any warrior credit rebuild:
 python3 tool/lpc_mage/build.py
 python3 tool/lpc_mage/credits.py
 ```
+
+## Warrior gear layers (debug prototype)
+
+`assets/custom/char/warrior/lpc/layers/` holds one strip per LPC part (body,
+helms, chest, legs, boots, bracers, pauldrons, cape, sword, shield) plus
+`layers.json`. The game stacks the parts a warrior wears and bakes the fight
+sheet at runtime (`lib/visual/lpc/lpc_layer_cache.dart`), so each equipped
+slot shows. New parts over the tier frames: tabard, plate boots, norman helm,
+spangenhelm (all OGA-BY 3.0). Rebuild:
+
+```bash
+python3 tool/lpc_layers/export.py --check   # stacks = tier frames, 0 mismatches
+python3 tool/lpc_layers/export.py
+python3 tool/lpc_layers/export.py --fixtures test/visual/fixtures/lpc_layers
+python3 tool/lpc_layers/credits.py
+```

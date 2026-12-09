@@ -6,6 +6,7 @@ import '../character_visual_painter.dart';
 import 'lpc_warrior_draw.dart';
 import '../character_visual_pose.dart';
 import '../hero_anim_state.dart';
+import 'lpc_layer_cache.dart';
 import 'lpc_warrior_anim.dart';
 import 'lpc_warrior_catalog.dart';
 import 'lpc_warrior_tier.dart';
@@ -44,17 +45,23 @@ abstract final class LpcWarriorPainter {
       frameIndex: frame,
       family: family,
     );
-    final image = images[path];
+    // Warrior: the per-slot layer bake shows what the hero wears. Until it
+    // is ready (or for other families) the tier composite frames draw.
+    final layered = family == BodyFamily.warrior
+        ? LpcLayerCache.frame(hero, stem, frame)
+        : null;
+    final image = layered?.$1 ?? images[path];
     if (image == null) return false;
 
     final span = LpcWarriorDraw.drawSpan(size);
     final dst = CharacterVisualPainter.alignedRect(center, span);
-    final src = ui.Rect.fromLTWH(
-      0,
-      0,
-      LpcWarriorCatalog.frameWidth.toDouble(),
-      LpcWarriorCatalog.frameHeight.toDouble(),
-    );
+    final src = layered?.$2 ??
+        ui.Rect.fromLTWH(
+          0,
+          0,
+          LpcWarriorCatalog.frameWidth.toDouble(),
+          LpcWarriorCatalog.frameHeight.toDouble(),
+        );
 
     canvas.save();
     if (pose.flipX) {

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:idle_party/visual/lpc/lpc_layer_cache.dart';
 import 'package:idle_party/models/hero.dart';
 import 'package:idle_party/visual/body_family.dart';
 import 'package:idle_party/visual/character_visual_pose.dart';
@@ -125,6 +126,9 @@ Future<void> _savePng(ui.Image img, String path) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   tearDown(LpcWarriorPaperdollFlags.resetForTest);
+  // These tests cover the tier composites; the per-slot bake has its own.
+  setUp(() => LpcLayerCache.enabled = false);
+  tearDown(() => LpcLayerCache.enabled = true);
 
   test('LPC doll tiers differ (flag on, painter)', () async {
     LpcWarriorPaperdollFlags.setDebugSessionForTest(true);
