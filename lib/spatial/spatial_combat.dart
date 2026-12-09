@@ -5988,6 +5988,9 @@ abstract final class SpatialCombat {
         if (caster != null) caster.livingBombArmed = 0;
       }
     }
+    if (filmCaptureActive && enemy.role == EnemyRole.boss) {
+      FilmRuntime.bossKills++;
+    }
     final index = world.enemies.indexOf(enemy);
     final unit = index >= 0 && index < state.enemies.length
         ? state.enemies[index]

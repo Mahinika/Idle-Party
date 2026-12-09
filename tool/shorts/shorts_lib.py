@@ -165,7 +165,9 @@ def record_take(
     [start_lag] is how long `screenrecord` takes to write its first frame.
     """
     RAW.mkdir(parents=True, exist_ok=True)
-    adb("reverse", f"tcp:{CAPTURE_PORT}", f"tcp:{CAPTURE_PORT}", serial=serial)
+    # The capture server listens on the device; forward the host port to it.
+    # (`adb reverse` would claim the device port and the app could not bind.)
+    adb("forward", f"tcp:{CAPTURE_PORT}", f"tcp:{CAPTURE_PORT}", serial=serial)
     stamp = time.strftime("%Y%m%d-%H%M%S")
     remote = f"/sdcard/shorts_{stamp}.mp4"
     local = RAW / f"{stamp}_{preset}.mp4"
@@ -182,10 +184,19 @@ def record_take(
     )
     t0 = time.monotonic()
     time.sleep(0.8)
+    def kills() -> int | None:
+        try:
+            st = capture_call("GET", "/status", timeout=2)
+        except OSError:
+            return None
+        return st.get("bossKills") if isinstance(st, dict) else None
+
+    base = kills()
+    if base is None:
+        raise SystemExit("capture server not reachable on :9473 (app running? adb forward?)")
     capture_call("POST", "/preset", {"name": preset})
     log = []
     payoff = None
-    seen_boss = False
     end_at = t0 + (max_wait if wait_payoff else fixed + 0.8)
     while time.monotonic() < end_at:
         try:
@@ -194,10 +205,8 @@ def record_take(
             st = {}
         now = time.monotonic() - t0
         log.append({"t": round(now, 2), **(st if isinstance(st, dict) else {})})
-        if wait_payoff and isinstance(st, dict):
-            if st.get("bossAlive"):
-                seen_boss = True
-            elif seen_boss and payoff is None:
+        if wait_payoff and payoff is None and isinstance(st, dict):
+            if (st.get("bossKills") or 0) > base:
                 payoff = now - start_lag
                 end_at = time.monotonic() + tail
         time.sleep(0.1)

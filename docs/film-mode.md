@@ -59,7 +59,7 @@ flutter build appbundle --release --flavor prod
 
 ## HTTP (localhost only)
 
-With `adb reverse tcp:9473 tcp:9473`:
+With `adb forward tcp:9473 tcp:9473` (the server runs on the device):
 
 | Method | Path | Body (JSON) |
 |--------|------|-------------|

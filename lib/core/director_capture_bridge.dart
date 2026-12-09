@@ -62,6 +62,7 @@ extension GameDirectorCaptureBridge on GameDirector {
       'enemiesAlive': alive,
       'bossPresent': bossPresent,
       'bossAlive': bossAlive,
+      'bossKills': FilmRuntime.bossKills,
       'partyLevel': GameLogic.partyMeanLevel(_state),
     };
   }

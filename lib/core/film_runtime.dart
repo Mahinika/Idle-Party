@@ -27,6 +27,10 @@ class FilmRuntime {
   /// Name of the last preset applied over HTTP or the panel (for `/status`).
   static String? presetName;
 
+  /// Boss kills since launch. The Shorts recorder cuts on the change, so a
+  /// boss that dies between two `/status` polls still counts.
+  static int bossKills = 0;
+
   static void reset() {
     suppressPersist = false;
     hudHidden = false;
@@ -42,6 +46,7 @@ class FilmRuntime {
     sceneZoneId = 'sandy';
     sceneHeroLevel = null;
     presetName = null;
+    bossKills = 0;
   }
 
   static List<LootDrop> takeBurstDrops({
