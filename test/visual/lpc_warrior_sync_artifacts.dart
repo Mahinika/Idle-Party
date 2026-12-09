@@ -16,8 +16,8 @@ import 'package:idle_party/visual/rig/hero_rig_painter.dart';
 
 import 'lpc_warrior_tier_harness.dart';
 
-const artifactDir = '/opt/cursor/artifacts';
-const rectsPath = '$artifactDir/lpc_capture_rects.json';
+String get artifactDir => lpcArtifactDir;
+String get rectsPath => '$artifactDir/lpc_capture_rects.json';
 const pixelRatio = 2.0;
 const fightW = 360.0;
 const fightH = 480.0;
@@ -232,7 +232,8 @@ Future<void> generateLpcArtifactsAndVerify() async {
   final result = Process.runSync(
     'python3',
     ['tool/lpc_warrior/postprocess_artifacts.py'],
-    workingDirectory: '/agent/repos/Idle-Party',
+    workingDirectory: Directory.current.path,
+    environment: {'LPC_ARTIFACT_DIR': artifactDir},
   );
   expect(result.stderr, isEmpty, reason: result.stderr);
   expect(result.exitCode, 0, reason: result.stdout);

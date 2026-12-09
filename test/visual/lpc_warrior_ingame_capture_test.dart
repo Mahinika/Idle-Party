@@ -21,7 +21,7 @@ import '../shell_golden_harness.dart';
 import '../support/role_icons_fight_harness.dart';
 import 'lpc_warrior_tier_harness.dart';
 
-const _out = '/opt/cursor/artifacts/ingame';
+String get _out => '$lpcArtifactDir/ingame';
 
 Future<void> _saveShot(WidgetTester tester, GlobalKey key, String name) async {
   await pumpGoldenFrames(tester, ms: 200);

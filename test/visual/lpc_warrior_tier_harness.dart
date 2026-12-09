@@ -11,6 +11,14 @@ import 'package:idle_party/models/loot.dart';
 import 'package:idle_party/ui/hero_doll_sprite.dart';
 import 'package:idle_party/visual/lpc/lpc_warrior_tier.dart';
 
+/// Where LPC artifact tests write PNGs and the capture-rect log.
+///
+/// `LPC_ARTIFACT_DIR` overrides it; otherwise `build/lpc_artifacts` in the
+/// repo, so the tests run on any machine and in CI.
+String get lpcArtifactDir =>
+    Platform.environment['LPC_ARTIFACT_DIR'] ??
+    '${Directory.current.path}/build/lpc_artifacts';
+
 /// Aegis protection tank with gear that resolves to each LPC visual tier.
 PartyHero lpcTierTank(LpcWarriorGearTier tier) {
   var hero = PartyHero.starting(
@@ -148,9 +156,9 @@ Map<String, double> shotRelativeRect(
 void appendCaptureRect(
   String name,
   Map<String, double> rect, {
-  String path = '/opt/cursor/artifacts/lpc_capture_rects.json',
+  String? path,
 }) {
-  final file = File(path);
+  final file = File(path ?? '$lpcArtifactDir/lpc_capture_rects.json');
   Map<String, dynamic> data = {};
   if (file.existsSync()) {
     data = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;

@@ -14,7 +14,7 @@ import 'package:idle_party/visual/rig/hero_rig_painter.dart';
 
 import 'lpc_warrior_tier_harness.dart';
 
-const _artifactDir = '/opt/cursor/artifacts';
+String get _artifactDir => lpcArtifactDir;
 
 Future<ui.Image> _loadPng(String path) async {
   final bytes = await File(path).readAsBytes();
