@@ -1560,6 +1560,8 @@ abstract final class TutorialPresenter {
     if (TutorialPromptQueue.firstSession(state)) {
       final fixed = TutorialPromptQueue.newGameChainCounter(id);
       if (fixed != null) return fixed;
+      // The tour is 4 numbered steps. God Hand is an ordinary tip.
+      if (id == TutorialSteps.godHand) return 'TIP';
     }
     final progress = state.tutorialProgress;
     final visible = <String>[];
@@ -1571,6 +1573,6 @@ abstract final class TutorialPresenter {
     }
     final at = visible.indexOf(id);
     if (at < 0) return 'TIP';
-    return '${at + 1}/${visible.length}';
+    return 'Step ${at + 1} of ${visible.length}';
   }
 }
