@@ -47,9 +47,9 @@ abstract final class PlayLeaderboardIds {
         // so scores keep landing on the 2026 boards. Replace each placeholder
         // with the Android ID from Console (see docs/PLAY_STORE.md).
         '2027-01': (
-          timedKey: 'XXXX_2027_01_KEY',
-          gauntlet: 'XXXX_2027_01_GAUNTLET',
-          greaterRift: 'XXXX_2027_01_GR',
+          timedKey: 'CgkIhuXGvNocEAIQBQ',
+          gauntlet: 'CgkIhuXGvNocEAIQBg',
+          greaterRift: 'CgkIhuXGvNocEAIQBw',
         ),
         '2027-02': (
           timedKey: 'XXXX_2027_02_KEY',
