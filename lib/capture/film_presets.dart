@@ -25,6 +25,7 @@ class FilmPreset {
     this.burstCount = 0,
     this.invulnerable = true,
     this.winnable = true,
+    this.rushToPayoff = true,
   });
 
   /// Id used by `/preset` and the clip factory (`tool/shorts/`).
@@ -50,6 +51,9 @@ class FilmPreset {
   final bool invulnerable;
   final bool winnable;
 
+  /// Fast-forward to the last quarter of the boss, then play [speed].
+  final bool rushToPayoff;
+
   Map<String, Object?> toJson() => {
     'name': name,
     'hook': hook,
@@ -65,6 +69,7 @@ class FilmPreset {
     'burstCount': burstCount,
     'invulnerable': invulnerable,
     'winnable': winnable,
+    'rushToPayoff': rushToPayoff,
   };
 }
 
@@ -79,6 +84,7 @@ abstract final class FilmPresets {
       zone: 'sandy',
       heroLevel: 1,
       winnable: false,
+      rushToPayoff: false,
       critMode: 0,
       zoomCols: 2,
     ),
@@ -114,6 +120,7 @@ abstract final class FilmPresets {
       hook: 'Idle for 10 seconds',
       zone: 'crystal',
       speed: 4,
+      rushToPayoff: false,
       lockBoss: false,
       zoomCols: 0,
       critMode: 0,
@@ -166,6 +173,7 @@ abstract final class FilmPresets {
     FilmRuntime.lockOnBoss = p.lockBoss;
     FilmRuntime.zoomColsDelta = p.zoomCols;
     FilmRuntime.presetName = p.name;
+    FilmRuntime.rushToPayoff = p.rushToPayoff;
     director.startCaptureBossScene(
       dungeonId: p.zone,
       layoutSeed: p.seed,

@@ -6,9 +6,22 @@ extension GameDirectorCaptureBridge on GameDirector {
 
   double get captureTimeScale {
     if (!filmCaptureActive) return 1.0;
+    if (FilmRuntime.rushToPayoff && _captureBossAboveRushLine()) {
+      return FilmRuntime.rushScale;
+    }
     final s = FilmRuntime.timeScale;
     if (s <= 0) return 1.0;
     return s.clamp(0.25, 4.0);
+  }
+
+  bool _captureBossAboveRushLine() {
+    final world = _spatial;
+    if (world == null) return false;
+    for (final e in world.enemies) {
+      if (e.role != EnemyRole.boss || e.hp <= 0 || e.maxHp <= 0) continue;
+      return e.hp / e.maxHp > FilmRuntime.rushBossHpFrac;
+    }
+    return false;
   }
 
   double get combatDebugScale =>

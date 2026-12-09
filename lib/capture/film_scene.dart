@@ -120,7 +120,9 @@ abstract final class FilmScene {
     return cleared.copyWith(
       inDungeon: true,
       dungeonId: dungeonId,
-      dungeonMode: DungeonMode.push,
+      // FARM: a boss clear stays in the cave (PUSH walks back to town,
+      // which would end up in the clip).
+      dungeonMode: DungeonMode.farm,
       highestFloorCleared: bossAt - 1,
       currentRoom: bossRoom,
       dungeonFloor: [bossRoom],

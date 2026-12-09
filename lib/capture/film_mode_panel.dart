@@ -112,7 +112,9 @@ class _FilmModePanelState extends State<FilmModePanel> {
         TextFormField(
           initialValue: '$_burstCount',
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'Burst count on boss kill'),
+          decoration: const InputDecoration(
+            labelText: 'Burst count on boss kill',
+          ),
           onChanged: (v) => _burstCount = int.tryParse(v) ?? _burstCount,
         ),
         GameButton(

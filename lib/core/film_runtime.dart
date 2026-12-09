@@ -31,6 +31,13 @@ class FilmRuntime {
   /// boss that dies between two `/status` polls still counts.
   static int bossKills = 0;
 
+  /// Fast-forward (4×) until the boss is down to [rushBossHpFrac] of its
+  /// health, then play at [timeScale] so the kill itself looks normal and the
+  /// recorder does not wait a minute for it.
+  static bool rushToPayoff = false;
+  static const double rushBossHpFrac = 0.25;
+  static const double rushScale = 4.0;
+
   static void reset() {
     suppressPersist = false;
     hudHidden = false;
@@ -47,6 +54,7 @@ class FilmRuntime {
     sceneHeroLevel = null;
     presetName = null;
     bossKills = 0;
+    rushToPayoff = false;
   }
 
   static List<LootDrop> takeBurstDrops({
