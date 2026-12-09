@@ -98,7 +98,9 @@ void main() {
     expect(canon.buffer.asUint8List(), alias.buffer.asUint8List());
   });
 
-  test('LPC frame symlinks dedupe identical pixels', () {
+  // Real files, not git symlinks: a Windows checkout writes a symlink as a
+  // small text file, and the engine then fails to decode the frame.
+  test('LPC frames are real files (no symlinks)', () {
     final frames = Directory('assets/custom/char/warrior/lpc/frames');
     final pngs = frames
         .listSync()
@@ -107,7 +109,10 @@ void main() {
         .toList();
     expect(pngs.length, 129);
     final links = pngs.where((f) => FileSystemEntity.isLinkSync(f.path)).length;
-    expect(links, 25);
+    expect(links, 0);
+    for (final f in pngs) {
+      expect(f.readAsBytesSync().length, greaterThan(100), reason: f.path);
+    }
   });
 
   test('LPC credits omit bigbeargames', () {
