@@ -727,6 +727,13 @@ class GameDirector extends ChangeNotifier {
     _state = _state.copyWith(gearStash: [...items, ..._state.gearStash]);
   }
 
+  /// Test helper: set the run attack bonus (TRAIN) and notify.
+  @visibleForTesting
+  void debugSetAttackBonus(int value) {
+    _state = _state.copyWith(attackBonus: value);
+    notifyListeners();
+  }
+
   /// Test helper: move wallet gold without touching meta.
   @visibleForTesting
   void debugSetGold(int gold) {
