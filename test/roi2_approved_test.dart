@@ -208,14 +208,15 @@ void main() {
     );
   });
 
-  test('live event and first-boss drop stay off; wisp cadence ignores remote', () {
+  test('live event and first-boss drop stay off; wisp cadence follows remote', () {
     expect(LiveEvent.scaleGold(40, DateTime.utc(2026, 1, 1)), 40);
     expect(RemoteTune.guaranteedFirstBossDrop, isFalse);
     expect(RemoteTune.wispDailyCap, 8);
     expect(RemoteTune.wispIntervalMs, 480 * 1000);
     RemoteTune.apply(dailyCap: 3, intervalSec: 90, fromRemote: true);
-    expect(RemoteTune.wispDailyCap, 8);
-    expect(RemoteTune.wispIntervalMs, 480 * 1000);
+    expect(RemoteTune.wispDailyCap, 3);
+    expect(RemoteTune.wispIntervalMs, 90 * 1000);
+    RemoteTune.reset();
     expect(RemoteTune.liveEventActive(DateTime.utc(2026, 1, 1)), isFalse);
   });
 
