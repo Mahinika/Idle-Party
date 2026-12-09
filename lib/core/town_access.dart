@@ -44,9 +44,9 @@ abstract final class TownAccess {
       };
 
   static String lockedCopy(TownBuildingId id, GameState s) => switch (id) {
-        TownBuildingId.forge => 'CRAFT opens after your first boss.',
+        TownBuildingId.forge => 'FORGE opens after your first boss.',
         TownBuildingId.inn => innLockedCopy(s),
-        TownBuildingId.market => 'MARKET opens after the first boss.',
+        TownBuildingId.market => 'STORE opens after the first boss.',
         TownBuildingId.guild => 'QUESTS open after the first floor.',
         TownBuildingId.vault => vaultCopy(s),
       };
@@ -54,7 +54,7 @@ abstract final class TownAccess {
   static String innLockedCopy(GameState s) {
     final n = s.heroes.length;
     final heroes = n == 1 ? '1 hero' : '$n heroes';
-    return 'First Ascend unlocks party swaps and a fourth hero. '
+    return 'First Rebirth unlocks party swaps and a fourth hero. '
         'Your $heroes keep the lineup until then.';
   }
 

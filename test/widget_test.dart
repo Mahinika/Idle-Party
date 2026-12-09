@@ -356,7 +356,7 @@ void main() {
     expect(find.text('OPEN BAG'), findsNothing); // BAG tab is open, not GEAR
   });
 
-  testWidgets('GOLD → MARKET opens listings without a dim crash', (tester) async {
+  testWidgets('GOLD → STORE opens listings without a dim crash', (tester) async {
     final director = GameDirector.preview(
       initialState: GameLogic.createInitialState().copyWith(
         homeLayout: HomeLayout.classic,
@@ -381,7 +381,7 @@ void main() {
     await tester.tap(find.text('GOLD').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.tap(find.textContaining('MARKET'));
+    await tester.tap(find.textContaining('STORE'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(tester.takeException(), isNull);

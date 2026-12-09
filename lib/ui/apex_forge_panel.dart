@@ -219,7 +219,7 @@ class _ApexHubPanelState extends State<ApexHubPanel> {
     final state = director.state;
     if (!MenuTabs.showCraft(state)) {
       return Text(
-        'CRAFT opens after your first boss.',
+        'FORGE opens after your first boss.',
         textAlign: TextAlign.center,
         style: GameTheme.readable(color: GameTheme.parchmentDim),
       );
@@ -289,7 +289,7 @@ class _ApexHubPanelState extends State<ApexHubPanel> {
     final String primaryLabel;
     final VoidCallback? primaryAction;
     if (existingItem == null) {
-      primaryLabel = 'CRAFT R1';
+      primaryLabel = 'FORGE R1';
       primaryAction = canCraft
           ? () => _guardedPrimary(
               () => director.craftApex(
@@ -318,7 +318,7 @@ class _ApexHubPanelState extends State<ApexHubPanel> {
               'Weapon first. Bosses fill the meter for the target you set here.',
           children: [
             Text(
-              'Opening this sheet saves that goal. Keeps through Ascend. '
+              'Opening this sheet saves that goal. Keeps through Rebirth. '
               'DPS roll Crit + Haste; healers Mp5 + Crit + Haste.',
               style: GameTheme.hint(color: GameTheme.parchmentDim),
             ),
@@ -429,8 +429,8 @@ class _ApexHubPanelState extends State<ApexHubPanel> {
                   const SizedBox(height: 6),
                   GameButton(
                     label: clearedThisMonth
-                        ? 'CRAFT TRIAL · cleared this month'
-                        : 'START CRAFT TRIAL',
+                        ? 'FORGE TRIAL · cleared this month'
+                        : 'START FORGE TRIAL',
                     style: GameButtonStyle.grey,
                     onPressed: clearedThisMonth || state.inDungeon
                         ? null
@@ -484,7 +484,7 @@ class _ApexHubPanelState extends State<ApexHubPanel> {
       return [
         const SizedBox(height: 4),
         Text(
-          'Crafted at Ascend ${state.ascensionLevel} power',
+          'Crafted at Rebirth ${state.ascensionLevel} power',
           style: GameTheme.hint(color: GameTheme.parchmentDim),
         ),
         const SizedBox(height: 4),

@@ -150,7 +150,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('These stay after Ascend.'), findsOneWidget);
+    expect(find.text('These stay after Rebirth.'), findsOneWidget);
     expect(find.textContaining('bottom-tab'), findsNothing);
   });
 

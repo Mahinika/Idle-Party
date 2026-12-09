@@ -38,7 +38,7 @@ void main() {
     );
   });
 
-  testWidgets('town shows FORGE; gold intent opens MARKET listings', (
+  testWidgets('town shows FORGE; gold intent opens STORE listings', (
     tester,
   ) async {
     final now = DateTime(2026, 11, 5);
@@ -83,7 +83,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('CRAFT'), findsWidgets);
+    expect(find.text('FORGE'), findsWidgets);
     expect(tester.takeException(), isNull);
     // The town lesson wraps past the painter's two-line guess. The card
     // grows to the laid-out paragraph so the line is not cut off.

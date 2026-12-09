@@ -302,7 +302,7 @@ void main() {
       expect(GameLogic.campAdClaimsToday(state, now: tomorrow), 0);
     });
 
-    test('WISP, pet stock, and the VIP ticket do not refill backwards', () {
+    test('LANTERN, pet stock, and the VIP ticket do not refill backwards', () {
       final todayKey = AdBoost.utcDayKey(day);
       const md = MetaDepthState();
       final wisp = md.copyWith(

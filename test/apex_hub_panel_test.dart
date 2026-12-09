@@ -11,7 +11,7 @@ import 'package:idle_party/ui/apex_forge_panel.dart';
 import 'package:idle_party/ui/theme.dart';
 
 void main() {
-  testWidgets('CRAFT sheet is hero then slot then one craft button', (
+  testWidgets('FORGE sheet is hero then slot then one craft button', (
     tester,
   ) async {
     final director = GameDirector.preview(
@@ -36,9 +36,9 @@ void main() {
     expect(find.text('HERO'), findsOneWidget);
     expect(find.text('SLOT'), findsOneWidget);
     expect(find.text('RECIPE'), findsOneWidget);
-    expect(find.text('CRAFT R1'), findsOneWidget);
+    expect(find.text('FORGE R1'), findsOneWidget);
     expect(find.text('Max rank 3'), findsOneWidget);
-    expect(find.text('Rank 4 unlocks at Ascend 5'), findsOneWidget);
+    expect(find.text('Rank 4 unlocks at Rebirth 5'), findsOneWidget);
     expect(find.text('MAX RANK'), findsNothing);
     expect(find.text('PARTY GOALS'), findsNothing);
     expect(find.text('FARM TARGET'), findsNothing);
@@ -46,22 +46,22 @@ void main() {
     expect(find.text('OWNED R0'), findsNothing);
   });
 
-  testWidgets('MAX RANK shows only at this Ascend cap', (tester) async {
+  testWidgets('MAX RANK shows only at this Rebirth cap', (tester) async {
     await _pumpCraft(tester, _craftState());
-    expect(find.text('CRAFT R1'), findsOneWidget);
+    expect(find.text('FORGE R1'), findsOneWidget);
     expect(find.text('MAX RANK'), findsNothing);
 
     await _pumpCraft(tester, _craftState(pieceRank: 3));
     expect(find.text('MAX RANK'), findsOneWidget);
     expect(find.text('UPGRADE → R4'), findsNothing);
     expect(find.text('Max rank 3'), findsOneWidget);
-    expect(find.text('Rank 4 unlocks at Ascend 5'), findsOneWidget);
+    expect(find.text('Rank 4 unlocks at Rebirth 5'), findsOneWidget);
 
     await _pumpCraft(tester, _craftState(al: 5, pieceRank: 3));
     expect(find.text('UPGRADE → R4'), findsOneWidget);
     expect(find.text('MAX RANK'), findsNothing);
     expect(find.text('Max rank 4'), findsOneWidget);
-    expect(find.text('Rank 5 unlocks at Ascend 10'), findsOneWidget);
+    expect(find.text('Rank 5 unlocks at Rebirth 10'), findsOneWidget);
 
     await _pumpCraft(tester, _craftState(al: 20, pieceRank: 7));
     expect(find.text('MAX RANK'), findsOneWidget);
@@ -80,12 +80,12 @@ void main() {
     await _pumpCraft(tester, _craftState(pieceRank: 3), bindView: false);
     expect(tester.takeException(), isNull);
     expect(find.text('Max rank 3'), findsOneWidget);
-    expect(find.text('Rank 4 unlocks at Ascend 5'), findsOneWidget);
+    expect(find.text('Rank 4 unlocks at Rebirth 5'), findsOneWidget);
     expect(find.text('MAX RANK'), findsOneWidget);
     expect(find.byType(FittedBox), findsNothing);
   });
 
-  testWidgets('a fast second tap after CRAFT does not upgrade (IP-074)', (
+  testWidgets('a fast second tap after FORGE does not upgrade (IP-074)', (
     tester,
   ) async {
     final mats = <String, int>{
@@ -94,9 +94,9 @@ void main() {
     };
     final state = _craftState().copyWith(craftMaterials: mats);
     final director = await _pumpCraft(tester, state, boot: true);
-    await tester.ensureVisible(find.text('CRAFT R1'));
+    await tester.ensureVisible(find.text('FORGE R1'));
     await tester.pump();
-    await tester.tap(find.text('CRAFT R1'));
+    await tester.tap(find.text('FORGE R1'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(director.toast, contains('Crafted'));
     expect(find.textContaining('UPGRADE → R2'), findsOneWidget);

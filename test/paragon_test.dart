@@ -25,7 +25,7 @@ void main() {
     expect(Paragon.spend(rich, Paragon.gold).metaDepth.paragonGold, 0);
   });
 
-  test('each Reborn grants one point, kept on later Reborns', () {
+  test('each Grand Rebirth grants one point, kept on later Grand Rebirths', () {
     var state = _atCap();
     expect(Paragon.pointsAvailable(state), 0);
     state = GameLogic.rebornAtCap(state, now: DateTime(2026, 12, 2));
@@ -57,7 +57,7 @@ void main() {
     expect(Paragon.pointsAvailable(state), 0);
   });
 
-  test('old saves get one point per Reborn already done', () {
+  test('old saves get one point per Grand Rebirth already done', () {
     // 20 Ascends to reach AL20, then 4 Reborns.
     final old = _atCap(lifetimeAscends: GameLogic.maxAscensionLevel + 4);
     final json = old.toJson();
@@ -117,7 +117,7 @@ void main() {
     expect(GoldIncome.multiplierLine(withGold), contains('Paragon +3%'));
   });
 
-  test('essence points scale Reborn, job and KEY essence', () {
+  test('essence points scale Grand Rebirth, job and KEY essence', () {
     final base = _atCap();
     final ess = base.copyWith(
       metaDepth: base.metaDepth.copyWith(
@@ -139,7 +139,7 @@ void main() {
     );
   });
 
-  test('Reborn copy names the Paragon point', () {
+  test('Grand Rebirth copy names the Paragon point', () {
     expect(
       StoryLore.rebornConfirmBody(
         rewardEssence: 10,

@@ -186,7 +186,7 @@ class _TeamCompositionOverlayState extends State<TeamCompositionOverlay> {
                   state.ascensionLevel >= GameLogic.partySlot5MinAscension &&
                       state.essence >= GameLogic.partySlot5EssenceCost
                   ? 'UNLOCK SLOT 5 · ${formatCount(GameLogic.partySlot5EssenceCost)} essence'
-                  : 'SLOT 5 · ${formatCount(GameLogic.partySlot5EssenceCost)} essence · Ascend ${GameLogic.partySlot5MinAscension}',
+                  : 'SLOT 5 · ${formatCount(GameLogic.partySlot5EssenceCost)} essence · Rebirth ${GameLogic.partySlot5MinAscension}',
               style: GameButtonStyle.essence,
               dense: true,
               onPressed:

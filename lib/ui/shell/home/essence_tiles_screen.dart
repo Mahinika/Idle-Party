@@ -53,7 +53,7 @@ class EssenceTilesScreen extends StatelessWidget {
   static const Key howKey = ValueKey('essence-how');
   static const String howLine =
       'Essence drops from PUSH clears, bosses, and quests. '
-      'It stays after Ascend and buys lasting power here and at CAMP.';
+      'It stays after Rebirth and buys lasting power here and at CAMP.';
 
   /// Padlock on a locked ESSENCE tile.
   static const Key lockKey = ValueKey('essence-tile-lock');
@@ -90,7 +90,7 @@ class EssenceTilesScreen extends StatelessWidget {
                   UiIcon.embers,
                   GameTheme.statMove,
                   MenuTabs.showKeep(state),
-                  'After the first boss or Ascend',
+                  'After the first boss or Rebirth',
                   () {
                     router.essencePanel = EssencePanel.keep;
                     router.pushSub();
@@ -107,7 +107,7 @@ class EssenceTilesScreen extends StatelessWidget {
                   CustomAssets.iconRelicPhoenixEmber,
                   GameTheme.statCrit,
                   MenuTabs.showRelics(state),
-                  'After the first boss or Ascend',
+                  'After the first boss or Rebirth',
                   () {
                     router.essencePanel = EssencePanel.relics;
                     router.pushSub();
@@ -127,7 +127,7 @@ class EssenceTilesScreen extends StatelessWidget {
                 CustomAssets.petEgg,
                 GameTheme.statVitality,
                 MenuTabs.showBeast(state),
-                'Ascend or hatch',
+                'Rebirth or hatch',
                 () {
                   router.essencePanel = EssencePanel.pets;
                   router.pushSub();
@@ -345,7 +345,7 @@ class EssenceTilesScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ShellLayout.sectionHeader('ASCEND'),
+            ShellLayout.sectionHeader('REBIRTH'),
             const SizedBox(height: 4),
             ShellLayout.hint(
               'Reset gold and worn gear for lasting essence power.',
@@ -353,7 +353,7 @@ class EssenceTilesScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             GameButton(
-              label: 'ASCEND',
+              label: 'REBIRTH',
               style: GameButtonStyle.go,
               dense: true,
               onPressed: () => confirmAscend(context, director),

@@ -41,7 +41,7 @@ class WispGiftOverlay extends StatelessWidget {
         final showTapHint =
             director.state.metaDepth.wispBossHold || parked;
         final hintLabel =
-            parked ? 'Gold lantern ready' : 'WISP · Tap for gold';
+            parked ? 'Gold lantern ready' : 'LANTERN · Tap for gold';
         return LayoutBuilder(
           builder: (context, constraints) {
             final scale = MediaQuery.textScalerOf(context).scale(1);
@@ -144,7 +144,7 @@ class _WispTapTargetState extends State<_WispTapTarget>
   @override
   Widget build(BuildContext context) {
     return WebClickScope(
-      label: 'WISP',
+      label: 'LANTERN',
       onPressed: widget.onTap,
       child: Semantics(
         button: true,
@@ -331,7 +331,7 @@ Future<void> openWispChoiceSheet(
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    'WISP GIFT',
+                                    'LANTERN GIFT',
                                     style: GameTheme.title(),
                                   ),
                                 ),

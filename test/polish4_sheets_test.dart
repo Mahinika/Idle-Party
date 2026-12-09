@@ -103,7 +103,7 @@ void main() {
     expect(tester.takeException(), isNull);
     // CODEX and CRAFT live only in MENU (audit F099).
     expect(find.text('CODEX'), findsNothing);
-    expect(find.text('CRAFT'), findsNothing);
+    expect(find.text('FORGE'), findsNothing);
     for (final label in ['BLESSING', 'RELICS', 'PETS']) {
       final tile = find.ancestor(
         of: find.text(label),

@@ -21,7 +21,7 @@ void main() {
     expect(BossPreview.show(_onFloor(fresh, GameLogic.firstBossFloor)), isFalse);
   });
 
-  test('gone after the first boss or an Ascend', () {
+  test('gone after the first boss or an Rebirth', () {
     final fresh = GameLogic.createInitialState();
     expect(BossPreview.show(_onFloor(fresh.copyWith(bossVictories: 1), 1)), isFalse);
     expect(

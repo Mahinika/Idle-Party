@@ -197,8 +197,8 @@ abstract final class GameGuides {
         '• In a dungeon the sixth slot is LEAVE (back to hub).\n'
         '• Gold buys supplies and run power. Essence buys lasting CAMP power; '
         'relics use Embers and Cinders.\n'
-        '• Four currencies: gold (run power, resets on Ascend), essence '
-        '(lasting power), Embers (relics; from bosses and Ascend), Cinders '
+        '• Four currencies: gold (run power, resets on Rebirth), essence '
+        '(lasting power), Embers (relics; from bosses and Rebirth), Cinders '
         '(Daily Vault and Ad Tickets; bag space, eggs, relic trades).\n'
         '• A number on a button means something waits inside — GEAR 3 means '
         '3 better items for the party. No number means nothing to do there.\n'
@@ -241,7 +241,7 @@ abstract final class GameGuides {
         '• Quests — MENU · QUESTS board (Daily / Bounty / Side / Week / Contract). '
         'CLAIM QUESTS on the hub hunt when rewards are ready.\n\n'
         'The hub hunt always picks one job. Vault reset and Daily Run reset at midnight. '
-        'Daily Run unlocks after your first Ascend (or when every active hero hits max level). '
+        'Daily Run unlocks after your first Rebirth (or when every active hero hits max level). '
         'Before that, the hub hunt stays on Grow the party / one cave today.',
   );
 
@@ -249,7 +249,7 @@ abstract final class GameGuides {
     id: 'classes',
     title: 'SPECIALIZATION UNLOCKS',
     body:
-        'Ascend grows your roster — the hub hunt and Ascend teasers name the next specializations '
+        'Rebirth grows your roster — the hub hunt and Rebirth teasers name the next specializations '
         'with a short fantasy line plus a Watch… combat hook.\n\n'
         '• AL1: Alleyblade, Greatblade, Dawnward\n'
         '• AL2: Packbond, Hymnward, Prismcast · 5th party slot '
@@ -264,27 +264,27 @@ abstract final class GameGuides {
 
   static const GuideTopic _midgameAscend = GuideTopic(
     id: 'ascend',
-    title: 'ASCEND',
+    title: 'REBIRTH',
     body:
-        'Ascend = prestige: same heroes and zones, empty bag, gold, GOLD tracks, '
+        'Rebirth = prestige: same heroes and zones, empty bag, gold, GOLD tracks, '
         'and floor progress, stronger lasting Blessing. Not the same as party '
         'max-level hunts.\n\n'
-        'Claim Ascend in the hub when ready (AL1–AL20) — same party, empty bag, '
-        'gold, GOLD tracks, and floor progress, stronger Ascend Blessing.\n\n'
+        'Claim Rebirth in the hub when ready (AL1–AL20) — same party, empty bag, '
+        'gold, GOLD tracks, and floor progress, stronger Rebirth Blessing.\n\n'
         '• AL20 is the Ascension cap. More content unlocks when every active hero '
         'reaches level 100 — not from AL20 alone.\n'
-        '• Each Ascend grants a lasting Ascend Blessing: +5 AP · +20 Armor · +60 STA · '
+        '• Each Rebirth grants a lasting Rebirth Blessing: +5 AP · +20 Armor · +60 STA · '
         '+8% gold (stacks forever). See ESSENCE lasting buys. Separate from Star Nodes.\n'
         '• Confirm / toast show the next unlock (Alleyblade, 5th slot…).\n'
-        '• Also raises Ascension Level (AL: +AP/STA/Armor and +10% gold per level) and pays essence.\n'
+        '• Also raises Rebirth Level (AL: +AP/STA/Armor and +10% gold per level) and pays essence.\n'
         '• Keep: hero levels/XP, open zones, essence, Embers, Cinders, relics, CAMP, '
         'pets, God Hand, Apex, soulbound gear, shop buys, ad tickets, Star Nodes, '
         'settings, unlocked specs, 5th party slot, lifetime gold, constellation / meta season.\n'
         '• Reset: wallet gold, TRAIN under the fight, bag and worn drops, market, floor height '
         '(starter gear back on).\n'
-        '• Boss victories toward the next Ascend clear. Ascend also pays Embers.\n'
-        '• At AL20, ESSENCE lasting buys offer optional REBORN (same bag wipe, AL stays 20, '
-        'no extra Ascend Blessing). The hub hunt never nags you to press it.',
+        '• Boss victories toward the next Rebirth clear. Rebirth also pays Embers.\n'
+        '• At AL20, ESSENCE lasting buys offer optional GRAND REBIRTH (same bag wipe, AL stays 20, '
+        'no extra Rebirth Blessing). The hub hunt never nags you to press it.',
   );
 
   static const GuideTopic _midgameWeekly = GuideTopic(
@@ -299,7 +299,7 @@ abstract final class GameGuides {
         '• Quests — Daily / Bounty / Side / Week / Contract board; '
         'CLAIM QUESTS when ready.\n\n'
         '• Early on: the hub hunt tells you to grow the party in the starter zone. '
-        'Daily Run waits until your first Ascend (or when every active hero hits max level). '
+        'Daily Run waits until your first Rebirth (or when every active hero hits max level). '
         'Vault-start waits until you have beaten a boss (or Ascended).\n'
         '• Fill today’s Daily Vault with one PUSH clear (not a FARM loop), then claim '
         'essence + 1 Cinder.\n'
@@ -310,7 +310,7 @@ abstract final class GameGuides {
         '• Welcome-back says where you were: hub gold fills for 12 hours (24 with Long Away), then stops (essence after 10 min); '
         'mid-dungeon = party kept fighting with AFK assist. Then one wow line, '
         'a few highlights, then Up next.\n'
-        '• The hub hunt flashes READY / ALMOST when a claim or Ascend is close.\n'
+        '• The hub hunt flashes READY / ALMOST when a claim or Rebirth is close.\n'
         '• midnight resets Daily Vault and Daily Run (not the ISO week goal).',
   );
 
@@ -338,9 +338,9 @@ abstract final class GameGuides {
     body:
         'A free one-floor Daily Run on the hub — separate from Daily Vault and Quests.\n\n'
         '• Floor scales from yesterday\'s best PUSH clear (+1), so it stays a stretch.\n'
-        '• Unlocks after your first Ascend (or when every hero hits max level) — before that, '
+        '• Unlocks after your first Rebirth (or when every hero hits max level) — before that, '
         'the hub hunt focuses on growing the party / one cave today.\n'
-        '• After it unlocks, the hub hunt may chase Ascend, zones, Daily Vault, or '
+        '• After it unlocks, the hub hunt may chase Rebirth, zones, Daily Vault, or '
         'Daily Run — one hunt at a time.\n'
         '• Clear the floor for +25e base; Dawn Tithe can add more. Then return to hub.\n'
         '• May let you visit a locked zone for the day.\n'
@@ -349,19 +349,19 @@ abstract final class GameGuides {
 
   static const GuideTopic _midgameApex = GuideTopic(
     id: 'apex',
-    title: 'CRAFT',
+    title: 'FORGE',
     body:
-        'MENU → CRAFT.\n\n'
-        '• Tap a party hero, then a slot — recipe and CRAFT / UPGRADE sit under that.\n'
+        'MENU → FORGE.\n\n'
+        '• Tap a party hero, then a slot — recipe and FORGE / UPGRADE sit under that.\n'
         '• Tap a recipe mat to lock the farm target (meter sits on the recipe).\n'
         '• Zone Shards are a pool: any dungeon boss shard pays the recipe.\n'
         '• Materials and vault stay collapsed. Other classes is only for specializations not in the party.\n'
-        '• Opening CRAFT saves the party goal so the meter runs. Every boss fills it '
+        '• Opening FORGE saves the party goal so the meter runs. Every boss fills it '
         '(PUSH faster than FARM) and grants the target, from any cave.\n'
         '• Apex Slag drops from Crystal Spire bosses. The meter can still grant slag once it is the target.\n'
-        '• Craft weapon R1 first, then armor; the button shows CRAFT R1 or the real upgrade rank.\n'
+        '• Craft weapon R1 first, then armor; the button shows FORGE R1 or the real upgrade rank.\n'
         '• Apex secondaries: DPS Crit + Haste; healers Mp5 + Crit + Haste.\n'
-        '• Crafted gear and materials survive Ascend.',
+        '• Crafted gear and materials survive Rebirth.',
   );
 
   static const GuideTopic _midgameConstellation = GuideTopic(
@@ -369,11 +369,11 @@ abstract final class GameGuides {
     title: 'STAR NODES',
     body:
         'At AL20, ESSENCE lasting buys open Star Nodes (spend points).\n\n'
-        '• Not the same as Ascend Blessing stacks (+AP/Armor/STA/gold each Ascend).\n'
-        '• Reaching AL20 grants 3 points. Earn more from Ashen Crown, Craft Trial, and REBORN.\n'
+        '• Not the same as Rebirth Blessing stacks (+AP/Armor/STA/gold each Rebirth).\n'
+        '• Reaching AL20 grants 3 points. Earn more from Ashen Crown, Craft Trial, and GRAND REBIRTH.\n'
         '• Spend points on permanent nodes (crit, gold, block, …) — '
         'that is real combat power, shown on the node.\n'
-        '• Points and lit nodes survive Ascend / REBORN.',
+        '• Points and lit nodes survive Rebirth / GRAND REBIRTH.',
   );
 
   static final topics = <GuideTopic>[
@@ -383,7 +383,7 @@ abstract final class GameGuides {
       body:
           'You have a small party of heroes. They fight on their own.\n\n'
           '• Tap ENTER DUNGEON; long-press the fight or tap the fist to help.\n'
-          '• Hub hunt names the next job. Tabs: GEAR, GOLD, SHOP, ESSENCE, MENU (QUESTS/CRAFT inside).\n'
+          '• Hub hunt names the next job. Tabs: GEAR, GOLD, SHOP, ESSENCE, MENU (QUESTS/FORGE inside).\n'
           '• Gold (run power), essence (CAMP / lasting buys), Embers (relics), Cinders (vault / bag trades).\n'
           '• In dungeons: GEAR · GOLD · SHOP · ESSENCE · MENU · LEAVE. KEY joins at party max.\n'
           '• Badge numbers mean something waits inside. PROT / DISC / FIRE = Tank / Healer / DPS.',
@@ -411,7 +411,7 @@ abstract final class GameGuides {
           '• Quests — MENU · QUESTS board (Daily / Bounty / Side / Week / Contract). '
           'CLAIM QUESTS on the hub hunt when rewards are ready.\n\n'
           'The hub hunt always picks one job. Vault reset and Daily Run reset at midnight. '
-          'Daily Run unlocks after your first Ascend (or endgame). Before that, the hub hunt '
+          'Daily Run unlocks after your first Rebirth (or endgame). Before that, the hub hunt '
           'stays on Grow the party / one cave today.',
     ),
     GuideTopic(
@@ -424,7 +424,7 @@ abstract final class GameGuides {
           '+${AdBoost.xpPercent}% XP (${AdBoost.splitHours}h each · 1 ticket).\n'
           '• Scroll of Battle: AP + gold for ${AdBoost.hoursPerAd}h (2 tickets) — best value.\n'
           '• Time stacks to 24h per scroll. Ads never pop up mid-fight.\n'
-          '• Tickets and remaining time survive Ascend.',
+          '• Tickets and remaining time survive Rebirth.',
     ),
     GuideTopic(
       id: 'world_path',
@@ -457,7 +457,7 @@ abstract final class GameGuides {
           '• BAL / FOCUS / WIDE trade damage vs radius.\n'
           '• Mastery titles: Hand of Embers (Lv5), Swift Smash (CD 4), Hundred Blows (100 smashes).\n'
           '• Spellcraft (MENU → SETTINGS) adds a small party-wide ability damage bonus.\n'
-          '• Essence upgrades survive Ascend.',
+          '• Essence upgrades survive Rebirth.',
     ),
     GuideTopic(
       id: 'farm_push',
@@ -477,10 +477,10 @@ abstract final class GameGuides {
       body:
           'Your party is three jobs: Shield, Healer, and Damage.\n\n'
           '• GEAR → ROSTER swaps who fights (4 slots; 5th unlocks later).\n'
-          '• Easy start: Shieldwall, Aegislight, Cinderweft — more specs unlock with Ascend.\n'
+          '• Easy start: Shieldwall, Aegislight, Cinderweft — more specs unlock with Rebirth.\n'
           '• Tap a hero for abilities; chips show cooldowns. Strip shows level + XP.\n'
           '• Rage / Mana / Energy / Runic fuel specialization skills.\n'
-          '• Flask heals when you carry a potion. Roster levels keep on Ascend; gold resets.',
+          '• Flask heals when you carry a potion. Roster levels keep on Rebirth; gold resets.',
     ),
     GuideTopic(
       id: 'bag_equip',
@@ -493,7 +493,7 @@ abstract final class GameGuides {
           '• Deep drops soft-cap shown iLvl past 100 (global — not only Crystal Spire); '
           'budget follows the shown iLvl.\n'
           '• EQUIP follows budget Score and will not swap to clearly lower iLvl without a jump.\n'
-          '• Swapped pieces return to the bag. Apex upgrades live under MENU → CRAFT.',
+          '• Swapped pieces return to the bag. Apex upgrades live under MENU → FORGE.',
     ),
     GuideTopic(
       id: 'combinator',
@@ -503,7 +503,7 @@ abstract final class GameGuides {
           '• BAG → select an item → ADD TO MERGE; long-press for the full tip.\n'
           '• Add a second same-slot piece; check RESULT, then MERGE (both consumed).\n'
           '• AUTO MERGE repeats affordable junk pairs (skips BiS / clear upgrades).\n'
-          '• Apex gear cannot MERGE — rank it under MENU → CRAFT.\n'
+          '• Apex gear cannot MERGE — rank it under MENU → FORGE.\n'
           '• Combinator Charm (ESSENCE → BLESSING) lowers MERGE gold (−3g per luck).',
     ),
     GuideTopic(
@@ -522,32 +522,32 @@ abstract final class GameGuides {
       id: 'forge',
       title: 'GOLD',
       body:
-          'GOLD — TRAIN under the fight plus MARKET listings.\n\n'
+          'GOLD — TRAIN under the fight plus STORE listings.\n\n'
           '• TRAIN: party AP / Armor / STA / MOVE / HASTE / CRIT / MASTERY '
-          '(×1…100% of wallet gold, or SPEND ALL · EVEN). Resets on Ascend.\n'
+          '(×1…100% of wallet gold, or SPEND ALL · EVEN). Resets on Rebirth.\n'
           '• Hero levels come from combat XP (max ${GameLogic.maxHeroLevel}). '
           'BEST marks the cheapest relative upgrade.\n'
-          '• MARKET: flasks, bandages, traveling gear listings.\n'
+          '• STORE: flasks, bandages, traveling gear listings.\n'
           '• Essence shelves (Blessing, God Hand, Star Nodes) live on ESSENCE → BLESSING.\n'
-          '• Ascend from the Hub when ready — not from GOLD.',
+          '• Rebirth from the Hub when ready — not from GOLD.',
     ),
     GuideTopic(
       id: 'power_shelves',
       title: 'POWER SHELVES',
       body:
           'AP / Armor / STA come from three shelves — do not stack them up wrong.\n\n'
-          '• GOLD tracks (TRAIN under the fight) — run-only gold buys; wipes on Ascend.\n'
-          '• Ascend Blessing — stacks each Ascend forever (ESSENCE → BLESSING).\n'
+          '• GOLD tracks (TRAIN under the fight) — run-only gold buys; wipes on Rebirth.\n'
+          '• Rebirth Blessing — stacks each Rebirth forever (ESSENCE → BLESSING).\n'
           '• ESSENCE CAMP + pets — lasting essence power.\n'
           '• RELICS — Embers and Cinders; not essence buys.\n'
-          '• After Ascend, rebuild TRAIN first — Blessing and essence shelves stay.',
+          '• After Rebirth, rebuild TRAIN first — Blessing and essence shelves stay.',
     ),
     GuideTopic(
       id: 'gates',
       title: 'AL20 VS ENDGAME',
       body:
-          'Two gates — AL20 (Ascend cap) vs party Lv${GameLogic.maxHeroLevel} (endgame).\n\n'
-          '• AL20: Ascend stacks Blessing, specs, Star Nodes; optional REBORN. Wipes gold + TRAIN + normal gear.\n'
+          'Two gates — AL20 (Rebirth cap) vs party Lv${GameLogic.maxHeroLevel} (endgame).\n\n'
+          '• AL20: Rebirth stacks Blessing, specs, Star Nodes; optional GRAND REBIRTH. Wipes gold + TRAIN + normal gear.\n'
           '• Endgame needs every active hero Lv${GameLogic.maxHeroLevel} — not AL20 alone. Bridge copy: '
           'Level every active hero to ${GameLogic.maxHeroLevel}.\n'
           '• Three dailies (not the same): Daily Vault (PUSH clear / KEY +2 / Gauntlet clear → essence + 1 Cinder), '
@@ -559,7 +559,7 @@ abstract final class GameGuides {
       id: 'classes',
       title: 'SPECIALIZATION UNLOCKS',
       body:
-          'New specializations unlock on Ascend — hub teasers name the next specs.\n\n'
+          'New specializations unlock on Rebirth — hub teasers name the next specs.\n\n'
           '• AL1–AL6 each add a batch (see GEAR → ROSTER for the full list).\n'
           '• AL2 also opens the 5th party slot (ESSENCE BLESSING · 80e).\n'
           '• Some specs also unlock from zone clears or permanent buys.\n'
@@ -572,9 +572,9 @@ abstract final class GameGuides {
       body:
           'ESSENCE tab: CAMP, BLESSING, RELICS, PETS.\n\n'
           '• CAMP: lasting gold find and run rates (spend essence).\n'
-          '• BLESSING: God Hand, Ascend Blessing, Star Nodes, permanent QoL — not bottom-tab SHOP.\n'
+          '• BLESSING: God Hand, Rebirth Blessing, Star Nodes, permanent QoL — not bottom-tab SHOP.\n'
           '• RELICS: Embers level unique finds; Cinders from vault or tickets — not essence buys.\n'
-          '• PETS: hatch, errands, combat chip damage — survives Ascend.\n'
+          '• PETS: hatch, errands, combat chip damage — survives Rebirth.\n'
           '• Relic procs include boss damage bonuses — not flat ATK/DEF/STA shelves.',
     ),
     GuideTopic(
@@ -584,7 +584,7 @@ abstract final class GameGuides {
           'Gauntlet unlocks at party Lv${GameLogic.maxHeroLevel} — endless Crystal Spire.\n\n'
           '• Pick MIGHT, WARD, or GREED; boss every 5 floors; best floor saves on wipe.\n'
           '• Between bosses: one squeeze (tight room, swarm, borrowed tell, or extra gates).\n'
-          '• Spire Trophies track each squeeze per pact — kept on Ascend.\n'
+          '• Spire Trophies track each squeeze per pact — kept on Rebirth.\n'
           '• Gold and essence scale with floor; enter from ENDGAME or hub hunt.\n'
           '• Gauntlet clear can fill today\'s Daily Vault (see AL20 VS ENDGAME).',
     ),
@@ -613,20 +613,20 @@ abstract final class GameGuides {
     ),
     GuideTopic(
       id: 'apex',
-      title: 'CRAFT',
+      title: 'FORGE',
       body:
-          'MENU → CRAFT.\n\n'
-          '• Pick hero + slot — CRAFT R1 or UPGRADE sits under the recipe.\n'
+          'MENU → FORGE.\n\n'
+          '• Pick hero + slot — FORGE R1 or UPGRADE sits under the recipe.\n'
           '• Tap a mat to lock the farm target; boss clears fill the meter (PUSH > FARM).\n'
           '• Zone Shards pool across caves; Apex Slag starts at Crystal Spire bosses.\n'
-          '• Craft weapon R1 first per class/role. Gear and mats survive Ascend.\n'
-          '• CRAFT TRIAL (Lv${GameLogic.maxHeroLevel} party) counts Apex on the body once per ISO month.',
+          '• Craft weapon R1 first per class/role. Gear and mats survive Rebirth.\n'
+          '• FORGE TRIAL (Lv${GameLogic.maxHeroLevel} party) counts Apex on the body once per ISO month.',
     ),
     GuideTopic(
       id: 'market',
-      title: 'GOLD MARKET',
+      title: 'GOLD STORE',
       body:
-          'GOLD → MARKET.\n\n'
+          'GOLD → STORE.\n\n'
           '• Listings refresh every 6h or for gold. Hub hunt can chase affordable upgrades.\n'
           '• Wipe advice may point at GOLD when listings beat TRAIN under the fight for the same gap.\n'
           '• Buy flasks and bandages with gold — keep one for bosses.\n'
@@ -642,7 +642,7 @@ abstract final class GameGuides {
           '• Errands: limited sends per day (Bigger Shipment raises cap).\n'
           '• Active pet chips damage in combat; bond adds AP over time.\n'
           '• Favorite while active boosts passives (gold / loot / XP).\n'
-          '• Pets survive Ascend.',
+          '• Pets survive Rebirth.',
     ),
     GuideTopic(
       id: 'prestige_shop',
@@ -653,8 +653,8 @@ abstract final class GameGuides {
           'cheaper market flasks, higher auto-sell / auto-disassemble ceilings, more Welcome '
           'Back rows, Dawn Tithe (vault + Daily Run), and more.\n'
           '• God Hand cooldown upgrades live only under God Hand on BLESSING (one door).\n'
-          '• Purchases survive Ascend.\n'
-          '• Unlock higher offerings as Ascension Level rises.\n'
+          '• Purchases survive Rebirth.\n'
+          '• Unlock higher offerings as Rebirth Level rises.\n'
           '• Bottom-tab SHOP is the real-money store (ad-free, Long Away, and '
           'Supporter) — not these essence buys.',
     ),
@@ -677,7 +677,7 @@ abstract final class GameGuides {
           '• Fill with one PUSH clear (not FARM), timed KEY +2, or Gauntlet clear; CLAIM VAULT pays essence + 1 Cinder.\n'
           '• Check-in row: days 1–6 large prize, day 7 jackpot; missed day does not reset the row.\n'
           '• First vault claim each calendar month pays a season bonus.\n'
-          '• Daily Run (+25e base) unlocks after first Ascend — not the vault button.\n'
+          '• Daily Run (+25e base) unlocks after first Rebirth — not the vault button.\n'
           '• ISO week rotates KEY affixes; see AL20 VS ENDGAME for all four clocks.',
     ),
     GuideTopic(
@@ -695,10 +695,10 @@ abstract final class GameGuides {
       title: 'STAR NODES',
       body:
           'At AL20, ESSENCE → BLESSING opens Star Nodes (spend points).\n\n'
-          '• Not the same as Ascend Blessing stacks (+AP/Armor/STA/gold each Ascend).\n'
-          '• Reaching AL20 grants 3 points. Earn more from Ashen Crown, Craft Trial, and REBORN.\n'
+          '• Not the same as Rebirth Blessing stacks (+AP/Armor/STA/gold each Rebirth).\n'
+          '• Reaching AL20 grants 3 points. Earn more from Ashen Crown, Craft Trial, and GRAND REBIRTH.\n'
           '• Spend points on permanent nodes (crit, gold, block, KEY par, …).\n'
-          '• Points and lit nodes survive Ascend / REBORN.',
+          '• Points and lit nodes survive Rebirth / GRAND REBIRTH.',
     ),
     GuideTopic(
       id: 'ashen_crown',
@@ -724,21 +724,21 @@ abstract final class GameGuides {
     ),
     GuideTopic(
       id: 'ascend',
-      title: 'ASCEND',
+      title: 'REBIRTH',
       body:
-          'Hub Ascend when ready (AL1–AL20) — party keeps levels; run bag resets.\n\n'
-          '• Each Ascend stacks Ascend Blessing (+AP/Armor/STA/gold forever) and pays essence + Embers.\n'
+          'Hub Rebirth when ready (AL1–AL20) — party keeps levels; run bag resets.\n\n'
+          '• Each Rebirth stacks Rebirth Blessing (+AP/Armor/STA/gold forever) and pays essence + Embers.\n'
           '• Keeps: levels, zones, essence, Embers, Cinders, relics, CAMP, pets, Apex, shop buys.\n'
           '• Resets: wallet gold, TRAIN under the fight, bag, market, floor height.\n'
           '• AL20 is the cap; endgame hunts still need every active hero Lv${GameLogic.maxHeroLevel}.\n'
-          '• Optional REBORN at AL20 is the same bag wipe without extra Blessing.',
+          '• Optional GRAND REBIRTH at AL20 is the same bag wipe without extra Blessing.',
     ),
     GuideTopic(
       id: 'daily',
       title: 'DAILY RUN',
       body:
           'A free one-floor Daily Run on the hub — separate from Daily Vault and Quests.\n\n'
-          '• Unlocks after your first Ascend (or endgame). Floor scales from yesterday\'s PUSH.\n'
+          '• Unlocks after your first Rebirth (or endgame). Floor scales from yesterday\'s PUSH.\n'
           '• Clear for +25e base; Dawn Tithe can add more.\n'
           '• Claim once per day — not CLAIM VAULT.\n'
           '• Hub hunt may point here when the run is ready.\n'

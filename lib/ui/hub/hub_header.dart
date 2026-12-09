@@ -162,7 +162,7 @@ abstract final class HubIncomeSheetKeys {
   /// Where the gold comes from and what it is for (polish7 P034).
   static const String howLine =
       'Gold flows while the party fights, even when you are away. '
-      'Spend it at TRAIN, CAMP, and MARKET.';
+      'Spend it at TRAIN, CAMP, and STORE.';
 }
 
 Future<void> showHubIncomeSheet(
@@ -348,9 +348,9 @@ class HubHeader extends StatelessWidget {
       final bless = showBlessingStacks && blessingStacks > 0
           ? ', Blessing ×$blessingStacks'
           : '';
-      return 'Ascend, AL $ascensionLevel$bless';
+      return 'Rebirth, AL $ascensionLevel$bless';
     }
-    return 'Ascend, ${_alPillLabel()}';
+    return 'Rebirth, ${_alPillLabel()}';
   }
 
   /// Gold, essence, the AL pill, and Settings share one phone row.
@@ -408,7 +408,7 @@ class HubHeader extends StatelessWidget {
                           ),
                           child: HubStatPill(
                             icon: UiIcon.ascend,
-                            caption: 'Ascend',
+                            caption: 'Rebirth',
                             label: _alPillLabel(),
                           ),
                         ),

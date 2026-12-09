@@ -42,7 +42,7 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.tap(find.text('MARKET'));
+    await tester.tap(find.text('STORE'));
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(
@@ -100,7 +100,7 @@ void main() {
     router.dispose();
   });
 
-  testWidgets('CRAFT slot chips meet 44 dp touch width', (tester) async {
+  testWidgets('FORGE slot chips meet 44 dp touch width', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Center(

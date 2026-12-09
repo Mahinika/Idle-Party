@@ -95,7 +95,7 @@ class _GoldDockState extends State<GoldDock> with TickerProviderStateMixin {
             body: ForgeOverlay(director: widget.director),
           ),
           GoldPanel.market => (
-            label: 'MARKET',
+            label: 'STORE',
             body: MarketOverlay(
               director: widget.director,
               router: widget.router,
@@ -124,7 +124,7 @@ class _GoldDockState extends State<GoldDock> with TickerProviderStateMixin {
                   label: () {
                     final tab = _visible[i];
                     if (tab == GoldPanel.market && !marketAlert.isQuiet) {
-                      return 'MARKET · ${marketAlert.count}';
+                      return 'STORE · ${marketAlert.count}';
                     }
                     return pages[i].label;
                   }(),
@@ -135,7 +135,7 @@ class _GoldDockState extends State<GoldDock> with TickerProviderStateMixin {
         if (showMarketIntro) ...[
           ShellLayout.gap(6),
           ShellLayout.hint(
-            'THIS RUN · MARKET — flasks and listings spend gold only',
+            'THIS RUN · STORE — flasks and listings spend gold only',
             maxLines: 2,
           ),
         ],

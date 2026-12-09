@@ -493,7 +493,7 @@ class _TownViewportState extends State<TownViewport> {
                                 child: TutorialSpot(
                                   id: TutorialAnchor.ascend,
                                   child: GameButton(
-                                    label: 'ASCEND',
+                                    label: 'REBIRTH',
                                     style: canAscendNow
                                         ? GameButtonStyle.brown
                                         : GameButtonStyle.grey,
@@ -516,7 +516,7 @@ class _TownViewportState extends State<TownViewport> {
                         TutorialSpot(
                           id: TutorialAnchor.ascend,
                           child: GameButton(
-                            label: 'ASCEND',
+                            label: 'REBIRTH',
                             style: canAscendNow
                                 ? GameButtonStyle.brown
                                 : GameButtonStyle.grey,

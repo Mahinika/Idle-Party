@@ -47,7 +47,7 @@ void main() {
     expect(find.text('MASTERY'), findsOneWidget);
   });
 
-  testWidgets('inline SPLIT camp lists all tracks and scrolls to Lore Font', (
+  testWidgets('inline SPLIT camp lists all tracks and scrolls to XP Well', (
     tester,
   ) async {
     final state = GameLogic.enterDungeon(
@@ -79,14 +79,14 @@ void main() {
 
     expect(find.text('All tracks'), findsNothing);
     expect(find.text('Gold Find'), findsOneWidget);
-    expect(find.text('War Altar (Attack)'), findsOneWidget);
+    expect(find.text('Attack (Attack)'), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.text('Lore Font'),
+      find.text('XP Well'),
       80,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Lore Font'), findsOneWidget);
+    expect(find.text('XP Well'), findsOneWidget);
     expect(find.text('15 essence'), findsWidgets);
   });
 

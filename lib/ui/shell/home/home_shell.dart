@@ -23,6 +23,7 @@ import '../../loot_glow_layer.dart';
 import '../../web_click_bridge.dart';
 import '../live_event_strip.dart';
 import '../rank_change_strip.dart';
+import '../power_pulse_strip.dart';
 import '../menu_surface.dart';
 import 'director_select.dart';
 import 'fight_seam.dart';
@@ -250,6 +251,9 @@ class _HomeShellState extends State<HomeShell> {
                     _climbRow(state, sheet: sheet),
                     // Remote Config gold event. Paints nothing when off.
                     if (!sheet) const LiveEventStrip(compact: true),
+                    // Power went up (gear, level, TRAIN): a few seconds only.
+                    if (!sheet)
+                      PowerPulseStrip(director: director, compact: true),
                     // Play board rank moved since last launch. Once a session.
                     if (!sheet)
                       RankChangeStrip(

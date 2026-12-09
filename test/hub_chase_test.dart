@@ -287,7 +287,7 @@ void main() {
     expect(chase.title.toLowerCase(), isNot(contains('unlock')));
   });
 
-  test('first boss on AL0 chases the cave vault, not sole Ascend button', () {
+  test('first boss on AL0 chases the cave vault, not sole Rebirth button', () {
     var state = GameLogic.createInitialState(
       now: now,
     ).copyWith(bossVictories: 1);
@@ -377,7 +377,7 @@ void main() {
     expect(chase.kind, isNot(HubChaseKind.dailyVaultProgress));
   });
 
-  test('at party max KEY habit beats Ascend READY', () {
+  test('at party max KEY habit beats Rebirth READY', () {
     final state = _withPartyMaxLevel(
       GameLogic.createInitialState(now: now).copyWith(
         ascensionLevel: 5,
@@ -397,7 +397,7 @@ void main() {
     expect(chase.kind, isNot(HubChaseKind.ascend));
   });
 
-  test('claimables and Ascend mark READY urgency', () {
+  test('claimables and Rebirth mark READY urgency', () {
     var state = GameLogic.createInitialState(now: now).copyWith(
       ascensionLevel: 1,
       bossVictories: 2,
@@ -413,7 +413,7 @@ void main() {
     expect(chase.detail, contains('AL2'));
   });
 
-  test('AL20 max blocks Ascend chase', () {
+  test('AL20 max blocks Rebirth chase', () {
     var state = _withPartyMaxLevel(
       GameLogic.createInitialState(now: now).copyWith(
         ascensionLevel: GameLogic.maxAscensionLevel,
@@ -453,7 +453,7 @@ void main() {
     expect(chase.kind, HubChaseKind.clearFloors);
     expect(chase.title, contains('Rebuild your bag'));
     expect(chase.kind, isNot(HubChaseKind.keystone));
-    expect(chase.title.toUpperCase(), isNot(contains('REBORN')));
+    expect(chase.title.toUpperCase(), isNot(contains('GRAND REBIRTH')));
     expect(chase.progressLabel, contains('% geared'));
   });
 
@@ -476,7 +476,7 @@ void main() {
     expect(chase.kind, HubChaseKind.keystone);
   });
 
-  test('one boss from Ascend marks ALMOST and beats daily', () {
+  test('one boss from Rebirth marks ALMOST and beats daily', () {
     // AL1 needs 2 bosses — bank 1 so one remains.
     var state = GameLogic.createInitialState(now: now).copyWith(
       ascensionLevel: 1,
@@ -491,7 +491,7 @@ void main() {
     final chase = HubChase.forState(state, now: now);
     expect(chase.kind, HubChaseKind.clearFloors);
     expect(chase.urgency, HubChaseUrgency.almost);
-    expect(chase.title, contains('Almost Ascend'));
+    expect(chase.title, contains('Almost Rebirth'));
     expect(chase.detail, contains('AL2'));
   });
 
@@ -606,7 +606,7 @@ void main() {
   });
 
   test(
-    'after first Ascend, one cave today is the hub chase (KEY waits for party max)',
+    'after first Rebirth, one cave today is the hub chase (KEY waits for party max)',
     () {
       final state = GameLogic.createInitialState(
         now: now,
@@ -1106,7 +1106,7 @@ void main() {
       expect(chase.detail.toUpperCase(), isNot(contains('DAILY RUN')));
     });
 
-    test('S3b after first Ascend and vault claimed, Daily Run can follow', () {
+    test('S3b after first Rebirth and vault claimed, Daily Run can follow', () {
       final state = GameLogic.createInitialState(now: now).copyWith(
         ascensionLevel: 1,
         bossVictories: 0,
@@ -1137,7 +1137,7 @@ void main() {
       expect(chase.kind, isNot(HubChaseKind.willRank));
     });
 
-    test('S5 almost Ascend still beats open Daily Run', () {
+    test('S5 almost Rebirth still beats open Daily Run', () {
       final state = GameLogic.createInitialState(now: now).copyWith(
         ascensionLevel: 1,
         bossVictories: 1,
@@ -1149,7 +1149,7 @@ void main() {
       final chase = HubChase.forState(state, now: now);
       expect(chase.kind, HubChaseKind.clearFloors);
       expect(chase.urgency, HubChaseUrgency.almost);
-      expect(chase.title, contains('Almost Ascend'));
+      expect(chase.title, contains('Almost Rebirth'));
     });
   });
 }

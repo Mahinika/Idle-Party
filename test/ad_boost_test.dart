@@ -109,7 +109,7 @@ void main() {
     expect(withBonus.metaDepth.adOfflineMulPending, isFalse);
   });
 
-  test('Ascend keeps tickets and remaining POWERUPS time', () {
+  test('Rebirth keeps tickets and remaining POWERUPS time', () {
     final nowMs = DateTime.now().millisecondsSinceEpoch;
     var state = GameLogic.createInitialState(
       now: DateTime.utc(2026, 8, 21),

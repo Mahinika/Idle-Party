@@ -340,7 +340,7 @@ void main() {
     expect(tabs.length, 4);
   });
 
-  test('forge gap prefers MARKET when listing is affordable', () {
+  test('forge gap prefers STORE when listing is affordable', () {
     var state = GameLogic.createInitialState(now: now);
     state = GameLogic.enterDungeon(state, dungeonId: 'brass');
     state = GameLogic.ensureMarketListings(
@@ -356,8 +356,8 @@ void main() {
 
   test('hub hint nudges HUB for gear fixes', () {
     expect(
-      WipeAdvice.hubHintFor('HUB → GOLD → MARKET has an upgrade'),
-      contains('MARKET'),
+      WipeAdvice.hubHintFor('HUB → GOLD → STORE has an upgrade'),
+      contains('STORE'),
     );
     expect(
       WipeAdvice.hubHintFor('Equip the better item in BAG'),

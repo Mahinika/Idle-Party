@@ -143,7 +143,7 @@ void main() {
     expect(MenuAlerts.bagPanelHint(state).toUpperCase(), isNot(contains('ESSENCE')));
   });
 
-  test('first-hour menus hide advanced tabs, Ascend opens them', () {
+  test('first-hour menus hide advanced tabs, Rebirth opens them', () {
     final fresh = GameLogic.createInitialState(now: now);
     expect(MenuTabs.showMerge(fresh), isFalse);
     expect(MenuTabs.showRoster(fresh), isFalse);

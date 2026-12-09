@@ -198,19 +198,20 @@ abstract final class TutorialLessons {
       TutorialSteps.townQuests =>
         'QUESTS pay essence for jobs you finish. Claim when ready.',
       TutorialSteps.townCraft =>
-        'CRAFT makes Apex gear from embers. Open under MENU.',
+        'FORGE makes Apex gear from embers. Open under MENU.',
       TutorialSteps.townMarket =>
-        'MARKET sells flasks and gear listings — tap one to buy.',
+        'STORE: buy flasks and gear with gold — tap one to buy.',
       TutorialSteps.townInn =>
         'INN swaps who walks in the active party. Tap a hero to bench.',
       TutorialSteps.townVault =>
         'Daily Vault pays once per day. Clear it, then tap CLAIM.',
       TutorialSteps.trainAbout =>
-        'TRAIN spends gold on AP, Armor, and STA for this run.',
+        'TRAIN makes the whole party stronger until your next Rebirth.',
       TutorialSteps.heroesAbout =>
         'HEROES equips loot you picked up in the cave.',
       TutorialSteps.ascendGainAll =>
-        'Ascend after $bosses for AL$nextAl, +${reward}e, and $blessing. '
+        'Rebirth restarts from floor 1 with extra power that stays forever: '
+            'AL$nextAl after $bosses, +${reward}e, and $blessing. '
             'Heroes, essence, and CAMP stay. Gold and this run reset.',
       TutorialSteps.ascendReset => '',
       TutorialSteps.ascendStay => '',
@@ -224,15 +225,15 @@ abstract final class TutorialLessons {
             '2× unlocks with the daily chase (beat a boss). '
             '4× unlocks after 20 floor clears or Ascension.',
       TutorialSteps.campAbout =>
-        'CAMP spends essence on Gold Find, War Altar, Life Well (STA), '
-            'Aegis (DEF), and Lore Font. The tracks stay after Ascend.',
+        'CAMP: spend essence here on lasting boosts. Gold Find, Attack, Health (STA), '
+            'Defense (DEF), and XP Well. The tracks stay after Rebirth.',
       TutorialSteps.mapAbout =>
         'MAP is the continent. A cave opens from the party\'s mean level, '
             'or from clearing the cave before it.',
       TutorialSteps.essenceAbout =>
-        'ESSENCE: Blessing, relics, and pets. '
+        'ESSENCE is permanent power: Blessing, relics, and pets. '
             'Essence drops from PUSH clears, bosses, and quests. '
-            'It stays after Ascend.',
+            'It stays when you start a Rebirth.',
       _ => '',
     };
   }

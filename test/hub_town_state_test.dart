@@ -141,14 +141,14 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(find.text('ASCEND'));
+    await tester.tap(find.text('REBIRTH'));
     await tester.pump();
-    expect(find.text('Ascend?'), findsNothing);
+    expect(find.text('Rebirth?'), findsNothing);
 
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.tap(find.text('ASCEND'));
+    await tester.tap(find.text('REBIRTH'));
     await tester.pump();
-    expect(find.text('Ascend?'), findsOneWidget);
+    expect(find.text('Rebirth?'), findsOneWidget);
     await settleTimers(tester, director);
     expect(tester.takeException(), isNull);
   });
@@ -167,7 +167,7 @@ void main() {
     await tester.pump();
     expect(router.isOpen, isFalse);
     expect(
-      find.textContaining('First Ascend unlocks party swaps'),
+      find.textContaining('First Rebirth unlocks party swaps'),
       findsOneWidget,
     );
     await settleTimers(tester, director);

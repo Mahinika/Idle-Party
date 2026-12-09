@@ -72,7 +72,7 @@ extension MoreSectionLabel on MoreSection {
 
     MoreSection.credits => 'CREDITS',
 
-    MoreSection.craft => 'CRAFT',
+    MoreSection.craft => 'FORGE',
 
     MoreSection.quests => 'QUESTS',
 
@@ -337,7 +337,7 @@ class MenuRouter extends ChangeNotifier {
 
       GoldPanel.tracks => 'GOLD',
 
-      GoldPanel.market => 'MARKET',
+      GoldPanel.market => 'STORE',
 
     },
 
@@ -365,7 +365,7 @@ class MenuRouter extends ChangeNotifier {
 
       MoreSection.credits => 'CREDITS',
 
-      MoreSection.craft => 'CRAFT',
+      MoreSection.craft => 'FORGE',
 
       MoreSection.quests => 'QUESTS',
 
@@ -409,7 +409,7 @@ class MenuRouter extends ChangeNotifier {
 
       EssencePanel.tracks => 'Camp · Blessing',
 
-      EssencePanel.keep => 'What stays after Ascend',
+      EssencePanel.keep => 'What stays after Rebirth',
 
       EssencePanel.relics => 'Embers discover · Cinders vault',
 

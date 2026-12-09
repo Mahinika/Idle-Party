@@ -122,7 +122,7 @@ void main() {
     expect(overflows, isEmpty);
   });
 
-  testWidgets('Ascend keeps the SCROLLS row after boss victories reset', (
+  testWidgets('Rebirth keeps the SCROLLS row after boss victories reset', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 780);

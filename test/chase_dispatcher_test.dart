@@ -70,7 +70,7 @@ void main() {
     expect(ChaseDispatcher.navIntent(bag, state)?.gear, GearPanel.bag);
   });
 
-  test('market upgrade maps to GOLD → MARKET', () {
+  test('market upgrade maps to GOLD → STORE', () {
     final state = GameLogic.createInitialState(now: now);
     final plan = ChaseDispatcher.plan(
       const HubChase(

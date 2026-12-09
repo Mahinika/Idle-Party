@@ -10,7 +10,7 @@ void main() {
     DayClock.debugOffsetMinutes = null;
   });
 
-  test('extra ticket, well, WISP, and CAMP share the pinned local day key', () {
+  test('extra ticket, well, LANTERN, and CAMP share the pinned local day key', () {
     DayClock.debugOffsetMinutes = 0;
     final now = DateTime.utc(2026, 11, 29, 15);
     const pinned = '2026-11-28';

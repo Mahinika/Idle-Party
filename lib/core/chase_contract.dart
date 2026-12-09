@@ -52,8 +52,8 @@ class ChaseContract {
           t.startsWith('Level the party')) {
         return 'Why: those levels open the hunts.';
       }
-      if (t.startsWith('Rebuild')) return 'Why: re-equip after Ascend.';
-      if (t.startsWith('Almost Ascend')) return 'Why: one boss, then Ascend.';
+      if (t.startsWith('Rebuild')) return 'Why: re-equip after Rebirth.';
+      if (t.startsWith('Almost Rebirth')) return 'Why: one boss, then Rebirth.';
       if (t.startsWith('Grow the party') || t.startsWith('Floor ')) {
         return 'Why: grow the party first.';
       }
@@ -67,8 +67,8 @@ class ChaseContract {
       HubChaseKind.weekGoal => 'Why: week goal ready.',
       HubChaseKind.meetHero => 'Why: new specialization on ROSTER.',
       HubChaseKind.equipBag => 'Why: stronger gear in BAG.',
-      HubChaseKind.marketUpgrade => 'Why: affordable MARKET upgrade.',
-      HubChaseKind.ascend => 'Why: Ascend ready — Blessing stacks.',
+      HubChaseKind.marketUpgrade => 'Why: affordable STORE upgrade.',
+      HubChaseKind.ascend => 'Why: Rebirth ready — Blessing stacks.',
       HubChaseKind.dailyVaultProgress =>
         chase.title.startsWith('Tomorrow')
             ? 'Why: reopen for that cave.'
@@ -101,7 +101,7 @@ class ChaseContract {
           ? progressLabel
           : 'EQUIP',
     HubChaseKind.marketUpgrade => 'OPEN TRAIN',
-    HubChaseKind.ascend => 'ASCEND',
+    HubChaseKind.ascend => 'REBIRTH',
     HubChaseKind.dailyRun => 'DAILY RUN',
     HubChaseKind.keystone =>
       chase.keyLevel != null ? 'ENTER KEY +${chase.keyLevel}' : 'ENTER KEY',

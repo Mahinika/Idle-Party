@@ -115,7 +115,7 @@ void main() {
         closeTo(nav.top - circle.top, 0.5),
       );
       await scrollToEnd(tester);
-      expectClear(tester, 'CRAFT');
+      expectClear(tester, 'FORGE');
 
       await tester.tap(find.text('CAMP'));
       await tester.pump();

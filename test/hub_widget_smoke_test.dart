@@ -18,7 +18,7 @@ import 'package:idle_party/ui/shell/scroll_buff_stack.dart';
 void main() {
   final now = DateTime.utc(2026, 8, 22);
 
-  testWidgets('ready Ascend stays a button beside other hub jobs', (
+  testWidgets('ready Rebirth stays a button beside other hub jobs', (
     tester,
   ) async {
     expect(
@@ -49,7 +49,7 @@ void main() {
           body: HubUrgentRow(
             claimable: 0,
             canAscend: true,
-            ascendLabel: 'ASCEND  +19e',
+            ascendLabel: 'REBIRTH  +19e',
             onContracts: () {},
             onAscend: () {},
             dailyClaimed: true,
@@ -64,7 +64,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('ASCEND  +19e'), findsOneWidget);
+    expect(find.text('REBIRTH  +19e'), findsOneWidget);
     expect(find.byType(GameButton), findsNothing);
   });
 
@@ -346,7 +346,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('4800'), findsOneWidget);
     expect(
-      find.textContaining('Levels, worn gear, Ascend, blessings'),
+      find.textContaining('Levels, worn gear, Rebirth, blessings'),
       findsOneWidget,
     );
 

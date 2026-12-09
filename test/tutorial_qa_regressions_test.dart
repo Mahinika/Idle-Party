@@ -71,7 +71,7 @@ void main() {
     expect(bought.state.gold, synced.state.gold + TutorialRewards.trainPower);
   });
 
-  test('veteran with SHOP and CRAFT already open is paid 0 for those tips', () {
+  test('veteran with SHOP and FORGE already open is paid 0 for those tips', () {
     final veteran = _fought().copyWith(
       tutorialProgress: TutorialProgress.existingGame,
     );

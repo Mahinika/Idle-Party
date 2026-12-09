@@ -280,28 +280,28 @@ void main() {
     expect(cta.primaryLabel, 'Floor 2 · Sandy Caverns');
   });
 
-  test('ENTER DUNGEON is enter-family (not Ascend/Gauntlet chase action)', () {
+  test('ENTER DUNGEON is enter-family (not Rebirth/Gauntlet chase action)', () {
     expect(HubPrimaryCta.isEnterFamilyLabel('ENTER DUNGEON'), isTrue);
     expect(HubPrimaryCta.isEnterFamilyLabel('ENTER'), isTrue);
-    expect(HubPrimaryCta.isEnterFamilyLabel('ASCEND'), isFalse);
+    expect(HubPrimaryCta.isEnterFamilyLabel('REBIRTH'), isFalse);
     expect(HubPrimaryCta.isEnterFamilyLabel('GAUNTLET'), isFalse);
 
     const chase = HubChase(
       kind: HubChaseKind.ascend,
-      title: 'Ascend for lasting power',
+      title: 'Rebirth for lasting power',
       detail: '+e · Blessing',
       urgency: HubChaseUrgency.ready,
     );
     final cta = HubPrimaryCta.resolve(
       chase: chase,
-      chaseActionLabel: 'ASCEND',
+      chaseActionLabel: 'REBIRTH',
       hasChaseAction: true,
       unlockedSelected: true,
       hardmodeLevel: 0,
       showKeystoneJargon: false,
       endgameUnlocked: true,
     );
-    expect(cta.primaryLabel, 'ASCEND');
+    expect(cta.primaryLabel, 'REBIRTH');
     expect(cta.secondaryLabel, 'ENTER DUNGEON');
     expect(HubPrimaryCta.isEnterFamilyLabel(cta.secondaryLabel), isTrue);
   });

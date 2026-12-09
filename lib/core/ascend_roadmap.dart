@@ -84,7 +84,7 @@ abstract final class AscendRoadmap {
     }
 
     if (MetaSystems.ascendMilestones.contains(al)) {
-      return '+${MetaSystems.ascendMilestoneEssence(al)}e Ascend milestone';
+      return '+${MetaSystems.ascendMilestoneEssence(al)}e Rebirth milestone';
     }
     return null;
   }

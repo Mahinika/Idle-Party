@@ -245,7 +245,7 @@ abstract final class HeroSpecs {
       attackRange: 1.75,
       startingStats: _meleeStats,
       defaultName: 'Cleaver',
-      unlockHint: 'Clear Goblin\'s Hideout or Ascend once',
+      unlockHint: 'Clear Goblin\'s Hideout or Rebirth once',
     ),
     HeroSpecDef(
       id: HeroSpecId.fury,
@@ -407,7 +407,7 @@ abstract final class HeroSpecs {
       attackRange: 1.85,
       startingStats: _agiMelee,
       defaultName: 'Shade',
-      unlockHint: 'Ascend once',
+      unlockHint: 'Rebirth once',
     ),
     HeroSpecDef(
       id: HeroSpecId.subtlety,

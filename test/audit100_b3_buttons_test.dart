@@ -191,7 +191,7 @@ void main() {
         gold: gold,
       );
       await a100Settle(tester);
-      await tester.tap(find.text('MARKET').first);
+      await tester.tap(find.text('STORE').first);
       await a100Settle(tester);
       final f = find.byKey(MarketHeaderControls.rerollKey);
       if (f.evaluate().isEmpty) return; // fresh stock: no reroll chip

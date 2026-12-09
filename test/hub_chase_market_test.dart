@@ -25,7 +25,7 @@ void main() {
     );
   }
 
-  test('MARKET waits behind bag, Ascend, and leveling ENTER', () {
+  test('STORE waits behind bag, Rebirth, and leveling ENTER', () {
     final state = al20();
     expect(
       MarketListingsService.hasAffordableUpgradeListing(state),
@@ -47,7 +47,7 @@ void main() {
     );
   });
 
-  test('BAG equip beats MARKET in chase priority', () {
+  test('BAG equip beats STORE in chase priority', () {
     var state = al20();
     state = state.copyWith(
       gearStash: [

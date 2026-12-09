@@ -577,7 +577,7 @@ void main() {
     expect(state.gearStash.length, GameLogic.maxGearStash);
   });
 
-  test('max rank, power, and item level follow Ascend', () {
+  test('max rank, power, and item level follow Rebirth', () {
     expect(ApexCraft.maxRank(0), 3);
     expect(ApexCraft.maxRank(1), 3);
     expect(ApexCraft.maxRank(3), 3);
@@ -591,10 +591,10 @@ void main() {
     expect(ApexCraft.maxRank(20), 7);
     expect(ApexCraft.maxRank(40), 7);
     expect(ApexCraft.maxRankLabel(0), 'Max rank 3');
-    expect(ApexCraft.rankUnlockHint(0), 'Rank 4 unlocks at Ascend 5');
-    expect(ApexCraft.rankUnlockHint(5), 'Rank 5 unlocks at Ascend 10');
-    expect(ApexCraft.rankUnlockHint(10), 'Rank 6 unlocks at Ascend 15');
-    expect(ApexCraft.rankUnlockHint(15), 'Rank 7 unlocks at Ascend 20');
+    expect(ApexCraft.rankUnlockHint(0), 'Rank 4 unlocks at Rebirth 5');
+    expect(ApexCraft.rankUnlockHint(5), 'Rank 5 unlocks at Rebirth 10');
+    expect(ApexCraft.rankUnlockHint(10), 'Rank 6 unlocks at Rebirth 15');
+    expect(ApexCraft.rankUnlockHint(15), 'Rank 7 unlocks at Rebirth 20');
     expect(ApexCraft.rankUnlockHint(20), isNull);
 
     const muls = <double>[1.06, 1.14, 1.22, 1.225, 1.230, 1.235, 1.240];
@@ -797,7 +797,7 @@ void main() {
     }
   });
 
-  test('an old rank 3 apex save loads unchanged and rebakes on Ascend', () {
+  test('an old rank 3 apex save loads unchanged and rebakes on Rebirth', () {
     final fresh = GameLogic.createInitialState();
     final json = fresh.toJson();
     json['ascensionLevel'] = 9;

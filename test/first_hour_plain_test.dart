@@ -67,7 +67,7 @@ void main() {
     expect(contract.ascendTeaser, isNull);
     expect(contract.detail, chase.detail);
     expect(chase.progressLabel, 'Boss 0/1');
-    expect(chase.progressLabel, isNot(contains('Ascend')));
+    expect(chase.progressLabel, isNot(contains('Rebirth')));
   });
 
   test('after first floor the hub hunt names the next floor', () {
@@ -101,7 +101,7 @@ void main() {
     expect(basics.body.toLowerCase(), contains('enter dungeon'));
     expect(basics.body.toLowerCase(), contains('long-press the fight'));
     expect(basics.body.toUpperCase(), isNot(contains('FORGE')));
-    expect(basics.body.toUpperCase(), isNot(contains('MARKET')));
+    expect(basics.body.toUpperCase(), isNot(contains('STORE')));
     expect(basics.body.toUpperCase(), isNot(contains('ESSENCE')));
     expect(basics.body.toUpperCase(), isNot(contains('PETS')));
     expect(basics.body.toUpperCase(), isNot(contains('KEY')));
@@ -134,7 +134,7 @@ void main() {
     final bag = early.firstWhere((t) => t.id == 'bag_equip');
     expect(bag.body.toUpperCase(), isNot(contains('ESSENCE')));
     expect(bag.body.toUpperCase(), isNot(contains('BIS')));
-    expect(bag.body.toUpperCase(), isNot(contains('MARKET')));
+    expect(bag.body.toUpperCase(), isNot(contains('STORE')));
     expect(bag.body.toUpperCase(), contains('EQUIP'));
   });
 
@@ -462,7 +462,7 @@ void main() {
     expect(joined.toUpperCase(), isNot(contains('KEY')));
     expect(joined.toUpperCase(), isNot(contains('GAUNTLET')));
     expect(joined.toUpperCase(), isNot(contains('GREATER')));
-    expect(joined.toUpperCase(), isNot(contains('REBORN')));
+    expect(joined.toUpperCase(), isNot(contains('GRAND REBIRTH')));
     expect(WhatsNewOverlay.showOlderVersions(fresh), isFalse);
   });
 

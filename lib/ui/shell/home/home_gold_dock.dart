@@ -58,7 +58,7 @@ class HomeGoldDock extends StatelessWidget {
               maxHeight: HomeGoldDock.shortScreen(context)
                   ? GameTheme.minTouch + 2 * GameTheme.chunkyRim
                   : null,
-              labels: const ['TRAIN', 'CAMP', 'MARKET'],
+              labels: const ['TRAIN', 'CAMP', 'STORE'],
               icons: UiIcon.goldDockSegment,
               // Which rows have something to buy, like Brick (audit F022).
               dots: dots(director.state),
@@ -230,7 +230,7 @@ class _HomeGoldSheetState extends State<HomeGoldSheet> {
                         Expanded(
                           child: MenuChrome.segmented(
                             dense: true,
-                            labels: const ['TRAIN', 'CAMP', 'MARKET'],
+                            labels: const ['TRAIN', 'CAMP', 'STORE'],
                             icons: UiIcon.goldDockSegment,
                             tutorialSpotIndex: 0,
                             tutorialSpotAnchor: TutorialAnchor.train,
