@@ -50,9 +50,9 @@ Status values: **fixed** | **verified-not-real** | **skipped-needs-approval** | 
 | IP-069 | verified-not-real | test/dungeon_party_strip_test.dart 360×640 @1.45 |
 | IP-071 | verified-not-real | shop lead omits unlisted Play SKUs |
 | IP-073 | verified-not-real | CRAFT goal picker at panel open |
-| IP-074 | deferred(code PR apex) | lib/ui/apex_forge_panel.dart double-tap toast |
-| IP-075 | deferred(code PR apex) | lib/ui/apex_forge_panel.dart vault equip bag |
-| IP-076 | deferred(code PR apex) | lib/ui/apex_forge_panel.dart bag-only CRAFT |
+| IP-074 | fixed | lib/ui/apex_forge_panel.dart 0.7 s guard on CRAFT/UPGRADE (2026-12-08) |
+| IP-075 | fixed | lib/ui/apex_forge_panel.dart bag Apex equips via vault (2026-12-08) |
+| IP-076 | fixed | lib/ui/apex_forge_panel.dart VAULT lists bag Apex (2026-12-08) |
 | IP-077 | fixed | lib/ui/new_game_party_picker.dart (IP-028) |
 | IP-078 | deferred(5m welcome threshold; owner approval to change) | lib/ui/meta/offline_welcome.dart threshold 5m not 2m |
 | IP-079 | fixed | lib/core/return_week.dart shorter jackpot |
@@ -163,7 +163,7 @@ Status values: **fixed** | **verified-not-real** | **skipped-needs-approval** | 
 | IP-232 | deferred(manual 4x device test) | 4× speed unlock playtest |
 | IP-233 | verified-not-real | coach path order checked |
 | IP-234 | verified-not-real | lib/ui/shell/wallet_strip.dart @1.45 |
-| IP-236 | deferred(code PR) | lib/ui/apex_forge_panel.dart legacy upgrade line |
+| IP-236 | fixed | lib/ui/apex_forge_panel.dart NEXT RANK uses resolved legacy stats (2026-12-08) |
 | IP-237 | verified-not-real | locked-tab toasts unchanged |
 | IP-242 | deferred(code PR floaters) | lib/ui/floater_banner_stack.dart overlap |
 | IP-243 | verified-not-real | short fight tokens; ellipsis present |

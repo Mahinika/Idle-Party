@@ -3,11 +3,18 @@
 Short human notes for each merge to `main`. In-game What's New stays
 `lib/core/changelog.dart` (`ChangelogCatalog`).
 
-Add one bullet under `[Unreleased]` in every PR that targets `main`. CI
-checks that this file changed.
+Every PR that targets `main` adds one file in `changelog.d/` (see
+`changelog.d/README.md`) instead of editing this file, so open PRs do not
+conflict. At release, `python3 tool/changelog_assemble.py` folds the
+fragments in under `[Unreleased]`. CI checks that a PR adds a fragment or
+changes this file.
 
 ## [Unreleased]
 
+- Live events: while a Remote Config gold event is on, a gold strip under the top bar (town and cave, and the classic hub) shows the event name, the multiplier and the time left (`WINTER GOLD · x2 GOLD`, `Ends in 2d 12h`). New key `live_event_name` (empty uses the id). Opted-in players get one ping when the window opens, inside the existing 2-a-day cap and quiet hours. `notify_open` now names `live_event` and the 3/7-day lapse pings (`lapse_3d`, `lapse_7d`), which reported `unknown`. Shipped off: no template change means no strip, no ping, no gold change.
+- Remote Config: `wisp_daily_cap` (1–12) and `wisp_interval_sec` (60–3600 s) are read again instead of forced to 8 / 480, so the WISP cadence A/B in `docs/roi2_ab_tests.md` can run. Out-of-range values keep 8 / 480; the published template is 8 / 480, so live play does not change.
+- Settings: two saved toggles are now wired in. COMBAT LOOK → Battery saver turns off the drifting snow, embers and dust over the cave (fights play the same). DISPLAY → Readable text makes menu section, body and hint text one step larger; titles, buttons and combat numbers keep their size. RESET DISPLAY DEFAULTS turns both off. No save schema change (`roi2.batterySaver` / `roi2.readableType` already existed).
+- CRAFT (Apex Forge) fixes IP-074/075/076/236: a fast second tap after CRAFT or UPGRADE is ignored for 0.7 s, so it no longer spends mats on the next rank or replaces the success toast; Apex left in the bag (old saves, bag overflow) is listed under VAULT with its own Equip button, and EQUIP ALL takes it too; the NEXT RANK row reads legacy Armor/Sta fields and item level the same way as NOW, so it no longer quotes a gain the piece already has. No economy values or save schema changed.
 - Leaderboards: `play_leaderboard_ids.dart` has rows for 2027-01 to 2027-12 with placeholder ids. A placeholder falls back to the newest live id for that board type, so 2027 scores keep going to the current Play boards (with the soft reuse notice on RANKS) until each Console id is pasted in. No change for 2026 months.
 - Leaderboards: January 2027 KEY, Gauntlet and Greater Rift boards exist in Play Console and their ids are wired; later 2027 months fall back to them.
 - Tools: `tool/play_games_leaderboards.py` creates monthly Play Games boards and `tool/remote_config.py` reads and publishes the Remote Config template, both through the existing Play service account and dry run by default; `tool/google_api_check.py` checks access. Setup in `docs/GOOGLE_API_ACCESS.md`. No game code changed.
@@ -39,6 +46,8 @@ checks that this file changed.
 - CI: docs-only PRs (docs/**, Markdown, Play whatsnew / fastlane metadata text) skip Flutter analyze/test, Kotlin compile, and the PR app bundle build. `changelog-main` and `release-preflight` are unchanged; pushes to main, release, and test/combined branches still run the full suite.
 
 - Release tooling: `play-upload.yml` upload/promote/set_fraction (halt/resume rollout), `scripts/release_preflight` (Play whatsnew diff vs last tag), CI `release-preflight` on prep PRs, `docs/RELEASE.md`, tag `release-report.md` on GitHub Releases.
+
+- Repo: README gets CI, Play, Flutter and license badges and names 1.16.0 (254) as the latest Play release; `LICENSE` is plain MIT so GitHub detects it, and asset terms moved to `LICENSE-ASSETS.md` (now also listing the OGA-BY LPC layers, CC0 audio and OFL fonts); new `CONTRIBUTING.md`; `docs/analytics.md` renamed to `docs/ANALYTICS_FUNNELS.md` so it no longer clashes with `docs/ANALYTICS.md` on Windows and macOS.
 
 ## [1.16.0] — 2026-12-06
 

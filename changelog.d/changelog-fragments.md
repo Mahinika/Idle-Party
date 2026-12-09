@@ -1,0 +1,1 @@
+- Repo: PRs to `main` now add a file in `changelog.d/` instead of editing `CHANGELOG.md`, so open PRs no longer conflict with each other. `tool/changelog_assemble.py` folds the fragments into `CHANGELOG.md` at release, and release preflight fails while any are left.

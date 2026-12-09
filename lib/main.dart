@@ -235,6 +235,7 @@ class _LiveTextScaleState extends State<_LiveTextScale> {
   void initState() {
     super.initState();
     _gameScale = widget.director.state.uiTextScale;
+    GameTheme.readableType = widget.director.state.metaDepth.roi2.readableType;
     widget.director.addListener(_onDirector);
   }
 
@@ -245,6 +246,8 @@ class _LiveTextScaleState extends State<_LiveTextScale> {
       oldWidget.director.removeListener(_onDirector);
       widget.director.addListener(_onDirector);
       _gameScale = widget.director.state.uiTextScale;
+      GameTheme.readableType =
+          widget.director.state.metaDepth.roi2.readableType;
     }
   }
 
@@ -255,8 +258,21 @@ class _LiveTextScaleState extends State<_LiveTextScale> {
   }
 
   void _onDirector() {
+    if (!mounted) return;
+    final readable = widget.director.state.metaDepth.roi2.readableType;
+    if (readable != GameTheme.readableType) {
+      GameTheme.readableType = readable;
+      // GameTheme.readable() / hint() read a static, so const subtrees
+      // would keep the old size. Mark every element dirty once.
+      void dirty(Element e) {
+        e.markNeedsBuild();
+        e.visitChildren(dirty);
+      }
+
+      (context as Element).visitChildren(dirty);
+    }
     final next = widget.director.state.uiTextScale;
-    if (!mounted || next == _gameScale) return;
+    if (next == _gameScale) return;
     setState(() => _gameScale = next);
   }
 

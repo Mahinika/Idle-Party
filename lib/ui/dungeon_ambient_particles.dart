@@ -3,18 +3,22 @@ part of 'spatial_dungeon_view.dart';
 /// Slow zone motes over the map (snow, embers, spores…). Stateless: every
 /// mote's spot is a pure function of its index and the frame, so there is no
 /// list to tick. Kept sparse and faint — soft fascination, never a distraction.
-/// Cave dust. Minimal VFX and reduced motion leave the floor tiles and
-/// do not start a ticker.
+/// Cave dust. Minimal VFX, reduced motion and Settings → Battery saver
+/// leave the floor tiles and do not start a ticker.
 class DungeonAmbientParticles extends StatefulWidget {
   const DungeonAmbientParticles({
     super.key,
     this.quality = VfxQuality.full,
     this.disableAnimations = false,
+    this.batterySaver = false,
     this.child,
   });
 
   final VfxQuality quality;
   final bool disableAnimations;
+
+  /// Settings → Battery saver (`roi2.batterySaver`).
+  final bool batterySaver;
   final Widget? child;
 
   @override
@@ -28,7 +32,9 @@ class DungeonAmbientParticlesState extends State<DungeonAmbientParticles>
   bool get hasActiveController => controller?.isAnimating ?? false;
 
   bool get _skipMotion {
-    if (widget.quality == VfxQuality.minimal || widget.disableAnimations) {
+    if (widget.quality == VfxQuality.minimal ||
+        widget.disableAnimations ||
+        widget.batterySaver) {
       return true;
     }
     return MediaQuery.maybeOf(context)?.disableAnimations ?? false;
@@ -71,7 +77,9 @@ class DungeonAmbientParticlesState extends State<DungeonAmbientParticles>
 
 extension _DungeonAmbientParticles on _TileRoomPainter {
   bool get _ambientMotionOff {
-    if (presentationCalm || vfxQuality == VfxQuality.minimal) return true;
+    if (batterySaver || presentationCalm || vfxQuality == VfxQuality.minimal) {
+      return true;
+    }
     return WidgetsBinding
         .instance
         .platformDispatcher
