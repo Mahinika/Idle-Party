@@ -3399,6 +3399,8 @@ class GameLogic {
       intoSlot: intoSlot,
     ),
   );
+  static GameState moveBagApexToVault(GameState state, String itemId) =>
+      ApexForge.moveBagApexToVault(state, itemId);
   static ApexAutoEquipResult autoEquipAllApexVault(GameState state) =>
       ApexForge.autoEquipAllApexVault(state);
   static GameState setApexCraftGoal(

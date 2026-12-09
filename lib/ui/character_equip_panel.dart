@@ -914,7 +914,7 @@ class PaperDollSlot extends StatelessWidget {
       // At big text the label alone fills a small slot; drop the faint
       // icon rather than overflow (no shrink-to-fit).
       final labelH =
-          MediaQuery.textScalerOf(context).scale(GameTheme.typeHint) * 1.25;
+          MediaQuery.textScalerOf(context).scale(GameTheme.hintSize) * 1.25;
       final iconFits = size * 0.38 + labelH <= size - 4;
       slotFace = Column(
         mainAxisAlignment: MainAxisAlignment.center,

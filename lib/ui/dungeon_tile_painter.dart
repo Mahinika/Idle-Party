@@ -35,6 +35,7 @@ class _TileRoomPainter extends CustomPainter {
     required this.floorEpoch,
     required this.layer,
     this.presentationCalm = false,
+    this.batterySaver = false,
     this.cameraBottomInset = 0,
     this.bossPreview = false,
   });
@@ -73,6 +74,9 @@ class _TileRoomPainter extends CustomPainter {
   final int floorEpoch;
   final _DungeonPaintLayer layer;
   final bool presentationCalm;
+
+  /// Settings → Battery saver: no ambient motes over the map.
+  final bool batterySaver;
   final double cameraBottomInset;
 
   bool get reducedVfx => vfxQuality.reduced;
@@ -869,6 +873,7 @@ class _TileRoomPainter extends CustomPainter {
         combatPaintEpoch != oldDelegate.combatPaintEpoch ||
         world.floaters.length != oldDelegate.world.floaters.length ||
         cameraBottomInset != oldDelegate.cameraBottomInset ||
+        batterySaver != oldDelegate.batterySaver ||
         bossPreview != oldDelegate.bossPreview;
   }
 

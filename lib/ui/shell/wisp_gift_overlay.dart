@@ -23,7 +23,7 @@ class WispGiftOverlay extends StatelessWidget {
   /// at text scale 1.45.
   static double toastTopClearance(BuildContext context, {required bool hint}) {
     final scale = MediaQuery.textScalerOf(context).scale(1);
-    final hintBlock = hint ? 8.0 + GameTheme.typeHint * scale * 2 : 0.0;
+    final hintBlock = hint ? 8.0 + GameTheme.hintSize * scale * 2 : 0.0;
     return 8 + 48 + hintBlock + 8;
   }
 
