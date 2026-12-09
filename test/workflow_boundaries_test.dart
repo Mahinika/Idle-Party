@@ -87,6 +87,7 @@ void main() {
     expect(ci, contains('changelog-main'));
     expect(ci, contains("base.ref == 'main'"));
     expect(ci, contains('CHANGELOG.md'));
+    expect(ci, contains('changelog.d/'));
     expect(ci, contains(r'git diff --name-only "$base...$head"'));
     expect(ci, isNot(contains(r'git diff --name-only "$base" "$head"')));
     expect(ci, contains(r'git diff --name-only "$base" HEAD'));

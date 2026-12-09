@@ -28,7 +28,9 @@ On a branch from `main`, without unrelated gameplay changes:
 
 1. `pubspec.yaml` — `version: X.Y.Z+versionCode` (monotonic `versionCode`).
 2. `lib/core/changelog.dart` — `ChangelogCatalog.currentVersion` and release bullets.
-3. `CHANGELOG.md` — section `## [X.Y.Z]`.
+3. `CHANGELOG.md` — run `python3 tool/changelog_assemble.py` to fold
+   `changelog.d/` fragments into `[Unreleased]`, then move them under
+   section `## [X.Y.Z]`. Preflight fails while fragments are left.
 4. `.github/play/whatsnew-en-US` and `whatsnew-sv-SE` — player-facing bullets for
    this send (no version number in the text; see `docs/STORE_LISTING.md`), ≤500
    chars each, **changed** since the last `v*` tag.
