@@ -174,6 +174,7 @@ abstract final class PlayGamesScores {
     final md = state.metaDepth;
     if (md.adFree || md.paidSeasonPass || md.shopLongAway) return true;
     if (md.shopStarterClaimed || md.cinderPouchDoubled) return true;
+    if (md.roi2.starterPackOwned || md.roi2.monthPassUntilMs > 0) return true;
     if (md.shopBagBonusSlots > 0 || md.shopPermScrolls != 0) return true;
     if (md.grantedShopPurchaseIds.isNotEmpty) return true;
     if (md.redeemedCoupons.isNotEmpty) return true;
@@ -236,6 +237,11 @@ abstract final class PlayGamesScores {
         roi2: a.roi2.copyWith(
           vipPass: a.roi2.vipPass || b.roi2.vipPass,
           vipPerkSplit: !grandfathered,
+          starterPackOwned: a.roi2.starterPackOwned || b.roi2.starterPackOwned,
+          monthPassUntilMs: max(
+            a.roi2.monthPassUntilMs,
+            b.roi2.monthPassUntilMs,
+          ),
         ),
         adFree: a.adFree || b.adFree,
         paidSeasonPass: a.paidSeasonPass || b.paidSeasonPass,
@@ -282,6 +288,8 @@ abstract final class PlayGamesScores {
         roi2: incoming.roi2.copyWith(
           vipPass: local.roi2.vipPass,
           vipPerkSplit: local.roi2.vipPerkSplit,
+          starterPackOwned: local.roi2.starterPackOwned,
+          monthPassUntilMs: local.roi2.monthPassUntilMs,
         ),
         cinders: min(incoming.cinders, local.cinders),
         adFree: local.adFree,

@@ -58,11 +58,11 @@ GameState _ensureWeeklyContract(GameState state, {DateTime? now}) {
         weeklyModifier: sameWeek ? next.metaDepth.weeklyModifier : mod,
         weeklyBestTimedKey: sameWeek ? next.metaDepth.weeklyBestTimedKey : 0,
         monthPassKey: monthKey,
-        monthlyBestTimedKey:
-            sameMonth ? next.metaDepth.monthlyBestTimedKey : 0,
+        monthlyBestTimedKey: sameMonth ? next.metaDepth.monthlyBestTimedKey : 0,
         monthlyBestGrTier: sameMonth ? next.metaDepth.monthlyBestGrTier : 0,
-        apexTrialMonthKey:
-            sameMonth ? next.metaDepth.apexTrialMonthKey : monthKey,
+        apexTrialMonthKey: sameMonth
+            ? next.metaDepth.apexTrialMonthKey
+            : monthKey,
         apexTrialCleared: sameMonth ? next.metaDepth.apexTrialCleared : false,
         seasonKey: season,
       ),
@@ -123,23 +123,15 @@ GameState _rollPushPeaks(GameState state, {DateTime? now}) {
 }
 
 /// Records a PUSH floor clear for Daily Run difficulty scaling.
-GameState _notePushPeak(
-  GameState state,
-  int floor, {
-  DateTime? now,
-}) {
+GameState _notePushPeak(GameState state, int floor, {DateTime? now}) {
   if (floor <= 0) return state;
   final t = now ?? DateTime.now();
   var next = _rollPushPeaks(state, now: t);
   final today = MetaSystems.dailyDateKey(t, next.metaDepth.roi2);
   final md = next.metaDepth;
-  final peak =
-      md.pushPeakDate == today ? max(md.pushPeakFloor, floor) : floor;
+  final peak = md.pushPeakDate == today ? max(md.pushPeakFloor, floor) : floor;
   return next.copyWith(
-    metaDepth: md.copyWith(
-      pushPeakDate: today,
-      pushPeakFloor: peak,
-    ),
+    metaDepth: md.copyWith(pushPeakDate: today, pushPeakFloor: peak),
   );
 }
 
@@ -212,6 +204,10 @@ GameState _claimDailyVault(GameState state, {DateTime? now}) {
   if (checkIn != null) {
     essenceGain += checkIn.essence;
     notices.add('${checkIn.name} · ${checkIn.prize}');
+  }
+  if (MonthPass.active(md, now: now)) {
+    essenceGain += MonthPass.vaultEssence;
+    notices.add('30-day pass · +${MonthPass.vaultEssence}e');
   }
   if (month.isNotEmpty && !seasonClaims.contains(month)) {
     seasonClaims.add(month);
@@ -349,10 +345,7 @@ GameState _syncMetaPayoffs(GameState state) {
   return MetaSystems.evaluateAchievements(next);
 }
 
-GameState _claimDailyIfEligible(
-  GameState state, {
-  GameState? dailyProbe,
-}) {
+GameState _claimDailyIfEligible(GameState state, {GameState? dailyProbe}) {
   if (state.dailyClaimed) return state;
   final probe = dailyProbe ?? state;
   // Match the day the Daily was started (probe.lastDailyDate), not wall
@@ -414,8 +407,7 @@ GameState _enterDaily(GameState state, {DateTime? now}) {
     dailyClaimed: isNewDay ? false : state.dailyClaimed,
     heroes: cleared.heroes
         .map(
-          (hero) =>
-              hero.copyWith(currentHp: cleared.effectiveHeroMaxHp(hero)),
+          (hero) => hero.copyWith(currentHp: cleared.effectiveHeroMaxHp(hero)),
         )
         .toList(),
     lastUpdated: DateTime.now(),
