@@ -1,8 +1,6 @@
-# Idle Party license
+MIT License
 
-## Code
-
-Copyright (c) Idle Party contributors.
+Copyright (c) 2026 Idle Party contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -22,7 +20,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-## Assets
-
-- `assets/kenney/` — [Kenney](https://kenney.nl) art, dedicated to the public domain ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
-- `assets/custom/` — Idle Party identity art; all rights reserved by the project owner.
+The MIT License above covers the source code only. Art, audio, fonts, and
+other assets are covered by LICENSE-ASSETS.md.

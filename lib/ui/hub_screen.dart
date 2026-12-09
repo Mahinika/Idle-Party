@@ -37,6 +37,7 @@ import '../core/menu_router.dart';
 import 'coach_pulse.dart';
 import 'first_session_tips.dart';
 import 'shell/discord_thanks_overlay.dart';
+import 'shell/live_event_strip.dart';
 import 'shell/shell_common.dart';
 import 'shell/whats_new_overlay.dart';
 import 'hub/hub_endgame_map.dart';
@@ -884,6 +885,7 @@ class _HubScreenState extends State<HubScreen>
                                   onLater: director.dismissPlayUpdateNotice,
                                 ),
                               ],
+                              LiveEventStrip(compact: short),
                               SizedBox(height: short ? 4 : 6),
                               if (showEndgameLayer) ...[
                                 HubMapModeTabs(
