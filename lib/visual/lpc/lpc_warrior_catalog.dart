@@ -1,5 +1,6 @@
 import '../../models/hero.dart';
 import '../body_family.dart';
+import 'lpc_gear_layers.dart';
 import 'lpc_warrior_tier.dart';
 
 /// Restyled LPC composite frames (debug-only fight art).
@@ -19,6 +20,14 @@ abstract final class LpcWarriorCatalog {
 
   static bool supportsHero(PartyHero hero) =>
       supports(BodyFamilyCatalog.familyFor(hero));
+
+  /// Families the LPC fight painter can draw: tier frames (warrior, mage)
+  /// or per-slot layer bakes (warrior, rogue, healer).
+  static bool drawsFamily(BodyFamily family) =>
+      supports(family) || LpcGearLayers.supports(family);
+
+  static bool drawsHeroInFight(PartyHero hero) =>
+      drawsFamily(BodyFamilyCatalog.familyFor(hero));
 
   static String framesDirFor(BodyFamily family) =>
       'assets/custom/char/${family.name}/lpc/frames';
@@ -50,8 +59,10 @@ abstract final class LpcWarriorCatalog {
   static Map<String, int> frameCountsFor(BodyFamily family) =>
       family == BodyFamily.mage ? _mageFrameCounts : frameCounts;
 
-  static int frameCount(String stem, {BodyFamily family = BodyFamily.warrior}) =>
-      frameCountsFor(family)[stem] ?? 1;
+  static int frameCount(
+    String stem, {
+    BodyFamily family = BodyFamily.warrior,
+  }) => frameCountsFor(family)[stem] ?? 1;
 
   static String framePath({
     required LpcWarriorGearTier tier,
@@ -82,7 +93,9 @@ abstract final class LpcWarriorCatalog {
     final out = <String>[];
     frameCountsFor(family).forEach((stem, n) {
       for (var i = 0; i < n; i++) {
-        out.add(framePath(tier: tier, stem: stem, frameIndex: i, family: family));
+        out.add(
+          framePath(tier: tier, stem: stem, frameIndex: i, family: family),
+        );
       }
     });
     return out;

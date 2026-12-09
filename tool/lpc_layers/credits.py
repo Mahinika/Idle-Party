@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Credit the LPC warrior layer strips (run after export.py).
+"""Credit the LPC layer strips of one family (run after export.py).
+
+    python3 tool/lpc_layers/credits.py [--family warrior|rogue|healer]
 
 Adds one row per strip in assets/credits/lpc_credits.csv and any new part
 to assets/credits/lpc_parts_credits.csv (in-game Credits list). A part the
@@ -10,6 +12,7 @@ tool/lpc_mage/credits.py).
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import sys
@@ -19,13 +22,16 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tool/lpc_mage"))
 import credits as mage_credits  # noqa: E402
 
-LAYERS = ROOT / "assets/custom/char/warrior/lpc/layers"
 FRAME_CSV = ROOT / "assets/credits/lpc_credits.csv"
 PARTS_CSV = ROOT / "assets/credits/lpc_parts_credits.csv"
-PREFIX = "assets/custom/char/warrior/lpc/layers/"
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--family", default="warrior")
+    family = ap.parse_args().family
+    LAYERS = ROOT / f"assets/custom/char/{family}/lpc/layers"
+    PREFIX = f"assets/custom/char/{family}/lpc/layers/"
     manifest = json.loads((LAYERS / "layers.json").read_text(encoding="utf-8"))
     creds = mage_credits.load_defs()
     parts_rows = list(csv.DictReader(PARTS_CSV.open(encoding="utf-8")))
@@ -35,6 +41,8 @@ def main():
     for part in manifest["parts"]:
         rel = part["sheet"]
         row = next((r for k, r in known.items() if rel.startswith(k + "/")), None)
+        # A known row still has to pass the licence rules for this sheet.
+        mage_credits.resolve(rel, creds)
         if row is None:
             info = mage_credits.resolve(rel, creds)
             row = dict(part=info["part"], credit_key=info["credit_key"], authors=info["authors"],

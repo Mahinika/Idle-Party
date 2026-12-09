@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export LPC warrior gear as per-slot layer strips for runtime baking.
+"""Export LPC hero gear as per-slot layer strips for runtime baking.
 
 Each gear look (helm, chest, legs, boots, bracers, pauldrons, cape, sword,
 shield, plus the body itself) becomes one or more *parts*. A part is one
@@ -13,11 +13,18 @@ tier recipes gives exactly the shipped tier frames.
     python3 tool/lpc_layers/export.py            # write strips + manifest
     python3 tool/lpc_layers/export.py --check    # pixel-compare to tier frames
 
-Output: assets/custom/char/warrior/lpc/layers/<part>.png + layers.json
+    python3 tool/lpc_layers/export.py --family rogue    # rogue / healer
+
+Output: assets/custom/char/<family>/lpc/layers/<part>.png + layers.json
+
+The warrior variants live in this file. Other families (rogue, healer) are
+`family_<name>.py` modules next to it; each returns the same config shape
+from `config(export_module)`.
 """
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import os
 import sys
@@ -57,8 +64,23 @@ def _shipped_palette():
     return sorted(cols)
 
 
-_PALETTE = _shipped_palette()
+_PALETTE = []
 restyle.game_palette = lambda: _PALETTE
+
+
+def set_palette(cols):
+    _PALETTE[:] = sorted(set(map(tuple, cols)))
+
+
+def ramp_palette(materials):
+    """Palette for a family without shipped frames: its ramps + outline."""
+    cols = {restyle.OUTLINE}
+    for m in materials:
+        cols.update(restyle.RAMPS[m])
+        sub = restyle.SUB_WARM.get(m)
+        if sub:
+            cols.update(restyle.RAMPS[sub])
+    return sorted(cols)
 
 # --------------------------------------------------------------------------
 # Parts. A variant is a list of parts; each part: (z, material, kind, sheet).
@@ -91,6 +113,11 @@ def _sword_part(side, metal, slash):
         rel = f"weapon/sword/arming/universal/{side}/{a}/{metal}.png"
         return (rel, 64, a) if lpclib.load(rel) is not None else None
     return f
+
+
+def _cell_cut(cell):
+    """Paste offset of a `cell` px LPC cell on the 128 canvas (body centred)."""
+    return (128 - cell) // 2
 
 
 def _sword(mat, metal):
@@ -211,16 +238,19 @@ def part_layer(part, spec):
     im = lpclib.cell_of(lpclib.load(rel), cell, lpclib.ROW[proto.DIR], frame)
     im = restyle.recolor_layer(im, mat, rel)
     lay = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
-    off = 32 if cell == 64 else 0
+    off = _cell_cut(cell)
+    if off < 0:  # oversize (192 px) weapon cells: keep the centre 128
+        im = im.crop((-off, -off, -off + 128, -off + 128))
+        off = 0
     lay.alpha_composite(im, (off, off))
     if dx or dy:
         lay = _shift(lay, dx, dy)
     return lay
 
 
-def all_parts():
+def all_parts(variants=None):
     out = []
-    for vid, parts in VARIANTS.items():
+    for vid, parts in (variants or VARIANTS).items():
         for i, p in enumerate(parts):
             out.append((f"{vid}.{i}", vid, p))
     return out
@@ -285,8 +315,8 @@ def finish(can, spec):
     return can
 
 
-def build_layers(frames):
-    parts = all_parts()
+def build_layers(frames, variants=None):
+    parts = all_parts(variants)
     layers = {}
     order_of = {}
     for idx, (pid, _vid, p) in enumerate(parts):
@@ -325,9 +355,11 @@ def check(frames, stems, parts, layers, order_of):
     return bad == 0
 
 
-def export(frames, stems, parts, layers, order_of):
-    OUT.mkdir(parents=True, exist_ok=True)
-    for f in OUT.glob("*.png"):
+def export(frames, stems, parts, layers, order_of, fam=None):
+    fam = fam or warrior_config()
+    out_dir = fam["out"]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for f in out_dir.glob("*.png"):
         f.unlink()
     manifest_parts = []
     for pid, vid, p in parts:
@@ -348,7 +380,7 @@ def export(frames, stems, parts, layers, order_of):
             present.append(1)
             strip.alpha_composite(im.crop((x0, y0, x1, y1)), (fi * w, 0))
         name = pid.replace(".", "_")
-        strip.save(OUT / f"{name}.png", optimize=True)
+        strip.save(out_dir / f"{name}.png", optimize=True)
         idx, z, kind, mat = order_of[pid]
         manifest_parts.append(dict(id=pid, variant=vid, file=f"{name}.png", z=z, order=idx,
                                    kind=kind, x=x0, y=y0, w=w, h=h, present=present,
@@ -370,38 +402,79 @@ def export(frames, stems, parts, layers, order_of):
         stems=stems,
         frames=frames_out,
         parts=manifest_parts,
-        tiers=TIER_RECIPES,
+        tiers=fam["tiers"],
     )
-    (OUT / "layers.json").write_text(json.dumps(manifest, separators=(",", ":")), encoding="utf-8")
-    size = sum(f.stat().st_size for f in OUT.iterdir())
-    print(f"wrote {len(manifest_parts)} parts, {len(frames)} frames, {size // 1024} KB to {OUT}")
+    if fam.get("stem_overrides"):
+        manifest["stem_overrides"] = fam["stem_overrides"]
+    (out_dir / "layers.json").write_text(json.dumps(manifest, separators=(",", ":")), encoding="utf-8")
+    size = sum(f.stat().st_size for f in out_dir.iterdir())
+    print(f"wrote {len(manifest_parts)} parts, {len(frames)} frames, {size // 1024} KB to {out_dir}")
 
 
 def _sheet_key(part):
     sheet = part[3]
-    for a in ("walk", "idle", "slash", "hurt", "thrust"):
+    for a in ("walk", "idle", "slash", "hurt", "thrust", "shoot", "spellcast"):
         got = sheet(a)
         if got:
             return got[0]
     return ""
 
 
+def warrior_config():
+    return dict(out=OUT, variants=VARIANTS, frame_specs=frame_specs,
+                palette=_shipped_palette, tiers=TIER_RECIPES,
+                fixture_looks=FIXTURE_LOOKS, stem_overrides={})
+
+
+def load_family(name):
+    if name == "warrior":
+        return warrior_config()
+    sys.path.insert(0, str(Path(__file__).parent))
+    return importlib.import_module(f"family_{name}").config(sys.modules[__name__])
+
+
+def preview(fam, frames, stems, parts, layers, order_of, path, scale=2):
+    """Contact sheet: one row per look in fixture_looks, every frame."""
+    by_vid = {}
+    for pid, vid, _p in parts:
+        by_vid.setdefault(vid, []).append(pid)
+    looks = fam["fixture_looks"]
+    s = 128 * scale
+    sheet = Image.new("RGBA", (s * len(frames), s * len(looks)), (58, 48, 40, 255))
+    for r, (look, recipe) in enumerate(looks.items()):
+        pids = [pid for v in recipe for pid in by_vid[v]]
+        for fi in range(len(frames)):
+            im = compose(pids, layers, frames, fi, order_of)
+            sheet.alpha_composite(im.resize((s, s), Image.NEAREST), (fi * s, r * s))
+    sheet.save(path)
+    print(f"wrote preview {path}")
+
+
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--family", default="warrior")
+    ap.add_argument("--preview", default=None, help="write a contact sheet PNG here")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--fixtures", default=None,
                     help="write reference frames for the Dart bake test here")
     args = ap.parse_args()
     if not lpclib.SS.is_dir():
         raise SystemExit(f"Missing ULPC spritesheets at {lpclib.SS}")
-    frames, stems = frame_specs()
-    parts, layers, order_of = build_layers(frames)
+    fam = load_family(args.family)
+    set_palette(fam["palette"]())
+    frames, stems = fam["frame_specs"]()
+    parts, layers, order_of = build_layers(frames, fam["variants"])
+    if args.preview:
+        preview(fam, frames, stems, parts, layers, order_of, Path(args.preview))
+        return
     if args.check:
+        if args.family != "warrior":
+            raise SystemExit("--check compares to shipped warrior tier frames only")
         sys.exit(0 if check(frames, stems, parts, layers, order_of) else 1)
     if args.fixtures:
         write_fixtures(Path(args.fixtures), frames, stems, parts, layers, order_of)
         return
-    export(frames, stems, parts, layers, order_of)
+    export(frames, stems, parts, layers, order_of, fam)
 
 
 FIXTURE_LOOKS = {
