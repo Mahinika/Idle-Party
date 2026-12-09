@@ -1200,6 +1200,9 @@ metaDepth.notifyPingMs
 metaDepth.notifyPrompted
 metaDepth.offlineHighlightBonus
 metaDepth.paidSeasonPass
+metaDepth.paragonEssence
+metaDepth.paragonGold
+metaDepth.paragonPointsEarned
 metaDepth.partySlot5Unlocked
 metaDepth.pendingHeroReveals
 metaDepth.petErrandEmbers

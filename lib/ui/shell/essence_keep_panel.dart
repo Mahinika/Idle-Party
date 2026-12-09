@@ -6,6 +6,7 @@ import '../../core/game_logic.dart';
 import '../../core/game_state.dart';
 import '../../core/god_hand_mastery.dart';
 import '../../core/menu_alerts.dart';
+import '../../core/paragon.dart';
 import '../confirm_dialogs.dart';
 import '../game_icon.dart';
 import '../game_theme.dart';
@@ -287,6 +288,41 @@ class EssenceKeepPanel extends StatelessWidget {
                   onPressed: () => director.lightConstellationNode(n.$1),
                 ),
               ),
+        ],
+
+        if (Paragon.unlocked(state)) ...[
+          _label('PARAGON'),
+          Text(
+            '1 point per REBORN · max ${Paragon.cap} · kept on Reborn\n'
+            '${Paragon.pointsAvailable(state)} pts · '
+            '+${Paragon.goldFindPercent(state)}% gold · '
+            '+${Paragon.essencePercent(state)}% essence',
+            style: GameTheme.hint(color: GameTheme.parchmentDim),
+          ),
+          if (Paragon.pointsAvailable(state) > 0) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: GameButton(
+                label: '+1% GOLD FIND · 1 pt',
+                style: GameButtonStyle.grey,
+                dense: true,
+                onPressed: () => director.spendParagon(Paragon.gold),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: GameButton(
+                label: '+1% ESSENCE · 1 pt',
+                style: GameButtonStyle.grey,
+                dense: true,
+                onPressed: () => director.spendParagon(Paragon.essence),
+              ),
+            ),
+          ] else if (state.metaDepth.paragonPointsEarned < Paragon.cap)
+            Text(
+              'REBORN to earn the next point.',
+              style: GameTheme.hint(color: GameTheme.parchmentDim),
+            ),
         ],
 
         if (state.ascensionLevel >= GameLogic.partySlot5MinAscension &&

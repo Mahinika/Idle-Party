@@ -18,6 +18,7 @@ import '../models/vfx_quality.dart';
 import 'ad_boost.dart';
 import 'home_layout.dart';
 import 'blessing_constellation.dart';
+import 'paragon.dart';
 import 'gauntlet_pact.dart';
 import 'keystone.dart';
 import 'party_name_filter.dart';
@@ -691,7 +692,8 @@ class GameState {
       ascendBlessingGoldPercent +
       gearGoldFindPercent +
       petGoldFindPercent +
-      BlessingConstellation.goldFindPercent(this);
+      BlessingConstellation.goldFindPercent(this) +
+      Paragon.goldFindPercent(this);
 
   /// Combat + hub gold grants — soft-cap stacked find so AL20 KEY runs stay
   /// rich without printing infinite wallet gold.

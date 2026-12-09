@@ -386,6 +386,9 @@ class MetaDepthState {
     this.constellationPointsEarned = 0,
     this.constellationPointsSpent = 0,
     this.constellationStarterGranted = false,
+    this.paragonPointsEarned = 0,
+    this.paragonGold = 0,
+    this.paragonEssence = 0,
     this.apexTrialMonthKey = '',
     this.apexTrialCleared = false,
     this.godHandSmashCount = 0,
@@ -825,6 +828,15 @@ class MetaDepthState {
   final int constellationPointsEarned;
   final int constellationPointsSpent;
   final bool constellationStarterGranted;
+
+  /// Paragon points from AL20 Reborn (one each, capped at 20).
+  final int paragonPointsEarned;
+
+  /// Paragon points spent on +1% gold find each.
+  final int paragonGold;
+
+  /// Paragon points spent on +1% essence each.
+  final int paragonEssence;
   final String apexTrialMonthKey;
   final bool apexTrialCleared;
   final int godHandSmashCount;
@@ -1091,6 +1103,9 @@ class MetaDepthState {
     int? constellationPointsEarned,
     int? constellationPointsSpent,
     bool? constellationStarterGranted,
+    int? paragonPointsEarned,
+    int? paragonGold,
+    int? paragonEssence,
     String? apexTrialMonthKey,
     bool? apexTrialCleared,
     int? godHandSmashCount,
@@ -1309,6 +1324,9 @@ class MetaDepthState {
           constellationPointsSpent ?? this.constellationPointsSpent,
       constellationStarterGranted:
           constellationStarterGranted ?? this.constellationStarterGranted,
+      paragonPointsEarned: paragonPointsEarned ?? this.paragonPointsEarned,
+      paragonGold: paragonGold ?? this.paragonGold,
+      paragonEssence: paragonEssence ?? this.paragonEssence,
       apexTrialMonthKey: apexTrialMonthKey ?? this.apexTrialMonthKey,
       apexTrialCleared: apexTrialCleared ?? this.apexTrialCleared,
       godHandSmashCount: godHandSmashCount ?? this.godHandSmashCount,
@@ -1508,6 +1526,9 @@ class MetaDepthState {
     'constellationPointsEarned': constellationPointsEarned,
     'constellationPointsSpent': constellationPointsSpent,
     'constellationStarterGranted': constellationStarterGranted,
+    'paragonPointsEarned': paragonPointsEarned,
+    'paragonGold': paragonGold,
+    'paragonEssence': paragonEssence,
     'apexTrialMonthKey': apexTrialMonthKey,
     'apexTrialCleared': apexTrialCleared,
     'godHandSmashCount': godHandSmashCount,
@@ -1842,6 +1863,10 @@ class MetaDepthState {
       constellationStarterGranted:
           (json['constellationStarterGranted'] as bool?) ??
           (json['constellationPointsEarned'] != null),
+      paragonPointsEarned:
+          (json['paragonPointsEarned'] as num?)?.toInt() ?? 0,
+      paragonGold: (json['paragonGold'] as num?)?.toInt() ?? 0,
+      paragonEssence: (json['paragonEssence'] as num?)?.toInt() ?? 0,
       apexTrialMonthKey: (json['apexTrialMonthKey'] as String?) ?? '',
       apexTrialCleared: (json['apexTrialCleared'] as bool?) ?? false,
       godHandSmashCount: (json['godHandSmashCount'] as num?)?.toInt() ?? 0,
