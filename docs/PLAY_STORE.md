@@ -296,7 +296,7 @@ Sideload and web stay quiet. Code: `PlayStoreUpdate`, `PlayReviewAsk`.
 
 **2026-09 Greater Rift:** Android ID `CgkIhuXGvNocEAIQAw` (`Greater Rift 2026-09`) wired in `play_leaderboard_ids.dart`. Published with the games project on 2026-09-29.
 
-**2027:** `play_leaderboard_ids.dart` has rows `2027-01`…`2027-12` with `XXXX_2027_MM_KEY` / `_GAUNTLET` / `_GR` placeholders. Any placeholder falls back to the newest live id for that board type, so scores keep landing on the 2026 boards and RANKS shows the soft reuse notice. When a Console board exists, replace that one placeholder with its Android ID; the other fields keep falling back.
+**2027:** `play_leaderboard_ids.dart` has rows `2027-01`…`2027-12` with `XXXX_2027_MM_KEY` / `_GAUNTLET` / `_GR` placeholders. Any placeholder falls back to the newest live id for that board type, so scores keep landing on the 2026 boards and RANKS shows the soft reuse notice. When a Console board exists, replace that one placeholder with its Android ID; the other fields keep falling back. **2027-01** is wired: Timed KEY `CgkIhuXGvNocEAIQBQ`, Gauntlet `CgkIhuXGvNocEAIQBg`, Greater Rift `CgkIhuXGvNocEAIQBw` (created via `tool/play_games_leaderboards.py`, see `docs/GOOGLE_API_ACCESS.md`), so 2027-02 onward falls back to the January boards. Publish the Games project before a build with these ids ships.
 
 **Party power (all-time):** Android ID `CgkIhuXGvNocEAIQBA` (`Party Power`). Larger score wins. Published 2026-09-29. The client submits the current party power while signed in and lists it on hub **RANKS → PARTY**.
 
