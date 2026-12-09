@@ -433,6 +433,10 @@ jobs:
         working-directory: android
         run: gradle :app:compileProdDebugKotlin --no-daemon
 
+      - name: No Play Games Services v1 on release classpath
+        working-directory: android
+        run: bash ../tool/ci/check_no_pgs_v1.sh
+
   release-appbundle-pr:
     if: github.event_name == 'pull_request' && !(github.event_name == 'pull_request' && github.event.pull_request.draft) && needs.compile-kotlin.result == 'success'
     runs-on: ubuntu-latest

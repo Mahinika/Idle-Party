@@ -1,0 +1,1 @@
+- CI now fails if the Play Games Services v1 SDK (`play-services-games`) ever lands on the Android release classpath. Google shuts v1 down in May 2027; the app and `games_services` 5.3.0 already use v2 only.
