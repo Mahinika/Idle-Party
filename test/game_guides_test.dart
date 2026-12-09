@@ -27,8 +27,8 @@ void main() {
     expect(dailies.body.toLowerCase(), contains('not the same'));
     final shelves = topics.firstWhere((t) => t.id == 'power_shelves');
     expect(shelves.body.toLowerCase(), contains('gold tracks'));
-    expect(shelves.body.toLowerCase(), contains('ascend blessing'));
-    expect(shelves.body.toLowerCase(), contains('wipes on ascend'));
+    expect(shelves.body.toLowerCase(), contains('rebirth blessing'));
+    expect(shelves.body.toLowerCase(), contains('wipes on rebirth'));
     expect(shelves.body.toLowerCase(), contains('embers'));
     expect(shelves.body.toLowerCase(), contains('cinders'));
     expect(shelves.body.toLowerCase(), contains('not essence buys'));
@@ -97,7 +97,7 @@ void main() {
     final gr = topics.firstWhere((t) => t.id == 'greater_rift');
     expect(gr.body, contains('≥25%'));
     final daily = topics.firstWhere((t) => t.id == 'daily');
-    expect(daily.body, contains('first Ascend'));
+    expect(daily.body, contains('first Rebirth'));
     expect(daily.body, contains('+25e base'));
     expect(daily.body, contains('Dawn Tithe'));
     final weekly = topics.firstWhere((t) => t.id == 'weekly');

@@ -313,7 +313,7 @@ class _ChallengeTogglesState extends State<ChallengeToggles> {
               ],
               Text(
                 'Party power ${GameLogic.partyPowerScore(state)} · '
-                'levels, worn gear, Ascend, blessings, Apex, Full Bench, endgame unlock',
+                'levels, worn gear, Rebirth, blessings, Apex, Full Bench, endgame unlock',
                 textAlign: TextAlign.center,
                 style: GameTheme.hint(color: GameTheme.mossLit),
               ),

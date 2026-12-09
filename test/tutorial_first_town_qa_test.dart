@@ -28,7 +28,7 @@ void main() {
     }
   });
 
-  testWidgets('train step card does not cover MARKET or ENTER', (
+  testWidgets('train step card does not cover STORE or ENTER', (
     tester,
   ) async {
     var state = GameLogic.enterDungeon(GameLogic.createInitialState());
@@ -229,7 +229,7 @@ void main() {
     );
   });
 
-  testWidgets('closing MARKET after TRAIN buy shows at most two modals', (
+  testWidgets('closing STORE after TRAIN buy shows at most two modals', (
     tester,
   ) async {
     var state = GameLogic.enterDungeon(GameLogic.createInitialState());

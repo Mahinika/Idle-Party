@@ -61,7 +61,7 @@ class FarmStrengthPicker extends StatelessWidget {
   static String compactUnlockLine(GameState s, int mult) {
     if (mult <= 2) return '$mult×: beat a boss (daily chase)';
     final clears = s.metaDepth.lifetimeFloorClears.clamp(0, 20);
-    return '$mult×: 20 clears ($clears/20) or Ascend';
+    return '$mult×: 20 clears ($clears/20) or Rebirth';
   }
 
   /// Short blurb for the compact picker when every tier is open.

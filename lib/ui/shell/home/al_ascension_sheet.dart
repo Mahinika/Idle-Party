@@ -21,8 +21,8 @@ String? alPillSubLine(GameState state) {
   if (GameLogic.isMaxAscension(state)) return 'MAX';
   final track = GameLogic.ascendTrackLabel(state);
   if (track.isEmpty) return null;
-  if (track == 'Ascend ready') return track;
-  final bossProgress = RegExp(r'^Ascend (\d+/\d+)$').firstMatch(track);
+  if (track == 'Rebirth ready') return track;
+  final bossProgress = RegExp(r'^Rebirth (\d+/\d+)$').firstMatch(track);
   if (bossProgress != null) return bossProgress.group(1);
   return track;
 }
@@ -32,7 +32,7 @@ List<String> alAscensionSheetLines(GameState state) {
   final al = state.ascensionLevel;
   final max = GameLogic.maxAscensionLevel;
   final lines = <String>[
-    'Ascend resets gold, gear, market, and this run\'s floors. '
+    'Rebirth resets gold, gear, market, and this run\'s floors. '
     'Essence, pets, relics, and CAMP tracks stay.',
     'AL $al adds +${state.ascensionAttackBonus} AP, '
     '+${state.ascensionDefenseBonus} Armor, '
@@ -49,7 +49,7 @@ List<String> alAscensionSheetLines(GameState state) {
         MetaSystems.ascendMilestoneReward(al, next) +
         MetaSystems.ascendStreakEssence(state);
     lines.add(
-      'AL $al / $max · $need boss${need == 1 ? '' : 'es'} this run to Ascend. '
+      'AL $al / $max · $need boss${need == 1 ? '' : 'es'} this run to Rebirth. '
       'Next pays +${formatCount(essence)} essence and ${ascendBlessingStackPhrase()}.',
     );
   }
@@ -96,7 +96,7 @@ Future<void> showAlAscensionSheet(
                           children: [
                             Expanded(
                               child: Text(
-                                'Ascension Level',
+                                'Rebirth Level',
                                 style: GameTheme.title(),
                               ),
                             ),
@@ -118,7 +118,7 @@ Future<void> showAlAscensionSheet(
                         if (canGo)
                           GameButton(
                             label: GameLogic.canAscend(state)
-                                ? 'ASCEND'
+                                ? 'REBIRTH'
                                 : 'OPEN ESSENCE',
                             style: GameButtonStyle.brown,
                             dense: true,

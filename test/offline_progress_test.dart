@@ -82,12 +82,12 @@ void main() {
     );
     expect(r.welcomeLead.toLowerCase(), contains('boss'));
     expect(r.welcomeLead.toLowerCase(), isNot(contains('rooms')));
-    expect(r.welcomeLead.toLowerCase(), isNot(contains('ascend')));
+    expect(r.welcomeLead.toLowerCase(), isNot(contains('rebirth')));
   });
 
-  test('after the first Ascend a boss while away says Ascend moved', () {
+  test('after the first Rebirth a boss while away says Rebirth moved', () {
     final r = result(bosses: 1, ascension: 1, wasInDungeon: true);
-    expect(r.welcomeLead.toLowerCase(), contains('ascend'));
+    expect(r.welcomeLead.toLowerCase(), contains('rebirth'));
     // Plain words, not "Ascend moved" (polish7 P017).
     expect(r.welcomeLead, contains('closer'));
   });

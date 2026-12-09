@@ -119,8 +119,8 @@ void main() {
     addTearDown(router.dispose);
     await pumpShell(tester, director, router);
     expect(find.byType(TownViewport), findsOneWidget);
-    expect(find.text('CRAFT'), findsWidgets);
-    expect(find.text('MARKET'), findsOneWidget);
+    expect(find.text('FORGE'), findsWidgets);
+    expect(find.text('STORE'), findsOneWidget);
     expect(find.text('INN'), findsOneWidget);
     expect(find.text('QUESTS'), findsOneWidget);
     expect(find.text('VAULT'), findsOneWidget);
@@ -138,18 +138,18 @@ void main() {
     await tapBuilding(tester, TownBuildingId.forge);
     expect(router.isOpen, isFalse);
     expect(
-      find.text('CRAFT opens after your first boss.'),
+      find.text('FORGE opens after your first boss.'),
       findsOneWidget,
     );
     await tester.tap(find.text('CLOSE'));
     await tester.pump();
     expect(
-      find.text('CRAFT opens after your first boss.'),
+      find.text('FORGE opens after your first boss.'),
       findsNothing,
     );
     await tapBuilding(tester, TownBuildingId.forge);
     expect(
-      find.text('CRAFT opens after your first boss.'),
+      find.text('FORGE opens after your first boss.'),
       findsOneWidget,
     );
 
@@ -158,13 +158,13 @@ void main() {
     await tapBuilding(tester, TownBuildingId.inn);
     expect(router.route, MenuRoute.none);
     expect(
-      find.textContaining('First Ascend unlocks party swaps'),
+      find.textContaining('First Rebirth unlocks party swaps'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('FORGE CRAFT opens, dismisses, reopens on HomeShell',
+  testWidgets('FORGE FORGE opens, dismisses, reopens on HomeShell',
       (tester) async {
     final director = GameDirector.preview(
       initialState: quietTown(boss: 1, floor: 2),
@@ -185,7 +185,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('MARKET listings open as GoldDock, not the fight gold sheet',
+  testWidgets('STORE listings open as GoldDock, not the fight gold sheet',
       (tester) async {
     final director = GameDirector.preview(
       initialState: quietTown(boss: 1, floor: 2),
@@ -197,7 +197,7 @@ void main() {
     await tapBuilding(tester, TownBuildingId.market);
     expect(router.route, MenuRoute.gold);
     expect(router.goldPanel, GoldPanel.market);
-    expect(find.text('MARKET'), findsWidgets);
+    expect(find.text('STORE'), findsWidgets);
     await tester.tap(find.text('CLOSE').first);
     await tester.pump();
     expect(router.isOpen, isFalse);
@@ -206,7 +206,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('INN ROSTER opens after Ascend; HEROES still dismisses',
+  testWidgets('INN ROSTER opens after Rebirth; HEROES still dismisses',
       (tester) async {
     final director = GameDirector.preview(
       initialState: quietTown(boss: 1, floor: 2, al: 1),
@@ -284,7 +284,7 @@ void main() {
     await tester.pump();
     expect(director.state.inDungeon, isFalse);
     expect(find.byType(TownViewport), findsOneWidget);
-    expect(find.text('CRAFT'), findsWidgets);
+    expect(find.text('FORGE'), findsWidgets);
     director.dispose();
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 20));
@@ -355,7 +355,7 @@ void main() {
     },
   );
 
-  testWidgets('WATCH and WISP are not hub chips; SCROLLS still opens ads',
+  testWidgets('WATCH and LANTERN are not hub chips; SCROLLS still opens ads',
       (tester) async {
     final director = GameDirector.preview(
       initialState: quietTown(boss: 1, floor: 2),
@@ -365,7 +365,7 @@ void main() {
     addTearDown(router.dispose);
     await pumpShell(tester, director, router);
     expect(find.text('WATCH'), findsNothing);
-    expect(find.text('WISP'), findsNothing);
+    expect(find.text('LANTERN'), findsNothing);
     expect(find.text('POUCH'), findsNothing);
     expect(find.text('STARTER'), findsNothing);
     // Town has no quick rail (F100); one-tap SCROLLS sits on the viewport.

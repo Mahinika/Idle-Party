@@ -490,7 +490,7 @@ class _PowerupsSheetState extends State<_PowerupsSheet> {
                           if (WispGift.unlocked(md)) ...[
                             const SizedBox(height: 8),
                             MenuChrome.sectionLabelScoped(
-                              'WISP',
+                              'LANTERN',
                               scope: MenuScope.today,
                             ),
                             _WispDailyLine(state: state),
@@ -725,8 +725,8 @@ class _WispDailyLine extends StatelessWidget {
     final left = (cap - used).clamp(0, cap);
     return Text(
       left <= 0
-          ? 'WISP · 0 LEFT TODAY · In the cave, tap the lantern for gold.'
-          : 'WISP · $left LEFT TODAY · In the cave, tap the lantern for gold.',
+          ? 'LANTERN · 0 LEFT TODAY · In the cave, tap the lantern for gold.'
+          : 'LANTERN · $left LEFT TODAY · In the cave, tap the lantern for gold.',
       style: GameTheme.section(color: GameTheme.parchmentDim),
     );
   }

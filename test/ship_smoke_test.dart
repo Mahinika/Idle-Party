@@ -375,7 +375,7 @@ void main() {
     },
   );
 
-  test('guides and Ascend roadmap stay honest for TODAY chase', () {
+  test('guides and Rebirth roadmap stay honest for TODAY chase', () {
     final vault = GameGuides.topics.firstWhere((t) => t.id == 'weekly');
     expect(vault.title.toUpperCase(), contains('DAILY'));
     expect(vault.body.toUpperCase(), contains('DAILY VAULT'));
@@ -416,12 +416,12 @@ void main() {
 
     final forge = GameGuides.topics.firstWhere((t) => t.id == 'forge');
     expect(forge.body, contains('ESSENCE'));
-    expect(forge.body.toLowerCase(), contains('resets on ascend'));
-    expect(forge.body.toUpperCase(), isNot(contains('REBORN')));
+    expect(forge.body.toLowerCase(), contains('resets on rebirth'));
+    expect(forge.body.toUpperCase(), isNot(contains('GRAND REBIRTH')));
 
     final ascendGuide = GameGuides.topics.firstWhere((t) => t.id == 'ascend');
     expect(ascendGuide.body.toLowerCase(), contains('bag resets'));
-    expect(ascendGuide.body.toUpperCase(), contains('REBORN'));
+    expect(ascendGuide.body.toUpperCase(), contains('GRAND REBIRTH'));
     expect(ascendGuide.body.toLowerCase(), contains('wallet gold'));
 
     final sanctuary = GameGuides.topics.firstWhere((t) => t.id == 'sanctuary');
@@ -443,7 +443,7 @@ void main() {
 
     final pets = GameGuides.topics.firstWhere((t) => t.id == 'pets');
     expect(pets.body.toLowerCase(), contains('same species + rarity'));
-    expect(pets.body.toLowerCase(), contains('survive ascend'));
+    expect(pets.body.toLowerCase(), contains('survive rebirth'));
 
     final combinator = GameGuides.topics.firstWhere(
       (t) => t.id == 'combinator',

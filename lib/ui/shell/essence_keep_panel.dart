@@ -17,15 +17,15 @@ import 'shell_common.dart';
 import 'shell_layout.dart';
 
 String _blessingLine(GameState state) {
-  final next = 'Next Ascend adds ${ascendBlessingStackPhrase()}.';
+  final next = 'Next Rebirth adds ${ascendBlessingStackPhrase()}.';
   final capped = GameLogic.isMaxAscension(state);
   if (state.metaDepth.ascendBlessings <= 0) {
     return capped
-        ? 'Ascend Blessing: none yet.'
-        : 'Ascend Blessing: none yet. $next';
+        ? 'Rebirth Blessing: none yet.'
+        : 'Rebirth Blessing: none yet. $next';
   }
   final now =
-      'Ascend Blessing ×${state.metaDepth.ascendBlessings}: '
+      'Rebirth Blessing ×${state.metaDepth.ascendBlessings}: '
       '+${state.ascendBlessingAttackBonus} AP · '
       '+${state.ascendBlessingDefenseBonus} Armor · '
       '+${state.ascendBlessingVitalityBonus} STA · '
@@ -89,7 +89,7 @@ class EssenceKeepPanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          '${formatCount(state.essence)} essence · keeps on Ascend',
+          '${formatCount(state.essence)} essence · keeps on Rebirth',
           style: GameTheme.readable(color: GameTheme.torchHot),
         ),
         ShellLayout.gap(4),
@@ -111,9 +111,9 @@ class EssenceKeepPanel extends StatelessWidget {
             if (GameLogic.canAscend(state))
               Text(
                 GameLogic.endgameUnlocked(state)
-                    ? 'Ascend is optional — today\'s job is KEY / ENDGAME. '
-                          'The hub button says ASCEND — not a buy here.'
-                    : 'The hub button says ASCEND — not a buy here.',
+                    ? 'Rebirth is optional — today\'s job is KEY / ENDGAME. '
+                          'The hub button says REBIRTH — not a buy here.'
+                    : 'The hub button says REBIRTH — not a buy here.',
                 style: GameTheme.hint(color: GameTheme.parchmentDim),
               ),
           ],
@@ -245,7 +245,7 @@ class EssenceKeepPanel extends StatelessWidget {
         if (MenuTabs.showShop(state)) ...[
           _label('PERMANENT BUYS'),
           Text(
-            'These stay after Ascend.',
+            'These stay after Rebirth.',
             style: GameTheme.hint(color: GameTheme.parchmentDim),
           ),
           const SizedBox(height: 4),
@@ -255,7 +255,7 @@ class EssenceKeepPanel extends StatelessWidget {
         if (BlessingConstellation.unlocked(state)) ...[
           _label('STAR NODES'),
           Text(
-            'Spend points · not the same as Ascend Blessing stacks\n'
+            'Spend points · not the same as Rebirth Blessing stacks\n'
             '${BlessingConstellation.pointsAvailable(state)} pts · '
             '${state.metaDepth.constellationNodes.length}/${BlessingConstellation.maxLit} lit',
             style: GameTheme.hint(color: GameTheme.parchmentDim),
@@ -293,7 +293,7 @@ class EssenceKeepPanel extends StatelessWidget {
         if (Paragon.unlocked(state)) ...[
           _label('PARAGON'),
           Text(
-            '1 point per REBORN · max ${Paragon.cap} · kept on Reborn\n'
+            '1 point per GRAND REBIRTH · max ${Paragon.cap} · kept on Grand Rebirth\n'
             '${Paragon.pointsAvailable(state)} pts · '
             '+${Paragon.goldFindPercent(state)}% gold · '
             '+${Paragon.essencePercent(state)}% essence',
@@ -320,7 +320,7 @@ class EssenceKeepPanel extends StatelessWidget {
             ),
           ] else if (state.metaDepth.paragonPointsEarned < Paragon.cap)
             Text(
-              'REBORN to earn the next point.',
+              'GRAND REBIRTH to earn the next point.',
               style: GameTheme.hint(color: GameTheme.parchmentDim),
             ),
         ],
@@ -358,16 +358,16 @@ class EssenceKeepPanel extends StatelessWidget {
             height: 12,
             color: GameTheme.bloodLit.withValues(alpha: 0.35),
           ),
-          _label('REBORN (optional)'),
+          _label('GRAND REBIRTH (optional)'),
           GameButton(
-            label: 'REBORN',
+            label: 'GRAND REBIRTH',
             style: GameButtonStyle.grey,
             expanded: false,
             dense: true,
             onPressed: () => confirmRebornAtCap(context, director),
           ),
           Text(
-            'Empty-bag climb at AL20 — AL and Blessing stay. Not Ascend.',
+            'Empty-bag climb at AL20 — AL and Blessing stay. Not Rebirth.',
             style: GameTheme.hint(color: GameTheme.parchmentDim),
           ),
         ],

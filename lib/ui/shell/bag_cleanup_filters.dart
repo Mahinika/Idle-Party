@@ -187,8 +187,8 @@ class BagCleanupFilters extends StatelessWidget {
         : '';
     final market = showMarket
         ? (compact
-              ? '. MARKET buys flasks — it does not tap-sell stash.'
-              : '. MARKET buys flasks and listings — it does not tap-sell stash.')
+              ? '. STORE buys flasks — it does not tap-sell stash.'
+              : '. STORE buys flasks and listings — it does not tap-sell stash.')
         : '.';
     return '$sell$scrap$market';
   }

@@ -111,7 +111,7 @@ void main() {
     expect(next.metaDepth.worldBossTickets, 1);
   });
 
-  test('failed WISP ad keeps the pending claim and skip keeps it too', () async {
+  test('failed LANTERN ad keeps the pending claim and skip keeps it too', () async {
     final seeded = GameLogic.createInitialState(now: DateTime.utc(2026, 11, 21));
     final tapped = WispGift.onWispTapped(
       seeded.copyWith(

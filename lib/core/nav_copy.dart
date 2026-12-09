@@ -21,7 +21,7 @@ abstract final class NavCopy {
     next = next.replaceAll('in GEAR', 'in HEROES');
     next = next.replaceAll(
       'Gold is under GOLD',
-      'Gold buys TRAIN, CAMP and MARKET under the fight.',
+      'Gold buys TRAIN, CAMP and STORE under the fight.',
     );
     next = next.replaceAll('WIPED · End → hub', 'WIPED · End → town');
     next = next.replaceAll('WIPED · Retry / Hub', 'WIPED · Retry / Town');

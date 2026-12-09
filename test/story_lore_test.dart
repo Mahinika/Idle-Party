@@ -72,7 +72,7 @@ void main() {
     );
   });
 
-  test('Ascend toast says the next run is faster', () {
+  test('Rebirth toast says the next run is faster', () {
     final toast = StoryLore.ascendToast(al: 2, milestoneBonus: 4, blessings: 2);
     expect(toast.toLowerCase(), contains('next run is faster'));
     expect(toast, contains('AL2'));
@@ -80,7 +80,7 @@ void main() {
     expect(toast, isNot(equals('+4e')));
   });
 
-  test('AL2 Ascend confirm names the 80e ESSENCE 5th slot', () {
+  test('AL2 Rebirth confirm names the 80e ESSENCE 5th slot', () {
     final body = StoryLore.ascendConfirmBody(
       rewardEssence: 12,
       nextAl: 2,

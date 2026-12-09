@@ -867,7 +867,7 @@ class MarketHeaderControls extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            'MARKET · flasks',
+                            'STORE · flasks',
                             style: GameTheme.section(),
                           ),
                         ),

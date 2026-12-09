@@ -206,10 +206,10 @@ void main() {
   _testHome('locked dock names the picked tab', (tester) async {
     await _pump(tester, const Size(360, 780), 1, fresh: true);
     // The dock row opens the locked sheet; its own tab row then switches.
-    await tester.tap(find.text('MARKET').first);
+    await tester.tap(find.text('STORE').first);
     await _settle(tester);
-    for (final tab in ['MARKET', 'CAMP', 'TRAIN']) {
-      if (tab != 'MARKET') {
+    for (final tab in ['STORE', 'CAMP', 'TRAIN']) {
+      if (tab != 'STORE') {
         await tester.tap(find.text(tab).last);
         await _settle(tester);
       }
@@ -218,7 +218,7 @@ void main() {
         findsOneWidget,
         reason: tab,
       );
-      for (final other in ['TRAIN', 'CAMP', 'MARKET']..remove(tab)) {
+      for (final other in ['TRAIN', 'CAMP', 'STORE']..remove(tab)) {
         expect(
           find.text('$other opens after the first boss (F2).'),
           findsNothing,
@@ -396,7 +396,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('ESSENCE'), findsWidgets);
       expect(find.text('RELICS'), findsOneWidget); // the tile, not a title
-      _expectWhole(tester, find.text('After the first boss or Ascend'));
+      _expectWhole(tester, find.text('After the first boss or Rebirth'));
     });
   }
 
@@ -416,16 +416,16 @@ void main() {
   });
 
   // Fynd 18: flask and MAX sheets had no grab bar.
-  _testHome('MARKET flask sheet shows a grab bar', (tester) async {
+  _testHome('STORE flask sheet shows a grab bar', (tester) async {
     await _pump(tester, const Size(360, 780), 1);
-    await tester.tap(find.text('MARKET').first);
+    await tester.tap(find.text('STORE').first);
     await _settle(tester);
     await tester.tap(find.bySemanticsLabel('Flasks').first);
     await _settle(tester);
-    expect(find.text('MARKET · flasks'), findsOneWidget);
+    expect(find.text('STORE · flasks'), findsOneWidget);
     expect(
       find.ancestor(
-        of: find.text('MARKET · flasks'),
+        of: find.text('STORE · flasks'),
         matching: find.byType(BottomSheet),
       ),
       findsOneWidget,
@@ -497,7 +497,7 @@ void main() {
 
   _testHome('BUY FLASK is a gold buy when affordable', (tester) async {
     await _pump(tester, const Size(360, 780), 1);
-    await tester.tap(find.text('MARKET').first);
+    await tester.tap(find.text('STORE').first);
     await _settle(tester);
     await tester.tap(find.bySemanticsLabel('Flasks').first);
     await _settle(tester);

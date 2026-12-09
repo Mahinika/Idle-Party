@@ -232,7 +232,7 @@ class HubChase {
         final unlockBit = unlock != null ? ' · AL$nextAl unlocks $unlock' : '';
         return HubChase(
           kind: HubChaseKind.ascend,
-          title: 'Ascend for lasting power',
+          title: 'Rebirth for lasting power',
           detail:
               '+$reward essence · Blessing +1 · bag, gold, GOLD tracks, and floors reset'
               '$unlockBit',
@@ -275,7 +275,7 @@ class HubChase {
             'Blessing stayed, so this run is faster. '
             'Farm early floors in $zoneName and re-equip the party. '
             'Worn non-Apex became starter; Apex stayed. '
-            'Zones stay open — gold, bag, GOLD tracks, and floor progress reset on Ascend.',
+            'Zones stay open — gold, bag, GOLD tracks, and floor progress reset on Rebirth.',
         progressLabel: '$pct% geared',
         zoneId: zoneId,
       );
@@ -812,7 +812,7 @@ class HubChase {
     return HubChase(
       kind: HubChaseKind.clearFloors,
       title: almost
-          ? 'Almost Ascend — push ${dungeon.name}'
+          ? 'Almost Rebirth — push ${dungeon.name}'
           : firstHourAfterFloor
           ? 'Floor $nextFloor — ${dungeon.name}'
           : firstHour
@@ -827,16 +827,16 @@ class HubChase {
           ? 'Enter the cave. Your party keeps fighting if you close the app. The boss is on floor ${GameLogic.firstBossFloor}.'
           : bossesLeft > 0
           ? (almost
-                ? '1 boss left · then Ascend. $teaser'
-                : 'Clear bosses toward Ascend ($bossesLeft left). $teaser')
+                ? '1 boss left · then Rebirth. $teaser'
+                : 'Clear bosses toward Rebirth ($bossesLeft left). $teaser')
           : state.ascensionLevel == 0 && GameLogic.canAscend(state)
-          ? 'Ascend is ready when you want it — farm more floors or gear first. $teaser'
+          ? 'Rebirth is ready when you want it — farm more floors or gear first. $teaser'
           : 'Farm gear or push deeper for power. $teaser',
       progressLabel: firstHourAfterFloor
           ? 'Floor $floorsDone/$bossFloor'
           : firstHour
           ? 'Boss ${state.bossVictories}/$bossesNeed'
-          : 'Ascend ${state.bossVictories}/$bossesNeed',
+          : 'Rebirth ${state.bossVictories}/$bossesNeed',
       urgency: urgency,
       zoneId: dungeonId,
     );
@@ -914,7 +914,7 @@ class HubChase {
       kind: HubChaseKind.greaterRiftMilestone,
       title: 'Push Ranked GR$nextGr',
       detail:
-          'Mothveil prestige timer — no Ascend left. No mid-run gear; boards score. '
+          'Mothveil prestige timer — no Rebirth left. No mid-run gear; boards score. '
           'Not Crystal Spire climb.',
       progressLabel: 'RANK GR$nextGr',
       zoneId: GameLogic.recommendedDungeonId(state),

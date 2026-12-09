@@ -90,7 +90,7 @@ void main() {
     // TRAIN is on screen under the fight: the step card shows right here.
     expect(card?.id, TutorialSteps.trainPower);
     expect(card?.text, TutorialPresenter.trainInCave);
-    expect(card?.text, isNot(contains('MARKET')));
+    expect(card?.text, isNot(contains('STORE')));
     // No TRAIN button laid out yet: no card, the line still names TRAIN.
     final hidden = TutorialPresenter.card(
       state,
@@ -182,7 +182,7 @@ void main() {
     );
   });
 
-  test('town MARKET lesson is inline while gold sheet is open', () {
+  test('town STORE lesson is inline while gold sheet is open', () {
     final state = GameLogic.createInitialState().copyWith(
       homeLayout: HomeLayout.home,
       highestFloorCleared: 2,
@@ -206,6 +206,6 @@ void main() {
     );
     final inline = TutorialLessons.inlineSheetLesson(state, router);
     expect(inline?.id, TutorialSteps.townMarket);
-    expect(inline!.text, contains('MARKET'));
+    expect(inline!.text, contains('STORE'));
   });
 }

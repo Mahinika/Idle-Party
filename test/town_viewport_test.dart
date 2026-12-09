@@ -69,7 +69,7 @@ void main() {
       expect(TownBuilding.all.map((b) => b.assetPath(0)).toSet().length, 5);
     });
 
-    test('painted tiers from Ascend, no save field', () {
+    test('painted tiers from Rebirth, no save field', () {
       expect(TownTier.fromAscension(0), 0);
       expect(TownTier.fromAscension(1), 1);
       expect(TownTier.fromAscension(4), 1);
@@ -77,7 +77,7 @@ void main() {
       expect(TownTier.fromAscension(20), 2);
       expect(TownTier.showPennants(10), isTrue);
       expect(TownTier.showArcade(20), isTrue);
-      expect(TownTier.progressLine(0), contains('first Ascend'));
+      expect(TownTier.progressLine(0), contains('first Rebirth'));
     });
   });
 
@@ -89,11 +89,11 @@ void main() {
       expect(TownAccess.innOpen(s), isFalse);
       expect(TownAccess.guildOpen(s), isFalse);
       expect(TownAccess.vaultClaimable(s), isFalse);
-      expect(TownAccess.lockedCopy(TownBuildingId.forge, s), contains('CRAFT'));
-      expect(TownAccess.lockedCopy(TownBuildingId.inn, s), contains('Ascend'));
+      expect(TownAccess.lockedCopy(TownBuildingId.forge, s), contains('FORGE'));
+      expect(TownAccess.lockedCopy(TownBuildingId.inn, s), contains('Rebirth'));
     });
 
-    test('first boss opens CRAFT, MARKET, QUESTS', () {
+    test('first boss opens FORGE, STORE, QUESTS', () {
       final s = afterBoss();
       expect(TownAccess.forgeOpen(s), isTrue);
       expect(TownAccess.marketOpen(s), isTrue);
@@ -101,7 +101,7 @@ void main() {
       expect(TownAccess.innOpen(s), isFalse);
     });
 
-    test('first Ascend opens roster swaps', () {
+    test('first Rebirth opens roster swaps', () {
       expect(TownAccess.innOpen(afterAscend()), isTrue);
     });
 
@@ -204,7 +204,7 @@ void main() {
       expect(find.text('ENTER'), findsOneWidget);
       await tapBuilding(tester, TownBuildingId.forge);
       expect(
-        find.text('CRAFT opens after your first boss.'),
+        find.text('FORGE opens after your first boss.'),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
@@ -217,8 +217,8 @@ void main() {
       router = MenuRouter();
       await pumpTown(tester);
       expect(find.text('QUESTS'), findsOneWidget);
-      expect(find.text('CRAFT'), findsWidgets);
-      expect(find.text('MARKET'), findsOneWidget);
+      expect(find.text('FORGE'), findsWidgets);
+      expect(find.text('STORE'), findsOneWidget);
       expect(find.text('INN'), findsOneWidget);
       expect(find.text('VAULT'), findsOneWidget);
       expect(find.text('ENTER'), findsOneWidget);
@@ -264,32 +264,32 @@ void main() {
       await tapBuilding(tester, TownBuildingId.forge);
       expect(router.isOpen, isFalse);
       expect(
-        find.text('CRAFT opens after your first boss.'),
+        find.text('FORGE opens after your first boss.'),
         findsOneWidget,
       );
       expect(find.text('FORGE opens after the first boss (F2).'), findsNothing);
       await tester.tap(find.text('CLOSE'));
       await tester.pump();
       expect(
-        find.text('CRAFT opens after your first boss.'),
+        find.text('FORGE opens after your first boss.'),
         findsNothing,
       );
       await tapBuilding(tester, TownBuildingId.forge);
       expect(
-        find.text('CRAFT opens after your first boss.'),
+        find.text('FORGE opens after your first boss.'),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('unlocked FORGE opens CRAFT Apex station', (tester) async {
+    testWidgets('unlocked FORGE opens FORGE Apex station', (tester) async {
       director = GameDirector.preview(initialState: afterBoss());
       router = MenuRouter();
       await pumpTown(tester);
       await tapBuilding(tester, TownBuildingId.forge);
       expect(router.route, MenuRoute.more);
       expect(router.moreSection, MoreSection.craft);
-      expect(find.text('CRAFT'), findsWidgets);
+      expect(find.text('FORGE'), findsWidgets);
       expect(find.textContaining('Pick a hero and slot'), findsOneWidget);
       await tester.tap(find.text('CLOSE').first);
       await tester.pump();
@@ -299,21 +299,21 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('locked MARKET explains first boss', (tester) async {
+    testWidgets('locked STORE explains first boss', (tester) async {
       director = GameDirector.preview(initialState: newTown());
       router = MenuRouter();
       await pumpTown(tester);
       await tapBuilding(tester, TownBuildingId.market);
       expect(router.isOpen, isFalse);
-      expect(find.text('MARKET opens after the first boss.'), findsOneWidget);
+      expect(find.text('STORE opens after the first boss.'), findsOneWidget);
       await tester.tap(find.text('CLOSE'));
       await tester.pump();
       await tapBuilding(tester, TownBuildingId.market);
-      expect(find.text('MARKET opens after the first boss.'), findsOneWidget);
+      expect(find.text('STORE opens after the first boss.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('unlocked MARKET opens listings', (tester) async {
+    testWidgets('unlocked STORE opens listings', (tester) async {
       director = GameDirector.preview(
         initialState: afterBoss().copyWith(
           tutorialProgress: TutorialProgress.newGame.copyWith(
@@ -326,7 +326,7 @@ void main() {
       await tapBuilding(tester, TownBuildingId.market);
       expect(router.route, MenuRoute.gold);
       expect(router.goldPanel, GoldPanel.market);
-      expect(find.text('MARKET'), findsWidgets);
+      expect(find.text('STORE'), findsWidgets);
       expect(
         find.text('UPGRADES').evaluate().isNotEmpty ||
             find.textContaining('FLASK').evaluate().isNotEmpty ||
@@ -349,7 +349,7 @@ void main() {
       expect(router.isOpen, isFalse);
       expect(router.route, MenuRoute.none);
       expect(
-        find.textContaining('First Ascend unlocks party swaps'),
+        find.textContaining('First Rebirth unlocks party swaps'),
         findsOneWidget,
       );
       expect(find.text('GEAR'), findsNothing);
@@ -424,7 +424,7 @@ void main() {
       director = GameDirector.preview(initialState: afterAscend());
       router = MenuRouter();
       await pumpTown(tester, textScale: 1.45);
-      expect(find.text('CRAFT'), findsWidgets);
+      expect(find.text('FORGE'), findsWidgets);
       expect(find.text('ENTER'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -491,7 +491,7 @@ void main() {
       director = GameDirector.preview(initialState: afterAscend());
       router = MenuRouter();
       await pumpTown(tester, size: TownPreview.shortSize);
-      expect(find.text('CRAFT'), findsWidgets);
+      expect(find.text('FORGE'), findsWidgets);
       expect(find.text('QUESTS'), findsOneWidget);
       expect(find.text('ENTER'), findsOneWidget);
       expect(tester.takeException(), isNull);

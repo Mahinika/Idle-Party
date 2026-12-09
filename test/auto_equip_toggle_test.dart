@@ -62,7 +62,7 @@ void main() {
     expect(wornOn.heroes[0].itemIn(EquipmentSlot.cloak)?.id, upgrade.id);
   });
 
-  test('old saves default AUTO EQUIP on, and Ascend keeps the switch', () {
+  test('old saves default AUTO EQUIP on, and Rebirth keeps the switch', () {
     final fresh = GameLogic.createInitialState(now: DateTime(2026, 10, 13));
     final json = fresh.toJson()..remove('autoEquipUpgrades');
     expect(GameLogic.stateFromJson(json).autoEquipUpgrades, isTrue);

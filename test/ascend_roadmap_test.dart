@@ -3,7 +3,7 @@ import 'package:idle_party/core/ascend_roadmap.dart';
 import 'package:idle_party/core/game_logic.dart';
 
 void main() {
-  test('Ascend roadmap unlocks key AL milestones', () {
+  test('Rebirth roadmap unlocks key AL milestones', () {
     expect(AscendRoadmap.unlockAtAl(1), contains('Alleyblade'));
     expect(AscendRoadmap.unlockAtAl(1), contains('Dawnward'));
     expect(AscendRoadmap.unlockAtAl(2), contains('5th party'));

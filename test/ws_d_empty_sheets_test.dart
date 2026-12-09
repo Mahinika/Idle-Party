@@ -30,7 +30,7 @@ void main() {
     tester.platformDispatcher.clearTextScaleFactorTestValue();
   }
 
-  testWidgets('CRAFT before first boss names the unlock', (tester) async {
+  testWidgets('FORGE before first boss names the unlock', (tester) async {
     addTearDown(() => releasePhone(tester));
     phone360x640Scale2(tester);
     final director = GameDirector.preview(
@@ -42,7 +42,7 @@ void main() {
     );
     await tester.pump();
     expect(
-      find.text('CRAFT opens after your first boss.'),
+      find.text('FORGE opens after your first boss.'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

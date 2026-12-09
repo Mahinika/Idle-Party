@@ -128,7 +128,7 @@ void main() {
         expect(t.takeException(), isNull);
       });
 
-      a100TestHome('F039 locked FORGE/CAMP/MARKET: padlocks, lock card $tag', (
+      a100TestHome('F039 locked FORGE/CAMP/STORE: padlocks, lock card $tag', (
         t,
       ) async {
         final (director, _) = await a100Pump(
@@ -140,7 +140,7 @@ void main() {
         );
         await a100Settle(t);
         expect(find.byKey(MenuChrome.segmentLockKey(2)), findsOneWidget);
-        await t.tap(find.text('MARKET').last);
+        await t.tap(find.text('STORE').last);
         await a100Settle(t);
         expect(find.byKey(UpgradePanel.lockedCardKey), findsOneWidget);
         final h = director.state.heroes.first;

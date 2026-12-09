@@ -57,7 +57,7 @@ void main() {
 
   for (final size in const [Size(360, 780), Size(360, 640)]) {
     for (final scale in [1.0, GameTheme.typeScaleMax]) {
-      testWidgets('first MARKET listing is whole above the fold '
+      testWidgets('first STORE listing is whole above the fold '
           '${size.width.toInt()}x${size.height.toInt()} @$scale', (
         tester,
       ) async {
@@ -78,7 +78,7 @@ void main() {
           ),
         );
         await tester.pump();
-        await tapUpgradePanelTab(tester, 'MARKET');
+        await tapUpgradePanelTab(tester, 'STORE');
         expect(tester.takeException(), isNull);
         expect(director.state.marketListings, isNotEmpty);
 
@@ -154,7 +154,7 @@ void main() {
           isFalse,
         );
         expect(tester.getRect(filter).right, lessThanOrEqualTo(size.width));
-        for (final label in ['TRAIN', 'CAMP', 'MARKET']) {
+        for (final label in ['TRAIN', 'CAMP', 'STORE']) {
           final para = tester.renderObject<RenderParagraph>(
             find
                 .descendant(
@@ -239,7 +239,7 @@ void main() {
             expect(r.bottom, lessThanOrEqualTo(fold + 0.5));
             expect(r.right, lessThanOrEqualTo(size.width));
           }
-          for (final label in ['TRAIN', 'CAMP', 'MARKET']) {
+          for (final label in ['TRAIN', 'CAMP', 'STORE']) {
             final para = tester.renderObject<RenderParagraph>(
               find
                   .descendant(
@@ -280,7 +280,7 @@ void main() {
     }
   }
 
-  testWidgets('SPLIT MARKET flask dropdown buys a flask and sets the filter', (
+  testWidgets('SPLIT STORE flask dropdown buys a flask and sets the filter', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 780);
@@ -294,7 +294,7 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.tap(find.text('MARKET').first);
+    await tester.tap(find.text('STORE').first);
     await tester.pump(const Duration(milliseconds: 300));
     final upgradesShown = find.byType(PowerUpgradeRow).evaluate().length;
     expect(

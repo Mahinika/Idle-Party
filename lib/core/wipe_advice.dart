@@ -132,9 +132,9 @@ abstract final class WipeAdvice {
       line == gearWearLine ||
       line.contains('too far') ||
       line == 'Upgrade Armor in GOLD' ||
-      line.contains('MARKET has an upgrade') ||
+      line.contains('STORE has an upgrade') ||
       line.contains('Shop has an upgrade') ||
-      line.startsWith('MARKET:') ||
+      line.startsWith('STORE:') ||
       line.startsWith('GOLD:') ||
       line.startsWith('SHOP:') ||
       line.startsWith('Use a flask');
@@ -158,14 +158,14 @@ abstract final class WipeAdvice {
         adviceLine.contains('may be high')) {
       return 'HUB → KEY to lower the dial';
     }
-    if (adviceLine.contains('MARKET') ||
+    if (adviceLine.contains('STORE') ||
         adviceLine.contains('SHOP') ||
         adviceLine.contains('Shop') ||
         adviceLine.startsWith('GOLD:')) {
-      return 'MARKET under the fight for the listing';
+      return 'STORE under the fight for the listing';
     }
     if (adviceLine.startsWith('Use a flask')) {
-      return 'MARKET under the fight for a flask';
+      return 'STORE under the fight for a flask';
     }
     if (adviceLine.startsWith('Equip')) {
       return 'HUB → BAG to equip the upgrade';
@@ -202,7 +202,7 @@ abstract final class WipeAdvice {
         adviceLine.contains('may be high')) {
       return const NavIntent(route: MenuRoute.key);
     }
-    if (adviceLine.contains('MARKET') ||
+    if (adviceLine.contains('STORE') ||
         adviceLine.contains('SHOP') ||
         adviceLine.contains('Shop') ||
         adviceLine.startsWith('GOLD:')) {
@@ -231,13 +231,13 @@ abstract final class WipeAdvice {
     final nav = hubNavFor(adviceLine);
     if (nav != null) {
       if (nav.route == MenuRoute.key) return 'OPEN KEY';
-      if (nav.goldPanel == GoldPanel.market) return 'OPEN MARKET';
+      if (nav.goldPanel == GoldPanel.market) return 'OPEN STORE';
       if (nav.route == MenuRoute.shop) return 'OPEN SHOP';
       if (nav.gear == GearPanel.bag) return 'OPEN BAG';
       if (nav.route == MenuRoute.gear) return 'OPEN GEAR';
       if (nav.route == MenuRoute.gold) return 'OPEN TRAIN';
     }
-    if (adviceLine.startsWith('Use a flask')) return 'OPEN MARKET';
+    if (adviceLine.startsWith('Use a flask')) return 'OPEN STORE';
     // Endgame modes: brown CTA still returns to hub (no ENDGAME menu route).
     if (adviceLine.contains('Farm Rift') && adviceLine.contains('ENDGAME')) {
       return 'OPEN ENDGAME';

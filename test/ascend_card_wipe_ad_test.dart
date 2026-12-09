@@ -8,7 +8,7 @@ import 'package:idle_party/ui/confirm_dialogs.dart';
 import 'package:idle_party/ui/shell/wipe_overlay.dart';
 
 void main() {
-  test('Ascend card names the blessing, the wipe, and the essence', () {
+  test('Rebirth card names the blessing, the wipe, and the essence', () {
     final state = GameLogic.createInitialState().copyWith(
       bossVictories: GameLogic.bossesRequiredForAscension(0),
       essence: 40,
@@ -36,12 +36,12 @@ void main() {
         MetaSystems.ascendStreakEssence(state);
     expect(
       lines[2],
-      'Essence: +${reward}e now. Essence is never lost on Ascend.',
+      'Essence: +${reward}e now. Essence is never lost on Rebirth.',
     );
     expect(lines.join(' '), isNot(contains('Keep:')));
   });
 
-  testWidgets('Ascend confirm shows the three lines', (tester) async {
+  testWidgets('Rebirth confirm shows the three lines', (tester) async {
     final state = GameLogic.createInitialState().copyWith(
       bossVictories: GameLogic.bossesRequiredForAscension(0),
       essence: 40,
@@ -66,7 +66,7 @@ void main() {
     expect(find.textContaining('loadouts'), findsOneWidget);
     expect(find.textContaining('Essence:'), findsOneWidget);
     expect(find.textContaining('Keep:'), findsNothing);
-    expect(find.text('CONFIRM ASCEND'), findsOneWidget);
+    expect(find.text('CONFIRM REBIRTH'), findsOneWidget);
     expect(director.state.ascensionLevel, 0);
   });
 

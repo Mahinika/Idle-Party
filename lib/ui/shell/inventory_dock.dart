@@ -40,7 +40,7 @@ class InventoryDock extends StatefulWidget {
 
   /// One empty-bag line; the MARKET nudge is a chip there, a link otherwise.
   static const String emptyBagLine =
-      'Bag empty — farm for loot or try MARKET.';
+      'Bag empty — farm for loot or try STORE.';
 
   static const Key bagGoldBuyKey = ValueKey('bag-gold-buy');
 
@@ -61,7 +61,7 @@ class InventoryDock extends StatefulWidget {
         'BAG +${RunStashShop.slotsPerGoldBuy}';
   }
 
-  static const String marketNudgeLabel = 'Need gear? › MARKET';
+  static const String marketNudgeLabel = 'Need gear? › STORE';
 
   /// BAG grid: 4 square tiles a row, 6 dp apart.
   static const int bagColumns = 4;
@@ -997,7 +997,7 @@ class _InventoryDockState extends State<InventoryDock>
       }
       if (primary.isApex || secondary.isApex) {
         return NavCopy.playerText(
-          'Apex gear cannot MERGE — upgrade it under MENU › CRAFT.',
+          'Apex gear cannot MERGE — upgrade it under MENU › FORGE.',
           state.homeLayout,
         );
       }

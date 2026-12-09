@@ -83,7 +83,7 @@ void main() {
         await tester.pump();
         expect(router.route, MenuRoute.gear, reason: id);
       } else if (id == TutorialSteps.trainPower) {
-        expect(find.textContaining('MARKET'), findsWidgets, reason: id);
+        expect(find.textContaining('STORE'), findsWidgets, reason: id);
       } else if (!onScreen) {
         final modal = TutorialPresenter.card(director.state, router: router);
         if (modal == null) {
@@ -555,7 +555,7 @@ void main() {
       TutorialSteps.trainPower,
     );
     await tester.pump(const Duration(milliseconds: 120));
-    expect(find.textContaining('MARKET'), findsWidgets);
+    expect(find.textContaining('STORE'), findsWidgets);
     expect(find.textContaining('Town square'), findsNothing);
     expect(find.textContaining('QUESTS:'), findsNothing);
     final townCard = tester.getRect(

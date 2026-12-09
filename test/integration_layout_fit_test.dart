@@ -60,7 +60,7 @@ void main() {
     }
   });
 
-  testWidgets('CRAFT fits 360x640 at scale 1, 1.45, and 2', (tester) async {
+  testWidgets('FORGE fits 360x640 at scale 1, 1.45, and 2', (tester) async {
     final director = GameDirector.preview(
       initialState: GameLogic.createInitialState(
         now: DateTime(2026, 11, 7),
@@ -77,7 +77,7 @@ void main() {
       );
       await tester.pump();
       expect(tester.takeException(), isNull, reason: 'craft scale $scale');
-      expect(find.text('CRAFT R1'), findsOneWidget);
+      expect(find.text('FORGE R1'), findsOneWidget);
     }
     director.dispose();
   });

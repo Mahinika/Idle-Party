@@ -1011,7 +1011,7 @@ abstract final class TutorialPresenter {
     TutorialSteps.beatBoss:
         'Boss floors pay better loot. Clear this boss.',
     TutorialSteps.trainPower:
-        'TRAIN makes the whole party stronger. Tap MARKET and buy a TRAIN power.',
+        'TRAIN makes the whole party stronger. Tap STORE and buy a TRAIN power.',
     TutorialSteps.wearGear:
         'Better gear raises stats. Tap HEROES and equip it.',
     TutorialSteps.farmOrPush:
@@ -1021,7 +1021,7 @@ abstract final class TutorialPresenter {
     TutorialSteps.shopTip:
         'SHOP: skip ads and grab time packs for longer sessions.',
     TutorialSteps.craftTip:
-        'CRAFT in MENU makes Apex gear — open it when ready.',
+        'FORGE in MENU makes Apex gear — open it when ready.',
   };
 
   /// Ring-only hint after OK, only while the target is on this screen.

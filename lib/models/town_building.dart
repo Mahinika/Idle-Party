@@ -23,10 +23,10 @@ abstract final class TownTier {
 
   static String progressLine(int ascensionLevel) {
     if (ascensionLevel >= 20) return 'Grand town';
-    if (ascensionLevel >= 10) return 'Banner town · arcade at Ascend 20';
-    if (ascensionLevel >= 5) return 'Banner town · pennants at Ascend 10';
-    if (ascensionLevel >= 1) return 'Stone town · banners at Ascend 5';
-    return 'Timber town · stone at first Ascend';
+    if (ascensionLevel >= 10) return 'Banner town · arcade at Rebirth 20';
+    if (ascensionLevel >= 5) return 'Banner town · pennants at Rebirth 10';
+    if (ascensionLevel >= 1) return 'Stone town · banners at Rebirth 5';
+    return 'Timber town · stone at first Rebirth';
   }
 
   static int paintedIndex(int ascensionLevel) =>
@@ -61,12 +61,12 @@ class TownBuilding {
     ),
     TownBuilding(
       id: TownBuildingId.forge,
-      label: 'CRAFT',
-      description: 'CRAFT — Apex craft and upgrades',
+      label: 'FORGE',
+      description: 'FORGE — Apex craft and upgrades',
     ),
     TownBuilding(
       id: TownBuildingId.market,
-      label: 'MARKET',
+      label: 'STORE',
       description: 'Buy flasks and listed upgrades',
     ),
     TownBuilding(
@@ -97,12 +97,12 @@ class TownBuilding {
   static const List<TownBuilding> frontRow = [
     TownBuilding(
       id: TownBuildingId.forge,
-      label: 'CRAFT',
-      description: 'CRAFT — Apex craft and upgrades',
+      label: 'FORGE',
+      description: 'FORGE — Apex craft and upgrades',
     ),
     TownBuilding(
       id: TownBuildingId.market,
-      label: 'MARKET',
+      label: 'STORE',
       description: 'Buy flasks and listed upgrades',
     ),
     TownBuilding(

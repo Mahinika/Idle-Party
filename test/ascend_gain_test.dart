@@ -10,7 +10,7 @@ void main() {
       GameLogic.ascendEssenceReward(newLevel) +
       MetaSystems.ascendMilestoneReward(newLevel - 1, newLevel);
 
-  test('second Ascend pays 50 to 200 percent more than the first shows', () {
+  test('second Rebirth pays 50 to 200 percent more than the first shows', () {
     // The confirm dialog shows stipend plus milestone, not the one-time
     // achievement. 10 then 30 is triple, the top of the band.
     expect(shownReward(1), 10);
@@ -34,7 +34,7 @@ void main() {
     expect(secondGain, greaterThan(firstGain));
   });
 
-  test('every later Ascend shows at least half again the one before', () {
+  test('every later Rebirth shows at least half again the one before', () {
     int shown(int level) =>
         GameLogic.ascendEssenceReward(level) +
         MetaSystems.ascendMilestoneReward(level - 1, level);

@@ -236,12 +236,12 @@ class _SanctuaryOverlayState extends State<SanctuaryOverlay> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 MenuChrome.chip(
-                  label: 'Ascend ${state.ascensionLevel}',
+                  label: 'Rebirth ${state.ascensionLevel}',
                   tone: GameTheme.torchHot,
                 ),
                 MenuChrome.chip(label: 'CAMP', selected: campOpen),
                 Text(
-                  '${formatCount(state.essence)} essence · survive Ascend',
+                  '${formatCount(state.essence)} essence · survive Rebirth',
                   style: GameTheme.hint(color: GameTheme.parchmentDim),
                 ),
               ],
@@ -260,7 +260,7 @@ class _SanctuaryOverlayState extends State<SanctuaryOverlay> {
                 )
             else
               ShellLayout.hint(
-                'Gold Find, War Altar, Life Well, Aegis, and Lore Font appear here once Essence unlocks.',
+                'Gold Find, Attack, Health, Defense, and XP Well appear here once Essence unlocks.',
                 maxLines: 3,
               ),
             ShellLayout.gap(12),
@@ -275,7 +275,7 @@ class _SanctuaryOverlayState extends State<SanctuaryOverlay> {
       return Padding(
         padding: ShellLayout.listPadding,
         child: ShellLayout.hint(
-          'CAMP tracks unlock on Essence after the first boss or an Ascend.',
+          'CAMP tracks unlock on Essence after the first boss or an Rebirth.',
           maxLines: 2,
         ),
       );
@@ -464,10 +464,10 @@ class _SanctuaryOverlayState extends State<SanctuaryOverlay> {
 
   static String _trackTitle(String track) => switch (track) {
     'gold' => 'Gold Find',
-    'power' => 'War Altar (Attack)',
-    'vitality' => 'Life Well (Stamina)',
-    'defense' => 'Aegis (Armor)',
-    'xp' => 'Lore Font',
+    'power' => 'Attack (Attack)',
+    'vitality' => 'Health (Stamina)',
+    'defense' => 'Defense (Armor)',
+    'xp' => 'XP Well',
     _ => track,
   };
 

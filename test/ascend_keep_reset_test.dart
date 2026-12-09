@@ -58,7 +58,7 @@ const ascendKeepKeys = <String>{
 };
 
 void main() {
-  test('Ascend keep and reset keys stay flat on toJson', () {
+  test('Rebirth keep and reset keys stay flat on toJson', () {
     final item = EquipmentItem(
       id: 'helm-1',
       name: 'Test Helm',

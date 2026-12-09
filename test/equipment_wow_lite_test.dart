@@ -576,7 +576,7 @@ void main() {
     expect(hm.effectiveItemLevel, greaterThanOrEqualTo(base.effectiveItemLevel));
   });
 
-  test('soulbound scales ilvl and primaries on Ascend AL', () {
+  test('soulbound scales ilvl and primaries on Rebirth AL', () {
     final bound = EquipmentItem(
       id: 'soulbound_sword',
       name: 'Soulbound Sword',
@@ -597,7 +597,7 @@ void main() {
     expect(scaled.mp5Bonus, greaterThanOrEqualTo(bound.mp5Bonus));
   });
 
-  test('soulbound folds legacy Vit/Def then keeps them after Ascend scale', () {
+  test('soulbound folds legacy Vit/Def then keeps them after Rebirth scale', () {
     final legacy = EquipmentItem(
       id: 'old_bound',
       name: 'Old Bound',

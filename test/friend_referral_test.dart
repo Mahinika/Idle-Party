@@ -82,7 +82,7 @@ void main() {
     expect(burst.metaDepth.adTickets, FriendReferral.maxFriends * 10);
   });
 
-  test('legacy save defaults and Ascend keeps the code', () {
+  test('legacy save defaults and Rebirth keeps the code', () {
     final missing = MetaDepthState.fromJson(const <String, dynamic>{});
     expect(missing.friendCode, isEmpty);
     expect(missing.friendClaimsPaid, 0);

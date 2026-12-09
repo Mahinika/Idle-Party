@@ -531,10 +531,10 @@ class GameLogic {
 
   static const Map<String, String> sanctuaryNames = <String, String>{
     'gold': 'Gold Find',
-    'power': 'War Altar',
-    'vitality': 'Life Well (STA)',
-    'defense': 'Aegis (DEF)',
-    'xp': 'Lore Font',
+    'power': 'Attack',
+    'vitality': 'Health (STA)',
+    'defense': 'Defense (DEF)',
+    'xp': 'XP Well',
   };
 
   static int sanctuaryCost(int level) => 15 + (level * 12);
@@ -853,8 +853,8 @@ class GameLogic {
     if (isMaxAscension(state)) return '';
     final need = bossesRequiredForAscension(state.ascensionLevel);
     final have = state.bossVictories.clamp(0, need);
-    if (have >= need) return 'Ascend ready';
-    return 'Ascend $have/$need';
+    if (have >= need) return 'Rebirth ready';
+    return 'Rebirth $have/$need';
   }
 
   /// Hub / Ascend pick: NEXT frontier zone, else deepest unlocked.
@@ -3750,8 +3750,8 @@ class OfflineProgressResult {
             : '$bossDelta bosses fell while you were away.';
       }
       return bossDelta == 1
-          ? 'A boss fell while you were away. Ascend is a step closer.'
-          : '$bossDelta bosses fell while you were away. Ascend is closer.';
+          ? 'A boss fell while you were away. Rebirth is a step closer.'
+          : '$bossDelta bosses fell while you were away. Rebirth is closer.';
     }
     if (levelsGained > 0) {
       return levelsGained == 1

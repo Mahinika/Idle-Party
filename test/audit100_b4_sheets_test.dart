@@ -110,11 +110,11 @@ void main() {
         t,
       ) async {
         await a100Pump(t, size, scale, gold: 200000);
-        await tapUpgradePanelTab(t, 'MARKET');
+        await tapUpgradePanelTab(t, 'STORE');
         await a100Settle(t);
         await tapSemanticsLabel(t, 'Flasks');
         await a100Settle(t);
-        expect(find.text('MARKET · flasks'), findsOneWidget);
+        expect(find.text('STORE · flasks'), findsOneWidget);
         expect(find.text('ALL GEAR'), findsNothing);
         final close = find.widgetWithText(GameButton, 'CLOSE');
         expect(close, findsOneWidget);
@@ -123,7 +123,7 @@ void main() {
         expect(x.height, greaterThanOrEqualTo(44));
         await t.tap(close);
         await a100Settle(t);
-        expect(find.text('MARKET · flasks'), findsNothing);
+        expect(find.text('STORE · flasks'), findsNothing);
         expect(t.takeException(), isNull);
       });
     }

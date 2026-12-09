@@ -470,7 +470,7 @@ void main() {
     );
   }
 
-  testWidgets('map enter does not pass tap through to split MARKET', (
+  testWidgets('map enter does not pass tap through to split STORE', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 780);
@@ -506,7 +506,7 @@ void main() {
     director.enterDungeon();
     await tester.pump();
     final marketTab = find
-        .descendant(of: find.byType(PlayShell), matching: find.text('MARKET'))
+        .descendant(of: find.byType(PlayShell), matching: find.text('STORE'))
         .first;
     await tester.tapAt(tester.getCenter(marketTab));
     await tester.pump(const Duration(milliseconds: 50));

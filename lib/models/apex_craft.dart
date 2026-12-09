@@ -32,7 +32,7 @@ abstract final class ApexCraft {
     final cap = maxRank(ascensionLevel);
     if (cap >= absoluteMaxRank) return null;
     final next = cap + 1;
-    return 'Rank $next unlocks at Ascend ${5 * (next - 3)}';
+    return 'Rank $next unlocks at Rebirth ${5 * (next - 3)}';
   }
 
   static const double pityPBase = 0.04;

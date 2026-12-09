@@ -318,7 +318,7 @@ void main() {
     expect(WispGift.earnedReferenceFloor(deep), 9);
   });
 
-  test('KEY dial alone does not inflate hub WISP gold', () {
+  test('KEY dial alone does not inflate hub LANTERN gold', () {
     var base = GameLogic.createInitialState();
     base = base.copyWith(
       gold: 10000,

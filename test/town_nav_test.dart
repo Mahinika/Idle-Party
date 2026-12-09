@@ -4,7 +4,7 @@ import 'package:idle_party/ui/shell/home/home_catalog.dart';
 
 void main() {
   group('TownNavPolicy', () {
-    test('HomeCatalog still defines WATCH and WISP; of() drops them', () {
+    test('HomeCatalog still defines WATCH and LANTERN; of() drops them', () {
       final ids = HomeCatalog.entries.map((e) => e.id).toSet();
       expect(ids, containsAll(['watch', 'wisp', 'menu_watch', 'menu_wisp']));
       expect(ids, containsAll(['scrolls', 'menu_scrolls', 'starter_pouch']));
@@ -48,7 +48,7 @@ void main() {
       );
     });
 
-    test('WATCH/WISP never stay as town chips; POUCH stays while due', () {
+    test('WATCH/LANTERN never stay as town chips; POUCH stays while due', () {
       expect(TownNavPolicy.keepOnTownRails('scrolls'), isTrue);
       expect(TownNavPolicy.keepOnMenuGrid('scrolls'), isFalse);
       expect(TownNavPolicy.keepOnMenuGrid('menu_scrolls'), isFalse);
@@ -60,12 +60,12 @@ void main() {
       expect(TownNavPolicy.isDuplicatePowerupShortcut('menu_wisp'), isTrue);
     });
 
-    test('live catalog WATCH/WISP duplicate SCROLLS sheet but keep labels', () {
+    test('live catalog WATCH/LANTERN duplicate SCROLLS sheet but keep labels', () {
       final watch = HomeCatalog.entries.where((e) => e.id == 'watch').single;
       final wisp = HomeCatalog.entries.where((e) => e.id == 'wisp').single;
       final scrolls = HomeCatalog.entries.where((e) => e.id == 'scrolls').single;
       expect(watch.label, 'WATCH');
-      expect(wisp.label, 'WISP');
+      expect(wisp.label, 'LANTERN');
       expect(scrolls.label, 'SCROLLS');
       expect(
         TownNavPolicy.filterEntries(HomeCatalog.entries, (e) => e.id)

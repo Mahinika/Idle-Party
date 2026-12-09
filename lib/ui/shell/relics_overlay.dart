@@ -42,7 +42,7 @@ class RelicsOverlay extends StatelessWidget {
         children: [
           ShellLayout.hint(
             '${_pile(md.embers, 'Ember', 'Embers')} · '
-            '${_pile(md.cinders, 'Cinder', 'Cinders')} · survive Ascend',
+            '${_pile(md.cinders, 'Cinder', 'Cinders')} · survive Rebirth',
             maxLines: 2,
           ),
           ShellLayout.gap(8),
@@ -117,7 +117,7 @@ class RelicsOverlay extends StatelessWidget {
           if (state.unlockedRelics.isEmpty) ...[
             ShellLayout.gap(8),
             ShellLayout.hint(
-              'No relics yet. Embers from bosses, Ascend, and salvage. '
+              'No relics yet. Embers from bosses, Rebirth, and salvage. '
               'Cinders from Daily Vault — discover your first relic here.',
               maxLines: 3,
             ),
