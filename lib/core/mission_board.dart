@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../models/dungeon_def.dart';
 import '../models/mission.dart';
 import '../models/meta_depth.dart';
 import 'day_clock.dart';
@@ -78,11 +79,28 @@ abstract final class MissionBoard {
       ascensionLevel > 0 ||
       highestFloorCleared >= dailyVariantUnlockFloor;
 
+  /// True when a zone push passes a chest floor (every 6th floor) before
+  /// the boss. At AL0 and AL1 the boss sits on floor 5 or 6, so it does not.
+  static bool chestFloorReachable({
+    required int ascensionLevel,
+    bool endgame = false,
+  }) => endgame || DungeonCatalog.bossFloor(ascensionLevel) > 6;
+
   /// Variant jobs the player can finish today. The no-flask challenge drops
-  /// the flask job.
-  static List<MissionType> dailyVariantPool({bool noFlask = false}) => [
+  /// the flask job; the chest job waits until a chest floor is reachable.
+  static List<MissionType> dailyVariantPool({
+    bool noFlask = false,
+    int ascensionLevel = 0,
+    bool endgame = false,
+  }) => [
     for (final t in dailyVariantTypes)
-      if (!(noFlask && t == MissionType.useFlasks)) t,
+      if (!(noFlask && t == MissionType.useFlasks) &&
+          !(t == MissionType.openChests &&
+              !chestFloorReachable(
+                ascensionLevel: ascensionLevel,
+                endgame: endgame,
+              )))
+        t,
   ];
 
   /// Depth-0 numbers from docs/roi2_proposals.md R2-084; gold and essence
@@ -300,7 +318,11 @@ abstract final class MissionBoard {
       highestFloorCleared: highestFloorCleared,
       endgame: endgame,
     )) {
-      final variants = dailyVariantPool(noFlask: noFlask)..remove(avoid);
+      final variants = dailyVariantPool(
+        noFlask: noFlask,
+        ascensionLevel: ascensionLevel,
+        endgame: endgame,
+      )..remove(avoid);
       final keepKill =
           variants.isEmpty ||
           (avoid != MissionType.defeatEnemies &&

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/game_state.dart';
 import 'package:idle_party/core/mission_board.dart';
+import 'package:idle_party/models/dungeon_mode.dart';
 import 'package:idle_party/models/dungeon_room.dart';
 import 'package:idle_party/models/hero.dart';
 import 'package:idle_party/models/loot.dart';
@@ -41,11 +42,11 @@ void main() {
       }
     });
 
-    test('after a chest floor the Daily rotates through every variant', () {
+    test('at AL2 the Daily rotates through every variant', () {
       final seen = <MissionType>{};
       for (var seed = 0; seed < 200; seed++) {
         final m = MissionBoard.createDailyMission(
-          ascensionLevel: 0,
+          ascensionLevel: 2,
           highestFloorCleared: MissionBoard.dailyVariantUnlockFloor,
           random: Random(seed),
         );
@@ -78,6 +79,25 @@ void main() {
         gold: 28,
         essence: 3,
       ));
+    });
+
+    test('no chest job while the boss floor comes before any chest floor', () {
+      for (final al in [0, 1]) {
+        expect(MissionBoard.chestFloorReachable(ascensionLevel: al), isFalse);
+        for (var seed = 0; seed < 200; seed++) {
+          final m = MissionBoard.createDailyMission(
+            ascensionLevel: al,
+            highestFloorCleared: MissionBoard.dailyVariantUnlockFloor,
+            random: Random(seed),
+          );
+          expect(m.type, isNot(MissionType.openChests));
+        }
+      }
+      expect(MissionBoard.chestFloorReachable(ascensionLevel: 2), isTrue);
+      expect(
+        MissionBoard.chestFloorReachable(ascensionLevel: 0, endgame: true),
+        isTrue,
+      );
     });
 
     test('no-flask challenge never rolls the flask job', () {
@@ -164,6 +184,20 @@ void main() {
         skipLootRoll: true,
       );
       expect(side(after).progress, 1);
+    });
+
+    test('a FARM loop is not a clean floor', () {
+      var state = GameLogic.enterDungeon(fresh(), dungeonId: 'sandy');
+      state = withSide(
+        state,
+        MissionType.flawlessFloors,
+      ).copyWith(dungeonMode: DungeonMode.farm);
+      final after = GameLogic.completeCurrentRoom(
+        state,
+        goldGain: 0,
+        skipLootRoll: true,
+      );
+      expect(side(after).progress, 0);
     });
 
     test('a floor where a hero fell is not clean', () {

@@ -2046,10 +2046,12 @@ class GameLogic {
         .where((e) => e.role == EnemyRole.elite || e.role == EnemyRole.boss)
         .fold<double>(0, (s, e) => s + e.rewardShare)
         .round();
-    // R2-084 Daily jobs: the chest room, and a fought floor nobody fell on.
+    // R2-084 Daily jobs: the chest room, and a fought PUSH floor nobody fell
+    // on (a FARM loop is a floor the party already beats, so it does not count).
     final chestsOpened = room.type == RoomType.treasure ? 1 : 0;
     final flawlessFloors =
-        room.type != RoomType.treasure &&
+        state.dungeonMode == DungeonMode.push &&
+            room.type != RoomType.treasure &&
             state.enemies.isNotEmpty &&
             state.heroes.isNotEmpty &&
             state.heroes.every((h) => h.currentHp > 0)
