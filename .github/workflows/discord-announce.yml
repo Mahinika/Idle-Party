@@ -1,0 +1,229 @@
+# Discord announcements through channel webhooks. Free: runs on GitHub
+# Actions, no server. See docs/DISCORD.md.
+#
+# Hourly:   new production build on Google Play -> #patch-notes,
+#           a Remote Config live event that just started -> #events.
+# Mondays:  monthly leaderboard season reminder -> #ranks.
+# After "Upload AAB to Play" finishes: release check right away.
+#
+# Each post is built by tool/discord_announce.py. Its dedupe key is saved as
+# an Actions cache entry after a post, so the same release / event / week is
+# never posted twice. Nothing runs until the webhook secrets exist.
+# Read only on Google: the Play edit used to read the track is deleted, and
+# Remote Config is only read.
+
+name: Discord announcements
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+    - cron: '0 16 * * 1'
+  workflow_run:
+    workflows: ['Upload AAB to Play']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'Which post to build'
+        type: choice
+        options: [release, event, ranks]
+        default: ranks
+      dry_run:
+        description: 'Only print the message (posts nothing)'
+        type: boolean
+        default: true
+      force:
+        description: 'Post even if this one was posted before'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: discord-announce
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '17 * * * *') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') ||
+      (github.event_name == 'workflow_dispatch' && inputs.kind == 'release')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_PATCH_NOTES || secrets.DISCORD_WEBHOOK_URL }}
+      DISCORD_WEBHOOK_PATCH_NOTES: ${{ secrets.DISCORD_WEBHOOK_PATCH_NOTES || secrets.DISCORD_WEBHOOK_URL }}
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
+    steps:
+      - name: Check setup
+        id: setup
+        run: |
+          if [ -z "$WEBHOOK" ] && [ "$DRY_RUN" != "true" ]; then
+            echo "No DISCORD_WEBHOOK_PATCH_NOTES or DISCORD_WEBHOOK_URL secret yet; nothing to do."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: steps.setup.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        if: steps.setup.outputs.ready == 'true'
+        run: python3 -m pip install --quiet 'PyJWT[crypto]>=2.8'
+
+      - name: Build the post
+        if: steps.setup.outputs.ready == 'true'
+        id: plan
+        run: python3 tool/discord_announce.py release --out payload.json --github-output
+
+      - name: Posted before?
+        if: steps.plan.outputs.key != ''
+        id: seen
+        uses: actions/cache/restore@v4
+        with:
+          path: .discord-sent
+          key: ${{ steps.plan.outputs.key }}
+
+      - name: Post to Discord
+        if: >-
+          steps.plan.outputs.key != '' && env.DRY_RUN != 'true' &&
+          (steps.seen.outputs.cache-hit != 'true' || env.FORCE == 'true')
+        id: post
+        run: python3 tool/discord_announce.py send payload.json --webhook-env DISCORD_WEBHOOK_PATCH_NOTES
+
+      - name: Remember the post
+        if: steps.post.outcome == 'success' && steps.seen.outputs.cache-hit != 'true'
+        run: mkdir -p .discord-sent && echo "${{ steps.plan.outputs.key }}" > .discord-sent/key
+
+      - name: Save dedupe key
+        if: steps.post.outcome == 'success' && steps.seen.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .discord-sent
+          key: ${{ steps.plan.outputs.key }}
+
+  event:
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '17 * * * *') ||
+      (github.event_name == 'workflow_dispatch' && inputs.kind == 'event')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_EVENTS || secrets.DISCORD_WEBHOOK_URL }}
+      DISCORD_WEBHOOK_EVENTS: ${{ secrets.DISCORD_WEBHOOK_EVENTS || secrets.DISCORD_WEBHOOK_URL }}
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
+    steps:
+      - name: Check setup
+        id: setup
+        run: |
+          if [ -z "$WEBHOOK" ] && [ "$DRY_RUN" != "true" ]; then
+            echo "No DISCORD_WEBHOOK_EVENTS or DISCORD_WEBHOOK_URL secret yet; nothing to do."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: steps.setup.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        if: steps.setup.outputs.ready == 'true'
+        run: python3 -m pip install --quiet 'PyJWT[crypto]>=2.8'
+
+      - name: Build the post
+        if: steps.setup.outputs.ready == 'true'
+        id: plan
+        run: python3 tool/discord_announce.py event --out payload.json --github-output
+
+      - name: Posted before?
+        if: steps.plan.outputs.key != ''
+        id: seen
+        uses: actions/cache/restore@v4
+        with:
+          path: .discord-sent
+          key: ${{ steps.plan.outputs.key }}
+
+      - name: Post to Discord
+        if: >-
+          steps.plan.outputs.key != '' && env.DRY_RUN != 'true' &&
+          (steps.seen.outputs.cache-hit != 'true' || env.FORCE == 'true')
+        id: post
+        run: python3 tool/discord_announce.py send payload.json --webhook-env DISCORD_WEBHOOK_EVENTS
+
+      - name: Remember the post
+        if: steps.post.outcome == 'success' && steps.seen.outputs.cache-hit != 'true'
+        run: mkdir -p .discord-sent && echo "${{ steps.plan.outputs.key }}" > .discord-sent/key
+
+      - name: Save dedupe key
+        if: steps.post.outcome == 'success' && steps.seen.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .discord-sent
+          key: ${{ steps.plan.outputs.key }}
+
+  ranks:
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '0 16 * * 1') ||
+      (github.event_name == 'workflow_dispatch' && inputs.kind == 'ranks')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_RANKS || secrets.DISCORD_WEBHOOK_URL }}
+      DISCORD_WEBHOOK_RANKS: ${{ secrets.DISCORD_WEBHOOK_RANKS || secrets.DISCORD_WEBHOOK_URL }}
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
+    steps:
+      - name: Check setup
+        id: setup
+        run: |
+          if [ -z "$WEBHOOK" ] && [ "$DRY_RUN" != "true" ]; then
+            echo "No DISCORD_WEBHOOK_RANKS or DISCORD_WEBHOOK_URL secret yet; nothing to do."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: steps.setup.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Build the post
+        if: steps.setup.outputs.ready == 'true'
+        id: plan
+        run: python3 tool/discord_announce.py ranks --out payload.json --github-output
+
+      - name: Posted before?
+        if: steps.plan.outputs.key != ''
+        id: seen
+        uses: actions/cache/restore@v4
+        with:
+          path: .discord-sent
+          key: ${{ steps.plan.outputs.key }}
+
+      - name: Post to Discord
+        if: >-
+          steps.plan.outputs.key != '' && env.DRY_RUN != 'true' &&
+          (steps.seen.outputs.cache-hit != 'true' || env.FORCE == 'true')
+        id: post
+        run: python3 tool/discord_announce.py send payload.json --webhook-env DISCORD_WEBHOOK_RANKS
+
+      - name: Remember the post
+        if: steps.post.outcome == 'success' && steps.seen.outputs.cache-hit != 'true'
+        run: mkdir -p .discord-sent && echo "${{ steps.plan.outputs.key }}" > .discord-sent/key
+
+      - name: Save dedupe key
+        if: steps.post.outcome == 'success' && steps.seen.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .discord-sent
+          key: ${{ steps.plan.outputs.key }}
