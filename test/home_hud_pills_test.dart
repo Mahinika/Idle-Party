@@ -135,14 +135,14 @@ void main() {
 
   testWidgets('AL pill semantics label', (tester) async {
     await pumpBar(tester, dungeon: false, al: 9);
-    expect(find.bySemanticsLabel('Ascension Level 9'), findsOneWidget);
+    expect(find.bySemanticsLabel('Rebirth Level 9'), findsOneWidget);
   });
 
-  testWidgets('AL pill opens Ascension Level sheet', (tester) async {
+  testWidgets('AL pill opens Rebirth Level sheet', (tester) async {
     await pumpBar(tester, dungeon: false, al: 9, bossVictories: 0);
-    await tester.tap(find.bySemanticsLabel('Ascension Level 9'));
+    await tester.tap(find.bySemanticsLabel('Rebirth Level 9'));
     await tester.pumpAndSettle();
-    expect(find.text('Ascension Level'), findsOneWidget);
+    expect(find.text('Rebirth Level'), findsOneWidget);
     expect(find.textContaining('AL 9 adds'), findsOneWidget);
   });
 
@@ -211,9 +211,9 @@ void main() {
     expect(alPillSubLine(state), '1/3');
   });
 
-  testWidgets('AL sub line: Ascend ready', (tester) async {
+  testWidgets('AL sub line: Rebirth ready', (tester) async {
     await pumpBar(tester, al: 1, bossVictories: 2);
-    expect(find.text('Ascend ready'), findsOneWidget);
+    expect(find.text('Rebirth ready'), findsOneWidget);
   });
 
   testWidgets('AL sub line: MAX at AL cap', (tester) async {
@@ -355,7 +355,7 @@ void main() {
       al: 9,
       bosses: 0,
     );
-    await tester.tap(find.bySemanticsLabel('Ascension Level 9'));
+    await tester.tap(find.bySemanticsLabel('Rebirth Level 9'));
     await tester.pumpAndSettle();
     await expectLater(
       find.byKey(AlAscensionSheetKeys.capture),

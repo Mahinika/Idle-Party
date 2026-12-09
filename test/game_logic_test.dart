@@ -615,10 +615,10 @@ void main() {
     expect(GameLogic.canAscend(one), isFalse);
     final ready = initial.copyWith(bossVictories: 2);
     expect(GameLogic.canAscend(ready), isTrue);
-    expect(GameLogic.ascendTrackLabel(initial), 'Ascend 0/2');
-    expect(GameLogic.ascendTrackLabel(ready), 'Ascend ready');
+    expect(GameLogic.ascendTrackLabel(initial), 'Rebirth 0/2');
+    expect(GameLogic.ascendTrackLabel(ready), 'Rebirth ready');
     final mid = initial.copyWith(ascensionLevel: 2, bossVictories: 1);
-    expect(GameLogic.ascendTrackLabel(mid), 'Ascend 1/3');
+    expect(GameLogic.ascendTrackLabel(mid), 'Rebirth 1/3');
     final atCap = initial.copyWith(
       ascensionLevel: GameLogic.maxAscensionLevel,
       bossVictories: 4,
@@ -626,7 +626,7 @@ void main() {
     expect(GameLogic.ascendTrackLabel(atCap), isEmpty);
   });
 
-  test('AL20 is max Ascension — no further Ascend even with bosses', () {
+  test('AL20 is max Ascension — no further Rebirth even with bosses', () {
     final atCap = GameLogic.createInitialState(
       now: DateTime(2026, 7, 4),
     ).copyWith(ascensionLevel: GameLogic.maxAscensionLevel, bossVictories: 99);
@@ -3978,7 +3978,7 @@ void main() {
     expect(GameLogic.forgeCritGain, 2);
   });
 
-  test('Apex upgrade cap, rank cost, and Ascend rebake', () {
+  test('Apex upgrade cap, rank cost, and Rebirth rebake', () {
     final rank3 = ApexCraft.absoluteCost(
       classId: HeroClassId.warrior,
       role: SpecRoleTag.tank,

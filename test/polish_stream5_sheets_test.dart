@@ -117,7 +117,7 @@ void main() {
     );
     await tester.pump();
     expect(find.text('CODEX'), findsNothing);
-    expect(find.text('CRAFT'), findsNothing);
+    expect(find.text('FORGE'), findsNothing);
     router.open(MenuRoute.essence);
     router.essencePanel = EssencePanel.tracks;
     router.pushSub();

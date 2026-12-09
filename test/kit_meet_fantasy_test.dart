@@ -6,7 +6,7 @@ import 'package:idle_party/core/hub_chase.dart';
 import 'package:idle_party/models/hero_spec.dart';
 
 void main() {
-  test('every Ascend ladder kit has meetBlurb and meetHook', () {
+  test('every Rebirth ladder kit has meetBlurb and meetHook', () {
     final ids = <HeroSpecId>{
       for (final entry in AscendRoadmap.kitUnlocksByAl.entries)
         for (final kit in entry.value) kit.$1,

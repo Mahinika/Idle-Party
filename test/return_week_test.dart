@@ -125,7 +125,7 @@ void main() {
     expect(HubChase.forState(rich, now: now).detail, contains(ready!));
   });
 
-  test('a missing check-in day still starts on CAMP and survives Ascend', () {
+  test('a missing check-in day still starts on CAMP and survives Rebirth', () {
     final legacy = GameLogic.stateFromJson(
       {...GameLogic.createInitialState(now: now).toJson(), 'bossVictories': 1}
         ..remove('metaDepth'),

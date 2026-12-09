@@ -39,7 +39,7 @@ List<String> ascendWorthLines(GameState state) {
   return [
     'Gain: AL$nextAl and Blessing ${ascendBlessingStackPhrase()}.',
     'Lost: gold, forge tracks, market listings, loadouts, and this run\'s floors. Worn and stashed gear resets to starter pieces. Heroes and Apex gear stay.',
-    'Essence: +${formatCount(reward)}e now. Essence is never lost on Ascend.',
+    'Essence: +${formatCount(reward)}e now. Essence is never lost on Rebirth.',
   ];
 }
 
@@ -75,7 +75,7 @@ Future<void> confirmAscend(BuildContext context, GameDirector director) async {
           }
           final lines = ascendWorthLines(director.state);
           return MenuChrome.dialog(
-            title: 'Ascend?',
+            title: 'Rebirth?',
             content: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
@@ -101,7 +101,7 @@ Future<void> confirmAscend(BuildContext context, GameDirector director) async {
                     Navigator.of(ctx, rootNavigator: true).pop(false),
               ),
               GameButton(
-                label: 'CONFIRM ASCEND',
+                label: 'CONFIRM REBIRTH',
                 style: GameButtonStyle.red,
                 primary: true,
                 expanded: false,
@@ -160,7 +160,7 @@ Future<void> confirmRebornAtCap(
             });
           }
           return MenuChrome.dialog(
-            title: 'Reborn?',
+            title: 'Grand Rebirth?',
             content: Text(
               StoryLore.rebornConfirmBody(
                 rewardEssence: reward,
@@ -180,7 +180,7 @@ Future<void> confirmRebornAtCap(
                     Navigator.of(ctx, rootNavigator: true).pop(false),
               ),
               GameButton(
-                label: 'CONFIRM REBORN',
+                label: 'CONFIRM GRAND REBIRTH',
                 style: GameButtonStyle.red,
                 expanded: false,
                 onPressed: () =>

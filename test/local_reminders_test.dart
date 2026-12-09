@@ -379,7 +379,7 @@ void main() {
     expect(round.notifyPrompted, isTrue);
   });
 
-  test('Ascend keeps notify opt-in', () {
+  test('Rebirth keeps notify opt-in', () {
     final now = DateTime.utc(2026, 9, 12, 14);
     var state = LocalReminders.setOptIn(_afterFirstBoss(), enabled: true);
     state = GameLogic.ascend(state, now: now);

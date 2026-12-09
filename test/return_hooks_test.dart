@@ -62,7 +62,7 @@ void main() {
     expect(long.metaDepth.petErrandEssence, 80);
   });
 
-  test('legacy save omits errand and comeback, Ascend keeps both', () {
+  test('legacy save omits errand and comeback, Rebirth keeps both', () {
     final md = MetaDepthState.fromJson(<String, dynamic>{'weeklyProgress': 1});
     expect(md.petErrandPetId, isEmpty);
     expect(md.comebackTier, 0);

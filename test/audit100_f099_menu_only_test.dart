@@ -16,16 +16,16 @@ import 'shell_golden_harness.dart';
 void main() {
   setUpAll(() async => ensureShellGoldenFonts());
 
-  test('the catalog has CRAFT and CODEX on the MENU grid only', () {
+  test('the catalog has FORGE and CODEX on the MENU grid only', () {
     final labels = <String, List<HomePlace>>{};
     for (final e in HomeCatalog.entries) {
       labels.putIfAbsent(e.label, () => []).add(e.place);
     }
-    expect(labels['CRAFT'], [HomePlace.menuGrid]);
+    expect(labels['FORGE'], [HomePlace.menuGrid]);
     expect(labels['CODEX'], [HomePlace.menuGrid]);
   });
 
-  test('source scan: only MENU (and the town FORGE) opens CRAFT', () {
+  test('source scan: only MENU (and the town FORGE) opens FORGE', () {
     final craftOpeners = <String>[];
     final codexHosts = <String>[];
     for (final f in Directory('lib').listSync(recursive: true)) {
@@ -55,7 +55,7 @@ void main() {
     expect(r.homeAtSub, isTrue);
     r.open(MenuRoute.more, more: MoreSection.craft);
     expect(r.moreSection, MoreSection.craft);
-    expect(r.title, 'CRAFT');
+    expect(r.title, 'FORGE');
     expect(r.homeAtSub, isTrue);
   });
 
@@ -63,24 +63,24 @@ void main() {
     final size = const Size(360, 640);
     final tag = a100Label(size, scale);
 
-    a100TestHome('ESSENCE hub has no CRAFT or CODEX $tag', (t) async {
+    a100TestHome('ESSENCE hub has no FORGE or CODEX $tag', (t) async {
       final (_, router) = await a100Pump(t, size, scale, maxed: true);
       router.open(MenuRoute.essence);
       await a100Settle(t);
       expect(find.text('BLESSING'), findsOneWidget);
       expect(find.text('CODEX'), findsNothing);
-      expect(find.text('CRAFT'), findsNothing);
+      expect(find.text('FORGE'), findsNothing);
       expect(t.takeException(), isNull);
     });
 
-    a100TestHome('MENU CODEX and CRAFT tiles land, 44 dp $tag', (t) async {
+    a100TestHome('MENU CODEX and FORGE tiles land, 44 dp $tag', (t) async {
       final (_, router) = await a100Pump(t, size, scale, maxed: true);
       router.open(MenuRoute.more);
       await a100Settle(t);
       final grid = find.byType(HomeMenuGrid);
       expect(grid, findsOneWidget);
       expect(t.takeException(), isNull, reason: 'grid');
-      for (final label in ['CODEX', 'CRAFT']) {
+      for (final label in ['CODEX', 'FORGE']) {
         final tile = find.descendant(of: grid, matching: find.text(label));
         expect(tile, findsOneWidget, reason: label);
         final hit = find.ancestor(of: tile, matching: find.byType(InkWell));
@@ -101,7 +101,7 @@ void main() {
       await t.tap(
         find.descendant(
           of: find.byType(HomeMenuGrid),
-          matching: find.text('CRAFT'),
+          matching: find.text('FORGE'),
         ),
       );
       await a100Settle(t);

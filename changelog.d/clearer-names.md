@@ -1,0 +1,1 @@
+- Clearer names in the game text: MARKET is now STORE, WISP is LANTERN, CRAFT is FORGE, Ascend is Rebirth (Ascension Level is Rebirth Level, AL stays), Reborn is Grand Rebirth, and the CAMP tracks are Attack, Health, Defense and XP Well. The TRAIN, CAMP, ESSENCE, STORE and Rebirth tips now say in one line what each is for.

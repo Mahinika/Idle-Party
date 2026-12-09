@@ -32,7 +32,7 @@ import 'package:idle_party/ui/shell/home/home_shell.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('first session keeps one next action through a MARKET detour', (
+  testWidgets('first session keeps one next action through a STORE detour', (
     tester,
   ) async {
     final director = GameDirector.preview(

@@ -358,7 +358,7 @@ class _PlayGamesBoardsSectionState extends State<PlayGamesBoardsSection>
         if (kind == PlayBoardKind.partyPower) ...[
           const SizedBox(height: 4),
           Text(
-            'Levels, worn gear, Ascend, blessings, Apex vault/worn, '
+            'Levels, worn gear, Rebirth, blessings, Apex vault/worn, '
             'and an endgame unlock bonus.',
             style: GameTheme.hint(color: GameTheme.parchmentDim),
           ),

@@ -189,7 +189,7 @@ void main() {
     );
   });
 
-  test('funnel fields round-trip and survive Ascend', () {
+  test('funnel fields round-trip and survive Rebirth', () {
     var state = FunnelAnalytics.onNewInstall(
       GameLogic.createInitialState(now: install),
       install,

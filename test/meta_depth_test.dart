@@ -65,7 +65,7 @@ void main() {
       achievements: ['first_floor', 'first_boss'],
       metaDepth: state.metaDepth.copyWith(
         zoneTrophies: ['sandy'],
-        titles: ['Reborn'],
+        titles: ['Grand Rebirth'],
       ),
     );
     expect(state.collectionScore, greaterThan(base));

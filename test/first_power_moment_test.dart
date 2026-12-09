@@ -58,7 +58,7 @@ void main() {
       );
     });
 
-    test('after a boss kill or an Ascend it stays quiet', () {
+    test('after a boss kill or an Rebirth it stays quiet', () {
       for (final (al, bosses) in const [(0, 1), (1, 0)]) {
         expect(
           FirstPowerMoment.line(

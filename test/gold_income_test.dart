@@ -123,7 +123,7 @@ void main() {
     expect(state.essence, greaterThan(startE));
   });
 
-  test('War Altar raises ongoing hub AFK essence rate', () {
+  test('Attack raises ongoing hub AFK essence rate', () {
     final base = GameLogic.createInitialState(now: DateTime.utc(2026, 8, 20));
     final plainStart = base.essence;
     final poweredStart = base.essence;

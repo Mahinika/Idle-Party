@@ -382,7 +382,7 @@ void main() {
     director.dispose();
   });
 
-  test('partyName round-trips, defaults on legacy, and survives Ascend', () {
+  test('partyName round-trips, defaults on legacy, and survives Rebirth', () {
     final named = GameLogic.createInitialState(
       now: DateTime(2026, 8, 22),
       partyName: 'The Ember Guard',
@@ -522,7 +522,7 @@ void main() {
     );
   });
 
-  test('Night Elf party look round-trips and survives Ascend', () {
+  test('Night Elf party look round-trips and survives Rebirth', () {
     var state = GameLogic.createInitialState(
       now: DateTime(2026, 9, 19),
       partyRace: HeroRace.nightElf,
@@ -563,7 +563,7 @@ void main() {
     );
   });
 
-  test('combat HUD toggles round-trip and survive Ascend', () {
+  test('combat HUD toggles round-trip and survive Rebirth', () {
     var state = GameLogic.createInitialState(now: DateTime(2026, 9, 20));
     state = state.copyWith(
       hideHealFloaters: true,
@@ -646,7 +646,7 @@ void main() {
     await expectLater(storage.save(state), throwsA(isA<StateError>()));
   });
 
-  test('home layout: missing JSON is home, classic round-trips, Ascend keeps it', () {
+  test('home layout: missing JSON is home, classic round-trips, Rebirth keeps it', () {
     var state = GameLogic.createInitialState(now: DateTime(2026, 9, 20));
     state = state.copyWith(
       homeLayout: HomeLayout.home,

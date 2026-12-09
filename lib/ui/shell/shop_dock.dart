@@ -108,7 +108,7 @@ class ShopDock extends StatefulWidget {
       return 'SCROLLS tickets: fight rail. Paid packs list here once Play connects. '
           'Bag space and pet errands use gold or Cinders in HEROES'
           '${showEssence ? ' and ESSENCE' : ''} — not real money. '
-          'Gold buys TRAIN, CAMP and MARKET under the fight.$essenceBit';
+          'Gold buys TRAIN, CAMP and STORE under the fight.$essenceBit';
     }
     final raw =
         'Free tickets are SCROLLS on the hub. '

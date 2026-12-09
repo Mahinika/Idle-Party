@@ -149,7 +149,7 @@ extension GameDirectorPlatform on GameDirector {
     _applyUpgrade(WispGift.onWispTapped(_state));
     final keep = _state.gold - keepBefore;
     GameAudio.gold();
-    showToast('WISP · +$keep gold', life: 2.2);
+    showToast('LANTERN · +$keep gold', life: 2.2);
     if (vip) {
       _grantWispWatchReward(toast: true);
     }
@@ -174,7 +174,7 @@ extension GameDirectorPlatform on GameDirector {
     final gained = _state.gold - before;
     if (toast) {
       GameAudio.gold();
-      showToast('WISP · +$gained gold', life: 2.8);
+      showToast('LANTERN · +$gained gold', life: 2.8);
     }
     _directorNotify();
     unawaited(_persistFlush());
@@ -315,7 +315,7 @@ extension GameDirectorPlatform on GameDirector {
         noteCompletedRewardedWatch();
         _grantWispWatchReward();
       case AdWatchResult.skipped:
-        showToast('Watch the whole ad for the WISP bonus', life: 2.2);
+        showToast('Watch the whole ad for the LANTERN bonus', life: 2.2);
       case AdWatchResult.failed:
         showToast('Ad not ready — try again in a bit', life: 2.2);
       case AdWatchResult.busy:

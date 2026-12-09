@@ -723,7 +723,7 @@ class _HubScreenState extends State<HubScreen>
           state.ascensionLevel + 1,
         ) +
         MetaSystems.ascendStreakEssence(state);
-    return 'ASCEND  +${formatCount(reward)}e';
+    return 'REBIRTH  +${formatCount(reward)}e';
   }
 
   /// Party line plus bosses left this run. The count stays visible when the

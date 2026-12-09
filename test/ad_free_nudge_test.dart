@@ -136,7 +136,7 @@ void main() {
   );
 
   test(
-    'watch count and shown flag default, round-trip, and survive Ascend',
+    'watch count and shown flag default, round-trip, and survive Rebirth',
     () {
       final now = DateTime.utc(2026, 11, 1);
       expect(const MetaDepthState().rewardedWatchCount, 0);

@@ -181,11 +181,11 @@ abstract final class StoryLore {
   }
 
   static String rebornToast({required int essence, bool paragonPoint = false}) {
-    return 'Reborn · bag reset · +${essence}e · +1 STAR'
+    return 'Grand Rebirth · bag reset · +${essence}e · +1 STAR'
         '${paragonPoint ? ' · +1 PARAGON' : ''}';
   }
 
   static const String loreTipBody =
       'More caves wait after this one. Beat bosses or grow party mean level '
-      'to open the road. Later you can Ascend — same party, empty bag, stronger Blessing.';
+      'to open the road. Later you can Rebirth — same party, empty bag, stronger Blessing.';
 }

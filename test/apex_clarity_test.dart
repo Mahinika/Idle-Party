@@ -31,7 +31,7 @@ void main() {
     expect(state.metaDepth.apexCraftSlot, 'weapon');
   });
 
-  test('boss clear saves default craft goal and ticks the meter before CRAFT opens', () {
+  test('boss clear saves default craft goal and ticks the meter before FORGE opens', () {
     var state = _fresh().copyWith(bossVictories: 1);
     expect(state.metaDepth.apexCraftClassId, isEmpty);
     state = state.copyWith(
@@ -329,7 +329,7 @@ void main() {
     },
   );
 
-  testWidgets('CRAFT on a small phone persists the goal and keeps the meter', (
+  testWidgets('FORGE on a small phone persists the goal and keeps the meter', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 640);
@@ -348,17 +348,17 @@ void main() {
 
       expect(director.state.metaDepth.apexCraftClassId, 'warrior');
       expect(director.state.metaDepth.apexTargetProgress, 40);
-      expect(find.text('CRAFT R1'), findsOneWidget);
-      expect(find.textContaining('Crafted at Ascend'), findsOneWidget);
+      expect(find.text('FORGE R1'), findsOneWidget);
+      expect(find.textContaining('Crafted at Rebirth'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       await tester.tap(find.text('MAIN'));
       await tester.pump();
       expect(director.state.metaDepth.apexTargetProgress, 40);
 
-      await tester.ensureVisible(find.text('CRAFT R1'));
+      await tester.ensureVisible(find.text('FORGE R1'));
       await tester.pump();
-      await tester.tap(find.text('CRAFT R1'));
+      await tester.tap(find.text('FORGE R1'));
       await tester.pump();
       expect(director.toast, contains('Crafted'));
       expect(find.text('UPGRADE → R2'), findsOneWidget);
@@ -412,7 +412,7 @@ void main() {
 
       expect(find.text('UPGRADE → R2'), findsOneWidget);
       expect(find.textContaining('· in bag'), findsOneWidget);
-      expect(find.text('CRAFT R1'), findsNothing);
+      expect(find.text('FORGE R1'), findsNothing);
 
       await tester.drag(find.byType(ListView).first, const Offset(0, -320));
       await tester.pump();
@@ -478,7 +478,7 @@ void main() {
     }
   });
 
-  testWidgets('opening CRAFT with no goal saves the party default', (
+  testWidgets('opening FORGE with no goal saves the party default', (
     tester,
   ) async {
     final director = GameDirector.preview(

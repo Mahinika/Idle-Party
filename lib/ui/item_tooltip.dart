@@ -59,7 +59,7 @@ class ItemTooltipCard extends StatelessWidget {
     final type = _typeLine(item);
     // No BoE bind system — only special keep-gear gets a binding line.
     final String? binding = item.isApex
-        ? 'Apex · survives Ascend'
+        ? 'Apex · survives Rebirth'
         : item.id.startsWith('soulbound_')
         ? 'Heirloom (legacy)'
         : null;

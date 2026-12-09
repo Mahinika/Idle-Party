@@ -83,7 +83,7 @@ abstract final class ChaseDispatcher {
       case HubChaseKind.marketUpgrade:
         return const ChasePlan(label: 'GOLD', op: ChaseOp.navMarket);
       case HubChaseKind.ascend:
-        return const ChasePlan(label: 'ASCEND', op: ChaseOp.confirmAscend);
+        return const ChasePlan(label: 'REBIRTH', op: ChaseOp.confirmAscend);
       case HubChaseKind.dailyRun:
         return const ChasePlan(label: 'DAILY RUN', op: ChaseOp.confirmDaily);
       case HubChaseKind.keystone:

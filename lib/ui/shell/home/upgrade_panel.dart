@@ -308,7 +308,7 @@ class _UpgradePanelState extends State<UpgradePanel> {
     });
   }
 
-  static const _tabLabels = ['TRAIN', 'CAMP', 'MARKET'];
+  static const _tabLabels = ['TRAIN', 'CAMP', 'STORE'];
 
   Widget _tab(_Panel p) {
     final selected = _mode == p;

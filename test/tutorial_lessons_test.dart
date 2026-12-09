@@ -188,7 +188,7 @@ void main() {
       hasAnchor: (id) => id != TutorialSteps.trainPower,
     );
     expect(noButton?.id, TutorialSteps.trainAbout);
-    expect(noButton!.text, contains('AP, Armor, and STA'));
+    expect(noButton!.text, contains('whole party stronger'));
     final afterTrain = TutorialMachine.dismissTip(
       trained,
       TutorialSteps.trainAbout,
@@ -231,7 +231,7 @@ void main() {
     expect(TutorialPresenter.card(afterWear.state)?.id, TutorialSteps.wearGear);
   });
 
-  test('Ascend cards use the confirm numbers and pay 0', () {
+  test('Rebirth cards use the confirm numbers and pay 0', () {
     final ready = GameLogic.createInitialState().copyWith(
       highestFloorCleared: 2,
       bossVictories: GameLogic.bossesRequiredForAscension(0),

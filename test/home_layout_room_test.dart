@@ -106,7 +106,7 @@ void main() {
       findsOneWidget,
     );
     final tabs = tester.getRect(
-      find.descendant(of: panel, matching: find.text('MARKET')),
+      find.descendant(of: panel, matching: find.text('STORE')),
     );
     final toggle = tester.getRect(find.byType(BuyQtyToggle));
     expect((tabs.center.dy - toggle.center.dy).abs(), lessThan(12));
@@ -126,7 +126,7 @@ void main() {
       BuyQty.ten,
     );
 
-    await tester.tap(find.text('MARKET'));
+    await tester.tap(find.text('STORE'));
     await tester.pump();
     expect(find.byType(BuyQtyToggle), findsNothing);
     expect(tester.takeException(), isNull);
@@ -155,7 +155,7 @@ void main() {
       greaterThanOrEqualTo(GameTheme.minTouch),
     );
     expect(find.byType(BuyQtyToggle), findsOneWidget);
-    for (final label in ['TRAIN', 'CAMP', 'MARKET']) {
+    for (final label in ['TRAIN', 'CAMP', 'STORE']) {
       final r = tester.getRect(
         find.descendant(
           of: find.byType(UpgradePanel),

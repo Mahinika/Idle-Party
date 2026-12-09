@@ -55,7 +55,7 @@ void main() {
     LogicNotices.takeMetaPayoffs();
   });
 
-  test('an old save has no trophies, and Ascend keeps them', () {
+  test('an old save has no trophies, and Rebirth keeps them', () {
     final fresh = GameLogic.createInitialState(now: now);
     final json = fresh.toJson();
     final meta = Map<String, dynamic>.from(json['metaDepth'] as Map);

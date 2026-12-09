@@ -160,7 +160,7 @@ class HomeTopBar extends StatelessWidget {
                           maxWidth: tightWallet ? 64 : 72,
                         ),
                         child: _tap(
-                          label: 'Ascension Level ${state.ascensionLevel}',
+                          label: 'Rebirth Level ${state.ascensionLevel}',
                           onTap: () => showAlAscensionSheet(
                             context,
                             director: director,

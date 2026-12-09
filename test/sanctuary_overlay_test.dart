@@ -35,7 +35,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.textContaining('Gold Find'), findsWidgets);
-    expect(find.textContaining('War Altar'), findsWidgets);
+    expect(find.textContaining('Attack'), findsWidgets);
   });
 
   testWidgets('CAMP offers Ad-free after today\'s free levels are used', (

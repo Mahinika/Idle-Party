@@ -113,7 +113,7 @@ void main() {
               child: HubUrgentRow(
                 claimable: 2,
                 canAscend: true,
-                ascendLabel: 'ASCEND  +42e',
+                ascendLabel: 'REBIRTH  +42e',
                 onContracts: () {},
                 onAscend: () {},
                 dailyClaimed: false,
@@ -346,7 +346,7 @@ void main() {
     await expectShellGolden(tester, find.byKey(key), 'forge_inline_a56.png');
   });
 
-  testWidgets('GOLD MARKET tab golden A56', (tester) async {
+  testWidgets('GOLD STORE tab golden A56', (tester) async {
     bindA56View(tester);
     final director = marketGoldenDirector();
     addTearDown(director.dispose);
