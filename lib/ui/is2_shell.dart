@@ -478,7 +478,7 @@ class _Is2CombatCornerChromeState extends State<_Is2CombatCornerChrome> {
                     ? 2 +
                           MediaQuery.textScalerOf(
                                 context,
-                              ).scale(GameTheme.typeHint) *
+                              ).scale(GameTheme.hintSize) *
                               1.2 +
                           6
                     : 6) +

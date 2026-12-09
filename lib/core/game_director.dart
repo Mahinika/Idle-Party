@@ -1106,6 +1106,29 @@ class GameDirector extends ChangeNotifier {
     _applyUpgrade(_state.copyWith(colorblindMode: value));
   }
 
+  /// Settings → Battery saver. Drops the ambient cave motes (no ticker);
+  /// the fight sim is unchanged.
+  void setBatterySaver(bool value) {
+    final md = _state.metaDepth;
+    if (md.roi2.batterySaver == value) return;
+    _applyUpgrade(
+      _state.copyWith(
+        metaDepth: md.copyWith(roi2: md.roi2.copyWith(batterySaver: value)),
+      ),
+    );
+  }
+
+  /// Settings → Readable text. Section, body and hint text one step larger.
+  void setReadableType(bool value) {
+    final md = _state.metaDepth;
+    if (md.roi2.readableType == value) return;
+    _applyUpgrade(
+      _state.copyWith(
+        metaDepth: md.copyWith(roi2: md.roi2.copyWith(readableType: value)),
+      ),
+    );
+  }
+
   void setHomeLayout(HomeLayout layout) {
     if (_state.homeLayout == HomeLayout.home) return;
     _applyUpgrade(_state.copyWith(homeLayout: HomeLayout.home));
@@ -1192,6 +1215,12 @@ class GameDirector extends ChangeNotifier {
         soundMuted: false,
         sfxVolume: kNewInstallSfxVolume,
         ambienceVolume: 0.20,
+        metaDepth: _state.metaDepth.copyWith(
+          roi2: _state.metaDepth.roi2.copyWith(
+            batterySaver: false,
+            readableType: false,
+          ),
+        ),
         musicVolume: kNewInstallMusicVolume,
       ),
     );
