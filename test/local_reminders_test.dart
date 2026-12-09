@@ -32,6 +32,13 @@ GameState _afterFirstBoss({bool inDungeon = false}) =>
       highestFloorCleared: 1,
     );
 
+/// Same party, installed a week earlier: past the day-1 ping window.
+GameState _pastDay1(GameState state) => state.copyWith(
+  metaDepth: state.metaDepth.copyWith(
+    funnelInstallMs: DateTime.utc(2026, 9, 5, 14).millisecondsSinceEpoch,
+  ),
+);
+
 void main() {
   test('new save never offers the ping card', () {
     final state = GameLogic.createInitialState(now: DateTime.utc(2026, 9, 12));
@@ -123,7 +130,7 @@ void main() {
   test('opt-in plans chest full and morning or evening, never KEY', () {
     final now = DateTime.utc(2026, 9, 12, 8);
     final opted = LocalReminders.setOptIn(
-      _afterFirstBoss().copyWith(autoCaveOnLeave: false),
+      _pastDay1(_afterFirstBoss().copyWith(autoCaveOnLeave: false)),
       enabled: true,
     );
     final pings = LocalReminders.plan(opted, now);
@@ -330,7 +337,10 @@ void main() {
 
   test('UTC day cap skips a same-day gold ping when two already fired', () {
     final now = DateTime.utc(2026, 9, 12, 10);
-    var state = LocalReminders.setOptIn(_afterFirstBoss(), enabled: true);
+    var state = LocalReminders.setOptIn(
+      _pastDay1(_afterFirstBoss()),
+      enabled: true,
+    );
     state = state.copyWith(
       metaDepth: state.metaDepth.copyWith(
         notifyPingMs: [
@@ -463,5 +473,63 @@ void main() {
 
     final off = LocalReminders.setOptIn(opted, enabled: false);
     expect(LocalReminders.lapsePings(off, now), isEmpty);
+  });
+
+  test('install day plans a day-1 ping near the same hour tomorrow', () {
+    final now = DateTime.utc(2026, 9, 12, 16);
+    final opted = LocalReminders.setOptIn(_afterFirstBoss(), enabled: true);
+    final pings = LocalReminders.plan(opted, now);
+    final day1 = pings.firstWhere((p) => p.id == LocalPing.day1Id);
+    final want = LocalReminders.bumpOutOfQuietHours(
+      now.add(LocalReminders.day1Delay),
+    );
+    expect(day1.fireAt, want);
+    expect(LocalReminders.isQuietLocalHour(day1.fireAt), isFalse);
+    expect(day1.body, contains('kept fighting'));
+    expect(day1.body, contains('Check-in'));
+    final byDay = <DateTime, int>{};
+    for (final ping in pings) {
+      final day = LocalReminders.utcDay(ping.fireAt);
+      byDay[day] = (byDay[day] ?? 0) + 1;
+    }
+    expect(byDay.values.every((n) => n <= LocalReminders.maxPerUtcDay), isTrue);
+    expect(LocalPing.kindFor(LocalPing.day1Id), 'day1_same_hour');
+  });
+
+  test('day after install still gets the day-1 ping; day 2 does not', () {
+    final opted = LocalReminders.setOptIn(_afterFirstBoss(), enabled: true);
+    final nextDay = DateTime.utc(2026, 9, 13, 18);
+    expect(LocalReminders.day1Ping(opted, nextDay), isNotNull);
+    final dayTwo = DateTime.utc(2026, 9, 14, 9);
+    expect(LocalReminders.day1Ping(opted, dayTwo), isNull);
+    expect(
+      LocalReminders.plan(opted, dayTwo).map((p) => p.id),
+      isNot(contains(LocalPing.day1Id)),
+    );
+  });
+
+  test('day-1 ping needs the opt-in and an install clock', () {
+    final now = DateTime.utc(2026, 9, 12, 16);
+    final plain = _afterFirstBoss();
+    expect(LocalReminders.plan(plain, now), isEmpty);
+    final noClock = plain.copyWith(
+      metaDepth: plain.metaDepth.copyWith(funnelInstallMs: 0),
+    );
+    expect(LocalReminders.day1Ping(noClock, now), isNull);
+  });
+
+  test('every scheduled ping id has its own analytics kind', () {
+    for (final id in [
+      LocalPing.goldId,
+      LocalPing.morningId,
+      LocalPing.petId,
+      LocalPing.eveningId,
+      LocalPing.capId,
+      LocalPing.lapse3Id,
+      LocalPing.lapse7Id,
+      LocalPing.day1Id,
+    ]) {
+      expect(LocalPing.kindFor(id), isNot('unknown'), reason: 'id $id');
+    }
   });
 }

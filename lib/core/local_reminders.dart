@@ -25,6 +25,7 @@ class LocalPing {
   static const debugId = 7;
   static const lapse3Id = 8;
   static const lapse7Id = 9;
+  static const day1Id = 10;
 
   final int id;
   final DateTime fireAt;
@@ -40,6 +41,9 @@ class LocalPing {
     ChestTray.id => 'chest_tray',
     capId => 'fight_cap',
     debugId => 'debug',
+    lapse3Id => 'lapse_3d',
+    lapse7Id => 'lapse_7d',
+    day1Id => 'day1_same_hour',
     _ => 'unknown',
   };
 }
@@ -67,6 +71,9 @@ abstract final class LocalReminders {
 
   /// One ping after 3 days and one after 7 days of not opening the game.
   /// Nothing after that. Opening the game cancels both.
+  /// Day-1 ping: a little before the hour they played today, tomorrow.
+  /// A new player's own free time beats the fixed 8:00 / 20:00 slots.
+  static const Duration day1Delay = Duration(hours: 23);
   static const int lapseHour = 19;
   static const int lapseFirstDays = 3;
   static const int lapseSecondDays = 7;
@@ -176,6 +183,8 @@ abstract final class LocalReminders {
         if (ms <= now.millisecondsSinceEpoch) ms,
     ];
     final candidates = <({LocalPing ping, int rank})>[];
+    final day1 = day1Ping(state, now);
+    if (day1 != null) candidates.add((ping: day1, rank: 0));
     final petAt = _petFireAt(state, now);
     if (petAt != null) {
       candidates.add((
@@ -259,6 +268,32 @@ abstract final class LocalReminders {
     }
     accepted.sort((a, b) => a.fireAt.compareTo(b.fireAt));
     return accepted;
+  }
+
+  /// Install day and the day after: one ping about a day after this
+  /// session, at nearly the same clock time. Null later. Rank 0 in [plan],
+  /// so it takes one of the two daily slots that day.
+  static LocalPing? day1Ping(GameState state, DateTime now) {
+    final installMs = state.metaDepth.funnelInstallMs;
+    if (installMs <= 0) return null;
+    final install = DateTime.fromMillisecondsSinceEpoch(installMs, isUtc: true);
+    if (FunnelAnalytics.utcCalendarDaysApart(install, now.toUtc()) > 1) {
+      return null;
+    }
+    return LocalPing(
+      id: LocalPing.day1Id,
+      fireAt: now.add(day1Delay),
+      title: title,
+      body: day1Body(state),
+    );
+  }
+
+  /// Names what waits: the gold the cave earned and today's vault prize.
+  static String day1Body(GameState state) {
+    const lead = 'Your party kept fighting while you were away.';
+    if (!GameLogic.showDailyChase(state)) return '$lead Come collect the gold.';
+    final pay = GameLogic.checkInPayout(state);
+    return '$lead Gold is waiting, and ${pay.name} pays ${pay.hookPrize}.';
   }
 
   /// Two win-back pings for a player who stops opening the game: one at

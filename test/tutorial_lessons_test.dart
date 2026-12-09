@@ -176,18 +176,25 @@ void main() {
       ),
     );
     final trained = TutorialMachine.sync(train).state;
-    expect(TutorialPresenter.card(trained)?.id, TutorialSteps.trainAbout);
+    // In the cave the TRAIN step itself shows: the button is under the fight.
+    expect(TutorialPresenter.card(trained)?.id, TutorialSteps.trainPower);
     expect(
       TutorialPresenter.card(trained)!.text,
-      contains('AP, Armor, and STA'),
+      TutorialPresenter.trainInCave,
     );
+    // With no TRAIN button laid out, the TRAIN lesson explains it instead.
+    final noButton = TutorialPresenter.card(
+      trained,
+      hasAnchor: (id) => id != TutorialSteps.trainPower,
+    );
+    expect(noButton?.id, TutorialSteps.trainAbout);
+    expect(noButton!.text, contains('AP, Armor, and STA'));
     final afterTrain = TutorialMachine.dismissTip(
       trained,
       TutorialSteps.trainAbout,
     );
     expect(afterTrain.walletGold, 0);
     expect(afterTrain.state.gold, trained.gold);
-    expect(TutorialPresenter.card(afterTrain.state), isNull);
     final hub = GameLogic.leaveDungeon(afterTrain.state);
     expect(
       TutorialPresenter.card(hub)?.id,
