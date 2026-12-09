@@ -70,6 +70,23 @@ With `adb reverse tcp:9473 tcp:9473`:
 | `POST` | `/crit` | `mode` (0 hide, 1 big only) |
 | `POST` | `/camera` | `lockBoss`, `zoomCols` |
 | `GET` | `/zones` | zone id list |
+| `POST` | `/preset` | `name` (see `lib/capture/film_presets.dart`) |
+| `GET` | `/presets` | preset list as JSON |
+| `GET` | `/status` | `bossAlive`, `enemiesAlive`, `zone`, `preset`, … |
+
+`/scene` also takes `heroLevel` (null = max level) for the weak half of a
+before/after clip. Scenes open the chosen zone in memory, so a fresh capture
+save can film any cave.
+
+## Shorts presets and the clip factory
+
+A preset sets zone, seed, party level, speed, HUD, crit mode, camera and an
+optional loot burst in one call (also SETTINGS → **Shorts preset** →
+**PLAY PRESET**). With **Hide HUD** on, the home layout shows only the cave:
+no top bar, seam, gold panel, prompts or nav. Coach and tutorial lines never
+show in a capture build.
+
+`tool/shorts/` turns presets into finished clips; see `tool/shorts/README.md`.
 
 Binding is `127.0.0.1:9473` only.
 

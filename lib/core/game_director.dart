@@ -9,6 +9,7 @@ import '../models/apex_craft.dart';
 import '../models/dungeon_mode.dart';
 import '../models/dungeon_room.dart';
 import '../models/dungeon_zoom.dart';
+import '../models/enemy.dart' show EnemyRole;
 import '../models/class_ability.dart';
 import '../models/hero.dart';
 import '../models/hero_spec.dart';

@@ -20,6 +20,13 @@ class FilmRuntime {
   static int? sceneSeed;
   static String sceneZoneId = 'sandy';
 
+  /// Party level for the next scene. Null means max level (a strong party).
+  /// A low value films the "level 1" half of a before/after clip.
+  static int? sceneHeroLevel;
+
+  /// Name of the last preset applied over HTTP or the panel (for `/status`).
+  static String? presetName;
+
   static void reset() {
     suppressPersist = false;
     hudHidden = false;
@@ -33,6 +40,8 @@ class FilmRuntime {
     burstCount = 0;
     sceneSeed = null;
     sceneZoneId = 'sandy';
+    sceneHeroLevel = null;
+    presetName = null;
   }
 
   static List<LootDrop> takeBurstDrops({
@@ -47,7 +56,8 @@ class FilmRuntime {
       required int ascensionLevel,
       required String dungeonId,
       required List<PartyHero> party,
-    }) roll,
+    })
+    roll,
   }) {
     if (!filmCaptureActive || burstCount <= 0) return const [];
     final n = burstCount;

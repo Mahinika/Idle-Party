@@ -6,6 +6,7 @@ import '../../is2_shell.dart';
 import '../tutorial_spot.dart';
 import 'fight_seam.dart';
 import 'home_fight_tools.dart';
+import 'home_shell.dart';
 
 /// The cave picture. The seam sits under it, outside this flex.
 class FightViewport extends StatelessWidget {
@@ -43,10 +44,13 @@ class FightViewport extends StatelessWidget {
             ),
           ),
         ),
-        HomeFightTools(
-          director: director,
-          seamClearance: controls ? FightFieldControls.cameraReserve + 24 : 108,
-        ),
+        if (!HomeShell.filmCleanFrame)
+          HomeFightTools(
+            director: director,
+            seamClearance: controls
+                ? FightFieldControls.cameraReserve + 24
+                : 108,
+          ),
         if (controls)
           Positioned(
             left: 0,

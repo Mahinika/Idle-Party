@@ -1,0 +1,68 @@
+{
+  "_doc": "Clip recipes for factory.py. Each recipe names capture presets (lib/capture/film_presets.dart), a template, a hook (max 6 words) and captions. Order = what did best on the channels first.",
+  "tags_pool": ["#idlerpg", "#pixelart", "#indiegame", "#mobilegame", "#gamedev", "#rpg", "#idlegame"],
+  "recipes": [
+    {
+      "id": "lv1-vs-lv100",
+      "template": "versus",
+      "takes": [{"preset": "weak_party", "wait_payoff": false, "fixed": 12}, {"preset": "max_party"}],
+      "labels": ["LEVEL 1", "LEVEL 100"],
+      "hook": "Level 1 vs level 100",
+      "title": "Level 1 party vs level 100 party in my pixel art idle RPG",
+      "line": "Same cave, same boss. One party is level 1, the other is level 100.",
+      "tags": ["#idlerpg", "#pixelart", "#indiegame", "#mobilegame"]
+    },
+    {
+      "id": "zone-tour",
+      "template": "montage",
+      "takes": [
+        {"preset": "tour_sandy"}, {"preset": "tour_goblin"}, {"preset": "tour_king"},
+        {"preset": "tour_underworld"}, {"preset": "tour_dead"}, {"preset": "tour_hell"},
+        {"preset": "tour_crystal"}, {"preset": "tour_tide"}, {"preset": "tour_ember"},
+        {"preset": "tour_grove"}, {"preset": "tour_storm"}, {"preset": "tour_rime"}
+      ],
+      "beat": 0.7,
+      "hook": "12 caves in 8 seconds",
+      "title": "12 caves in 8 seconds | pixel art idle RPG",
+      "line": "Every cave in Idle Party has its own boss, tiles and loot.",
+      "tags": ["#pixelart", "#idlerpg", "#gamedev", "#indiegame"]
+    },
+    {
+      "id": "one-hit-boss",
+      "template": "payoff",
+      "takes": [{"preset": "boss_kill"}],
+      "hook": "One hit boss",
+      "title": "When your idle party one-shots the boss",
+      "line": "Max level party vs the King's Fort boss.",
+      "tags": ["#idlerpg", "#pixelart", "#mobilegame"]
+    },
+    {
+      "id": "legendary-rain",
+      "template": "payoff",
+      "takes": [{"preset": "loot_rain"}],
+      "hook": "Legendary loot explosion",
+      "title": "Legendary loot explosion in a pixel art game",
+      "line": "Boss down, 12 legendaries on the floor.",
+      "tags": ["#pixelart", "#idlerpg", "#indiegame", "#rpg"]
+    },
+    {
+      "id": "crit-slowmo",
+      "template": "payoff",
+      "takes": [{"preset": "crit_slowmo"}],
+      "hook": "Watch this crit",
+      "title": "Slow motion crit on a boss | idle RPG",
+      "line": "Half speed so you can see the hit land.",
+      "tags": ["#idlerpg", "#pixelart", "#gamedev"]
+    },
+    {
+      "id": "idle-ten-seconds",
+      "template": "payoff",
+      "takes": [{"preset": "fast_forward", "wait_payoff": false, "fixed": 12}],
+      "start": 1.5,
+      "hook": "Idle for 10 seconds",
+      "title": "What my idle party does while I'm away",
+      "line": "Fast-forward: the party keeps fighting on its own.",
+      "tags": ["#idlegame", "#idlerpg", "#pixelart", "#mobilegame"]
+    }
+  ]
+}

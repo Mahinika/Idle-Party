@@ -19,6 +19,7 @@ extension GameDirectorCaptureBridge on GameDirector {
     int? layoutSeed,
     bool? invulnerable,
     bool? winnable,
+    int? heroLevel,
   }) {
     if (!filmCaptureActive) return;
     final build = FilmCaptureDelegate.buildBossScene;
@@ -30,10 +31,39 @@ extension GameDirectorCaptureBridge on GameDirector {
       dungeonId: dungeonId,
       layoutSeed: layoutSeed,
       winnable: FilmRuntime.winnableParty,
+      heroLevel: heroLevel,
     );
     if (next == null) return;
     FilmRuntime.suppressPersist = true;
     _applyCaptureScene(next);
+  }
+
+  /// What a recording script needs to cut on the payoff: is the boss still
+  /// up, how many enemies are left. Polled over localhost `/status`.
+  Map<String, Object?> captureStatus() {
+    if (!filmCaptureActive) return const {};
+    final world = _spatial;
+    final enemies = world?.enemies ?? const [];
+    var alive = 0;
+    var bossAlive = false;
+    var bossPresent = false;
+    for (final e in enemies) {
+      if (e.role == EnemyRole.boss) bossPresent = true;
+      if (e.hp <= 0) continue;
+      alive++;
+      if (e.role == EnemyRole.boss) bossAlive = true;
+    }
+    return {
+      'inDungeon': _state.inDungeon,
+      'zone': _state.dungeonId,
+      'preset': FilmRuntime.presetName,
+      'speed': captureTimeScale,
+      'hudHidden': FilmRuntime.hudHidden,
+      'enemiesAlive': alive,
+      'bossPresent': bossPresent,
+      'bossAlive': bossAlive,
+      'partyLevel': GameLogic.partyMeanLevel(_state),
+    };
   }
 
   void armCaptureDropBurst({required LootRarity rarity, required int count}) {
