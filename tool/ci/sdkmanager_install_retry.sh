@@ -39,14 +39,18 @@ sdkmanager_install_retry() {
   yes | "$sm" --sdk_root="$sdk_root" --licenses >/dev/null 2>&1 || true
   set -o pipefail
 
-  local attempt output rc pause
+  local attempt output rc pause log
   for attempt in 1 2 3; do
     echo "sdkmanager install (attempt ${attempt}/3): ${packages[*]}"
+    log="$(mktemp)"
+    set +o pipefail
     set +e
-    output="$(yes | "$sm" --sdk_root="$sdk_root" --install "${packages[@]}" 2>&1)"
-    rc=$?
+    yes | "$sm" --sdk_root="$sdk_root" --install "${packages[@]}" 2>&1 | tee "$log"
+    rc=${PIPESTATUS[1]}
     set -e
-    echo "$output"
+    set -o pipefail
+    output="$(cat "$log")"
+    rm -f "$log"
     if [[ $rc -eq 0 ]]; then
       return 0
     fi

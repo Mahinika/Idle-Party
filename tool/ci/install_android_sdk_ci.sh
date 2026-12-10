@@ -20,23 +20,25 @@ packages=(
   "ndk;${NDK_VERSION}"
 )
 
-if ! sdkmanager_install_retry "$android_home" "$NDK_VERSION" "${packages[@]}"; then
-  echo "sdkmanager install failed after 3 attempts." >&2
-  exit 1
-fi
+sdk_packages_ready() {
+  local platform_dir="${android_home}/platforms/${ANDROID_PLATFORM}"
+  local build_tools_dir="${android_home}/build-tools/${BUILD_TOOLS}"
+  local ndk_dir="${android_home}/ndk/${NDK_VERSION}"
+  [[ -d "$platform_dir" && -d "$build_tools_dir" && -d "$ndk_dir" && -f "$ndk_dir/source.properties" ]]
+}
 
-platform_dir="${android_home}/platforms/${ANDROID_PLATFORM}"
-build_tools_dir="${android_home}/build-tools/${BUILD_TOOLS}"
-ndk_dir="${android_home}/ndk/${NDK_VERSION}"
-
-for path in "$platform_dir" "$build_tools_dir"; do
-  if [[ ! -d "$path" ]]; then
-    echo "Missing expected SDK path: ${path}" >&2
+if sdk_packages_ready; then
+  echo "Android SDK packages already present."
+elif ! sdkmanager_install_retry "$android_home" "$NDK_VERSION" "${packages[@]}"; then
+  if ! sdk_packages_ready; then
+    echo "sdkmanager install failed after 3 attempts." >&2
     exit 1
   fi
-done
-if [[ ! -d "$ndk_dir" || ! -f "$ndk_dir/source.properties" ]]; then
-  echo "NDK ${NDK_VERSION} not ready under ${ndk_dir}" >&2
+  echo "sdkmanager exited non-zero but SDK paths look complete; continuing." >&2
+fi
+
+if ! sdk_packages_ready; then
+  echo "Android SDK packages missing after install." >&2
   exit 1
 fi
 
