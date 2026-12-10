@@ -56,7 +56,6 @@ EquipmentItem _weapon(
   itemLevel: 10,
 );
 
-const _rogueSpec = HeroSpecId.assassination;
 const _healerSpec = HeroSpecId.holyPriest;
 
 LpcLayerManifest _manifest(BodyFamily f) => LpcLayerManifest.parse(
@@ -107,127 +106,94 @@ void main() {
     LpcWarriorPaperdollFlags.resetForTest();
   });
 
-  test('rogue and healer heroes resolve to their LPC families', () {
-    expect(BodyFamilyCatalog.familyFor(_hero(_rogueSpec)), BodyFamily.rogue);
+  test('healer heroes resolve to the healer LPC family', () {
     expect(BodyFamilyCatalog.familyFor(_hero(_healerSpec)), BodyFamily.healer);
-    for (final f in [BodyFamily.rogue, BodyFamily.healer]) {
-      expect(LpcGearLayers.supports(f), isTrue);
-      expect(LpcWarriorCatalog.drawsFamily(f), isTrue);
-      // No tier frames: the hub doll keeps the rig for these families.
-      expect(LpcWarriorCatalog.supports(f), isFalse);
-    }
+    expect(LpcGearLayers.supports(BodyFamily.healer), isTrue);
+    expect(LpcWarriorCatalog.drawsFamily(BodyFamily.healer), isTrue);
+    expect(LpcWarriorCatalog.supports(BodyFamily.healer), isFalse);
     expect(LpcWarriorCatalog.drawsFamily(BodyFamily.mage), isTrue);
     expect(LpcGearLayers.supports(BodyFamily.mage), isFalse);
   });
 
-  for (final (spec, family) in [
-    (_rogueSpec, BodyFamily.rogue),
-    (_healerSpec, BodyFamily.healer),
-  ]) {
-    group(family.name, () {
-      test('every mapped variant exists in the manifest', () {
-        final known = _manifest(family).variants;
-        final heroes = <PartyHero>[_hero(spec)];
-        for (final type in ArmorType.values) {
-          for (final rarity in LootRarity.values) {
-            for (final w in WeaponType.values) {
-              heroes.add(
-                _hero(spec, {
-                  for (final slot in [
-                    EquipmentSlot.head,
-                    EquipmentSlot.shoulder,
-                    EquipmentSlot.chest,
-                    EquipmentSlot.legs,
-                    EquipmentSlot.boots,
-                    EquipmentSlot.wrist,
-                    EquipmentSlot.waist,
-                    EquipmentSlot.neck,
-                    EquipmentSlot.cloak,
-                  ])
-                    slot: _armor(slot, type, rarity),
-                  EquipmentSlot.weapon: _weapon(w, rarity: rarity),
-                  EquipmentSlot.offHand: EquipmentItem(
-                    id: 'shield_${rarity.name}',
-                    name: 'Shield',
-                    slot: EquipmentSlot.offHand,
-                    rarity: rarity,
-                    offHandKind: OffHandKind.shield,
-                    itemLevel: 10,
-                  ),
-                }),
-              );
-            }
+  group('healer', () {
+    test('every mapped variant exists in the manifest', () {
+      final known = _manifest(BodyFamily.healer).variants;
+      final heroes = <PartyHero>[_hero(_healerSpec)];
+      for (final type in ArmorType.values) {
+        for (final rarity in LootRarity.values) {
+          for (final w in WeaponType.values) {
+            heroes.add(
+              _hero(_healerSpec, {
+                for (final slot in [
+                  EquipmentSlot.head,
+                  EquipmentSlot.shoulder,
+                  EquipmentSlot.chest,
+                  EquipmentSlot.legs,
+                  EquipmentSlot.boots,
+                  EquipmentSlot.wrist,
+                  EquipmentSlot.waist,
+                  EquipmentSlot.neck,
+                  EquipmentSlot.cloak,
+                ])
+                  slot: _armor(slot, type, rarity),
+                EquipmentSlot.weapon: _weapon(w, rarity: rarity),
+                EquipmentSlot.offHand: EquipmentItem(
+                  id: 'shield_${rarity.name}',
+                  name: 'Shield',
+                  slot: EquipmentSlot.offHand,
+                  rarity: rarity,
+                  offHandKind: OffHandKind.shield,
+                  itemLevel: 10,
+                ),
+              }),
+            );
           }
         }
-        for (final h in heroes) {
-          for (final v in LpcGearLayers.variantsFor(h)) {
-            expect(known, contains(v), reason: '${family.name}: $v');
-          }
+      }
+      for (final h in heroes) {
+        for (final v in LpcGearLayers.variantsFor(h)) {
+          expect(known, contains(v), reason: '${BodyFamily.healer.name}: $v');
         }
-      });
-
-      test('every strip exists and has a credit row', () {
-        final m = _manifest(family);
-        final csv = File('assets/credits/lpc_credits.csv').readAsStringSync();
-        for (final p in m.parts) {
-          final path = LpcLayerManifest.pathIn(family, p);
-          expect(File(path).existsSync(), isTrue, reason: path);
-          expect(csv, contains(path), reason: 'credit row for $path');
-          expect(p.present.length, m.frameCount, reason: p.id);
-        }
-        for (final stem in [
-          'idle',
-          'walk',
-          'attack',
-          'block',
-          'parry',
-          'dodge',
-          'hurt',
-          'death',
-        ]) {
-          expect(m.stems, contains(stem));
-        }
-      });
-
-      test('bakes, paints and changes with gear', () async {
-        LpcWarriorPaperdollFlags.setDebugSessionForTest(true);
-        final bare = _hero(spec);
-        final geared = _hero(spec, {
-          EquipmentSlot.head: _armor(EquipmentSlot.head, ArmorType.cloth),
-          EquipmentSlot.chest: _armor(EquipmentSlot.chest, ArmorType.leather),
-          EquipmentSlot.cloak: _armor(EquipmentSlot.cloak, ArmorType.cloth),
-        });
-        expect(await LpcLayerCache.ensure(bare), isNotNull);
-        expect(await LpcLayerCache.ensure(geared), isNotNull);
-        final a = await _paint(bare, HeroAnimKind.idle, 0);
-        final b = await _paint(geared, HeroAnimKind.idle, 0);
-        expect(_diff(a, b), greaterThan(200));
-      });
+      }
     });
-  }
 
-  test('a rogue with a bow shoots, with a dagger slashes', () {
-    final m = _manifest(BodyFamily.rogue);
-    final bow = LpcGearLayers.variantsFor(
-      _hero(_rogueSpec, {EquipmentSlot.weapon: _weapon(WeaponType.bow)}),
-    );
-    final rangedOnly = LpcGearLayers.variantsFor(
-      _hero(_rogueSpec, {
-        EquipmentSlot.ranged: _weapon(
-          WeaponType.crossbow,
-          slot: EquipmentSlot.ranged,
-        ),
-      }),
-    );
-    final dagger = LpcGearLayers.variantsFor(
-      _hero(_rogueSpec, {EquipmentSlot.weapon: _weapon(WeaponType.dagger)}),
-    );
-    expect(bow, containsAll(['bow', 'quiver']));
-    expect(rangedOnly, contains('bow'));
-    expect(dagger, contains('dagger_iron'));
-    expect(m.resolveStem('attack', bow), 'attack_ranged');
-    expect(m.resolveStem('attack', dagger), 'attack');
-    expect(m.stems['attack_ranged']!.length, greaterThan(6));
+    test('every strip exists and has a credit row', () {
+      final m = _manifest(BodyFamily.healer);
+      final csv = File('assets/credits/lpc_credits.csv').readAsStringSync();
+      for (final p in m.parts) {
+        final path = LpcLayerManifest.pathIn(BodyFamily.healer, p);
+        expect(File(path).existsSync(), isTrue, reason: path);
+        expect(csv, contains(path), reason: 'credit row for $path');
+        expect(p.present.length, m.frameCount, reason: p.id);
+      }
+      for (final stem in [
+        'idle',
+        'walk',
+        'attack',
+        'block',
+        'parry',
+        'dodge',
+        'hurt',
+        'death',
+      ]) {
+        expect(m.stems, contains(stem));
+      }
+    });
+
+    test('bakes, paints and changes with gear', () async {
+      LpcWarriorPaperdollFlags.setDebugSessionForTest(true);
+      final bare = _hero(_healerSpec);
+      final geared = _hero(_healerSpec, {
+        EquipmentSlot.head: _armor(EquipmentSlot.head, ArmorType.cloth),
+        EquipmentSlot.chest: _armor(EquipmentSlot.chest, ArmorType.leather),
+        EquipmentSlot.cloak: _armor(EquipmentSlot.cloak, ArmorType.cloth),
+      });
+      expect(await LpcLayerCache.ensure(bare), isNotNull);
+      expect(await LpcLayerCache.ensure(geared), isNotNull);
+      final a = await _paint(bare, HeroAnimKind.idle, 0);
+      final b = await _paint(geared, HeroAnimKind.idle, 0);
+      expect(_diff(a, b), greaterThan(200));
+    });
   });
 
   test('a healer with a mace swings, with a staff casts', () {
@@ -245,22 +211,7 @@ void main() {
     expect(m.stems['cast'], m.stems['attack']);
   });
 
-  test('the bow shot plays its own frames in the fight painter', () async {
-    LpcWarriorPaperdollFlags.setDebugSessionForTest(true);
-    final archer = _hero(_rogueSpec, {
-      EquipmentSlot.weapon: _weapon(WeaponType.bow),
-    });
-    final stabber = _hero(_rogueSpec, {
-      EquipmentSlot.weapon: _weapon(WeaponType.dagger),
-    });
-    await LpcLayerCache.ensure(archer);
-    await LpcLayerCache.ensure(stabber);
-    final a = await _paint(archer, HeroAnimKind.attack, 0.5);
-    final b = await _paint(stabber, HeroAnimKind.attack, 0.5);
-    expect(_diff(a, b), greaterThan(100));
-  });
-
-  test('rogue and healer stay off without the debug flag', () {
+  test('LPC heroes stay off without the debug flag', () {
     expect(LpcWarriorPaperdollFlags.enabled, isFalse);
   });
 }

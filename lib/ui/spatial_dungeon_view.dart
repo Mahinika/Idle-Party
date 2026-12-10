@@ -222,38 +222,43 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
     if (!LpcWarriorPaperdollFlags.fightEnabled) return;
     final heroes = widget.director.state.heroes;
     if (!LpcFightBodyArt.partyNeedsLpc(heroes)) return;
+
+    final gen = ++_lpcArtGen;
     final missing = LpcFightBodyArt.pathsMissingFrom(
       _bodyByPath,
       heroes,
       idleOnly: true,
     );
-    if (missing.isEmpty) return;
-
-    final gen = ++_lpcArtGen;
-    Future<ui.Image?> loadSoft(String path, {int targetWidth = 128}) async {
-      try {
-        return await DecodedImageCache.load(path, targetWidth: targetWidth);
-      } catch (e, st) {
-        if (kDebugMode) {
-          debugPrint('LPC frame load failed ($path): $e\n$st');
+    if (missing.isNotEmpty) {
+      Future<ui.Image?> loadSoft(String path, {int targetWidth = 128}) async {
+        try {
+          return await DecodedImageCache.load(path, targetWidth: targetWidth);
+        } catch (e, st) {
+          if (kDebugMode) {
+            debugPrint('LPC frame load failed ($path): $e\n$st');
+          }
+          return null;
         }
-        return null;
+      }
+
+      final merged = Map<String, ui.Image>.from(_bodyByPath);
+      final added = await LpcFightBodyArt.loadMissingInto(
+        merged,
+        heroes,
+        load: loadSoft,
+        idleOnly: true,
+      );
+      if (!mounted || gen != _lpcArtGen) return;
+      if (added > 0) {
+        setState(() {
+          _bodyByPath
+            ..clear()
+            ..addAll(merged);
+        });
       }
     }
-
-    final merged = Map<String, ui.Image>.from(_bodyByPath);
-    final added = await LpcFightBodyArt.loadMissingInto(
-      merged,
-      heroes,
-      load: loadSoft,
-      idleOnly: true,
-    );
-    if (!mounted || gen != _lpcArtGen || added == 0) return;
-    setState(() {
-      _bodyByPath
-        ..clear()
-        ..addAll(merged);
-    });
+    await LpcFightBodyArt.warmLayerBakesForParty(heroes);
+    if (mounted && gen == _lpcArtGen) setState(() {});
   }
 
   @override
@@ -775,6 +780,11 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
       });
     } else if (mounted) {
       setState(() {});
+    }
+    if (LpcWarriorPaperdollFlags.fightEnabled) {
+      unawaited(
+        LpcFightBodyArt.warmLayerBakesForParty(widget.director.state.heroes),
+      );
     }
   }
 

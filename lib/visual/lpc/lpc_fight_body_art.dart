@@ -3,7 +3,9 @@ import 'dart:ui' as ui;
 import '../../models/hero.dart';
 import '../body_family.dart';
 import 'lpc_frame_catalog.dart';
+import 'lpc_gear_layers.dart';
 import 'lpc_gear_tier.dart';
+import 'lpc_layer_cache.dart';
 
 /// Merge LPC tier-frame paths into the dungeon / fight image map.
 abstract final class LpcFightBodyArt {
@@ -58,8 +60,17 @@ abstract final class LpcFightBodyArt {
 
   static bool partyNeedsLpc(Iterable<PartyHero> heroes) {
     for (final h in heroes) {
-      if (LpcFrameCatalog.supportsHero(h)) return true;
+      if (LpcFrameCatalog.drawsHeroInFight(h)) return true;
     }
     return false;
+  }
+
+  /// Pre-bake layer stacks so rogue/healer/warrior rigs do not flash on first frame.
+  static Future<void> warmLayerBakesForParty(Iterable<PartyHero> heroes) async {
+    for (final h in heroes) {
+      if (LpcGearLayers.supports(BodyFamilyCatalog.familyFor(h))) {
+        await LpcLayerCache.ensure(h);
+      }
+    }
   }
 }
