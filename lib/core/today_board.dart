@@ -1,6 +1,7 @@
 import 'game_logic.dart';
 import 'game_state.dart';
 import 'menu_alerts.dart';
+import 'mission_board.dart';
 import 'meta_systems.dart';
 
 enum TodayItem { vault, dailyRun, quests }
@@ -49,6 +50,23 @@ abstract final class TodayBoard {
 
   /// Something on the board can be claimed now.
   static bool badge(GameState state) => rows(state).any((r) => r.ready);
+
+  /// One line for today's Daily quest with its pay, for Welcome Back and
+  /// the TODAY card. Empty before quests unlock, or when the Daily is
+  /// already claimed or finished (the claim button says that).
+  static String dailyQuestLine(GameState state) {
+    if (!MenuTabs.showQuests(state) || state.missions.isEmpty) return '';
+    final m = state.missions.length > MissionBoard.dailySlot
+        ? state.missions[MissionBoard.dailySlot]
+        : state.missions.first;
+    if (m.claimed || m.isComplete) return '';
+    final pay = <String>[
+      if (m.goldReward > 0) '+${m.goldReward} gold',
+      if (m.essenceReward > 0) '+${m.essenceReward} essence',
+    ].join(' ');
+    if (pay.isEmpty) return '';
+    return '${m.title} (${m.progress}/${m.target}) · $pay';
+  }
 
   /// "2/3 done" under the title.
   static String summary(List<TodayRow> rows) {

@@ -66,6 +66,29 @@ abstract final class CheckIn {
     return d >= cycle ? 1 : d + 1;
   }
 
+  /// Days in a row at which the streak bonus stops growing.
+  static const int streakCap = 7;
+
+  /// Streak after a claim on [today]. Same day keeps it, the next day adds
+  /// one, any longer gap restarts at 1.
+  static int streakAfterClaim({
+    required int streak,
+    required String lastDay,
+    required String today,
+    required String yesterday,
+  }) {
+    if (lastDay == today) return max(1, streak);
+    if (lastDay == yesterday) return min(9999, max(0, streak) + 1);
+    return 1;
+  }
+
+  /// Extra essence for a streak day: nothing on day 1, then one extra
+  /// CAMP click per day up to [streakCap] (day 2 = 1x, day 3 = 2x, day 7 = 6x).
+  static int streakBonusEssence(int streak, int sanctuaryCost) {
+    final steps = min(max(streak, 1), streakCap) - 1;
+    return steps * max(25, sanctuaryCost);
+  }
+
   /// [zoneScale] is 1 on Sandy and grows with the furthest cave cleared.
   /// [sanctuaryCost] is the cheapest next CAMP click, so late prizes still
   /// buy a few upgrades.

@@ -111,4 +111,20 @@ void main() {
     ].map((e) => e.id);
     expect(rails, containsAll(['quests', 'vault', 'daily']));
   });
+
+  test('daily quest line names the job, progress and pay', () {
+    final s = _afterBoss().copyWith(missions: [_m('a', progress: 2), _m('b')]);
+    expect(
+      TodayBoard.dailyQuestLine(s),
+      'Quest a (2/5) · +10 gold',
+    );
+    final done = s.copyWith(missions: [_m('a', progress: 5), _m('b')]);
+    expect(TodayBoard.dailyQuestLine(done), isEmpty);
+    final claimed = s.copyWith(missions: [_m('a', claimed: true)]);
+    expect(TodayBoard.dailyQuestLine(claimed), isEmpty);
+    expect(
+      TodayBoard.dailyQuestLine(_afterBoss().copyWith(missions: [])),
+      isEmpty,
+    );
+  });
 }
