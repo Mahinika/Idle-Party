@@ -1,0 +1,1 @@
+- LPC rogue fight body: the off-hand fist is drawn above sleeves and cloaks, on the hand opposite the dagger. `lpc_heroes_enabled` stays off. No rogue cast clip is on disk, so casts still use the slash.
