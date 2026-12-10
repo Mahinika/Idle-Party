@@ -71,7 +71,7 @@ void main() {
     );
     await tester.pump();
     expect(tester.takeException(), isNull);
-    expect(find.text('HEROES'), findsOneWidget);
+    expect(find.text('PARTY'), findsOneWidget);
     expect(find.text('FIGHT'), findsOneWidget);
   }
 

@@ -1013,7 +1013,7 @@ abstract final class TutorialPresenter {
     TutorialSteps.trainPower:
         'TRAIN makes the whole party stronger. Tap STORE and buy a TRAIN power.',
     TutorialSteps.wearGear:
-        'Better gear raises stats. Tap HEROES and equip it.',
+        'Better gear raises stats. Tap PARTY and equip it.',
     TutorialSteps.farmOrPush:
         'PUSH climbs for loot. FARM repeats this floor for gold.',
     TutorialSteps.godHand:
@@ -1271,13 +1271,13 @@ abstract final class TutorialPresenter {
       if (sheet) {
         return const TutorialRecovery(
           stepId: TutorialSteps.wearGear,
-          text: 'Close this. Then tap HEROES.',
+          text: 'Close this. Then tap PARTY.',
           anchor: 'sheetClose',
         );
       }
       return const TutorialRecovery(
         stepId: TutorialSteps.wearGear,
-        text: 'Tap HEROES and wear better gear.',
+        text: 'Tap PARTY and wear better gear.',
         anchor: 'heroes',
       );
     }

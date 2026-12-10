@@ -308,7 +308,7 @@ abstract final class TutorialLayout {
   }
 
   /// A tall arena keeps the card on the chrome under it. A low button
-  /// (ENTER, HEROES) keeps the card above the button, in the scene.
+  /// (ENTER, PARTY) keeps the card above the button, in the scene.
   static double _cardTop(
     Size screen,
     Rect hole,

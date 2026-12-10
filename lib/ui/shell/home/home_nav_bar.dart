@@ -13,7 +13,7 @@ import '../../web_click_bridge.dart';
 import '../tutorial_spot.dart';
 import 'attention_dot.dart';
 
-/// HEROES · ESSENCE · FIGHT · MAP · SHOP. The open tab shows icon_close_tab.
+/// PARTY · ESSENCE · FIGHT · MAP · SHOP. The open tab shows icon_close_tab.
 class HomeNavBar extends StatelessWidget {
   /// Count badge on a nav icon (MAP: Ashen Crown tickets).
   static const countKey = ValueKey('home-nav-count');
@@ -65,7 +65,7 @@ class HomeNavBar extends StatelessWidget {
                     child: Row(
                       children: [
                         Expanded(
-                          child: _tab(MenuRoute.gear, 'HEROES', UiIcon.gear),
+                          child: _tab(MenuRoute.gear, 'PARTY', UiIcon.gear),
                         ),
                         Expanded(
                           child: essence

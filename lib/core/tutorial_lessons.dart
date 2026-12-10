@@ -208,7 +208,7 @@ abstract final class TutorialLessons {
       TutorialSteps.trainAbout =>
         'TRAIN makes the whole party stronger until your next Rebirth.',
       TutorialSteps.heroesAbout =>
-        'HEROES equips loot you picked up in the cave.',
+        'PARTY equips loot you picked up in the cave.',
       TutorialSteps.ascendGainAll =>
         'Rebirth restarts from floor 1 with extra power that stays forever: '
             'AL$nextAl after $bosses, +${reward}e, and $blessing. '
@@ -217,7 +217,7 @@ abstract final class TutorialLessons {
       TutorialSteps.ascendStay => '',
       TutorialSteps.offlineAway => _offlineText(state),
       TutorialSteps.legendaryDrop =>
-        'Epic and legendary drops glow. Equip the piece under HEROES.',
+        'Epic and legendary drops glow. Equip the piece under PARTY.',
       TutorialSteps.scrollsDaily => _scrollsText(state),
       TutorialSteps.farmStrength =>
         'FARM 1×, 2×, 4×: stronger packs, more loot. '
@@ -291,7 +291,7 @@ abstract final class TutorialLessons {
         state.ascensionLevel > 0;
   }
 
-  /// HEROES tip only while the chain is on wear better gear.
+  /// PARTY tip only while the chain is on wear better gear.
   static bool _heroesAboutDue(GameState state) {
     final progress = state.tutorialProgress;
     if (progress.status != TutorialStatus.active) return false;

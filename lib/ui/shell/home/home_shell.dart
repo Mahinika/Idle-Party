@@ -397,7 +397,7 @@ class _HomeShellState extends State<HomeShell> {
       return const SizedBox.shrink();
     }
     // Keep this row mounted while the first climb is on screen. Removing it
-    // in the same build that opens HEROES marks the top bar dirty.
+    // in the same build that opens PARTY marks the top bar dirty.
     if (sheet &&
         (climb == null ||
             (climb.contains('Tap ENTER') && climb.contains('ENTER')))) {

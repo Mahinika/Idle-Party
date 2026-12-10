@@ -34,7 +34,7 @@ void main() {
     expect(home.contains('ESSENCE → CAMP'), isFalse);
     expect(home.contains('the hub'), isFalse);
     expect(home.contains('TRAIN'), isTrue);
-    expect(home.contains('HEROES → BAG'), isTrue);
+    expect(home.contains('PARTY → BAG'), isTrue);
     expect(home.contains('MENU →'), isTrue);
     expect(home.contains('town'), isTrue);
     expect(
@@ -56,7 +56,7 @@ void main() {
     final onHome = ShopDock.convenienceLine(showEssence: true, layout: home);
     expect(onHome.toLowerCase(), contains('fight rail'));
     expect(onHome.toUpperCase(), isNot(contains('HUB')));
-    expect(onHome.toUpperCase(), contains('HEROES'));
+    expect(onHome.toUpperCase(), contains('PARTY'));
     expect(onHome.toLowerCase(), contains('under the fight'));
   });
 
@@ -100,7 +100,7 @@ void main() {
     expect(HomePrompts.calm(director), isTrue);
   });
 
-  testWidgets('home shell shows HEROES and FIGHT without overflow', (tester) async {
+  testWidgets('home shell shows PARTY and FIGHT without overflow', (tester) async {
     final state = GameLogic.enterDungeon(
       GameLogic.createInitialState(now: DateTime(2026, 11, 3)),
     ).copyWith(homeLayout: HomeLayout.home, homePanelFull: true);
@@ -125,7 +125,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(tester.takeException(), isNull);
-      expect(find.text('HEROES'), findsOneWidget);
+      expect(find.text('PARTY'), findsOneWidget);
       expect(find.text('FIGHT'), findsOneWidget);
     }
 
@@ -140,7 +140,7 @@ void main() {
     router.open(MenuRoute.gear);
     await tester.pump();
     // The open tab keeps its name and says how to close (audit F045).
-    expect(find.bySemanticsLabel(HomeNavBar.tabSemantics('HEROES', selected: true)), findsWidgets);
+    expect(find.bySemanticsLabel(HomeNavBar.tabSemantics('PARTY', selected: true)), findsWidgets);
     expect(tester.takeException(), isNull);
 
     router.open(MenuRoute.gold);

@@ -146,16 +146,16 @@ void main() {
     );
     await tester.pump();
     expect(tester.takeException(), isNull);
-    expect(find.text('HEROES'), findsOneWidget);
+    expect(find.text('PARTY'), findsOneWidget);
     expect(find.text('FIGHT'), findsWidgets);
-    await tester.tap(find.text('HEROES'));
+    await tester.tap(find.text('PARTY'));
     await tester.pump();
     expect(tester.takeException(), isNull);
     expect(
-      find.bySemanticsLabel(HomeNavBar.tabSemantics('HEROES', selected: true)),
+      find.bySemanticsLabel(HomeNavBar.tabSemantics('PARTY', selected: true)),
       findsOneWidget,
     );
-    await tester.tap(find.text('HEROES'));
+    await tester.tap(find.text('PARTY'));
     await tester.pump();
     expect(router.route, MenuRoute.none);
     expect(tester.takeException(), isNull);
@@ -178,10 +178,10 @@ void main() {
     await tester.pump();
     expect(tester.takeException(), isNull);
     expect(find.text('FIGHT'), findsWidgets);
-    await tester.tap(find.text('HEROES'));
+    await tester.tap(find.text('PARTY'));
     await tester.pump();
     expect(
-      find.bySemanticsLabel(HomeNavBar.tabSemantics('HEROES', selected: true)),
+      find.bySemanticsLabel(HomeNavBar.tabSemantics('PARTY', selected: true)),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

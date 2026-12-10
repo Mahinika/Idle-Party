@@ -1,1 +1,2 @@
 - Home: a gold "NEW!" flag on ESSENCE, MAP and SHOP when they unlock, until you open the tab. Red alert dots on tabs and side buttons are bigger. Combat title and label text is one step larger (11 to 12 px).
+- Home: the HEROES tab is now called PARTY (it holds heroes, gear, bag and merge).

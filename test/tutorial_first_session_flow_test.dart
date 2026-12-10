@@ -23,7 +23,7 @@ import 'package:idle_party/ui/shell/home/home_shell.dart';
 /// | reach_boss | cave | the fight | floor 2 | same as watch | same |
 /// | beat_boss | cave | the fight | the boss dies | same as watch | same |
 /// | train_power | town | TRAIN | a TRAIN buy | MARKET: "Tap TRAIN and buy a power." TRAIN tab: "Buy a TRAIN power." Other sheet: close, then TRAIN. | open TRAIN |
-/// | wear_gear | town | HEROES | a non-starter drop is worn | other sheet: close, then HEROES | open HEROES |
+/// | wear_gear | town | PARTY | a non-starter drop is worn | other sheet: close, then PARTY | open PARTY |
 /// | god_hand | cave | the fist | one smash | town: ENTER. Sheet over the cave: line returns on close. | enter the cave |
 ///
 /// A modal is optional and caps at two in a row. OK hides the modal; the

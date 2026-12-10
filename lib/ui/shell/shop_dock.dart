@@ -106,7 +106,7 @@ class ShopDock extends StatefulWidget {
     final essenceBit = showEssence ? ' Essence is under ESSENCE.' : '';
     if (layout == HomeLayout.home) {
       return 'SCROLLS tickets: fight rail. Paid packs list here once Play connects. '
-          'Bag space and pet errands use gold or Cinders in HEROES'
+          'Bag space and pet errands use gold or Cinders in PARTY'
           '${showEssence ? ' and ESSENCE' : ''} — not real money. '
           'Gold buys TRAIN, CAMP and STORE under the fight.$essenceBit';
     }

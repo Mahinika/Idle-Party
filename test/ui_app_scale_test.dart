@@ -87,7 +87,7 @@ void main() {
     final director = await pumpApp(tester, game: 1, dungeon: true);
     expect(tester.takeException(), isNull);
     expect(scaleOf(tester, find.text('FIGHT')), closeTo(1, 0.001));
-    expect(find.text('HEROES'), findsOneWidget);
+    expect(find.text('PARTY'), findsOneWidget);
 
     director.setUiTextScale(kUiTextScaleMax);
     await tester.pump();
@@ -159,7 +159,7 @@ void main() {
         phone(tester, logical: logical);
         await pumpApp(tester, game: kUiTextScaleMax, dungeon: dungeon);
         expect(tester.takeException(), isNull);
-        expect(find.text('HEROES'), findsOneWidget);
+        expect(find.text('PARTY'), findsOneWidget);
         expect(find.text('FIGHT'), findsOneWidget);
         if (dungeon) {
           expect(find.text('CAMP'), findsWidgets);
@@ -206,7 +206,7 @@ void main() {
     expect(tester.takeException(), isNull);
     final label = tester.getRect(find.text('FIGHT'));
     expect(780 - label.bottom, greaterThanOrEqualTo(34));
-    expect(find.text('HEROES'), findsOneWidget);
+    expect(find.text('PARTY'), findsOneWidget);
     expect(find.text('FIGHT'), findsOneWidget);
   });
 
@@ -218,7 +218,7 @@ void main() {
     expect(tester.takeException(), isNull);
     final label = tester.getRect(find.text('FIGHT'));
     expect(640 - label.bottom, greaterThanOrEqualTo(34));
-    expect(find.text('HEROES'), findsOneWidget);
+    expect(find.text('PARTY'), findsOneWidget);
     expect(find.text('FORGE'), findsWidgets);
     expect(find.text('INN'), findsWidgets);
   });

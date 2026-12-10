@@ -83,7 +83,7 @@ class FirstSessionTips extends StatelessWidget {
     (
       id: 'bag',
       title: 'BAG & GEAR',
-      body: 'Better gear is waiting in your bag. Tap HEROES to equip it.',
+      body: 'Better gear is waiting in your bag. Tap PARTY to equip it.',
     ),
     (
       id: 'forge',
@@ -145,7 +145,7 @@ class FirstSessionTips extends StatelessWidget {
     if (state.homeLayout != HomeLayout.home) return hint.line;
     return switch (hint.target) {
       CoachTarget.gold => 'TRAIN spends gold on run power. Open TRAIN.',
-      CoachTarget.gear => 'Equip stronger loot. Tap HEROES.',
+      CoachTarget.gear => 'Equip stronger loot. Tap PARTY.',
       CoachTarget.essence => 'Blessing and CAMP use essence. Tap ESSENCE.',
       CoachTarget.enter => 'ENTER continues your cave run. Tap ENTER.',
       CoachTarget.godhand => hint.line,

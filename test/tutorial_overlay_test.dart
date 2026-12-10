@@ -79,7 +79,7 @@ void main() {
       final onScreen =
           anchor != null && TutorialSpots.instance.of(anchor) != null;
       if (id == TutorialSteps.wearGear) {
-        await tester.tap(find.text('HEROES'));
+        await tester.tap(find.text('PARTY'));
         await tester.pump();
         expect(router.route, MenuRoute.gear, reason: id);
       } else if (id == TutorialSteps.trainPower) {
@@ -237,7 +237,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('wear gear ring is the HEROES face and does not cut FIGHT', (
+  testWidgets('wear gear ring is the PARTY face and does not cut FIGHT', (
     tester,
   ) async {
     final director = _director(_step(TutorialSteps.wearGear));
