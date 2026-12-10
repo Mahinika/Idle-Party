@@ -1,0 +1,1 @@
+- Treasure chests: the chest now shakes harder for 2 seconds, glows, shoots a beam of light and bursts into gold and violet sparks. Legendary drops get a tall beam of light. Battery saver keeps only a calm glow.

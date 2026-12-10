@@ -366,7 +366,48 @@ extension _DungeonPaintProjectiles on _TileRoomPainter {
 
     if (world.isTreasure) {
       final ex = world.map.exitPoint;
-      drawSprite(chest, center(ex.$1 + 0.5, ex.$2 + 0.5), 1.1);
+      // The chest builds up: a growing shake, a glow, then a light beam
+      // through the cracking lid. Battery saver and calm mode keep only a
+      // steady glow.
+      final calm = presentationCalm || vfxQuality.reduced;
+      final t = (1 - world.treasureTimer / SpatialWorld.treasureShowSec)
+          .clamp(0.0, 1.0);
+      final base = center(ex.$1 + 0.5, ex.$2 + 0.5);
+      final shake = calm
+          ? 0.0
+          : math.sin(t * 90) * tile * 0.05 * t * t;
+      final cc = base.translate(shake, 0);
+      if (vfxQuality != VfxQuality.minimal) {
+        _SoftGlow.blit(
+          canvas,
+          cc,
+          tile * (0.7 + 1.1 * t),
+          GameTheme.lootGlowEpic.withValues(alpha: 0.25 + 0.5 * t),
+          blend: BlendMode.srcOver,
+        );
+      }
+      drawSprite(chest, cc, 1.1 + (calm ? 0 : 0.12 * t));
+      if (!calm && t > 0.7) {
+        final k = (t - 0.7) / 0.3;
+        final beamH = tile * 5 * k;
+        canvas.drawRect(
+          Rect.fromLTRB(
+            cc.dx - tile * 0.18,
+            cc.dy - tile * 0.3 - beamH,
+            cc.dx + tile * 0.18,
+            cc.dy - tile * 0.3,
+          ),
+          Paint()
+            ..shader = ui.Gradient.linear(
+              cc.translate(0, -tile * 0.3),
+              cc.translate(0, -tile * 0.3 - beamH),
+              [
+                const Color(0xFFFFE08A).withValues(alpha: 0.8),
+                const Color(0xFFFFE08A).withValues(alpha: 0.0),
+              ],
+            ),
+        );
+      }
     }
   }
 }

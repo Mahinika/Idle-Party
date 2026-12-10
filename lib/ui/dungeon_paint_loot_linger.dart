@@ -81,6 +81,28 @@ extension _DungeonPaintLootLinger on _TileRoomPainter {
             );
           }
         }
+        if (!calm && loot.drop.rarity == LootRarity.legendary) {
+          // Legendary: a tall beam of light, so it is seen across the room.
+          final beamH = tile * 7.0 * math.min(1.0, loot.age * 3);
+          final beamW = tile * (0.5 + 0.06 * math.sin(loot.age * 7));
+          canvas.drawRect(
+            Rect.fromLTRB(
+              c.dx - beamW / 2,
+              c.dy - beamH,
+              c.dx + beamW / 2,
+              c.dy,
+            ),
+            Paint()
+              ..shader = ui.Gradient.linear(
+                c,
+                c.translate(0, -beamH),
+                [
+                  color.withValues(alpha: 0.75),
+                  color.withValues(alpha: 0.0),
+                ],
+              ),
+          );
+        }
         final lowerH = tile * (calm ? 0.85 : 1.2);
         final lowerW = tile * 0.26;
         canvas.drawRect(
