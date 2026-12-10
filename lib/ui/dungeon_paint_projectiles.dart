@@ -50,7 +50,7 @@ extension _DungeonPaintProjectiles on _TileRoomPainter {
       )) {
         continue;
       }
-      final c = center(p.x, p.y);
+      var c = center(p.x, p.y);
       final speed = math.sqrt(p.vx * p.vx + p.vy * p.vy);
       final angle = speed > 0.01 ? math.atan2(p.vy, p.vx) : 0.0;
       final baseColor = switch (p.style) {
@@ -72,7 +72,23 @@ extension _DungeonPaintProjectiles on _TileRoomPainter {
       };
       final zoneTint = DungeonEnvironment.projectileTint(dungeonId);
       final color = Color.lerp(baseColor, zoneTint, 0.10)!;
-      final len = tile * (p.pierce ? 0.55 : (0.35 + p.radius));
+      var len = tile * (p.pierce ? 0.55 : (0.35 + p.radius));
+      // Mage Ball: draw the fireball from the raised staff, not through the hood.
+      // The sim position is unchanged, so the hit still lands where it did.
+      if (p.style == SpellBoltStyle.fire &&
+          caster != null &&
+          LpcMageCastGrip.mageBody(caster.heroSpecId)) {
+        final dx = p.x - caster.x;
+        final dy = p.y - caster.y;
+        final dist = math.sqrt(dx * dx + dy * dy);
+        final lead = LpcMageCastGrip.fireLead(
+          vx: p.vx,
+          vy: p.vy,
+          distTiles: dist,
+        );
+        c = c.translate(lead.dx * tile, lead.dy * tile);
+        len *= lead.trailScale;
+      }
       final thick = math.max(2.0, tile * (0.08 + p.radius * 0.45));
       canvas.save();
       canvas.translate(c.dx, c.dy);

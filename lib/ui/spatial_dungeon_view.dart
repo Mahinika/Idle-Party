@@ -44,6 +44,7 @@ import '../visual/rig/hero_rig_library.dart';
 import '../visual/rig/hero_rig_painter.dart';
 import '../visual/hero_anim_state.dart';
 import '../visual/lpc/lpc_fight_body_art.dart';
+import '../visual/lpc/lpc_mage_cast_grip.dart';
 import '../visual/lpc/lpc_fight_painter.dart';
 import '../visual/lpc/lpc_frame_catalog.dart';
 import '../visual/lpc/lpc_warrior_flags.dart';
