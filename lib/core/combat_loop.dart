@@ -226,6 +226,15 @@ extension GameDirectorCombatLoop on GameDirector {
           BossHitStop.seconds,
         );
       }
+      // Boss name card: one short shake when the banner appears.
+      if (_spatial != null) {
+        final w = _spatial!;
+        w.calmFx = _state.metaDepth.roi2.batterySaver;
+        if (w.bossBannerTimer > 0 && !w.bossIntroShaken) {
+          w.bossIntroShaken = true;
+          pulseCombatShake(BossFinale.introShake);
+        }
+      }
       // C1: the kill is an event — shake, then a beat of slow motion.
       if (_spatial != null && _bossDiedThisStep(bossHpBefore, _spatial!)) {
         pulseCombatShake(BossFinale.shake);

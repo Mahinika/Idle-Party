@@ -1048,6 +1048,13 @@ class SpatialWorld {
   /// C1: real seconds of boss-kill slow motion left. Presentation only;
   /// see [BossFinale].
   double slowMoSec = 0;
+
+  /// Battery saver: no gold rain or loot sparks on a boss kill. Set by the
+  /// combat loop each step. Presentation only.
+  bool calmFx = false;
+
+  /// The boss name card already shook the screen for this fight.
+  bool bossIntroShaken = false;
   double mendTimer;
   int activeChamber;
   final Set<int> openGateIds;
@@ -2139,6 +2146,7 @@ abstract final class SpatialCombat {
 
   /// C1: gold coins fall over a dead boss. Sparks, not loot.
   static void spawnBossGoldRain(SpatialWorld world, double x, double y) {
+    if (world.calmFx) return;
     const count = BossFinale.coinCount;
     for (var i = 0; i < count; i++) {
       // Spread across about three tiles, staggered in height so they land
