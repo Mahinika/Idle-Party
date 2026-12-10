@@ -966,7 +966,11 @@ class GameDirector extends ChangeNotifier {
 
   /// Light camera punch — skipped on Minimal VFX (reduce motion).
   void pulseCombatShake(double amount) {
-    if (!_state.screenShake || _state.vfxQuality == VfxQuality.minimal) return;
+    if (!_state.screenShake ||
+        _state.vfxQuality == VfxQuality.minimal ||
+        _state.metaDepth.roi2.batterySaver) {
+      return;
+    }
     final next = amount.clamp(0.0, 1.0);
     if (next > combatShake) combatShake = next;
   }

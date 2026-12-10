@@ -71,4 +71,12 @@ void main() {
       expect(b.vy, greaterThan(0));
     }
   });
+
+  test('battery saver: no gold rain', () {
+    final state = GameLogic.createInitialState(now: DateTime(2026, 11, 28));
+    final world = SpatialCombat.build(state)..calmFx = true;
+    final before = world.bursts.length;
+    SpatialCombat.spawnBossGoldRain(world, 5, 5);
+    expect(world.bursts.length, before);
+  });
 }

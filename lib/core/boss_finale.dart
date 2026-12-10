@@ -14,6 +14,9 @@ abstract final class BossFinale {
   /// Camera shake on the kill.
   static const double shake = 0.9;
 
+  /// Short shake when the boss name card appears.
+  static const double introShake = 0.35;
+
   /// Gold coins that fall over the boss. Sparks, not loot.
   static const int coinCount = 12;
 
