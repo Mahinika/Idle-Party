@@ -273,4 +273,35 @@ void main() {
       expect(side(manual).progress, 1);
     });
   });
+
+  test('mid-fight mission hooks do not spend combat RNG on calendar roll', () {
+    var state = GameLogic.createInitialState(
+      now: DateTime.utc(2026, 8, 1, 12),
+    ).copyWith(inDungeon: true);
+    final missions = List<Mission>.from(state.missions);
+    missions[MissionBoard.dailySlot] = Mission(
+      id: 'daily_wear',
+      type: MissionType.wearUpgrades,
+      title: 'Daily: Wear 1 upgrade',
+      target: 3,
+      progress: 0,
+      goldReward: 1,
+      essenceReward: 1,
+      tier: 0,
+    );
+    state = state.copyWith(missions: missions);
+
+    GameLogic.random = Random(4242);
+    GameLogic.random.nextDouble();
+    GameLogic.random = Random(4242);
+    GameLogic.random.nextDouble();
+    state = MissionBoard.applyMissionProgress(state, upgradesWorn: 1);
+    final afterCombatRoll = GameLogic.random.nextDouble();
+
+    GameLogic.random = Random(4242);
+    GameLogic.random.nextDouble();
+    final expectedNextCombatRoll = GameLogic.random.nextDouble();
+    expect(afterCombatRoll, expectedNextCombatRoll);
+    expect(state.missions[MissionBoard.dailySlot].progress, 1);
+  });
 }

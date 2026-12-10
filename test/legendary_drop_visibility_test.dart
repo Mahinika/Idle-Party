@@ -26,7 +26,8 @@ import 'shell_golden_harness.dart';
 
 /// Fingerprints captured on af28af0c before the picture change.
 /// Economy, ids, and the next RNG call must stay identical.
-/// The away bag and its next RNG call were re-read on 2026-12-03.
+/// The away bag and its next RNG call were re-read on 2026-12-10 (cave
+/// mission hooks no longer burn combat RNG on calendar rolls).
 /// Gold, XP, floors, and kills did not move. The glow layer is not in that path.
 const _scriptStash =
     'ring_legendary_9_55444|legendary|37,neck_rare_1_51711|rare|13';
@@ -37,10 +38,11 @@ const _liveStash =
     'trinket_common_1_20709|common|5,boots_common_1_65646|common|5';
 const _liveNext = 827218393;
 const _awayStash =
-    'start_cinder_neck|common|5,start_wall_ring|common|5,'
-    'start_wall_waist|common|5,start_wall_hands|common|5,'
-    'start_wall_trinket|common|5,start_wall_rng|common|5';
-const _awayNext = 7265656;
+    'start_cinder_wpn|common|5,start_wall_trinket|common|5,'
+    'start_wall_hands|common|5,start_cinder_neck|common|5,'
+    'start_cinder_trinket|common|5,start_ward_cloak|common|5,'
+    'start_cinder_legs|common|5';
+const _awayNext = 677837061;
 const _legendaryId = 'ring_legendary_9_55444';
 
 void main() {
@@ -155,7 +157,7 @@ void main() {
     expect(away.rooms, 1);
     expect(away.kills, 13);
     expect(away.wipe, isFalse);
-    expect(away.gold, 21);
+    expect(away.gold, 47);
     expect(away.xp, 36);
     expect(away.stash, _awayStash);
     expect(away.next, _awayNext);
@@ -552,7 +554,7 @@ void main() {
     await ensureShellGoldenFonts();
     bindA56View(tester);
     final away = _awaySignature();
-    expect(away.gold, 21);
+    expect(away.gold, 47);
     expect(away.xp, 36);
     expect(away.stash, _awayStash);
     expect(away.rooms, 1);
@@ -660,7 +662,7 @@ class _AwayLootCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'Combat gold +21g',
+            'Combat gold +47g',
             style: GameTheme.section(color: GameTheme.torchHot),
           ),
           Text(

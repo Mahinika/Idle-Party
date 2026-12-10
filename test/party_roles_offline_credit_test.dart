@@ -25,13 +25,13 @@ void main() {
     final s = director.offlineSummary;
     expect(s, isNotNull);
     expect(s!.goldGained, 7200);
-    expect(s.essenceGained, 77);
+    expect(s.essenceGained, 68);
     expect(s.highestFloorDelta, 4);
     expect(s.roomsCleared, 5);
     expect(s.bossDelta, 1);
     expect(s.levelsGained, 15);
-    expect(s.kills, 62);
+    expect(s.kills, 60);
     expect(s.gearFinds, 26);
-    expect(s.bestDrop, 'Runed Sanctum Cloth Pauldrons');
+    expect(s.bestDrop, 'Runic Charm of Power');
   }, timeout: const Timeout(Duration(minutes: 3)));
 }
