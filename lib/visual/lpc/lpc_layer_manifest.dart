@@ -144,7 +144,10 @@ class LpcLayerManifest {
     );
   }
 
+  @Deprecated('Use rootFor(BodyFamily.warrior) or rootFor(family)')
   static const root = 'assets/custom/char/warrior/lpc/layers';
+
+  @Deprecated('Use assetPathFor(BodyFamily.warrior) or assetPathFor(family)')
   static const assetPath = '$root/layers.json';
 
   static String rootFor(BodyFamily family) =>
@@ -182,6 +185,7 @@ class LpcLayerManifest {
     ];
   }
 
+  @Deprecated('Use pathIn(BodyFamily.warrior, part) or pathIn(family, part)')
   static String pathOf(LpcLayerPart part) => '$root/${part.file}';
 
   static String pathIn(BodyFamily family, LpcLayerPart part) =>

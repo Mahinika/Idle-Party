@@ -26,7 +26,7 @@ class _Baked {
 /// [frame] is synchronous for the painter. It returns the last bake for the
 /// hero (even while a newer gear set bakes) and starts a bake when the worn
 /// layers differ. Each family (warrior, rogue, healer) has its own manifest.
-/// Debug-only through [LpcWarriorPainter] today.
+/// Used by [LpcFightPainter] for warrior, rogue, and healer layer bakes.
 abstract final class LpcLayerCache {
   static final Map<BodyFamily, LpcLayerManifest> _manifests = {};
   static final Map<BodyFamily, Future<LpcLayerManifest?>> _manifestLoads = {};

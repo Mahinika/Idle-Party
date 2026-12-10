@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
 
-/// LPC warrior paperdoll. [enabled] (GEAR/hub dolls) is debug-only and false
-/// in release; [fightEnabled] also follows Remote Config `lpc_heroes_enabled`.
+/// LPC hero fight / debug paperdoll flags. [enabled] (GEAR/hub dolls) is
+/// debug-only and false in release; [fightEnabled] also follows Remote Config
+/// `lpc_heroes_enabled`. GEAR dolls stay on the cutout skeleton.
 ///
 /// QA enables via MORE → SETTINGS (debug) or
 /// `--dart-define=LPC_WARRIOR_PAPERDOLL=true` in debug/profile builds.
@@ -60,3 +61,6 @@ abstract final class LpcWarriorPaperdollFlags {
 final class _LpcWarriorFlagNotifier extends ChangeNotifier {
   void touch() => notifyListeners();
 }
+
+@Deprecated('Use LpcWarriorPaperdollFlags')
+typedef LpcHeroPaperdollFlags = LpcWarriorPaperdollFlags;

@@ -43,10 +43,10 @@ import '../visual/owned_gear_assets.dart';
 import '../visual/rig/hero_rig_library.dart';
 import '../visual/rig/hero_rig_painter.dart';
 import '../visual/hero_anim_state.dart';
-import '../visual/lpc/lpc_warrior_body_art.dart';
-import '../visual/lpc/lpc_warrior_catalog.dart';
+import '../visual/lpc/lpc_fight_body_art.dart';
+import '../visual/lpc/lpc_fight_painter.dart';
+import '../visual/lpc/lpc_frame_catalog.dart';
 import '../visual/lpc/lpc_warrior_flags.dart';
-import '../visual/lpc/lpc_warrior_painter.dart';
 import '../assets/custom_assets.dart';
 import '../assets/kenney_assets.dart';
 import 'decoded_image_cache.dart';
@@ -221,8 +221,8 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
   Future<void> _mergeLpcFramesIfNeeded() async {
     if (!LpcWarriorPaperdollFlags.fightEnabled) return;
     final heroes = widget.director.state.heroes;
-    if (!LpcWarriorBodyArt.partyNeedsLpc(heroes)) return;
-    final missing = LpcWarriorBodyArt.pathsMissingFrom(
+    if (!LpcFightBodyArt.partyNeedsLpc(heroes)) return;
+    final missing = LpcFightBodyArt.pathsMissingFrom(
       _bodyByPath,
       heroes,
       idleOnly: true,
@@ -242,7 +242,7 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
     }
 
     final merged = Map<String, ui.Image>.from(_bodyByPath);
-    final added = await LpcWarriorBodyArt.loadMissingInto(
+    final added = await LpcFightBodyArt.loadMissingInto(
       merged,
       heroes,
       load: loadSoft,
@@ -749,7 +749,7 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
       ...BodyFamilyCatalog.allAssetPaths,
       ...OwnedGearAssets.dollOverlayPaths,
       if (LpcWarriorPaperdollFlags.fightEnabled)
-        ...LpcWarriorCatalog.pathsForParty(widget.director.state.heroes),
+        ...LpcFrameCatalog.pathsForParty(widget.director.state.heroes),
     ];
     final bodyImages = await _loadInSlices(
       gen,
