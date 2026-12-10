@@ -156,11 +156,17 @@ void main() {
       SpatialCombat.hideHealFloaters = false;
     });
     expect(
-      SpatialCombat.suppressHealFloater(text: '+42', argb: 0xFF2EBEA0),
+      SpatialCombat.suppressHealFloater(
+        text: '+42',
+        argb: SpatialCombat.floaterHeal,
+      ),
       isTrue,
     );
     expect(
-      SpatialCombat.suppressHealFloater(text: 'MEND', argb: 0xFF2EBEA0),
+      SpatialCombat.suppressHealFloater(
+        text: 'MEND',
+        argb: SpatialCombat.floaterHeal,
+      ),
       isFalse,
     );
     expect(
