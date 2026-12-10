@@ -1,0 +1,1 @@
+- Level-up fanfare: when a hero levels up, a short LEVEL UP! banner with a gold flash shows on the home screen for about 2.5 seconds. Battery saver keeps the banner but skips the flash.
