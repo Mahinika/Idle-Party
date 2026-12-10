@@ -355,7 +355,7 @@ void main() {
     expect(find.text('Overwrite save?'), findsNothing);
     expect(director.state.inDungeon, isTrue);
     expect(director.state.dungeonId, 'sandy');
-    expect(find.text('HEROES'), findsOneWidget);
+    expect(find.text('PARTY'), findsOneWidget);
     expect(find.text('FIGHT'), findsOneWidget);
     expect(director.state.partyName, 'The Ember Guard');
     expect(

@@ -68,7 +68,7 @@ void main() {
       expect(lockSemantics(tab), findsOneWidget, reason: tab);
       expect(find.text(tab), findsOneWidget, reason: tab);
     }
-    expect(find.text('HEROES'), findsOneWidget);
+    expect(find.text('PARTY'), findsOneWidget);
     expect(find.text('FIGHT'), findsOneWidget);
   });
 
@@ -101,13 +101,13 @@ void main() {
       greaterThanOrEqualTo(GameTheme.primaryTouch),
     );
 
-    await tester.tap(find.text('HEROES'));
+    await tester.tap(find.text('PARTY'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(router.route, MenuRoute.gear);
     // The open tab keeps its name (audit F045).
     expect(
-      find.bySemanticsLabel(HomeNavBar.tabSemantics('HEROES', selected: true)),
+      find.bySemanticsLabel(HomeNavBar.tabSemantics('PARTY', selected: true)),
       findsOneWidget,
     );
     await tester.tapAt(Offset(circle.center.dx, nav.top + 20));

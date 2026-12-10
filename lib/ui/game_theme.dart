@@ -305,7 +305,7 @@ abstract final class GameTheme {
 
   /// HUD pixel labels — keep readable on mobile chrome.
   static const double hudPixel = 9;
-  static const double hudPixelComfort = 11;
+  static const double hudPixelComfort = 12;
 
   /// Five-wide home party strip — smaller base so names still scale with
   /// the OS and fit ~6 chars at 360 dp / [typeScaleMax].

@@ -206,7 +206,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('INN ROSTER opens after Rebirth; HEROES still dismisses',
+  testWidgets('INN ROSTER opens after Rebirth; PARTY still dismisses',
       (tester) async {
     final director = GameDirector.preview(
       initialState: quietTown(boss: 1, floor: 2, al: 1),
@@ -220,7 +220,7 @@ void main() {
     expect(router.route, MenuRoute.gear);
     expect(router.gearPanel, GearPanel.roster);
     expect(find.textContaining('Fixed roles: TANK'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel(HomeNavBar.tabSemantics('HEROES', selected: true)));
+    await tester.tap(find.bySemanticsLabel(HomeNavBar.tabSemantics('PARTY', selected: true)));
     await tester.pump();
     expect(router.isOpen, isFalse);
     await tapBuilding(tester, TownBuildingId.inn);
@@ -465,7 +465,7 @@ void main() {
       await pumpShell(tester, director, router, size: size, scale: scale);
       expect(find.byType(TownViewport), findsOneWidget);
       expect(find.text('ENTER'), findsOneWidget);
-      expect(find.text('HEROES'), findsOneWidget);
+      expect(find.text('PARTY'), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
 

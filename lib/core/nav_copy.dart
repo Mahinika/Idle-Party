@@ -11,14 +11,14 @@ abstract final class NavCopy {
     next = next.replaceAll('ESSENCE → CAMP', 'CAMP under the fight');
     next = next.replaceAll('GOLD → FORGE', 'TRAIN under the fight');
     next = next.replaceAll('GOLD →', 'TRAIN under the fight →');
-    next = next.replaceAll('GEAR → BAG', 'HEROES → BAG');
-    next = next.replaceAll('GEAR →', 'HEROES →');
+    next = next.replaceAll('GEAR → BAG', 'PARTY → BAG');
+    next = next.replaceAll('GEAR →', 'PARTY →');
     next = next.replaceAll('MORE →', 'MENU →');
     // One name for the menu button (audit F081).
     next = next.replaceAll('MORE ·', 'MENU ·');
     next = next.replaceAll('badge on MORE', 'badge on MENU');
     next = next.replaceAll('SCROLLS on the hub', 'SCROLLS on the fight rail');
-    next = next.replaceAll('in GEAR', 'in HEROES');
+    next = next.replaceAll('in GEAR', 'in PARTY');
     next = next.replaceAll(
       'Gold is under GOLD',
       'Gold buys TRAIN, CAMP and STORE under the fight.',
