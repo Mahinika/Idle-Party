@@ -1,0 +1,1 @@
+- LPC fight art (debug / `lpc_heroes_enabled` off): hero casts use the shipped spellcast clip on mage tier frames and healer layer bakes. Warrior and rogue bodies have no LPC cast clip and keep the cutout rig on cast poses.

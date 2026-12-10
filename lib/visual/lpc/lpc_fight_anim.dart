@@ -18,7 +18,7 @@ abstract final class LpcFightAnim {
       HeroAnimKind.hit => 'hurt',
       HeroAnimKind.death => 'death',
       HeroAnimKind.victory => 'idle',
-      HeroAnimKind.cast => 'attack',
+      HeroAnimKind.cast => 'cast',
       HeroAnimKind.idle => 'idle',
     };
   }
@@ -37,6 +37,7 @@ abstract final class LpcFightAnim {
       case 'idle':
         return pose.frame.clamp(0, count - 1);
       case 'attack':
+      case 'cast':
       case 'hurt':
       case 'death':
       case 'block':

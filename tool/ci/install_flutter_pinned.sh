@@ -102,4 +102,9 @@ else
   cp -f "$pub_lock" "$pub_stamp"
 fi
 
+# Paper-doll facit (stop hook) and gear tooling need Pillow on cloud agents.
+if ! python3 -c "import PIL" 2>/dev/null; then
+  python3 -m pip install --user 'Pillow>=9.0'
+fi
+
 echo "Flutter $pin ready."
