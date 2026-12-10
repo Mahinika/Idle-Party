@@ -63,20 +63,10 @@ class BodyFamilyDef {
 /// Resolves [PartyHero] → owned denser body family + asset paths.
 abstract final class BodyFamilyCatalog {
   static BodyFamily familyFor(PartyHero hero) {
-    final specBody = _trySpecBody(hero.specId);
-    if (specBody != null) return specBody;
-    // Holy paladin and the rest follow gear affinity → body.
+    // Shadow keeps caster loot, but the doll is the priest body in purple.
+    if (hero.specId == HeroSpecId.shadow) return BodyFamily.healer;
     return familyForAffinity(hero.gearAffinity.name);
   }
-
-  /// Spec overrides where loot affinity and the fight body diverge.
-  static BodyFamily? _trySpecBody(HeroSpecId specId) => switch (specId) {
-    // Priest: caster loot, healer body.
-    HeroSpecId.shadow => BodyFamily.healer,
-    // Shaman melee: rogue loot, warrior body.
-    HeroSpecId.enhancement => BodyFamily.warrior,
-    _ => null,
-  };
 
   static BodyFamily familyForAffinity(String? affinity) => switch (affinity) {
     'healer' => BodyFamily.healer,
