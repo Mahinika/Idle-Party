@@ -242,6 +242,7 @@ Same Firebase project. The Android app fetches at boot and again after the conse
 | `live_event_end_utc` | String | empty | ISO-8601 UTC, after the start |
 | `live_event_name` | String | empty | player-facing name; empty shows the id as words (`WINTER GOLD`) |
 | `rank_change_strip` | Boolean | true | `false` hides the launch rank line |
+| `lpc_heroes_enabled` | Boolean | false | `true` draws the LPC hero art (all four families) in dungeon fights from the next launch. GEAR and hub dolls keep the shipped art. Not live yet: turn on only after the A56 check, `false` turns it off again |
 
 **Live event:** all of `live_event_id`, `live_event_mul` (above 1), and a valid start/end window must be set, or nothing happens. Inside the window, gold is multiplied and a gold strip under the top bar (town and cave) reads `NAME · x2 GOLD` with `Ends in …`. Opted-in players get one ping when the window opens (counts toward the 2-a-day cap, moved out of 22:00–08:00, skipped if the window is over by then). The phone reads the template at most every 12 hours and applies it on the next launch, so publish at least a day before the start. Clear `live_event_id` after the event.
 

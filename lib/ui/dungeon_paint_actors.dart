@@ -646,7 +646,7 @@ extension _DungeonPaintActors on _TileRoomPainter {
               owned: true,
             );
             var drew = false;
-            if (LpcWarriorPaperdollFlags.enabled &&
+            if (LpcWarriorPaperdollFlags.fightEnabled &&
                 LpcWarriorCatalog.drawsHeroInFight(partyHero)) {
               drew = LpcWarriorPainter.paint(
                 canvas,
