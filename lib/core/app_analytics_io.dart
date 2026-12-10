@@ -137,7 +137,8 @@ Future<void> syncConsent() async {
     await _applyMeasurementConsent();
   } catch (e, st) {
     CrashReport.recordNonFatal(e, st, reason: 'app_analytics_io:consent');
-    if (kDebugMode) debugPrint('Firebase Analytics consent sync failed: $e\n$st');
+    if (kDebugMode)
+      debugPrint('Firebase Analytics consent sync failed: $e\n$st');
   }
 }
 
@@ -258,7 +259,8 @@ Future<void> logEvent(String name, [Map<String, Object>? params]) async {
     );
   } catch (e, st) {
     CrashReport.recordNonFatal(e, st, reason: 'app_analytics_io:log_event');
-    if (kDebugMode) debugPrint('Firebase Analytics logEvent($name) failed: $e\n$st');
+    if (kDebugMode)
+      debugPrint('Firebase Analytics logEvent($name) failed: $e\n$st');
   }
 }
 
@@ -273,7 +275,9 @@ Future<void> setUserProperty(String name, String value) async {
   } catch (e, st) {
     CrashReport.recordNonFatal(e, st, reason: 'app_analytics_io:user_prop');
     if (kDebugMode) {
-      debugPrint('Firebase Analytics user property ${safe.name} failed: $e\n$st');
+      debugPrint(
+        'Firebase Analytics user property ${safe.name} failed: $e\n$st',
+      );
     }
   }
 }

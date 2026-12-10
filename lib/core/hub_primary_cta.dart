@@ -53,8 +53,8 @@ class HubPrimaryCta {
     required String? chaseActionLabel,
     required int hardmodeLevel,
   }) {
-    final fromLabel = chaseActionLabel != null &&
-            chaseActionLabel.contains('ENTER KEY')
+    final fromLabel =
+        chaseActionLabel != null && chaseActionLabel.contains('ENTER KEY')
         ? keyLevelFromLabel(chaseActionLabel)
         : null;
     final key = chase.keyLevel ?? fromLabel;
@@ -111,10 +111,12 @@ class HubPrimaryCta {
     final endgameHunt = !endgameUnlocked
         ? null
         : (mapHunt ??
-            (showEndgameMap ? HubEndgameAct.huntForChase(chase.kind) : null));
+              (showEndgameMap ? HubEndgameAct.huntForChase(chase.kind) : null));
     if (endgameHunt != null) {
-      final huntLabel =
-          HubEndgameAct.enterLabelFor(endgameHunt, grBestTier: grBestTier);
+      final huntLabel = HubEndgameAct.enterLabelFor(
+        endgameHunt,
+        grBestTier: grBestTier,
+      );
       if (label != null && isReadyClaim(chase)) {
         return HubPrimaryCta(
           primaryLabel: label,
@@ -188,7 +190,8 @@ class HubPrimaryCta {
         primaryLabel: primary,
         secondaryLabel: null,
         hideInlineChaseAction: true,
-        showKeyDial: showKeystoneJargon &&
+        showKeyDial:
+            showKeystoneJargon &&
             chase.kind != HubChaseKind.dailyRun &&
             (chase.kind == HubChaseKind.keystone ||
                 chase.kind == HubChaseKind.dailyVaultProgress),
@@ -211,7 +214,8 @@ class HubPrimaryCta {
         primaryLabel: label,
         secondaryLabel: secondary,
         hideInlineChaseAction: true,
-        showKeyDial: showKeystoneJargon &&
+        showKeyDial:
+            showKeystoneJargon &&
             (chase.kind == HubChaseKind.keystone ||
                 chase.kind == HubChaseKind.dailyVaultProgress ||
                 chase.kind == HubChaseKind.weekGoal),
@@ -234,23 +238,23 @@ class HubPrimaryCta {
       case HubChaseKind.clearFloors:
       case HubChaseKind.dailyVaultProgress:
       case HubChaseKind.unlockZone:
-      final title = chase.title.trim();
-      if (title.isEmpty) return enterLabel;
-      // First cave: the tip and What's New say ENTER DUNGEON. A truncated
-      // "Grow the party —" does not match that button.
-      if (title.startsWith('Grow the party')) return enterLabel;
-      // "Tomorrow: Sandy Caverns" and "Sandy Caverns · CAMP" are the card.
-      // The tap still enters today's cave.
-      if (title.startsWith('Tomorrow')) return enterLabel;
-      if (title.contains(' · CAMP') ||
-          title.contains(' · FORGE') ||
-          title.contains(' · EMBERS') ||
-          title.contains(' · CINDERS') ||
-          title.contains(' · SCROLLS') ||
-          title.contains(' · JACKPOT')) {
-        return enterLabel;
-      }
-      if (title.length <= 30) return title;
+        final title = chase.title.trim();
+        if (title.isEmpty) return enterLabel;
+        // First cave: the tip and What's New say ENTER DUNGEON. A truncated
+        // "Grow the party —" does not match that button.
+        if (title.startsWith('Grow the party')) return enterLabel;
+        // "Tomorrow: Sandy Caverns" and "Sandy Caverns · CAMP" are the card.
+        // The tap still enters today's cave.
+        if (title.startsWith('Tomorrow')) return enterLabel;
+        if (title.contains(' · CAMP') ||
+            title.contains(' · FORGE') ||
+            title.contains(' · EMBERS') ||
+            title.contains(' · CINDERS') ||
+            title.contains(' · SCROLLS') ||
+            title.contains(' · JACKPOT')) {
+          return enterLabel;
+        }
+        if (title.length <= 30) return title;
         return title.split(' ').take(4).join(' ');
       default:
         return enterLabel;

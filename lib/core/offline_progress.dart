@@ -197,9 +197,7 @@ abstract final class OfflineProgress {
       away,
       keepHubChestCap: autoEntered,
     );
-    final hubCap = prepared.inDungeon
-        ? 0
-        : GoldIncome.hubChestCapSecFor(state);
+    final hubCap = prepared.inDungeon ? 0 : GoldIncome.hubChestCapSecFor(state);
 
     var roomsCleared = 0;
     var kills = 0;
@@ -421,6 +419,7 @@ abstract final class OfflineProgress {
       if (beforeIds.contains(item.id) || !seen.add(item.id)) return;
       found.add(item);
     }
+
     for (final hero in after.heroRoster) {
       for (final item in hero.equipped.values) {
         consider(item);
@@ -493,10 +492,8 @@ abstract final class OfflineProgress {
     int kills,
     bool stoppedOnWipe,
     bool farmedSafeFloor,
-  }) simulateSpatialOffline(
-    GameState state,
-    int seconds,
-  ) {
+  })
+  simulateSpatialOffline(GameState state, int seconds) {
     if (!state.inDungeon || seconds <= 0) {
       return (
         state: state,
@@ -529,6 +526,7 @@ abstract final class OfflineProgress {
         best = item;
       }
     }
+
     for (final item in after.gearStash) {
       consider(item);
     }

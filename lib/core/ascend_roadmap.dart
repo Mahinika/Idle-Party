@@ -41,10 +41,7 @@ abstract final class AscendRoadmap {
       (HeroSpecId.frostDk, 'Rimeblade'),
       (HeroSpecId.guardian, 'Barkwall'),
     ],
-    6: [
-      (HeroSpecId.affliction, 'Hexrot'),
-      (HeroSpecId.demonology, 'Pactimp'),
-    ],
+    6: [(HeroSpecId.affliction, 'Hexrot'), (HeroSpecId.demonology, 'Pactimp')],
   };
 
   /// Short kit list for [al], or null if none.

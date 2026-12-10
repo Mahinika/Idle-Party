@@ -18,6 +18,7 @@ abstract final class MarketListingsService {
   static const int listingCount = 8;
   static const int targetedCount = 3;
   static const int refreshIntervalMs = 6 * 60 * 60 * 1000;
+
   /// Paid reroll gold at [paidRefreshCapPartyLevel] (before Ascend bonus).
   static const int paidRefreshCapGold = 25000;
 
@@ -32,8 +33,9 @@ abstract final class MarketListingsService {
 
   /// Scales with party level (quadratic to cap), then adds Ascend surcharge.
   static int paidRefreshCost(GameState state) {
-    final level =
-        GameLogic.partyMeanLevel(state).clamp(1, paidRefreshCapPartyLevel);
+    final level = GameLogic.partyMeanLevel(
+      state,
+    ).clamp(1, paidRefreshCapPartyLevel);
     final capSq = paidRefreshCapPartyLevel * paidRefreshCapPartyLevel;
     final scaled = (paidRefreshCapGold * level * level) ~/ capSq;
     final base = scaled.clamp(paidRefreshMinGold, paidRefreshCapGold);
@@ -383,7 +385,10 @@ abstract final class MarketListingsService {
     return !isUpgradeForAnyHero(state, listing.item, listing.slot);
   }
 
-  static EquipmentSlot _resolveEquipSlot(EquipmentSlot slot, EquipmentItem item) {
+  static EquipmentSlot _resolveEquipSlot(
+    EquipmentSlot slot,
+    EquipmentItem item,
+  ) {
     if (slot == EquipmentSlot.ring || slot == EquipmentSlot.ring2) {
       return item.slot == EquipmentSlot.ring2
           ? EquipmentSlot.ring2
@@ -471,11 +476,16 @@ abstract final class MarketListingsService {
     final party = state.heroes;
     if (party.isEmpty) {
       return (
-        LootPipeline.dropFamilies[rng.nextInt(LootPipeline.dropFamilies.length)],
+        LootPipeline.dropFamilies[rng.nextInt(
+          LootPipeline.dropFamilies.length,
+        )],
         null,
       );
     }
-    final living = [for (final h in party) if (h.isAlive) h];
+    final living = [
+      for (final h in party)
+        if (h.isAlive) h,
+    ];
     final pool = living.isNotEmpty ? living : party;
     final usable = [
       for (final s in LootPipeline.dropFamilies)

@@ -62,21 +62,18 @@ class MenuAlerts {
   static MenuAlerts forState(GameState state) {
     final hubOffer = GameLogic.ensureShopHubOffer(state);
     return MenuAlerts(
-    gear: gearAlert(hubOffer),
-    gold: goldAlert(hubOffer),
-    shop: shopAlert(hubOffer),
-    essence: essenceAlert(hubOffer),
-    key: keyAlert(hubOffer),
-    more: moreAlert(hubOffer),
+      gear: gearAlert(hubOffer),
+      gold: goldAlert(hubOffer),
+      shop: shopAlert(hubOffer),
+      essence: essenceAlert(hubOffer),
+      key: keyAlert(hubOffer),
+      more: moreAlert(hubOffer),
     );
   }
 
   static MenuAlert shopAlert(GameState state) {
     if (ShopHubOffer.showHubBadge(state)) {
-      return MenuAlert(
-        star: true,
-        reason: ShopHubOffer.countdownLine(state),
-      );
+      return MenuAlert(star: true, reason: ShopHubOffer.countdownLine(state));
     }
     return MenuAlert.quiet;
   }
@@ -214,10 +211,7 @@ class MenuAlerts {
         PartyUpgradeType.crit => 'CRIT',
         PartyUpgradeType.mastery => 'MASTERY',
       };
-      return MenuAlert(
-        count: 1,
-        reason: 'BEST $name affordable',
-      );
+      return MenuAlert(count: 1, reason: 'BEST $name affordable');
     }
     return MenuAlert.quiet;
   }
@@ -478,8 +472,7 @@ abstract final class MenuTabs {
 
   /// ESSENCE stays off the bar until the first boss, even if a clear paid essence.
   static bool showCamp(GameState s) =>
-      GameLogic.showDailyChase(s) &&
-      (s.ascensionLevel >= 1 || s.essence > 0);
+      GameLogic.showDailyChase(s) && (s.ascensionLevel >= 1 || s.essence > 0);
 
   /// GOLD tab — after the first boss (or first Ascend), not the first coin.
   static bool showGold(GameState s) => GameLogic.showDailyChase(s);

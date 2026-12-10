@@ -9,6 +9,7 @@ import 'gauntlet_pact.dart';
 enum GauntletAnomaly {
   tightCorridors,
   swarmUprising,
+
   /// MIGHT pact only — denser swarms than [swarmUprising].
   bloodRush,
   bossEcho,
@@ -70,8 +71,7 @@ abstract final class GauntletAnomalies {
       'More enemies gather — expect heavy swarms.',
     GauntletAnomaly.bloodRush =>
       'MIGHTbound rush — thicker swarms than a normal SWARM floor.',
-    GauntletAnomaly.bossEcho =>
-      'A borrowed boss tell echoes on this floor.',
+    GauntletAnomaly.bossEcho => 'A borrowed boss tell echoes on this floor.',
     GauntletAnomaly.gateGauntlet =>
       'Sealed chambers — clear each gate to push.',
   };

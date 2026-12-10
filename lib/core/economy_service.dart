@@ -4,6 +4,7 @@ import 'ad_boost.dart';
 import 'live_event.dart';
 import 'app_analytics.dart';
 import 'game_state.dart';
+
 /// Wallet mutations shared by combat, loot grant, and market — no upward
 /// deps to [GameLogic].
 abstract final class EconomyService {

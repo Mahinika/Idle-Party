@@ -152,7 +152,10 @@ extension GameDirectorBag on GameDirector {
         life: 1.9,
       );
     } else {
-      showToast('Already clean — nothing matches sell/scrap filters', life: 1.6);
+      showToast(
+        'Already clean — nothing matches sell/scrap filters',
+        life: 1.6,
+      );
     }
   }
 

@@ -69,7 +69,6 @@ GameState _gameLogicEnsureRogueHero(GameState state) {
   return GameLogic.fillMissingStarterGear(next);
 }
 
-
 GameState _gameLogicUnlockPartySlot5(GameState state) {
   if (state.metaDepth.partySlot5Unlocked) return state;
   if (state.ascensionLevel < GameLogic.partySlot5MinAscension) return state;
@@ -85,7 +84,6 @@ GameState _gameLogicUnlockPartySlot5(GameState state) {
   }
   return next;
 }
-
 
 GameState _gameLogicSetActiveParty(GameState state, List<String> heroIds) {
   if (state.inDungeon) return state;
@@ -128,7 +126,6 @@ GameState _gameLogicSetPartySlot(
   return state.copyWith(activeHeroIds: next, lastUpdated: DateTime.now());
 }
 
-
 bool _gameLogicCanUnlockSpec(GameState state, HeroSpecId specId) {
   if (HeroSpecs.starterUnlocked.contains(specId)) return true;
   if (specId == HeroSpecs.ascendUnlockSpec) {
@@ -164,7 +161,6 @@ bool _gameLogicCanUnlockSpec(GameState state, HeroSpecId specId) {
   };
 }
 
-
 GameState _gameLogicSyncSpecUnlocks(GameState state) {
   var next = state;
   for (final def in HeroSpecs.all) {
@@ -177,7 +173,6 @@ GameState _gameLogicSyncSpecUnlocks(GameState state) {
   }
   return next;
 }
-
 
 GameState _gameLogicUnlockSpec(GameState state, HeroSpecId specId) {
   if (!_gameLogicCanUnlockSpec(state, specId) &&
@@ -225,7 +220,6 @@ GameState _gameLogicUnlockSpec(GameState state, HeroSpecId specId) {
   return _gameLogicTryAutoJoinActiveSlot(next, hero);
 }
 
-
 GameState _gameLogicAckPendingHeroReveals(GameState state) {
   if (state.metaDepth.pendingHeroReveals.isEmpty) return state;
   return state.copyWith(
@@ -233,5 +227,3 @@ GameState _gameLogicAckPendingHeroReveals(GameState state) {
     lastUpdated: DateTime.now(),
   );
 }
-
-

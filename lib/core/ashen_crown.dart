@@ -5,10 +5,7 @@ import 'game_state.dart';
 
 /// One ISO-week Crown venue — existing zone, not dungeon #16.
 class AshenWeekKit {
-  const AshenWeekKit({
-    required this.dungeonId,
-    required this.telegraph,
-  });
+  const AshenWeekKit({required this.dungeonId, required this.telegraph});
 
   final String dungeonId;
   final String telegraph;
@@ -20,8 +17,7 @@ class AshenWeekKit {
   /// On screen for the whole fight, before the boss shouts the word.
   String get roomLine => '$title · $telegraph';
 
-  String get weekLine =>
-      'This week: $title. Telegraph $telegraph, then smash.';
+  String get weekLine => 'This week: $title. Telegraph $telegraph, then smash.';
 }
 
 /// Weekly ticket solo boss **Ashen Crown**.

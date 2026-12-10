@@ -68,9 +68,10 @@ class FirestoreFriendReferralGateway implements FriendReferralGateway {
     final db = await _db();
     if (db == null) return null;
     try {
-      final snap = await _codeRef(db, code).get(
-        const GetOptions(source: Source.server),
-      );
+      final snap = await _codeRef(
+        db,
+        code,
+      ).get(const GetOptions(source: Source.server));
       if (!snap.exists) return 0;
       final n = (snap.data()?['claims'] as num?)?.toInt() ?? 0;
       return n.clamp(0, FriendReferral.maxFriends);

@@ -29,8 +29,7 @@ class OfflineSim {
     }
     _current = state.copyWith(vfxQuality: VfxQuality.minimal);
     // Ticket Ashen Crown: no AFK soft clear — practice / normal runs keep assist.
-    final ticketBoss =
-        state.inWorldBoss && !state.worldBossPractice;
+    final ticketBoss = state.inWorldBoss && !state.worldBossPractice;
     _world = SpatialCombat.build(
       _current,
       threatScale: _threatScaleFor(_current),
@@ -134,10 +133,7 @@ class OfflineSim {
         _current = GameLogic.creditCombatGold(_current, result.goldFromKills);
       }
       if (_current.inRift) {
-        _current = GameLogic.advanceRiftTimer(
-          _current,
-          (_dt * 1000).round(),
-        );
+        _current = GameLogic.advanceRiftTimer(_current, (_dt * 1000).round());
         if (result.kills > 0) {
           _current = GameLogic.noteRiftKills(_current, result.kills);
         }
@@ -304,8 +300,7 @@ class OfflineSim {
   }
 
   void _rebuildWorld() {
-    final ticketBoss =
-        _current.inWorldBoss && !_current.worldBossPractice;
+    final ticketBoss = _current.inWorldBoss && !_current.worldBossPractice;
     _world = SpatialCombat.build(
       _current,
       threatScale: _threatScaleFor(_current),

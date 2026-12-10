@@ -66,25 +66,27 @@ abstract final class BlessingConstellation {
 
   static int pointsAvailable(GameState state) {
     final md = state.metaDepth;
-    return (md.constellationPointsEarned - md.constellationPointsSpent)
-        .clamp(0, 999);
+    return (md.constellationPointsEarned - md.constellationPointsSpent).clamp(
+      0,
+      999,
+    );
   }
 
   static bool isLit(GameState state, String id) =>
       state.metaDepth.constellationNodes.contains(id);
 
   static String effectLabel(String id) => switch (id) {
-        'off_atk' => '+3% AP',
-        'off_crit' => '+2 crit',
-        'off_boss' => '+4% boss AP',
-        'def_armor' => '+12 Armor',
-        'def_sta' => '+40 STA',
-        'def_block' => '+5% block',
-        'for_gold' => '+3% gold',
-        'for_loot' => '+5% loot',
-        'for_key' => '+5% longer KEY timer',
-        _ => '',
-      };
+    'off_atk' => '+3% AP',
+    'off_crit' => '+2 crit',
+    'off_boss' => '+4% boss AP',
+    'def_armor' => '+12 Armor',
+    'def_sta' => '+40 STA',
+    'def_block' => '+5% block',
+    'for_gold' => '+3% gold',
+    'for_loot' => '+5% loot',
+    'for_key' => '+5% longer KEY timer',
+    _ => '',
+  };
 
   static GameState lightNode(GameState state, String id) {
     var next = ensure(state);
@@ -132,7 +134,8 @@ abstract final class BlessingConstellation {
   static int goldFindPercent(GameState state) =>
       isLit(state, 'for_gold') ? 3 : 0;
 
-  static double critAdd(GameState state) => isLit(state, 'off_crit') ? 2.0 : 0.0;
+  static double critAdd(GameState state) =>
+      isLit(state, 'off_crit') ? 2.0 : 0.0;
 
   static int staAdd(GameState state) => isLit(state, 'def_sta') ? 40 : 0;
 

@@ -275,9 +275,9 @@ abstract final class MissionBoard {
       MissionType.clearBosses => n == 1 ? 'Clear 1 boss' : 'Clear $n bosses',
       MissionType.earnGold => 'Earn $n gold',
       MissionType.clearFloors => n == 1 ? 'Clear 1 floor' : 'Clear $n floors',
-      MissionType.defeatElites => n == 1 ? 'Defeat 1 elite' : 'Defeat $n elites',
-      MissionType.timedKeys =>
-        n == 1 ? 'Time 1 KEY' : 'Time $n KEY clears',
+      MissionType.defeatElites =>
+        n == 1 ? 'Defeat 1 elite' : 'Defeat $n elites',
+      MissionType.timedKeys => n == 1 ? 'Time 1 KEY' : 'Time $n KEY clears',
       MissionType.gauntletFloors =>
         n == 1 ? 'Climb 1 Gauntlet floor' : 'Climb $n Gauntlet floors',
       MissionType.clearRifts =>
@@ -441,10 +441,7 @@ abstract final class MissionBoard {
     final type = _pickType(
       pool,
       rng,
-      avoid: <MissionType>[
-        ?avoid,
-        ...avoidTypes,
-      ],
+      avoid: <MissionType>[?avoid, ...avoidTypes],
     );
     return createMission(
       type: type,
@@ -479,10 +476,7 @@ abstract final class MissionBoard {
     final type = _pickType(
       pool,
       rng,
-      avoid: <MissionType>[
-        ?avoid,
-        ...avoidTypes,
-      ],
+      avoid: <MissionType>[?avoid, ...avoidTypes],
     );
     return createMission(
       type: type,
@@ -690,9 +684,7 @@ abstract final class MissionBoard {
         hardmodeLevel: state.hardmodeLevel,
         endgame: endgame,
         avoid: avoid,
-        avoidTypes: <MissionType>[
-          ?contractType,
-        ],
+        avoidTypes: <MissionType>[?contractType],
         random: rng,
       );
     }
@@ -707,9 +699,7 @@ abstract final class MissionBoard {
         hardmodeLevel: state.hardmodeLevel,
         endgame: endgame,
         avoid: avoid,
-        avoidTypes: <MissionType>[
-          ?weekType,
-        ],
+        avoidTypes: <MissionType>[?weekType],
         random: rng,
       );
     }

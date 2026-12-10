@@ -93,8 +93,7 @@ abstract final class ReturnWeek {
     );
   }
 
-  static String tomorrowDetail(GameState state) =>
-      tomorrowRewardLine(state);
+  static String tomorrowDetail(GameState state) => tomorrowRewardLine(state);
 
   /// One short line on the home row. The card keeps the spend sentence.
   static String coachLine(GameState state) {

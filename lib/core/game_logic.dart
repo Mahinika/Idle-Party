@@ -2389,10 +2389,7 @@ class GameLogic {
       final timed = before.keystoneTimerMs <= before.keystoneParMs;
       final key = before.keystoneRunLevel;
       if (timed) {
-        final bonus = Paragon.scaleEssence(
-          next,
-          Keystone.timedClearBonus(key),
-        );
+        final bonus = Paragon.scaleEssence(next, Keystone.timedClearBonus(key));
         essence += bonus;
         preferredKey = min(Keystone.maxLevel, max(preferredKey, key + 1));
         bestTimed = max(bestTimed, key);

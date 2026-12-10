@@ -390,18 +390,15 @@ abstract final class TutorialMachine {
       lessonGapAnchorFloor: state.highestFloorCleared,
     );
     if (reopened == progress) return TutorialOutcome.same(state);
-    return TutorialOutcome(
-      state.copyWith(tutorialProgress: reopened),
-      [
-        TutorialEvent(
-          'tutorial_restart',
-          TutorialAnalyticsParams.base(
-            stepId: reopened.stepId,
-            cohort: reopened.cohort,
-          ),
+    return TutorialOutcome(state.copyWith(tutorialProgress: reopened), [
+      TutorialEvent(
+        'tutorial_restart',
+        TutorialAnalyticsParams.base(
+          stepId: reopened.stepId,
+          cohort: reopened.cohort,
         ),
-      ],
-    );
+      ),
+    ]);
   }
 
   /// After a floor clear, contextual lesson bursts may start again.
@@ -568,8 +565,12 @@ abstract final class TutorialMachine {
       settled: settled,
       stepId: stepId,
       cardDismissed: progress.cardDismissed,
-      shopTipSeen: progress.shopTipSeen && progress.shown.contains(TutorialSteps.shopTip),
-      craftTipSeen: progress.craftTipSeen && progress.shown.contains(TutorialSteps.craftTip),
+      shopTipSeen:
+          progress.shopTipSeen &&
+          progress.shown.contains(TutorialSteps.shopTip),
+      craftTipSeen:
+          progress.craftTipSeen &&
+          progress.shown.contains(TutorialSteps.craftTip),
     );
   }
 
@@ -585,10 +586,7 @@ abstract final class TutorialMachine {
     if (TutorialPresenter.card(state, router: router) != null) return true;
     if (TutorialPresenter.ringHint(state, router: router) != null) return true;
     if (TutorialPresenter.recovery(state, router: router) != null) return true;
-    return !TutorialPromptQueue.modalGapOpen(
-      state.tutorialProgress,
-      state,
-    );
+    return !TutorialPromptQueue.modalGapOpen(state.tutorialProgress, state);
   }
 
   static bool shouldDeferBossCelebrate(GameState state) {
@@ -1002,18 +1000,14 @@ abstract final class TutorialPresenter {
       'TRAIN makes the whole party stronger. Tap TRAIN under the fight and buy one.';
 
   static const copy = <String, String>{
-    TutorialSteps.enterCave:
-        'ENTER starts the cave run. Tap ENTER DUNGEON.',
-    TutorialSteps.watchFight:
-        'Your party fights on its own. Watch the cave.',
+    TutorialSteps.enterCave: 'ENTER starts the cave run. Tap ENTER DUNGEON.',
+    TutorialSteps.watchFight: 'Your party fights on its own. Watch the cave.',
     TutorialSteps.reachBoss:
         'PUSH climbs to new floors for loot. Stay on PUSH until floor 2.',
-    TutorialSteps.beatBoss:
-        'Boss floors pay better loot. Clear this boss.',
+    TutorialSteps.beatBoss: 'Boss floors pay better loot. Clear this boss.',
     TutorialSteps.trainPower:
         'TRAIN makes the whole party stronger. Tap STORE and buy a TRAIN power.',
-    TutorialSteps.wearGear:
-        'Better gear raises stats. Tap PARTY and equip it.',
+    TutorialSteps.wearGear: 'Better gear raises stats. Tap PARTY and equip it.',
     TutorialSteps.farmOrPush:
         'PUSH climbs for loot. FARM repeats this floor for gold.',
     TutorialSteps.godHand:
@@ -1259,9 +1253,7 @@ abstract final class TutorialPresenter {
       );
     }
     if (step == TutorialSteps.wearGear) {
-      if (router != null &&
-          router.isOpen &&
-          router.route == MenuRoute.gear) {
+      if (router != null && router.isOpen && router.route == MenuRoute.gear) {
         return const TutorialRecovery(
           stepId: TutorialSteps.wearGear,
           text: 'Wear a stronger piece.',
@@ -1372,11 +1364,7 @@ abstract final class TutorialPresenter {
     final progress = state.tutorialProgress;
     if (TutorialPromptQueue.repeatsBackToBack(id, progress)) return null;
     if (!TutorialPromptQueue.modalGapOpen(progress, state)) return null;
-    if (!TutorialScreen.modalChromeClear(
-      state,
-      router: router,
-      stepId: id,
-    )) {
+    if (!TutorialScreen.modalChromeClear(state, router: router, stepId: id)) {
       return null;
     }
     final scene = TutorialScreen.sceneKey(state, router: router);
@@ -1467,11 +1455,7 @@ abstract final class TutorialPresenter {
       if (!TutorialLessons.trigger(id, state, router: router)) continue;
       if (!_lessonCoversChain(id, state)) continue;
       if (TutorialPromptQueue.repeatsBackToBack(id, progress)) continue;
-      if (!TutorialScreen.modalChromeClear(
-        state,
-        router: router,
-        stepId: id,
-      )) {
+      if (!TutorialScreen.modalChromeClear(state, router: router, stepId: id)) {
         continue;
       }
       if (!TutorialScreen.targetPresent(

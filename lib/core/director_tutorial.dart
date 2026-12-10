@@ -16,9 +16,7 @@ extension GameDirectorTutorial on GameDirector {
       _tutorialGodHandPendingMs += dtMs;
       if (_tutorialGodHandPendingMs >= TutorialMachine.godHandFightMs) {
         _tutorialGodHandPendingMs = 0;
-        _commitTutorial(
-          TutorialMachine.noteGodHandEngaged(_state, auto: true),
-        );
+        _commitTutorial(TutorialMachine.noteGodHandEngaged(_state, auto: true));
         _dismissGodHandCoachAfterSettle();
       }
     }
@@ -102,7 +100,9 @@ extension GameDirectorTutorial on GameDirector {
   }
 
   void acknowledgeTutorialCard(String id, {MenuRouter? router}) {
-    _commitTutorial(TutorialMachine.acknowledgeCard(_state, id, router: router));
+    _commitTutorial(
+      TutorialMachine.acknowledgeCard(_state, id, router: router),
+    );
     flushDeferredBossCelebrate();
     flushDeferredAchievementUnlocks();
   }

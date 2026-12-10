@@ -16,6 +16,5 @@ abstract final class HomePromptBudget {
   static bool consumed(GameState state) =>
       state.seenTips.any((t) => t.startsWith(tipPrefix));
 
-  static bool canSpend(GameState state) =>
-      applies(state) && !consumed(state);
+  static bool canSpend(GameState state) => applies(state) && !consumed(state);
 }

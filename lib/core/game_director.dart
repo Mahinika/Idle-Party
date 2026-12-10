@@ -130,7 +130,8 @@ class GameDirector extends ChangeNotifier {
   }
 
   factory GameDirector.persistent() {
-    final factory = FilmCaptureDelegate.storageFactory ??
+    final factory =
+        FilmCaptureDelegate.storageFactory ??
         () => SharedPreferencesGameStorage();
     return GameDirector(factory());
   }
@@ -1157,9 +1158,7 @@ class GameDirector extends ChangeNotifier {
 
   void cycleCombatNumbersDensity() {
     _applyUpgrade(
-      _state.copyWith(
-        combatNumbersDensity: _state.combatNumbersDensity.next,
-      ),
+      _state.copyWith(combatNumbersDensity: _state.combatNumbersDensity.next),
     );
   }
 
@@ -1328,9 +1327,7 @@ class GameDirector extends ChangeNotifier {
     _applyUpgrade(Paragon.spend(_state, track));
     if (Paragon.pointsSpent(_state) > before) {
       showToast(
-        track == Paragon.gold
-            ? 'Paragon · +1% gold'
-            : 'Paragon · +1% essence',
+        track == Paragon.gold ? 'Paragon · +1% gold' : 'Paragon · +1% essence',
         life: 2.0,
       );
     }

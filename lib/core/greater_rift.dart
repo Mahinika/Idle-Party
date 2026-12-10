@@ -19,8 +19,10 @@ abstract final class GreaterRift {
   /// Practical endless bound (save / Play encode / overflow).
   static const int maxTier = kEndlessLadderBound;
   static const int minTier = 1;
+
   /// Legacy AL field — Ranked GR unlock is party-max-level endgame, not AL20.
   static const int minAscension = 20;
+
   /// Zone art — Mothveil (prestige; not Crystal Spire Gauntlet / Stormwake farm).
   static const String dungeonId = 'veil';
 
@@ -62,11 +64,8 @@ abstract final class GreaterRift {
       RegExp(r'^RANKED GR\d*$').hasMatch(label);
 
   /// Trash kills to fill the bar. Holds after [campaignCap].
-  static int killTarget(int tier) => RiftPacing.killTarget(
-        tier: clampTier(tier),
-        base: 22,
-        perTier: 2,
-      );
+  static int killTarget(int tier) =>
+      RiftPacing.killTarget(tier: clampTier(tier), base: 22, perTier: 2);
 
   /// Fail clock from the same work equation, clamped 60s…90s.
   /// `par ≈ 12s guardian + kills × threat / 0.70 kps`.
@@ -105,10 +104,8 @@ abstract final class GreaterRift {
   }
 
   /// Extra bodies (soft-cap at 20). Ranked GR denser than farm.
-  static double densityMul(int tier) => RiftPacing.densityMul(
-        tier: clampTier(tier),
-        perTier: 0.10,
-      );
+  static double densityMul(int tier) =>
+      RiftPacing.densityMul(tier: clampTier(tier), perTier: 0.10);
 
   static int successEssence(int tier) => 14 + clampTier(tier) * 3;
 
@@ -123,13 +120,12 @@ abstract final class GreaterRift {
     required int clearedTier,
     required int timerMs,
     required int parMs,
-  }) =>
-      TimedLadder.unlockTiersAfterSuccess(
-        clearedTier: clearedTier,
-        timerMs: timerMs,
-        parMs: parMs,
-        clampTier: clampTier,
-      );
+  }) => TimedLadder.unlockTiersAfterSuccess(
+    clearedTier: clearedTier,
+    timerMs: timerMs,
+    parMs: parMs,
+    clampTier: clampTier,
+  );
 
   static String formatTimer(int ms) => TimedLadder.formatTimer(ms);
 
@@ -169,11 +165,11 @@ abstract final class GreaterRiftMilestones {
   static const tiers = <int>[5, 10, 20];
 
   static int essenceForTier(int tier) => switch (tier) {
-        5 => 24,
-        10 => 48,
-        20 => 96,
-        _ => 12,
-      };
+    5 => 24,
+    10 => 48,
+    20 => 96,
+    _ => 12,
+  };
 
   static String claimId(int tier) => 'gr$tier';
 }

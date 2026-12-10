@@ -20,7 +20,8 @@ abstract final class FarmIntensity {
   }
 
   static int maxUnlocked(GameState state) {
-    if (state.ascensionLevel >= 1 || state.metaDepth.lifetimeFloorClears >= 20) {
+    if (state.ascensionLevel >= 1 ||
+        state.metaDepth.lifetimeFloorClears >= 20) {
       return 4;
     }
     if (GameLogic.showDailyChase(state)) return 2;

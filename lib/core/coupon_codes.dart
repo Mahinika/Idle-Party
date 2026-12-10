@@ -45,9 +45,7 @@ abstract final class CouponCodes {
       );
     }
     final stamped = state.copyWith(
-      metaDepth: state.metaDepth.copyWith(
-        redeemedCoupons: [...used, id],
-      ),
+      metaDepth: state.metaDepth.copyWith(redeemedCoupons: [...used, id]),
     );
     return CouponRedeemOutcome(
       state: ShopBilling.applyPurchase(stamped, bundle),

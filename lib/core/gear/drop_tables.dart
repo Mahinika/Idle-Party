@@ -81,7 +81,11 @@ class DropTablesData {
 }
 
 class RoleScalars {
-  const RoleScalars({required this.boss, required this.elite, required this.normal});
+  const RoleScalars({
+    required this.boss,
+    required this.elite,
+    required this.normal,
+  });
 
   static const RoleScalars defaults = RoleScalars(
     boss: 0.25,
@@ -109,7 +113,11 @@ class RoleScalars {
 }
 
 class RoleMulScalars {
-  const RoleMulScalars({required this.boss, required this.elite, required this.normal});
+  const RoleMulScalars({
+    required this.boss,
+    required this.elite,
+    required this.normal,
+  });
 
   static const RoleMulScalars defaults = RoleMulScalars(
     boss: 1.75,
@@ -180,8 +188,10 @@ class KillLootTable {
       roleSkipRelief: RoleScalars.fromJson(
         json['roleSkipRelief'] as Map<String, dynamic>? ?? const {},
       ),
-      skipChanceMin: (clamp['min'] as num?)?.toDouble() ?? defaults.skipChanceMin,
-      skipChanceMax: (clamp['max'] as num?)?.toDouble() ?? defaults.skipChanceMax,
+      skipChanceMin:
+          (clamp['min'] as num?)?.toDouble() ?? defaults.skipChanceMin,
+      skipChanceMax:
+          (clamp['max'] as num?)?.toDouble() ?? defaults.skipChanceMax,
       hmSkipFactor:
           (json['hmSkipFactor'] as num?)?.toDouble() ?? defaults.hmSkipFactor,
       lootFindDivisor:
@@ -233,7 +243,11 @@ class KillLootTable {
 }
 
 class RoleBumpScalars {
-  const RoleBumpScalars({required this.boss, required this.elite, required this.normal});
+  const RoleBumpScalars({
+    required this.boss,
+    required this.elite,
+    required this.normal,
+  });
 
   static const RoleBumpScalars defaults = RoleBumpScalars(
     boss: 2,
@@ -301,8 +315,7 @@ class FloorClearTable {
 
   factory FloorClearTable.fromJson(Map<String, dynamic> json) {
     return FloorClearTable(
-      goldPouchEvery:
-          json['goldPouchEvery'] as int? ?? defaults.goldPouchEvery,
+      goldPouchEvery: json['goldPouchEvery'] as int? ?? defaults.goldPouchEvery,
       relicEvery: json['relicEvery'] as int? ?? defaults.relicEvery,
     );
   }
@@ -340,8 +353,7 @@ class RarityForBattleTable {
     return RarityForBattleTable(
       epicEvery: json['epicEvery'] as int? ?? defaults.epicEvery,
       rareEvery: json['rareEvery'] as int? ?? defaults.rareEvery,
-      uncommonEvery:
-          json['uncommonEvery'] as int? ?? defaults.uncommonEvery,
+      uncommonEvery: json['uncommonEvery'] as int? ?? defaults.uncommonEvery,
     );
   }
 

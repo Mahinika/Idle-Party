@@ -24,11 +24,15 @@ abstract final class GauntletTrophies {
     GauntletPact.greed => 'Greedbound',
   };
 
-  static bool owned(GameState state, GauntletPact pact, GauntletAnomaly squeeze) =>
-      state.metaDepth.spireTrophies.contains(keyFor(pact, squeeze));
+  static bool owned(
+    GameState state,
+    GauntletPact pact,
+    GauntletAnomaly squeeze,
+  ) => state.metaDepth.spireTrophies.contains(keyFor(pact, squeeze));
 
-  static bool rowComplete(List<String> keys, GauntletPact pact) =>
-      squeezesFor(pact).every((squeeze) => keys.contains(keyFor(pact, squeeze)));
+  static bool rowComplete(List<String> keys, GauntletPact pact) => squeezesFor(
+    pact,
+  ).every((squeeze) => keys.contains(keyFor(pact, squeeze)));
 
   /// Next empty cell, pact by pact. Null when the grid is full.
   static ({GauntletPact pact, GauntletAnomaly squeeze})? nextMissing(

@@ -51,7 +51,9 @@ extension GameDirectorForge on GameDirector {
     GameAudio.forgeUp();
     final afterRec = GameLogic.recommendedForgeUpgrade(_state);
     if (afterRec != beforeRec) {
-      final name = GameDirector._forgeTrackShort(PartyUpgradeType.values[afterRec]);
+      final name = GameDirector._forgeTrackShort(
+        PartyUpgradeType.values[afterRec],
+      );
       showToast('BEST is now $name', life: 2.0);
     } else if (_state.attackBonus > beforeAtk ||
         _state.moveSpeedBonus > beforeMove ||
@@ -85,7 +87,9 @@ extension GameDirectorForge on GameDirector {
     GameAudio.forgeUp();
     final afterRec = GameLogic.recommendedForgeUpgrade(_state);
     if (afterRec != beforeRec) {
-      final name = GameDirector._forgeTrackShort(PartyUpgradeType.values[afterRec]);
+      final name = GameDirector._forgeTrackShort(
+        PartyUpgradeType.values[afterRec],
+      );
       showToast('BEST is now $name', life: 2.0);
       return;
     }

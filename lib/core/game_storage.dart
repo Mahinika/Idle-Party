@@ -307,7 +307,8 @@ class SharedPreferencesGameStorage implements GameStorage {
 
   String get _saveKey => '$prefsKeyPrefix${GameStorage.mirrorKey}';
   String get _legacySaveKey => '$prefsKeyPrefix${GameStorage.legacyMirrorKey}';
-  String get _corruptSaveKey => '$prefsKeyPrefix${GameStorage.mirrorCorruptKey}';
+  String get _corruptSaveKey =>
+      '$prefsKeyPrefix${GameStorage.mirrorCorruptKey}';
   String get _activeKey => '${prefsKeyPrefix}idle_party_active_slot';
   String get _slotsReadyKey => '${prefsKeyPrefix}idle_party_slots_ready';
   int _active = 0;
@@ -572,10 +573,9 @@ class SharedPreferencesGameStorage implements GameStorage {
       return null;
     }
     try {
-      final raw = await _backupChannel.invokeMethod<String>(
-        'readSaveBackup',
-        {'slot': _clampSlot(index)},
-      );
+      final raw = await _backupChannel.invokeMethod<String>('readSaveBackup', {
+        'slot': _clampSlot(index),
+      });
       if (raw == null || raw.isEmpty) return null;
       return raw;
     } catch (_) {
@@ -602,10 +602,7 @@ class SharedPreferencesGameStorage implements GameStorage {
     final prefs = await _prefs;
     await _prepare(prefs);
     final raw = await encodeGameJson(state.toJson());
-    return prefs.setString(
-      _prefsKey(GameStorage.previousKeyFor(_active)),
-      raw,
-    );
+    return prefs.setString(_prefsKey(GameStorage.previousKeyFor(_active)), raw);
   }
 
   @override

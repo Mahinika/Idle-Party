@@ -33,10 +33,10 @@ abstract final class PartyRoleSlots {
       HeroSpecs.partyRole(hero.specId) == bucketForSlot(slotIndex);
 
   static String slotLabel(int slotIndex) => switch (kindAt(slotIndex)) {
-        PartyRoleSlotKind.tank => 'TANK',
-        PartyRoleSlotKind.healer => 'HEALER',
-        PartyRoleSlotKind.dps => 'DPS',
-      };
+    PartyRoleSlotKind.tank => 'TANK',
+    PartyRoleSlotKind.healer => 'HEALER',
+    PartyRoleSlotKind.dps => 'DPS',
+  };
 
   /// Pads / trims [raw] to [maxSlots] and maps heroes into fixed role slots.
   static List<String> migrateActiveHeroIds({
@@ -111,8 +111,8 @@ abstract final class PartyRoleSlots {
 
   /// Active heroes with empty slots removed (combat / counts).
   static List<PartyHero> filledActiveHeroes(GameState state) => [
-        for (final h in slotHeroes(state)) ?h,
-      ];
+    for (final h in slotHeroes(state)) ?h,
+  ];
 
   /// First open slot index for [specId], or null when every matching slot is full.
   static int? firstOpenSlotForSpec(GameState state, HeroSpecId specId) {
@@ -146,7 +146,10 @@ abstract final class PartyRoleSlots {
     return slots;
   }
 
-  static List<String> idsFromHeroesInRoleOrder(List<PartyHero> heroes, int maxSlots) {
+  static List<String> idsFromHeroesInRoleOrder(
+    List<PartyHero> heroes,
+    int maxSlots,
+  ) {
     return migrateActiveHeroIds(
       raw: [for (final h in heroes) h.id],
       roster: heroes,

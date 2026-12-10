@@ -11,6 +11,7 @@ abstract final class GearUpgradeCopy {
     if (value < 0) return '$value';
     return '0';
   }
+
   static ({
     int powerDelta,
     int atkDelta,
@@ -19,14 +20,9 @@ abstract final class GearUpgradeCopy {
     int heroIndex,
   })?
   bestStashCompare(GameState state, EquipmentItem item) {
-  var bestPower = -100000;
-  ({
-    int powerDelta,
-    int atkDelta,
-    int defDelta,
-    int vitDelta,
-    int heroIndex,
-  })? best;
+    var bestPower = -100000;
+    ({int powerDelta, int atkDelta, int defDelta, int vitDelta, int heroIndex})?
+    best;
     for (var i = 0; i < state.heroes.length; i++) {
       final cmp = GearScorer.compareForHero(
         state.heroes[i],
@@ -72,7 +68,8 @@ abstract final class GearUpgradeCopy {
   static String upgradeBadgeLabel(int powerDelta, {required bool compact}) =>
       compact ? '+$powerDelta' : 'Better +$powerDelta';
 
-  static String upgradeBadgeSemantics(int powerDelta) => 'Better by $powerDelta';
+  static String upgradeBadgeSemantics(int powerDelta) =>
+      'Better by $powerDelta';
 
   /// Short line under a bag upgrade badge (detail row, not the chip).
   static String bagTileDeltaLine(GameState state, EquipmentItem item) {
@@ -94,10 +91,7 @@ abstract final class GearUpgradeCopy {
   ///
   /// A TRAIN buy lasts until Ascend and lifts every hero, so the line says
   /// so. The old "for the next floor" read as a one-floor buff.
-  static String forgeNextBuyLine(
-    GameState state,
-    PartyUpgradeType type,
-  ) {
+  static String forgeNextBuyLine(GameState state, PartyUpgradeType type) {
     final (_, nextRaw, _) = _forgeGainParts(state, type);
     final stat = switch (type) {
       PartyUpgradeType.attack => 'AP',
@@ -153,9 +147,21 @@ abstract final class GearUpgradeCopy {
         GameLogic.forgeVitalitySoftAt,
         'STA',
       ),
-      PartyUpgradeType.moveSpeed => pct(state.moveSpeedBonus, GameLogic.forgeMoveGain, 40),
-      PartyUpgradeType.attackSpeed => pct(state.attackSpeedBonus, GameLogic.forgeHasteGain, 40),
-      PartyUpgradeType.crit => pct(state.critBonus, GameLogic.forgeCritGain, 25),
+      PartyUpgradeType.moveSpeed => pct(
+        state.moveSpeedBonus,
+        GameLogic.forgeMoveGain,
+        40,
+      ),
+      PartyUpgradeType.attackSpeed => pct(
+        state.attackSpeedBonus,
+        GameLogic.forgeHasteGain,
+        40,
+      ),
+      PartyUpgradeType.crit => pct(
+        state.critBonus,
+        GameLogic.forgeCritGain,
+        25,
+      ),
       PartyUpgradeType.mastery => flat(
         state.masteryBonus,
         GameLogic.forgeMasteryGain,
@@ -165,13 +171,17 @@ abstract final class GearUpgradeCopy {
     };
     final parts = line.split('|');
     final soft = switch (type) {
-      PartyUpgradeType.attack => state.attackBonus >= GameLogic.forgeAttackSoftAt,
-      PartyUpgradeType.defense => state.defenseBonus >= GameLogic.forgeDefenseSoftAt,
-      PartyUpgradeType.vitality => state.vitalityBonus >= GameLogic.forgeVitalitySoftAt,
+      PartyUpgradeType.attack =>
+        state.attackBonus >= GameLogic.forgeAttackSoftAt,
+      PartyUpgradeType.defense =>
+        state.defenseBonus >= GameLogic.forgeDefenseSoftAt,
+      PartyUpgradeType.vitality =>
+        state.vitalityBonus >= GameLogic.forgeVitalitySoftAt,
       PartyUpgradeType.moveSpeed => state.moveSpeedBonus >= 40,
       PartyUpgradeType.attackSpeed => state.attackSpeedBonus >= 40,
       PartyUpgradeType.crit => state.critBonus >= 25,
-      PartyUpgradeType.mastery => state.masteryBonus >= GameLogic.forgeMasterySoftAt,
+      PartyUpgradeType.mastery =>
+        state.masteryBonus >= GameLogic.forgeMasterySoftAt,
     };
     return (parts[0], parts[1], soft);
   }

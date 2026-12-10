@@ -55,10 +55,7 @@ abstract final class PlayStoreUpdate {
   static Future<bool> openListing() async {
     try {
       if (!await canLaunchUrl(listingUri)) return false;
-      return await launchUrl(
-        listingUri,
-        mode: LaunchMode.externalApplication,
-      );
+      return await launchUrl(listingUri, mode: LaunchMode.externalApplication);
     } catch (e, st) {
       if (kDebugMode) debugPrint('PlayStoreUpdate openListing failed: $e\n$st');
       return false;

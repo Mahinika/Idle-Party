@@ -51,7 +51,10 @@ abstract final class TutorialPromptQueue {
   /// Hub tips like SCROLLS/FARM/CAMP wait until God Hand is done. Building
   /// cards keep their open-building rules on the live chain.
   /// Town square TIP waits until TRAIN step 4 has been dismissed once.
-  static bool deferTownSquareLesson(GameState state, TutorialProgress progress) {
+  static bool deferTownSquareLesson(
+    GameState state,
+    TutorialProgress progress,
+  ) {
     if (!firstSession(state)) return false;
     if (progress.settledStep(TutorialSteps.townReturn)) return false;
     if (progress.settledStep(TutorialSteps.trainPower)) return false;

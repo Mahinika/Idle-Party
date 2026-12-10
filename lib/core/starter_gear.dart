@@ -102,11 +102,7 @@ abstract final class StarterGear {
     return out;
   }
 
-  static ({
-    EquipmentItem weapon,
-    EquipmentItem? offHand,
-    EquipmentItem? ranged,
-  })
+  static ({EquipmentItem weapon, EquipmentItem? offHand, EquipmentItem? ranged})
   _weaponLoadout(HeroSpecDef spec) {
     final tag = spec.shortLabel.toLowerCase();
     final caster = spec.isHealer || spec.roleTag == SpecRoleTag.caster;
@@ -124,9 +120,7 @@ abstract final class StarterGear {
         rarity: LootRarity.common,
         weaponType: type,
         handed: handed,
-        strengthBonus: caster
-            ? 0
-            : (handed == WeaponHanded.twoHand ? 4 : 3),
+        strengthBonus: caster ? 0 : (handed == WeaponHanded.twoHand ? 4 : 3),
         agilityBonus: agi && !caster ? 3 : 0,
         staminaBonus: 2,
         intellectBonus: caster ? 2 : 0,
@@ -282,9 +276,7 @@ abstract final class StarterGear {
         offHand: null,
         ranged: bow(slot: EquipmentSlot.ranged, id: 'start_${tag}_rng'),
       ),
-      HeroSpecId.assassination ||
-      HeroSpecId.combat ||
-      HeroSpecId.subtlety => (
+      HeroSpecId.assassination || HeroSpecId.combat || HeroSpecId.subtlety => (
         weapon: dagger,
         offHand: sidearm(WeaponType.dagger),
         ranged: thrown(),
@@ -322,21 +314,14 @@ abstract final class StarterGear {
       HeroSpecId.frostMage ||
       HeroSpecId.affliction ||
       HeroSpecId.demonology ||
-      HeroSpecId.destruction => (
-        weapon: staff,
-        offHand: null,
-        ranged: wand(),
-      ),
+      HeroSpecId.destruction => (weapon: staff, offHand: null, ranged: wand()),
       HeroSpecId.balance || HeroSpecId.restorationDruid => (
         weapon: staff,
         offHand: null,
         ranged: null,
       ),
-      HeroSpecId.feral || HeroSpecId.guardian => (
-        weapon: twoPole,
-        offHand: null,
-        ranged: null,
-      ),
+      HeroSpecId.feral ||
+      HeroSpecId.guardian => (weapon: twoPole, offHand: null, ranged: null),
     };
   }
 

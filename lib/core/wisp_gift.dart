@@ -96,23 +96,18 @@ abstract final class WispGift {
     if (unlocked.wispGiftClaimsToday > 0) return unlocked;
     if (hasPendingChoice(unlocked)) return unlocked;
     if (!canTapToday(unlocked)) return unlocked;
-    return unlocked.copyWith(
-      wispBossHold: true,
-      wispNextSpawnMs: now,
-    );
+    return unlocked.copyWith(wispBossHold: true, wispNextSpawnMs: now);
   }
 
   /// First dungeon enter arms the schedule.
   static MetaDepthState unlockOnFirstEnter(MetaDepthState md, {int? nowMs}) {
     if (md.wispUnlocked) return md;
     final now = nowMs ?? DateTime.now().millisecondsSinceEpoch;
-    return md.copyWith(
-      wispUnlocked: true,
-      wispNextSpawnMs: now + firstDelayMs,
-    );
+    return md.copyWith(wispUnlocked: true, wispNextSpawnMs: now + firstDelayMs);
   }
 
-  static bool hasPendingChoice(MetaDepthState md) => md.wispPendingWatchGold > 0;
+  static bool hasPendingChoice(MetaDepthState md) =>
+      md.wispPendingWatchGold > 0;
 
   static String _dungeonIdForClearedIndex(int cleared) {
     final idx = cleared.clamp(0, DungeonCatalog.all.length - 1);
@@ -156,7 +151,8 @@ abstract final class WispGift {
   /// each Ascension level adds a little, up to [watchFloorsCap].
   static int watchFloorCount(GameState state) {
     final al = state.ascensionLevel.clamp(0, 20);
-    final raw = watchFloorsFresh +
+    final raw =
+        watchFloorsFresh +
         zonesClearedCount(state) * watchFloorsPerZone +
         al * watchFloorsPerAl;
     return raw.clamp(watchFloorsFresh, watchFloorsCap);
@@ -184,11 +180,7 @@ abstract final class WispGift {
   /// Better of this cave vs the best cleared zone, both at [earnedReferenceFloor].
   static int referencePerFloorGold(GameState state) {
     final floor = earnedReferenceFloor(state);
-    final here = floorGold(
-      state,
-      dungeonId: state.dungeonId,
-      floor: floor,
-    );
+    final here = floorGold(state, dungeonId: state.dungeonId, floor: floor);
     final bestId = _dungeonIdForClearedIndex(state.highestDungeonCleared);
     final best = floorGold(state, dungeonId: bestId, floor: floor);
     return max(here, best);
@@ -205,8 +197,7 @@ abstract final class WispGift {
     final walletCap = max(fromFloors, ref * watchWalletCapFloorMul);
     final fromWallet = min(rawWallet, walletCap);
     final fromFormula = max(1, max(fromKeepBand, max(fromFloors, fromWallet)));
-    final hubFloor =
-        GoldIncome.hubGoldPerMinute(state) * watchHubFloorMinutes;
+    final hubFloor = GoldIncome.hubGoldPerMinute(state) * watchHubFloorMinutes;
     return max(fromFormula, hubFloor);
   }
 
@@ -228,8 +219,14 @@ abstract final class WispGift {
   /// Tap the visible WISP: grant KEEP, lock WATCH amount, schedule next spawn.
   static GameState onWispTapped(GameState state, {int? nowMs}) {
     final now = nowMs ?? DateTime.now().millisecondsSinceEpoch;
-    var md = rollDaily(state.metaDepth, now: DateTime.fromMillisecondsSinceEpoch(now).toUtc());
-    if (!canTapToday(md, now: DateTime.fromMillisecondsSinceEpoch(now).toUtc())) {
+    var md = rollDaily(
+      state.metaDepth,
+      now: DateTime.fromMillisecondsSinceEpoch(now).toUtc(),
+    );
+    if (!canTapToday(
+      md,
+      now: DateTime.fromMillisecondsSinceEpoch(now).toUtc(),
+    )) {
       return state;
     }
     final keep = keepGold(state);

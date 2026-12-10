@@ -9,11 +9,11 @@ enum PackJob { swarm, backline, elite, mixed }
 extension PackJobHud on PackJob {
   /// Plain English for the compact dungeon top line.
   String plainHudBit() => switch (this) {
-        PackJob.swarm => 'swarm',
-        PackJob.backline => 'ranged back',
-        PackJob.elite => 'elite',
-        PackJob.mixed => 'mixed',
-      };
+    PackJob.swarm => 'swarm',
+    PackJob.backline => 'ranged back',
+    PackJob.elite => 'elite',
+    PackJob.mixed => 'mixed',
+  };
 }
 
 /// Ranged trash crowd-control — same ~6s cadence, zone-tinted effect.
@@ -79,7 +79,9 @@ abstract final class EnemyFlavor {
     );
     final weights = <EnemyArchetype, double>{
       for (final a in EnemyArchetype.values)
-        a: _zoneWeight(dungeonId, a) * _jobMul(job, a, eliteRoom: type == RoomType.elite),
+        a:
+            _zoneWeight(dungeonId, a) *
+            _jobMul(job, a, eliteRoom: type == RoomType.elite),
     };
     return _weightedPick(weights, rng);
   }
@@ -89,7 +91,8 @@ abstract final class EnemyFlavor {
     EnemyArchetype archetype,
     int index,
   ) {
-    final names = _trashNames[dungeonId]?[archetype] ?? _trashNames['sandy']![archetype]!;
+    final names =
+        _trashNames[dungeonId]?[archetype] ?? _trashNames['sandy']![archetype]!;
     return names[index % names.length];
   }
 

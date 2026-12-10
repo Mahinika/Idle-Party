@@ -1425,8 +1425,7 @@ class GameState {
       homePanelFull: homePanelFull ?? this.homePanelFull,
       hideHealFloaters: hideHealFloaters ?? this.hideHealFloaters,
       compactCombatNumbers: compactCombatNumbers ?? this.compactCombatNumbers,
-      combatNumbersDensity:
-          combatNumbersDensity ?? this.combatNumbersDensity,
+      combatNumbersDensity: combatNumbersDensity ?? this.combatNumbersDensity,
       alwaysShowEnemyHp: alwaysShowEnemyHp ?? this.alwaysShowEnemyHp,
       uiTextScale: uiTextScale ?? this.uiTextScale,
       dungeonZoom: dungeonZoom ?? this.dungeonZoom,
@@ -1973,7 +1972,8 @@ class GameState {
       grOutcome: (json['grOutcome'] as String?) ?? '',
       colorblindMode: (json['colorblindMode'] as bool?) ?? false,
       homeLayout: HomeLayout.fromJson(json['homeLayout']),
-      homePanelFull: (json['homePanelFull'] as bool?) ??
+      homePanelFull:
+          (json['homePanelFull'] as bool?) ??
           GameState.defaultHomePanelFullFromJson(json),
       hideHealFloaters: (json['hideHealFloaters'] as bool?) ?? false,
       compactCombatNumbers: (json['compactCombatNumbers'] as bool?) ?? false,

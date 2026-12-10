@@ -31,10 +31,7 @@ abstract final class RiftPacing {
     return 1.0 + campaignCap * perTier + (t - campaignCap) * afterCap;
   }
 
-  static double densityMul({
-    required int tier,
-    required double perTier,
-  }) {
+  static double densityMul({required int tier, required double perTier}) {
     final t = min(max(1, tier), campaignCap);
     return 1.0 + t * perTier;
   }

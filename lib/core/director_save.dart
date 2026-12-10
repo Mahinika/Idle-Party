@@ -1080,10 +1080,7 @@ extension GameDirectorSave on GameDirector {
     final capped = _cappedHubIdleSeconds(seconds);
     final beforeGold = _state.gold;
     final beforeEssence = _state.essence;
-    _state = GoldIncome.applyHubIdle(
-      _state,
-      capped,
-    ).copyWith(lastUpdated: now);
+    _state = GoldIncome.applyHubIdle(_state, capped).copyWith(lastUpdated: now);
     _autosaveAccum += capped.toDouble();
     _persistIfAutosaveDue();
     if (_state.gold != beforeGold || _state.essence != beforeEssence) {
@@ -1336,8 +1333,7 @@ extension GameDirectorSave on GameDirector {
       highestWallMs: roi.highestWallMs,
     );
     var elapsed = now.difference(creditFrom);
-    final rolledBack =
-        verdict == ClockVerdict.clockBack || elapsed.isNegative;
+    final rolledBack = verdict == ClockVerdict.clockBack || elapsed.isNegative;
     if (rolledBack) elapsed = Duration.zero;
     // Comeback Chest reads the whole absence, so it only trusts a clock that
     // moved forward in step with uptime.

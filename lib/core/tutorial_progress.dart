@@ -212,7 +212,10 @@ class TutorialProgress {
         skippedViaSettings: map['skippedViaSettings'] == true,
         lessonBurstCount: _int(map['lessonBurstCount'], 0).clamp(0, 99),
         lessonGapAnchorMs: _int(map['lessonGapAnchorMs'], 0).clamp(0, 1 << 62),
-        lessonGapAnchorFloor: _int(map['lessonGapAnchorFloor'], 0).clamp(0, 1 << 20),
+        lessonGapAnchorFloor: _int(
+          map['lessonGapAnchorFloor'],
+          0,
+        ).clamp(0, 1 << 20),
         lastModalCardId: map['lastModalCardId'] is String
             ? map['lastModalCardId'] as String
             : '',

@@ -7,7 +7,8 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'app_analytics.dart';
 import 'flutter_test_env_stub.dart'
-    if (dart.library.io) 'flutter_test_env_io.dart' as test_env;
+    if (dart.library.io) 'flutter_test_env_io.dart'
+    as test_env;
 import 'local_reminders.dart';
 
 const _channelId = 'idle_party_away';
@@ -117,10 +118,7 @@ Future<bool> requestPermission() async {
   }
 }
 
-Future<void> present({
-  required List<LocalPing> pings,
-  ChestTray? tray,
-}) async {
+Future<void> present({required List<LocalPing> pings, ChestTray? tray}) async {
   if (!_androidLive) return;
   await init();
   _ensureTz();

@@ -326,27 +326,31 @@ class EquipmentFactory {
   static (WeaponType, WeaponHanded) mainHandForSpec(HeroSpecDef spec) {
     final roll = random.nextDouble();
     final picked = switch (spec.classId) {
-      HeroClassId.warrior => spec.id == HeroSpecId.fury
-          ? _pick1hAxeSwordMace(roll)
-          : spec.id == HeroSpecId.arms
-          ? _pick2hAxeSwordMacePole(roll)
-          : _pick1hAxeSwordMace(roll),
-      HeroClassId.paladin => spec.id == HeroSpecId.retribution
-          ? _pick2hAxeSwordMacePole(roll)
-          : _pick1hAxeSwordMace(roll),
+      HeroClassId.warrior =>
+        spec.id == HeroSpecId.fury
+            ? _pick1hAxeSwordMace(roll)
+            : spec.id == HeroSpecId.arms
+            ? _pick2hAxeSwordMacePole(roll)
+            : _pick1hAxeSwordMace(roll),
+      HeroClassId.paladin =>
+        spec.id == HeroSpecId.retribution
+            ? _pick2hAxeSwordMacePole(roll)
+            : _pick1hAxeSwordMace(roll),
       HeroClassId.hunter => _pickHunterWeapon(roll),
       HeroClassId.rogue => _pickRogue1h(roll),
-      HeroClassId.priest => roll < 0.55
-          ? (WeaponType.staff, WeaponHanded.twoHand)
-          : roll < 0.85
-          ? (WeaponType.mace, WeaponHanded.oneHand)
-          : (WeaponType.dagger, WeaponHanded.oneHand),
-      HeroClassId.deathKnight => spec.id == HeroSpecId.frostDk
-          ? _pick1hAxeSwordMace(roll)
-          : _pick2hAxeSwordMacePole(roll),
+      HeroClassId.priest =>
+        roll < 0.55
+            ? (WeaponType.staff, WeaponHanded.twoHand)
+            : roll < 0.85
+            ? (WeaponType.mace, WeaponHanded.oneHand)
+            : (WeaponType.dagger, WeaponHanded.oneHand),
+      HeroClassId.deathKnight =>
+        spec.id == HeroSpecId.frostDk
+            ? _pick1hAxeSwordMace(roll)
+            : _pick2hAxeSwordMacePole(roll),
       HeroClassId.shaman => _pickShaman1h(roll),
-      HeroClassId.mage || HeroClassId.warlock =>
-          (WeaponType.staff, WeaponHanded.twoHand),
+      HeroClassId.mage ||
+      HeroClassId.warlock => (WeaponType.staff, WeaponHanded.twoHand),
       HeroClassId.druid =>
         spec.id == HeroSpecId.feral || spec.id == HeroSpecId.guardian
             ? (WeaponType.polearm, WeaponHanded.twoHand)
@@ -402,8 +406,7 @@ class EquipmentFactory {
 
   static WeaponType rangedForSpec(HeroSpecDef spec) {
     return switch (spec.classId) {
-      HeroClassId.hunter =>
-        hunterWeapons[random.nextInt(hunterWeapons.length)],
+      HeroClassId.hunter => hunterWeapons[random.nextInt(hunterWeapons.length)],
       HeroClassId.warrior || HeroClassId.rogue => WeaponType.thrown,
       _ => WeaponType.wand,
     };
@@ -1101,9 +1104,7 @@ class EquipmentFactory {
         GearEffectId.haste => 3 + rarity.index * 2 + secTier,
         GearEffectId.none => 0,
       };
-      if (isTrinket &&
-          effectValue > 0 &&
-          effectId != GearEffectId.pierce) {
+      if (isTrinket && effectValue > 0 && effectId != GearEffectId.pierce) {
         effectValue += 2;
       }
     }

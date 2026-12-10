@@ -21,10 +21,7 @@ abstract final class PetErrandStock {
     );
     if (!DayClock.isLaterDay(md.petErrandStockUtcDay, day)) return md;
     final max = maxCredits(md);
-    return md.copyWith(
-      petErrandStockUtcDay: day,
-      petErrandStockRemaining: max,
-    );
+    return md.copyWith(petErrandStockUtcDay: day, petErrandStockRemaining: max);
   }
 
   static GameState ensureDay(GameState state, {DateTime? now}) {
@@ -46,9 +43,7 @@ abstract final class PetErrandStock {
     final left = next.metaDepth.petErrandStockRemaining;
     if (left <= 0) return state;
     return next.copyWith(
-      metaDepth: next.metaDepth.copyWith(
-        petErrandStockRemaining: left - 1,
-      ),
+      metaDepth: next.metaDepth.copyWith(petErrandStockRemaining: left - 1),
       lastUpdated: DateTime.now(),
     );
   }
@@ -66,10 +61,7 @@ abstract final class PetErrandStock {
     );
     final max = maxCredits(md);
     md = md.copyWith(
-      petErrandStockRemaining: min(
-        max,
-        md.petErrandStockRemaining + 1,
-      ),
+      petErrandStockRemaining: min(max, md.petErrandStockRemaining + 1),
     );
     return state.copyWith(metaDepth: md, lastUpdated: DateTime.now());
   }

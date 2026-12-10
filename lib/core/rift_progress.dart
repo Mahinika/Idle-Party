@@ -7,10 +7,7 @@ import 'dart:math';
 /// progress math + labels only.
 abstract final class RiftProgress {
   /// Normal kill contribution toward 100% for [killTarget] expected kills.
-  static double weightForKill({
-    required bool elite,
-    required bool farm,
-  }) {
+  static double weightForKill({required bool elite, required bool farm}) {
     if (elite) return farm ? 1.5 : 1.75;
     return 1.0;
   }

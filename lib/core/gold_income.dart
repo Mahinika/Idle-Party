@@ -19,16 +19,13 @@ abstract final class GoldIncome {
       state.ascensionLevel * 2 +
       (state.highestDungeonCleared + 1) * 2;
 
-  static int goldFindPercent(GameState state) =>
-      state.effectiveGoldFindPercent;
+  static int goldFindPercent(GameState state) => state.effectiveGoldFindPercent;
 
   static int goldFromRaw(GameState state, int raw) {
     if (raw <= 0) return 0;
     final torched = raw + (raw * state.torchOfflineGoldPercent) ~/ 100;
     final percent = goldFindPercent(state);
-    final found = percent <= 0
-        ? torched
-        : torched + (torched * percent) ~/ 100;
+    final found = percent <= 0 ? torched : torched + (torched * percent) ~/ 100;
     final porch = state.relicOfflineGoldPercent;
     final withPorch = porch <= 0 ? found : found + (found * porch) ~/ 100;
     if (!AdBoost.goldActive(state.metaDepth)) return withPorch;
@@ -158,9 +155,7 @@ abstract final class GoldIncome {
   }
 
   static String multiplierLine(GameState state) {
-    final bits = [
-      for (final p in multiplierParts(state)) '${p.$1} +${p.$2}%',
-    ];
+    final bits = [for (final p in multiplierParts(state)) '${p.$1} +${p.$2}%'];
     // Hub gold uses the soft-capped find, not the raw stack of those percents.
     if (state.totalGoldFindPercent > state.effectiveGoldFindPercent) {
       bits.add('uses ${state.effectiveGoldFindPercent}%');

@@ -108,8 +108,7 @@ abstract final class AudioVariationCatalog {
   static AudioVariationBank _bankFor(String playId, List<String> paths) {
     if (paths.isEmpty) return AudioVariationBank(const []);
 
-    final isSpell =
-        playId.startsWith('spell_') || playId.startsWith('cast_');
+    final isSpell = playId.startsWith('spell_') || playId.startsWith('cast_');
     final isHit = playId.startsWith('hit');
     final isSwish = playId.startsWith('swish_');
     final isUiTap = playId == 'ui_tap' || playId == 'ui_tab';
@@ -123,8 +122,9 @@ abstract final class AudioVariationCatalog {
       final pitchSpread = isUiTap
           ? 0.02
           : (isSpell ? 0.06 : (isHit ? 0.05 : 0.04));
-      final volSpread =
-          isUiTap ? 0.04 : (isSpell ? 0.10 : (isHit ? 0.08 : 0.06));
+      final volSpread = isUiTap
+          ? 0.04
+          : (isSpell ? 0.10 : (isHit ? 0.08 : 0.06));
       final pitchCenter = isUiTap
           ? 0.90
           : (isSpell ? 1.0 + (t - 0.5) * 0.04 : 1.0);

@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
-import 'crash_log_stub.dart' if (dart.library.io) 'crash_log_io.dart' as crash_log;
+import 'crash_log_stub.dart'
+    if (dart.library.io) 'crash_log_io.dart'
+    as crash_log;
 
 /// Layout and paint errors leave the app running. Crashlytics must not
 /// count them as fatal crashes.
@@ -27,11 +29,7 @@ abstract final class CrashReport {
   @visibleForTesting
   static void Function(Object error, String? reason)? debugOnRecord;
 
-  static void recordNonFatal(
-    Object error,
-    StackTrace stack, {
-    String? reason,
-  }) {
+  static void recordNonFatal(Object error, StackTrace stack, {String? reason}) {
     debugOnRecord?.call(error, reason);
     crash_log.recordNonFatal(error, stack, reason: reason);
   }

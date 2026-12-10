@@ -6,9 +6,7 @@ import 'tutorial_progress.dart';
 /// Where the player is for tutorial pacing. OK hides a modal until this changes.
 abstract final class TutorialScreen {
   static String sceneKey(GameState state, {MenuRouter? router}) {
-    final parts = <String>[
-      state.inDungeon ? 'cave:${state.dungeonId}' : 'hub',
-    ];
+    final parts = <String>[state.inDungeon ? 'cave:${state.dungeonId}' : 'hub'];
     if (router == null) return parts.join('|');
     if (router.homeGoldSheetOpen) {
       parts.add('goldSheet:${router.goldPanel.name}');
@@ -80,21 +78,20 @@ abstract final class TutorialScreen {
       TutorialSteps.watchFight ||
       TutorialSteps.reachBoss ||
       TutorialSteps.beatBoss ||
-      TutorialSteps.trainAbout =>
-        true,
+      TutorialSteps.trainAbout => true,
       TutorialSteps.trainPower ||
       TutorialSteps.wearGear ||
-      TutorialSteps.townReturn =>
-        false,
+      TutorialSteps.townReturn => false,
       TutorialSteps.farmOrPush => true,
       TutorialSteps.godHand => true,
       TutorialSteps.shopTip || TutorialSteps.craftTip => false,
       TutorialSteps.offlineAway => false,
-      _ => TutorialSteps.bossLessons.contains(stepId)
-          ? true
-          : TutorialSteps.isTownBuilding(stepId)
-          ? false
-          : false,
+      _ =>
+        TutorialSteps.bossLessons.contains(stepId)
+            ? true
+            : TutorialSteps.isTownBuilding(stepId)
+            ? false
+            : false,
     };
   }
 
@@ -117,7 +114,8 @@ abstract final class TutorialScreen {
     if (TutorialSteps.isTownBuilding(stepId)) {
       return _buildingIsForeground(stepId, router);
     }
-    if (stepId == TutorialSteps.enterCave || stepId == TutorialSteps.townReturn) {
+    if (stepId == TutorialSteps.enterCave ||
+        stepId == TutorialSteps.townReturn) {
       return !state.inDungeon;
     }
     if (stepId == TutorialSteps.wearGear) {
@@ -130,9 +128,7 @@ abstract final class TutorialScreen {
       return !state.inDungeon;
     }
     if (stepId == TutorialSteps.godHand) {
-      return state.inDungeon &&
-          anchorRegistered &&
-          !state.isPartyDefeated;
+      return state.inDungeon && anchorRegistered && !state.isPartyDefeated;
     }
     if (TutorialSteps.bossLessons.contains(stepId)) {
       return state.inDungeon;
@@ -158,15 +154,11 @@ abstract final class TutorialScreen {
         router.route == MenuRoute.more &&
             router.moreSection == MoreSection.craft,
       TutorialSteps.townMarket =>
-        router.route == MenuRoute.gold &&
-            router.goldPanel == GoldPanel.market,
+        router.route == MenuRoute.gold && router.goldPanel == GoldPanel.market,
       TutorialSteps.townInn =>
-        router.route == MenuRoute.gear &&
-            router.gearPanel == GearPanel.roster,
+        router.route == MenuRoute.gear && router.gearPanel == GearPanel.roster,
       TutorialSteps.townVault =>
-        router.vaultLesson &&
-            !router.homeGoldSheetOpen &&
-            !router.isOpen,
+        router.vaultLesson && !router.homeGoldSheetOpen && !router.isOpen,
       _ => false,
     };
   }
@@ -209,14 +201,8 @@ abstract final class TutorialScreen {
       cardDismissed: progress.cardDismissed.contains(stepId)
           ? progress.cardDismissed
           : [...progress.cardDismissed, stepId],
-      cardDismissedScene: {
-        ...progress.cardDismissedScene,
-        stepId: scene,
-      },
-      cardHiddenOnScene: {
-        ...progress.cardHiddenOnScene,
-        stepId: scene,
-      },
+      cardDismissedScene: {...progress.cardDismissedScene, stepId: scene},
+      cardHiddenOnScene: {...progress.cardHiddenOnScene, stepId: scene},
     );
   }
 }

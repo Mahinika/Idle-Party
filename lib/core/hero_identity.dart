@@ -186,7 +186,8 @@ abstract final class HeroIdentity {
       HeroSpecId.beastMastery => 'Watch the pet melt with you.',
       HeroSpecId.marksmanship => 'Watch Aimed Shot, then Volley the pack.',
       HeroSpecId.survival => 'Watch traps and Explosive Shot.',
-      HeroSpecId.assassination => 'Watch Garrote bleed, then Envenom spends combo.',
+      HeroSpecId.assassination =>
+        'Watch Garrote bleed, then Envenom spends combo.',
       HeroSpecId.combat => 'Watch Sinister → Eviscerate chains.',
       HeroSpecId.subtlety => 'Watch openers from stealth.',
       HeroSpecId.discipline => 'Watch shields land before damage.',
@@ -196,7 +197,7 @@ abstract final class HeroIdentity {
       HeroSpecId.frostDk => 'Watch Hungering Cold freeze, then shatter.',
       HeroSpecId.unholy => 'Watch diseases and ghoul assists.',
       HeroSpecId.elemental =>
-          'Watch Lightning, Lava Burst, and Earth Shock echo for about half.',
+        'Watch Lightning, Lava Burst, and Earth Shock echo for about half.',
       HeroSpecId.enhancement => 'Watch Stormstrike melee swings.',
       HeroSpecId.restorationShaman => 'Watch Riptide / Chain Heal.',
       HeroSpecId.arcane => 'Watch charge stacks then missiles.',

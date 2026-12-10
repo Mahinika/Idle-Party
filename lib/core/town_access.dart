@@ -29,27 +29,27 @@ abstract final class TownAccess {
       vaultInSeason(s) && s.metaDepth.dailyVaultClaimed;
 
   static bool isOpen(TownBuildingId id, GameState s) => switch (id) {
-        TownBuildingId.forge => forgeOpen(s),
-        TownBuildingId.market => marketOpen(s),
-        TownBuildingId.inn => innOpen(s),
-        TownBuildingId.guild => guildOpen(s),
-        TownBuildingId.vault => vaultClaimable(s),
-      };
+    TownBuildingId.forge => forgeOpen(s),
+    TownBuildingId.market => marketOpen(s),
+    TownBuildingId.inn => innOpen(s),
+    TownBuildingId.guild => guildOpen(s),
+    TownBuildingId.vault => vaultClaimable(s),
+  };
 
   /// Dim the sign and art on the square before the player taps.
   static bool showLockedOnSign(TownBuildingId id, GameState s) => switch (id) {
-        TownBuildingId.vault =>
-          vaultInSeason(s) && !vaultClaimable(s) && !vaultClaimedToday(s),
-        _ => !isOpen(id, s),
-      };
+    TownBuildingId.vault =>
+      vaultInSeason(s) && !vaultClaimable(s) && !vaultClaimedToday(s),
+    _ => !isOpen(id, s),
+  };
 
   static String lockedCopy(TownBuildingId id, GameState s) => switch (id) {
-        TownBuildingId.forge => 'FORGE opens after your first boss.',
-        TownBuildingId.inn => innLockedCopy(s),
-        TownBuildingId.market => 'STORE opens after the first boss.',
-        TownBuildingId.guild => 'QUESTS open after the first floor.',
-        TownBuildingId.vault => vaultCopy(s),
-      };
+    TownBuildingId.forge => 'FORGE opens after your first boss.',
+    TownBuildingId.inn => innLockedCopy(s),
+    TownBuildingId.market => 'STORE opens after the first boss.',
+    TownBuildingId.guild => 'QUESTS open after the first floor.',
+    TownBuildingId.vault => vaultCopy(s),
+  };
 
   static String innLockedCopy(GameState s) {
     final n = s.heroes.length;
@@ -73,9 +73,7 @@ abstract final class TownAccess {
     final now = DateTime.now().toUtc();
     final next = DateTime.utc(now.year, now.month, now.day + 1);
     final hours = next.difference(now).inHours.clamp(0, 48);
-    final reset = hours <= 1
-        ? 'Resets at midnight.'
-        : 'Resets in ${hours}h.';
+    final reset = hours <= 1 ? 'Resets at midnight.' : 'Resets in ${hours}h.';
     final cave = ReturnWeek.tomorrowTitle(state);
     return 'Vault claimed today. $reset $cave';
   }

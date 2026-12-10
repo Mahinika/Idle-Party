@@ -9,11 +9,7 @@ import 'flutter_test_env_stub.dart'
     as test_env;
 
 /// Firebase Crashlytics non-fatal line, once per [reason] key per process.
-void recordNonFatal(
-  Object error,
-  StackTrace stack, {
-  String? reason,
-}) {
+void recordNonFatal(Object error, StackTrace stack, {String? reason}) {
   final tag = reason?.trim() ?? error.runtimeType.toString();
   if (tag.isEmpty) return;
   if (!_CrashDedup.claim(tag)) return;
@@ -42,5 +38,4 @@ final class _CrashDedup {
   static bool claim(String key) => key.isNotEmpty && _seen.add(key);
 
   static void release(String key) => _seen.remove(key);
-
 }

@@ -19,9 +19,11 @@ abstract final class DayClock {
 
   static int nextMidnightUtcMs(DateTime instant, int offsetMinutes) {
     final shifted = instant.toUtc().add(Duration(minutes: offsetMinutes));
-    final next = DateTime.utc(shifted.year, shifted.month, shifted.day).add(
-      const Duration(days: 1),
-    );
+    final next = DateTime.utc(
+      shifted.year,
+      shifted.month,
+      shifted.day,
+    ).add(const Duration(days: 1));
     return next.millisecondsSinceEpoch - offsetMinutes * 60000;
   }
 

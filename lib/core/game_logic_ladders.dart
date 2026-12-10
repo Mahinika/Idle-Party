@@ -11,10 +11,7 @@ double _gauntletGoldMul(int floor, {int prestigeBonusLevel = 0}) =>
 int _gauntletEssenceForFloor(int floor, {required bool boss}) =>
     1 + (floor ~/ 2) + (boss ? 4 : 0);
 
-GameState _recordGauntletRun(
-  GameState state, {
-  required int reachedFloor,
-}) {
+GameState _recordGauntletRun(GameState state, {required int reachedFloor}) {
   final cleared = max(0, reachedFloor - 1);
   var next = GameLogic.ensureLeaderboardSeason(state);
   final best = max(next.metaDepth.gauntletBestFloor, cleared);
@@ -97,9 +94,7 @@ GameState _enterRift(GameState state, {int? tier}) {
     crowded: false,
   );
   final room = floor.first;
-  final cleared = _clearKeystoneRun(
-    _clearGreaterRiftRun(_clearRiftRun(state)),
-  );
+  final cleared = _clearKeystoneRun(_clearGreaterRiftRun(_clearRiftRun(state)));
   return MetaSystems.evaluateAchievements(
     cleared.copyWith(
       inDungeon: true,
@@ -231,10 +226,7 @@ EnemyUnit _buildRiftGuardian(GameState state, {required bool farm}) {
     );
   }
   final boss = group.first;
-  return boss.copyWith(
-    name: 'Rift Guardian',
-    role: EnemyRole.boss,
-  );
+  return boss.copyWith(name: 'Rift Guardian', role: EnemyRole.boss);
 }
 
 int clampTierBoost(int tier) => max(0, tier);
@@ -289,9 +281,7 @@ GameState _resolveRiftSuccess(GameState state) {
     ),
   );
   next = GameLogic.syncMetaPayoffs(next);
-  LogicNotices.addMetaPayoffs([
-    '$dropSentence +${gold}g. +${essence}e.',
-  ]);
+  LogicNotices.addMetaPayoffs(['$dropSentence +${gold}g. +${essence}e.']);
   return GameLogic.exitToHubHealed(
     GameLogic.applyMissionProgress(next, riftClears: 1),
   );
@@ -316,9 +306,7 @@ GameState _enterGreaterRift(GameState state, {int? tier}) {
     crowded: false,
   );
   final room = floor.first;
-  final cleared = _clearKeystoneRun(
-    _clearRiftRun(_clearGreaterRiftRun(state)),
-  );
+  final cleared = _clearKeystoneRun(_clearRiftRun(_clearGreaterRiftRun(state)));
   return MetaSystems.evaluateAchievements(
     cleared.copyWith(
       inDungeon: true,

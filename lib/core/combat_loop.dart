@@ -183,11 +183,7 @@ extension GameDirectorCombatLoop on GameDirector {
         );
       }
       _tickUiTimers(dt);
-      _presentFirstPowerMoment(
-        before,
-        pace: pace,
-        steps: steps,
-      );
+      _presentFirstPowerMoment(before, pace: pace, steps: steps);
       _announceAbilityUnlocks(before, _state);
       _announceAchievementUnlocks(before, _state);
       if (result.critHits > 0 && _feelCritCooldown <= 0) {
@@ -452,8 +448,7 @@ extension GameDirectorCombatLoop on GameDirector {
             AppAnalytics.bossClear(dungeonId: _state.dungeonId, floor: floorNo),
           );
           if (!_state.metaDepth.roi2.consentPrompted) {
-            final fighting =
-                _spatial?.enemies.any((e) => e.isAlive) ?? false;
+            final fighting = _spatial?.enemies.any((e) => e.isAlive) ?? false;
             if (TutorialPresenter.card(_state) != null ||
                 fighting ||
                 !AdConsentTutorialGate.mayPresentConsent(_state)) {

@@ -278,7 +278,10 @@ abstract final class GearBiSPlanner {
     return plan.any((step) => step.itemId == itemId && step.delta >= bestDelta);
   }
 
-  static List<String> namesNewlyWornFromStash(GameState before, GameState after) {
+  static List<String> namesNewlyWornFromStash(
+    GameState before,
+    GameState after,
+  ) {
     final fromBag = <String, String>{
       for (final item in before.gearStash) item.id: item.name,
     };

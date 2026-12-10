@@ -52,11 +52,8 @@ abstract final class Rift {
   }
 
   /// Trash kills to fill the bar. Holds after [campaignCap].
-  static int killTarget(int tier) => RiftPacing.killTarget(
-        tier: clampTier(tier),
-        base: 20,
-        perTier: 2,
-      );
+  static int killTarget(int tier) =>
+      RiftPacing.killTarget(tier: clampTier(tier), base: 20, perTier: 2);
 
   /// HUD expected duration — not a fail gate.
   /// `par ≈ 8s guardian + kills × threat / 0.35 kps`, clamped 45s…150s.
@@ -74,16 +71,14 @@ abstract final class Rift {
 
   /// Pack toughness. Keeps climbing after 20.
   static double threatMul(int tier) => RiftPacing.threatMul(
-        tier: clampTier(tier),
-        perTier: 0.12,
-        afterCap: 0.12,
-      );
+    tier: clampTier(tier),
+    perTier: 0.12,
+    afterCap: 0.12,
+  );
 
   /// Extra bodies (soft-cap at 20) — not a second HP multiplier.
-  static double densityMul(int tier) => RiftPacing.densityMul(
-        tier: clampTier(tier),
-        perTier: 0.08,
-      );
+  static double densityMul(int tier) =>
+      RiftPacing.densityMul(tier: clampTier(tier), perTier: 0.08);
 
   static int successEssence(int tier) => 8 + clampTier(tier) * 2;
 
@@ -128,11 +123,11 @@ abstract final class RiftMilestones {
   static const tiers = <int>[5, 10, 20];
 
   static int essenceForTier(int tier) => switch (tier) {
-        5 => 18,
-        10 => 36,
-        20 => 72,
-        _ => 10,
-      };
+    5 => 18,
+    10 => 36,
+    20 => 72,
+    _ => 10,
+  };
 
   static String claimId(int tier) => 'r$tier';
 }

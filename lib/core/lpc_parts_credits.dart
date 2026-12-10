@@ -32,7 +32,9 @@ abstract final class LpcPartsCredits {
     return future;
   }
 
-  static Future<List<LpcCreditPartRow>> _loadUncached(AssetBundle? bundle) async {
+  static Future<List<LpcCreditPartRow>> _loadUncached(
+    AssetBundle? bundle,
+  ) async {
     final raw = await (bundle ?? rootBundle).loadString(assetPath);
     final lines = raw.split('\n');
     if (lines.isEmpty) return const [];
@@ -78,7 +80,6 @@ Future<bool> _defaultLpcCreditUrlOpener(Uri uri) async {
 void resetLpcCreditUrlOpenerForTest() {
   lpcCreditUrlOpener = _defaultLpcCreditUrlOpener;
 }
-
 
 /// Minimal RFC-style CSV line parse (no embedded commas in shipped rows).
 List<String> _parseCsvLine(String line) {

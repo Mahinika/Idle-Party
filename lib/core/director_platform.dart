@@ -946,7 +946,10 @@ extension GameDirectorPlatform on GameDirector {
         if (parsed != null) _state = parsed;
       }
     } catch (error, stack) {
-      if (kDebugMode) debugPrint('save freeze could not read the durable file: $error\n$stack');
+      if (kDebugMode)
+        debugPrint(
+          'save freeze could not read the durable file: $error\n$stack',
+        );
     }
     showToast(
       'Could not finish saving both copies. This device will not overwrite them.',

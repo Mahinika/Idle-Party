@@ -254,7 +254,9 @@ abstract final class WipeAdvice {
   static String _forgeOrMarket(GameState state, String forgeLine) {
     if (!MenuTabs.showGold(state)) {
       // DEF stays first-wipe; ATK/STA still wait for streakNeeded.
-      return forgeLine.contains('Armor') ? gearWearLine : 'Get stronger in GEAR';
+      return forgeLine.contains('Armor')
+          ? gearWearLine
+          : 'Get stronger in GEAR';
     }
     final listing = MarketListingsService.bestAffordableUpgradeListing(state);
     if (listing != null) {
@@ -276,16 +278,16 @@ abstract final class WipeAdvice {
   }
 
   static String _slotLabel(EquipmentSlot slot) => switch (slot) {
-        EquipmentSlot.weapon => 'weapon',
-        EquipmentSlot.offHand => 'off-hand',
-        EquipmentSlot.ranged => 'ranged',
-        EquipmentSlot.head => 'helm',
-        EquipmentSlot.chest => 'chest',
-        EquipmentSlot.boots => 'boots',
-        EquipmentSlot.ring || EquipmentSlot.ring2 => 'ring',
-        EquipmentSlot.trinket || EquipmentSlot.trinket2 => 'trinket',
-        _ => slot.name,
-      };
+    EquipmentSlot.weapon => 'weapon',
+    EquipmentSlot.offHand => 'off-hand',
+    EquipmentSlot.ranged => 'ranged',
+    EquipmentSlot.head => 'helm',
+    EquipmentSlot.chest => 'chest',
+    EquipmentSlot.boots => 'boots',
+    EquipmentSlot.ring || EquipmentSlot.ring2 => 'ring',
+    EquipmentSlot.trinket || EquipmentSlot.trinket2 => 'trinket',
+    _ => slot.name,
+  };
 
   static String? _bagUpgradeLine(GameState state) {
     final upgrades = MenuAlerts.bagUpgradeCount(state);
@@ -375,7 +377,9 @@ abstract final class WipeAdvice {
       return 'GR$tier is steep — leave and retry from hub ENDGAME';
     }
     if (state.inRift && fight.leftover >= 0.35) {
-      final tier = state.riftTier > 0 ? state.riftTier : state.metaDepth.riftBestTier;
+      final tier = state.riftTier > 0
+          ? state.riftTier
+          : state.metaDepth.riftBestTier;
       return 'Farm Rift R$tier may be high — dial Farm Rift tier on ENDGAME';
     }
 

@@ -24,15 +24,10 @@ abstract final class TownNavPolicy {
   };
 
   /// The one home for ad tickets, the daily Well, and the WISP status line.
-  static const Set<String> powerupsHomeIds = {
-    'scrolls',
-  };
+  static const Set<String> powerupsHomeIds = {'scrolls'};
 
   /// One-time reinstall gold. Keep visible when the offer is due.
-  static const Set<String> pouchIds = {
-    'starter_pouch',
-    'menu_pouch',
-  };
+  static const Set<String> pouchIds = {'starter_pouch', 'menu_pouch'};
 
   /// F100 (Robert, Nov 19): in town the buildings are the entry points and
   /// the quick rail is hidden. Every rail entry keeps one home in town:
@@ -63,13 +58,13 @@ abstract final class TownNavPolicy {
   static List<T> filterTownMenuGrid<T>(
     Iterable<T> entries,
     String Function(T) idOf,
-  ) =>
-      entries.where((e) => keepOnTownMenuGrid(idOf(e))).toList();
+  ) => entries.where((e) => keepOnTownMenuGrid(idOf(e))).toList();
 
   static bool isDuplicatePowerupShortcut(String id) =>
       duplicatePowerupIds.contains(id);
 
-  static bool isDuplicateMenuRail(String id) => duplicateMenuRailIds.contains(id);
+  static bool isDuplicateMenuRail(String id) =>
+      duplicateMenuRailIds.contains(id);
 
   static bool keepOnTownRails(String id) =>
       !isDuplicatePowerupShortcut(id) && !isDuplicateMenuRail(id);
@@ -81,12 +76,10 @@ abstract final class TownNavPolicy {
   static List<T> filterEntries<T>(
     Iterable<T> entries,
     String Function(T) idOf,
-  ) =>
-      entries.where((e) => keepOnTownRails(idOf(e))).toList();
+  ) => entries.where((e) => keepOnTownRails(idOf(e))).toList();
 
   static List<T> filterMenuGrid<T>(
     Iterable<T> entries,
     String Function(T) idOf,
-  ) =>
-      entries.where((e) => keepOnMenuGrid(idOf(e))).toList();
+  ) => entries.where((e) => keepOnMenuGrid(idOf(e))).toList();
 }

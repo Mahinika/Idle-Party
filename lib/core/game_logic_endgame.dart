@@ -19,7 +19,8 @@ GameState _claimMonthPass(GameState state, {DateTime? now}) {
     titles.add(title);
   }
   return next.copyWith(
-    essence: next.essence +
+    essence:
+        next.essence +
         (next.metaDepth.paidSeasonPass
             ? (month.essenceReward * 1.5).round()
             : month.essenceReward),
@@ -110,10 +111,7 @@ GameState _applyRosterExhibition(GameState state) {
   final titles = List<String>.from(state.metaDepth.titles);
   if (!titles.contains('Full Bench')) titles.add('Full Bench');
   return state.copyWith(
-    metaDepth: state.metaDepth.copyWith(
-      rosterExhibition: true,
-      titles: titles,
-    ),
+    metaDepth: state.metaDepth.copyWith(rosterExhibition: true, titles: titles),
   );
 }
 

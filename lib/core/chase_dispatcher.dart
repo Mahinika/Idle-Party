@@ -210,30 +210,30 @@ abstract final class ChaseDispatcher {
     final contract = state.missions[MissionBoard.contractSlot];
     return switch (contract.type) {
       MissionType.timedKeys => _enterKeyPlan(
-          state,
-          key: contract.target,
-          zoneId: chase.zoneId ?? selectedZoneId,
-          pickZone: chase.zoneId != null,
-        ),
+        state,
+        key: contract.target,
+        zoneId: chase.zoneId ?? selectedZoneId,
+        pickZone: chase.zoneId != null,
+      ),
       MissionType.gauntletFloors => const ChasePlan(
-          label: 'GAUNTLET',
-          op: ChaseOp.confirmGauntlet,
-        ),
+        label: 'GAUNTLET',
+        op: ChaseOp.confirmGauntlet,
+      ),
       MissionType.clearRifts => const ChasePlan(
-          label: 'FARM RIFT',
-          op: ChaseOp.confirmRift,
-        ),
+        label: 'FARM RIFT',
+        op: ChaseOp.confirmRift,
+      ),
       MissionType.clearGreaterRifts => ChasePlan(
-          label: HubEndgameAct.enterLabelFor(
-            HubEndgameHunt.rankedGr,
-            grBestTier: state.metaDepth.grBestTier,
-          ),
-          op: ChaseOp.confirmGreaterRift,
+        label: HubEndgameAct.enterLabelFor(
+          HubEndgameHunt.rankedGr,
+          grBestTier: state.metaDepth.grBestTier,
         ),
+        op: ChaseOp.confirmGreaterRift,
+      ),
       MissionType.ashenCrown => const ChasePlan(
-          label: 'ASHEN CROWN',
-          op: ChaseOp.confirmAshen,
-        ),
+        label: 'ASHEN CROWN',
+        op: ChaseOp.confirmAshen,
+      ),
       MissionType.clearBosses ||
       MissionType.clearFloors ||
       MissionType.defeatEnemies ||
@@ -242,15 +242,15 @@ abstract final class ChaseDispatcher {
       MissionType.openChests ||
       MissionType.useFlasks ||
       MissionType.flawlessFloors ||
-      MissionType.wearUpgrades =>
-        ChasePlan(
-          label: 'ENTER',
-          op: ChaseOp.enter,
-          zoneId: chase.zoneId ??
-              selectedZoneId ??
-              GameLogic.recommendedDungeonId(state),
-          pickZone: chase.zoneId != null,
-        ),
+      MissionType.wearUpgrades => ChasePlan(
+        label: 'ENTER',
+        op: ChaseOp.enter,
+        zoneId:
+            chase.zoneId ??
+            selectedZoneId ??
+            GameLogic.recommendedDungeonId(state),
+        pickZone: chase.zoneId != null,
+      ),
     };
   }
 

@@ -3,15 +3,19 @@ part of 'game_logic.dart';
 int _gameLogicForgeTrackTier(GameState state, PartyUpgradeType type) {
   return switch (type) {
     PartyUpgradeType.attack => state.attackBonus ~/ GameLogic.forgeAttackGain,
-    PartyUpgradeType.defense => state.defenseBonus ~/ GameLogic.forgeDefenseGain,
-    PartyUpgradeType.vitality => state.vitalityBonus ~/ GameLogic.forgeVitalityGain,
-    PartyUpgradeType.moveSpeed => state.moveSpeedBonus ~/ GameLogic.forgeMoveGain,
-    PartyUpgradeType.attackSpeed => state.attackSpeedBonus ~/ GameLogic.forgeHasteGain,
+    PartyUpgradeType.defense =>
+      state.defenseBonus ~/ GameLogic.forgeDefenseGain,
+    PartyUpgradeType.vitality =>
+      state.vitalityBonus ~/ GameLogic.forgeVitalityGain,
+    PartyUpgradeType.moveSpeed =>
+      state.moveSpeedBonus ~/ GameLogic.forgeMoveGain,
+    PartyUpgradeType.attackSpeed =>
+      state.attackSpeedBonus ~/ GameLogic.forgeHasteGain,
     PartyUpgradeType.crit => state.critBonus ~/ GameLogic.forgeCritGain,
-    PartyUpgradeType.mastery => state.masteryBonus ~/ GameLogic.forgeMasteryGain,
+    PartyUpgradeType.mastery =>
+      state.masteryBonus ~/ GameLogic.forgeMasteryGain,
   };
 }
-
 
 int _gameLogicUpgradeCostFor(GameState state, PartyUpgradeType type) {
   return 18 +
@@ -19,7 +23,6 @@ int _gameLogicUpgradeCostFor(GameState state, PartyUpgradeType type) {
       (state.bossVictories * 5) +
       (state.ascensionLevel * 25);
 }
-
 
 int _gameLogicForgeGoldBudget(GameState state, ForgeGoldSpendMode mode) {
   return switch (mode) {
@@ -32,8 +35,11 @@ int _gameLogicForgeGoldBudget(GameState state, ForgeGoldSpendMode mode) {
   };
 }
 
-
-bool _gameLogicCanForgeGoldSpend( GameState state, PartyUpgradeType type, ForgeGoldSpendMode mode, ) {
+bool _gameLogicCanForgeGoldSpend(
+  GameState state,
+  PartyUpgradeType type,
+  ForgeGoldSpendMode mode,
+) {
   final cost = _gameLogicUpgradeCostFor(state, type);
   if (state.gold < cost) {
     return false;
@@ -44,7 +50,6 @@ bool _gameLogicCanForgeGoldSpend( GameState state, PartyUpgradeType type, ForgeG
   return _gameLogicForgeGoldBudget(state, mode) >= cost;
 }
 
-
 bool _gameLogicCanForgeGoldSpendEven(GameState state) {
   for (final type in PartyUpgradeType.values) {
     if (state.gold >= _gameLogicUpgradeCostFor(state, type)) {
@@ -54,8 +59,11 @@ bool _gameLogicCanForgeGoldSpendEven(GameState state) {
   return false;
 }
 
-
-({int buys, int spent}) _gameLogicPreviewForgeGoldSpend( GameState state, PartyUpgradeType type, ForgeGoldSpendMode mode, ) {
+({int buys, int spent}) _gameLogicPreviewForgeGoldSpend(
+  GameState state,
+  PartyUpgradeType type,
+  ForgeGoldSpendMode mode,
+) {
   if (mode == ForgeGoldSpendMode.one) {
     final cost = _gameLogicUpgradeCostFor(state, type);
     if (state.gold < cost) {
@@ -86,8 +94,11 @@ bool _gameLogicCanForgeGoldSpendEven(GameState state) {
   return (buys: buys, spent: spent);
 }
 
-
-GameState _gameLogicUpgradeWithSpendMode( GameState state, { required PartyUpgradeType type, required ForgeGoldSpendMode mode, }) {
+GameState _gameLogicUpgradeWithSpendMode(
+  GameState state, {
+  required PartyUpgradeType type,
+  required ForgeGoldSpendMode mode,
+}) {
   if (mode == ForgeGoldSpendMode.one) {
     return _gameLogicForgeApplyUpgrade(state, type: type);
   }
@@ -103,8 +114,12 @@ GameState _gameLogicUpgradeWithSpendMode( GameState state, { required PartyUpgra
   );
 }
 
-
-GameState _gameLogicUpgradeWithBudget( GameState state, { required PartyUpgradeType type, required int budget, int maxBuys = 10000, }) {
+GameState _gameLogicUpgradeWithBudget(
+  GameState state, {
+  required PartyUpgradeType type,
+  required int budget,
+  int maxBuys = 10000,
+}) {
   var remaining = min(budget, state.gold);
   var cur = state;
   for (var i = 0; i < maxBuys; i++) {
@@ -121,7 +136,6 @@ GameState _gameLogicUpgradeWithBudget( GameState state, { required PartyUpgradeT
   }
   return cur;
 }
-
 
 GameState _gameLogicUpgradeSpendAllEvenly(GameState state) {
   var cur = state;
@@ -145,29 +159,31 @@ GameState _gameLogicUpgradeSpendAllEvenly(GameState state) {
   return cur;
 }
 
+GameState _gameLogicUpgradeAttack(GameState state) =>
+    _gameLogicForgeApplyUpgrade(state, type: PartyUpgradeType.attack);
 
-GameState _gameLogicUpgradeAttack(GameState state) => _gameLogicForgeApplyUpgrade(state, type: PartyUpgradeType.attack);
+GameState _gameLogicUpgradeDefense(GameState state) =>
+    _gameLogicForgeApplyUpgrade(state, type: PartyUpgradeType.defense);
 
+GameState _gameLogicUpgradeVitality(GameState state) =>
+    _gameLogicForgeApplyUpgrade(state, type: PartyUpgradeType.vitality);
 
-GameState _gameLogicUpgradeDefense(GameState state) => _gameLogicForgeApplyUpgrade(state, type: PartyUpgradeType.defense);
+GameState _gameLogicUpgradeMoveSpeed(GameState state) =>
+    _gameLogicForgeApplyUpgrade(state, type: PartyUpgradeType.moveSpeed);
 
+GameState _gameLogicUpgradeAttackSpeed(GameState state) =>
+    _gameLogicForgeApplyUpgrade(state, type: PartyUpgradeType.attackSpeed);
 
-GameState _gameLogicUpgradeVitality(GameState state) => _gameLogicForgeApplyUpgrade(state, type: PartyUpgradeType.vitality);
+GameState _gameLogicUpgradeCrit(GameState state) =>
+    _gameLogicForgeApplyUpgrade(state, type: PartyUpgradeType.crit);
 
+GameState _gameLogicUpgradeMastery(GameState state) =>
+    _gameLogicForgeApplyUpgrade(state, type: PartyUpgradeType.mastery);
 
-GameState _gameLogicUpgradeMoveSpeed(GameState state) => _gameLogicForgeApplyUpgrade(state, type: PartyUpgradeType.moveSpeed);
-
-
-GameState _gameLogicUpgradeAttackSpeed(GameState state) => _gameLogicForgeApplyUpgrade(state, type: PartyUpgradeType.attackSpeed);
-
-
-GameState _gameLogicUpgradeCrit(GameState state) => _gameLogicForgeApplyUpgrade(state, type: PartyUpgradeType.crit);
-
-
-GameState _gameLogicUpgradeMastery(GameState state) => _gameLogicForgeApplyUpgrade(state, type: PartyUpgradeType.mastery);
-
-
-GameState _gameLogicForgeApplyUpgrade( GameState state, { required PartyUpgradeType type, }) {
+GameState _gameLogicForgeApplyUpgrade(
+  GameState state, {
+  required PartyUpgradeType type,
+}) {
   final cost = _gameLogicUpgradeCostFor(state, type);
   if (state.gold < cost) {
     return state;
@@ -245,4 +261,3 @@ bool _gameLogicHasForgePurchases(GameState state) {
       state.critBonus > 0 ||
       state.masteryBonus > 0;
 }
-

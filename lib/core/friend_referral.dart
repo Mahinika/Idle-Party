@@ -308,7 +308,11 @@ class FriendReferralSync {
       try {
         await gateway.ensureCode(code: code, deviceId: deviceId);
       } catch (e, st) {
-        CrashReport.recordNonFatal(e, st, reason: 'friend_referral:ensure_code');
+        CrashReport.recordNonFatal(
+          e,
+          st,
+          reason: 'friend_referral:ensure_code',
+        );
         if (kDebugMode) debugPrint('FriendReferral ensureCode failed: $e\n$st');
       }
     }
@@ -413,7 +417,10 @@ class FriendReferralSync {
         state.copyWith(
           metaDepth: state.metaDepth.copyWith(
             friendReferrerChecked: true,
-            friendReferrerTries: math.max(1, state.metaDepth.friendReferrerTries),
+            friendReferrerTries: math.max(
+              1,
+              state.metaDepth.friendReferrerTries,
+            ),
             friendInviteUsed: code,
           ),
         ),
@@ -484,7 +491,10 @@ class FriendReferralSync {
   GameState _noteReferrerDone(GameState state) {
     return state.copyWith(
       metaDepth: state.metaDepth.copyWith(
-        friendReferrerTries: math.max(1, state.metaDepth.friendReferrerTries + 1),
+        friendReferrerTries: math.max(
+          1,
+          state.metaDepth.friendReferrerTries + 1,
+        ),
         friendReferrerChecked: true,
       ),
     );

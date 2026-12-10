@@ -266,7 +266,8 @@ abstract final class PlayGamesBridge {
         _pendingGreaterRiftScore = null;
         _pendingGreaterRiftBoard = null;
       } catch (e, st) {
-        if (kDebugMode) debugPrint('PlayGames submit greater rift failed: $e\n$st');
+        if (kDebugMode)
+          debugPrint('PlayGames submit greater rift failed: $e\n$st');
       }
     }
     final party = _pendingPartyPower;
@@ -285,7 +286,8 @@ abstract final class PlayGamesBridge {
         _pendingPartyPower = null;
         _pendingPartyBoard = null;
       } catch (e, st) {
-        if (kDebugMode) debugPrint('PlayGames submit party power failed: $e\n$st');
+        if (kDebugMode)
+          debugPrint('PlayGames submit party power failed: $e\n$st');
       }
     }
   }

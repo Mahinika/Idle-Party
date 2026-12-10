@@ -122,11 +122,11 @@ abstract final class LootPipeline {
     final highBattle = battleNumber >= kill.secondHighBattleThreshold;
     final secondChance =
         (highBattle
-                ? (kill.secondHighBase +
-                      lootFindPercent / kill.secondHighLootFindDivisor)
-                : (kill.secondLowBase +
-                      lootFindPercent / kill.secondLowLootFindDivisor)) *
-            roleSecondMul;
+            ? (kill.secondHighBase +
+                  lootFindPercent / kill.secondHighLootFindDivisor)
+            : (kill.secondLowBase +
+                  lootFindPercent / kill.secondLowLootFindDivisor)) *
+        roleSecondMul;
     final secondCap = highBattle ? kill.secondHighCap : kill.secondLowCap;
     if (battleNumber >= kill.secondDropMinBattle &&
         GameLogic.random.nextDouble() < secondChance.clamp(0.0, secondCap)) {
@@ -153,7 +153,10 @@ abstract final class LootPipeline {
     final rng =
         random ?? Random(state.layoutSeed ^ state.battleNumber ^ 0xC7E57);
     final chest = DropTables.current.roomChest;
-    final gold = max(chest.goldMin, treasureGoldBudget(state) ~/ chest.goldBudgetDivisor);
+    final gold = max(
+      chest.goldMin,
+      treasureGoldBudget(state) ~/ chest.goldBudgetDivisor,
+    );
     final drops = <LootDrop>[
       LootDrop(name: 'Gold Pouch', amount: gold, rarity: LootRarity.common),
     ];
@@ -184,11 +187,7 @@ abstract final class LootPipeline {
       );
     }
     if (HideoutStash.isHideout(state.dungeonId)) {
-      return HideoutStash.enrichChestLoot(
-        drops,
-        rng: rng,
-        baseGold: gold,
-      );
+      return HideoutStash.enrichChestLoot(drops, rng: rng, baseGold: gold);
     }
     return drops;
   }
@@ -449,11 +448,7 @@ abstract final class LootPipeline {
     return w.defaultWeight;
   }
 
-  static T _pickWeighted<T>(
-    List<T> items,
-    int Function(T) weight,
-    Random rng,
-  ) {
+  static T _pickWeighted<T>(List<T> items, int Function(T) weight, Random rng) {
     var total = 0;
     for (final item in items) {
       total += max(0, weight(item));
@@ -674,8 +669,7 @@ abstract final class LootPipeline {
   static LootRarity _rarityForBattle(
     int battleNumber, {
     int hardmodeLevel = 0,
-  }) =>
-      rarityForBattle(battleNumber, hardmodeLevel: hardmodeLevel);
+  }) => rarityForBattle(battleNumber, hardmodeLevel: hardmodeLevel);
 
   /// Public rarity roll (market listings, tests).
   static LootRarity rarityForBattle(
@@ -735,15 +729,15 @@ abstract final class LootPipeline {
     GameState state,
     int xp,
     List<int> leveled,
-  }) killPayout({
+  })
+  killPayout({
     required GameState state,
     required EnemyRole enemyRole,
     EnemyUnit? unit,
   }) {
     final gold = unit?.rewardGold ?? 0;
     final share = unit?.rewardShare ?? 1.0;
-    final crowdSkip =
-        share < 1.0 && GameLogic.random.nextDouble() >= share;
+    final crowdSkip = share < 1.0 && GameLogic.random.nextDouble() >= share;
     final guarantee =
         RemoteTune.guaranteedFirstBossDrop &&
         GameLogic.firstBossPending(state) &&

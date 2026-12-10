@@ -42,8 +42,7 @@ abstract final class MusicPlaybackPlan {
     required bool engineReady,
     required bool muted,
     required bool backgroundPaused,
-  }) =>
-      engineReady && !muted && !backgroundPaused;
+  }) => engineReady && !muted && !backgroundPaused;
 
   /// Whether [setAmbience] can skip a full restart (place/boss/mood unchanged).
   static bool canSkipAmbienceRestart({

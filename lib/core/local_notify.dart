@@ -1,5 +1,6 @@
 import 'local_notify_stub.dart'
-    if (dart.library.io) 'local_notify_io.dart' as impl;
+    if (dart.library.io) 'local_notify_io.dart'
+    as impl;
 import 'local_reminders.dart';
 
 /// Device reminders. No-op on web / tests / non-Android.

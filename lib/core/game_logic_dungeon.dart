@@ -1,6 +1,9 @@
 part of 'game_logic.dart';
 
-GameState _gameLogicEnterDungeon(GameState state, {String dungeonId = 'sandy'}) {
+GameState _gameLogicEnterDungeon(
+  GameState state, {
+  String dungeonId = 'sandy',
+}) {
   final def = DungeonCatalog.byId(dungeonId);
   final unlocked = DungeonCatalog.isUnlocked(
     dungeonId,
@@ -39,7 +42,11 @@ GameState _gameLogicEnterDungeon(GameState state, {String dungeonId = 'sandy'}) 
     highestFloorCleared: resume ? primed.highestFloorCleared : 0,
     currentRoom: room,
     dungeonFloor: floor,
-    enemies: GameLogic.createEnemyGroup(room, dungeonId: dungeonId, fromState: primed),
+    enemies: GameLogic.createEnemyGroup(
+      room,
+      dungeonId: dungeonId,
+      fromState: primed,
+    ),
     layoutSeed: layoutSeed,
     wipeReviveUsed: false,
     heroes: primed.heroes
@@ -50,7 +57,6 @@ GameState _gameLogicEnterDungeon(GameState state, {String dungeonId = 'sandy'}) 
     lastUpdated: DateTime.now(),
   );
 }
-
 
 GameState _beginKeystoneRun(GameState state) {
   if (!GameLogic.endgameUnlocked(state)) {
@@ -81,7 +87,6 @@ GameState _beginKeystoneRun(GameState state) {
   );
 }
 
-
 GameState _clearKeystoneRun(GameState state) {
   if (!state.keystoneRunActive &&
       state.keystoneRunLevel == 0 &&
@@ -101,13 +106,11 @@ GameState _clearKeystoneRun(GameState state) {
   );
 }
 
-
 GameState _gameLogicAdvanceKeystoneTimer(GameState state, int deltaMs) {
   if (!state.keystoneRunActive || deltaMs <= 0) return state;
   if (state.keystoneOutcome.isNotEmpty) return state;
   return state.copyWith(keystoneTimerMs: state.keystoneTimerMs + deltaMs);
 }
-
 
 GameState _gameLogicLeaveDungeon(GameState state) {
   var working = state;
@@ -181,7 +184,6 @@ GameState _gameLogicLeaveDungeon(GameState state) {
   return next;
 }
 
-
 GameState _gameLogicExitToHubHealed(GameState state) {
   final left = _gameLogicLeaveDungeon(state);
   return left.copyWith(
@@ -192,7 +194,6 @@ GameState _gameLogicExitToHubHealed(GameState state) {
     lastUpdated: DateTime.now(),
   );
 }
-
 
 GameState _gameLogicSetDungeonMode(GameState state, DungeonMode mode) {
   if (state.inGauntlet || state.inAnyRiftMode) {
@@ -208,7 +209,6 @@ GameState _gameLogicSetDungeonMode(GameState state, DungeonMode mode) {
   return state.copyWith(dungeonMode: mode, lastUpdated: DateTime.now());
 }
 
-
 bool _gameLogicCanTravelToFloor(GameState state, int floorNumber) {
   if (state.inGauntlet || state.inAnyRiftMode) return false;
   if (floorNumber < 1) {
@@ -217,13 +217,11 @@ bool _gameLogicCanTravelToFloor(GameState state, int floorNumber) {
   return floorNumber <= state.maxReachableFloor;
 }
 
-
 GameState _gameLogicTravelToFloor(GameState state, int floorNumber) {
   if (!_gameLogicCanTravelToFloor(state, floorNumber)) {
     return state;
   }
-  if (floorNumber == state.currentRoom.floorNumber &&
-      !state.isPartyDefeated) {
+  if (floorNumber == state.currentRoom.floorNumber && !state.isPartyDefeated) {
     return state;
   }
   final layoutSeed = GameLogic.newLayoutSeed();
@@ -247,14 +245,11 @@ GameState _gameLogicTravelToFloor(GameState state, int floorNumber) {
     ),
     layoutSeed: layoutSeed,
     heroes: state.heroes
-        .map(
-          (hero) => hero.copyWith(currentHp: state.effectiveHeroMaxHp(hero)),
-        )
+        .map((hero) => hero.copyWith(currentHp: state.effectiveHeroMaxHp(hero)))
         .toList(),
     lastUpdated: DateTime.now(),
   );
 }
-
 
 GameState _gameLogicRetreatFromFailedPush(GameState state) {
   final safeFloor = max(1, state.highestFloorCleared);
@@ -266,13 +261,11 @@ GameState _gameLogicRetreatFromFailedPush(GameState state) {
   );
 }
 
-
 GameState _gameLogicNoteOfflineWipe(GameState state) {
   final key = GameLogic.wipeFloorKey(state);
   final count = state.wipeStreakKey == key ? state.wipeStreakCount + 1 : 1;
   return state.copyWith(wipeStreakKey: key, wipeStreakCount: count);
 }
-
 
 GameState _gameLogicContinueAfterWipe(GameState state) {
   if (state.inGauntlet || state.inAnyRiftMode) {
@@ -283,8 +276,7 @@ GameState _gameLogicContinueAfterWipe(GameState state) {
   }
   final cur = state.currentRoom.floorNumber;
   final pushingNew =
-      state.dungeonMode == DungeonMode.push &&
-      cur > state.highestFloorCleared;
+      state.dungeonMode == DungeonMode.push && cur > state.highestFloorCleared;
   if (pushingNew && state.wipeStreakCount >= GameLogic.pushWipesBeforeFarm) {
     final safe = max(1, state.highestFloorCleared);
     return _gameLogicTravelToFloor(
@@ -299,10 +291,11 @@ GameState _gameLogicContinueAfterWipe(GameState state) {
   return _gameLogicRestartFloor(state);
 }
 
-
 GameState _gameLogicRestartFloor(GameState state) {
   final keepDailySeed = MetaSystems.isActiveDailyRun(state);
-  final layoutSeed = keepDailySeed ? state.layoutSeed : GameLogic.newLayoutSeed();
+  final layoutSeed = keepDailySeed
+      ? state.layoutSeed
+      : GameLogic.newLayoutSeed();
   final floor = DungeonGenerator.generateFloor(
     state.currentRoom.floorNumber,
     ascensionLevel: state.ascensionLevel,
@@ -315,9 +308,7 @@ GameState _gameLogicRestartFloor(GameState state) {
   final firstRoom = floor.first;
   return state.copyWith(
     heroes: state.heroes
-        .map(
-          (hero) => hero.copyWith(currentHp: state.effectiveHeroMaxHp(hero)),
-        )
+        .map((hero) => hero.copyWith(currentHp: state.effectiveHeroMaxHp(hero)))
         .toList(),
     enemies: GameLogic.createEnemyGroup(
       firstRoom,
@@ -330,7 +321,6 @@ GameState _gameLogicRestartFloor(GameState state) {
     metaDepth: state.metaDepth.copyWith(noWipeAscendReady: false),
   );
 }
-
 
 GameState _gameLogicReturnToClearableFloor(GameState state) {
   if (!state.inDungeon ||
@@ -354,5 +344,3 @@ GameState _gameLogicReturnToClearableFloor(GameState state) {
     safe,
   );
 }
-
-
