@@ -42,69 +42,68 @@ abstract final class PlayLeaderboardIds {
           gauntlet: 'CgkIhuXGvNocEAIQAQ',
           greaterRift: 'CgkIhuXGvNocEAIQAw',
         ),
-        // 2027: placeholders until Play Console boards exist. A field that is
-        // still `XXXX_…` falls back to the newest live id for that board type,
-        // so scores keep landing on the 2026 boards. Replace each placeholder
-        // with the Android ID from Console (see docs/PLAY_STORE.md).
+        // 2027: one board per type and month. A month past this table (or a
+        // field holding an `XXXX_…` placeholder) falls back to the newest live
+        // id for that board type (see docs/PLAY_STORE.md).
         '2027-01': (
           timedKey: 'CgkIhuXGvNocEAIQBQ',
           gauntlet: 'CgkIhuXGvNocEAIQBg',
           greaterRift: 'CgkIhuXGvNocEAIQBw',
         ),
         '2027-02': (
-          timedKey: 'XXXX_2027_02_KEY',
-          gauntlet: 'XXXX_2027_02_GAUNTLET',
-          greaterRift: 'XXXX_2027_02_GR',
+          timedKey: 'CgkIhuXGvNocEAIQCA',
+          gauntlet: 'CgkIhuXGvNocEAIQCQ',
+          greaterRift: 'CgkIhuXGvNocEAIQCg',
         ),
         '2027-03': (
-          timedKey: 'XXXX_2027_03_KEY',
-          gauntlet: 'XXXX_2027_03_GAUNTLET',
-          greaterRift: 'XXXX_2027_03_GR',
+          timedKey: 'CgkIhuXGvNocEAIQCw',
+          gauntlet: 'CgkIhuXGvNocEAIQDA',
+          greaterRift: 'CgkIhuXGvNocEAIQDQ',
         ),
         '2027-04': (
-          timedKey: 'XXXX_2027_04_KEY',
-          gauntlet: 'XXXX_2027_04_GAUNTLET',
-          greaterRift: 'XXXX_2027_04_GR',
+          timedKey: 'CgkIhuXGvNocEAIQDg',
+          gauntlet: 'CgkIhuXGvNocEAIQDw',
+          greaterRift: 'CgkIhuXGvNocEAIQEA',
         ),
         '2027-05': (
-          timedKey: 'XXXX_2027_05_KEY',
-          gauntlet: 'XXXX_2027_05_GAUNTLET',
-          greaterRift: 'XXXX_2027_05_GR',
+          timedKey: 'CgkIhuXGvNocEAIQEQ',
+          gauntlet: 'CgkIhuXGvNocEAIQEg',
+          greaterRift: 'CgkIhuXGvNocEAIQEw',
         ),
         '2027-06': (
-          timedKey: 'XXXX_2027_06_KEY',
-          gauntlet: 'XXXX_2027_06_GAUNTLET',
-          greaterRift: 'XXXX_2027_06_GR',
+          timedKey: 'CgkIhuXGvNocEAIQFA',
+          gauntlet: 'CgkIhuXGvNocEAIQFQ',
+          greaterRift: 'CgkIhuXGvNocEAIQFg',
         ),
         '2027-07': (
-          timedKey: 'XXXX_2027_07_KEY',
-          gauntlet: 'XXXX_2027_07_GAUNTLET',
-          greaterRift: 'XXXX_2027_07_GR',
+          timedKey: 'CgkIhuXGvNocEAIQFw',
+          gauntlet: 'CgkIhuXGvNocEAIQGA',
+          greaterRift: 'CgkIhuXGvNocEAIQGQ',
         ),
         '2027-08': (
-          timedKey: 'XXXX_2027_08_KEY',
-          gauntlet: 'XXXX_2027_08_GAUNTLET',
-          greaterRift: 'XXXX_2027_08_GR',
+          timedKey: 'CgkIhuXGvNocEAIQGg',
+          gauntlet: 'CgkIhuXGvNocEAIQGw',
+          greaterRift: 'CgkIhuXGvNocEAIQHA',
         ),
         '2027-09': (
-          timedKey: 'XXXX_2027_09_KEY',
-          gauntlet: 'XXXX_2027_09_GAUNTLET',
-          greaterRift: 'XXXX_2027_09_GR',
+          timedKey: 'CgkIhuXGvNocEAIQHQ',
+          gauntlet: 'CgkIhuXGvNocEAIQHg',
+          greaterRift: 'CgkIhuXGvNocEAIQHw',
         ),
         '2027-10': (
-          timedKey: 'XXXX_2027_10_KEY',
-          gauntlet: 'XXXX_2027_10_GAUNTLET',
-          greaterRift: 'XXXX_2027_10_GR',
+          timedKey: 'CgkIhuXGvNocEAIQIA',
+          gauntlet: 'CgkIhuXGvNocEAIQIQ',
+          greaterRift: 'CgkIhuXGvNocEAIQIg',
         ),
         '2027-11': (
-          timedKey: 'XXXX_2027_11_KEY',
-          gauntlet: 'XXXX_2027_11_GAUNTLET',
-          greaterRift: 'XXXX_2027_11_GR',
+          timedKey: 'CgkIhuXGvNocEAIQIw',
+          gauntlet: 'CgkIhuXGvNocEAIQJA',
+          greaterRift: 'CgkIhuXGvNocEAIQJQ',
         ),
         '2027-12': (
-          timedKey: 'XXXX_2027_12_KEY',
-          gauntlet: 'XXXX_2027_12_GAUNTLET',
-          greaterRift: 'XXXX_2027_12_GR',
+          timedKey: 'CgkIhuXGvNocEAIQJg',
+          gauntlet: 'CgkIhuXGvNocEAIQJw',
+          greaterRift: 'CgkIhuXGvNocEAIQKA',
         ),
       };
 
