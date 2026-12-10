@@ -346,7 +346,7 @@ void main() {
     expect(TutorialPresenter.card(train)?.id, TutorialSteps.trainPower);
     expect(
       TutorialPresenter.card(train)?.counter,
-      '4/5',
+      'Step 4 of 4',
     );
     final god = GameLogic.enterDungeon(
       train.copyWith(
@@ -362,7 +362,7 @@ void main() {
     );
     expect(
       TutorialPresenter.card(god)?.counter,
-      '5/5',
+      'TIP',
     );
   });
 
