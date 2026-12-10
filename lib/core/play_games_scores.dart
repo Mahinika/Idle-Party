@@ -260,8 +260,8 @@ abstract final class PlayGamesScores {
   /// stays on [device] (this phone), then the caller asks Play to restore
   /// real purchases. A pasted file must not grant ad-free, the VIP pass,
   /// Long Away, the season pass, the Cinder pouch flag, bag slots, or
-  /// purchase ids. The VIP perk split flag stays on [device] too, and Cinders
-  /// (paid currency) are the lower of the two files.
+  /// purchase ids. The VIP perk split flag stays on [device] too. Pasted
+  /// Cinders come through with the party (restore / move-save path).
   ///
   /// FOREVERSCROLLS is a local coupon, not a Play SKU. If [imported] records
   /// that redemption, its `shopPermScrolls` bits are kept (OR the device
@@ -291,7 +291,6 @@ abstract final class PlayGamesScores {
           starterPackOwned: local.roi2.starterPackOwned,
           monthPassUntilMs: local.roi2.monthPassUntilMs,
         ),
-        cinders: min(incoming.cinders, local.cinders),
         adFree: local.adFree,
         paidSeasonPass: local.paidSeasonPass,
         shopLongAway: local.shopLongAway,
