@@ -257,6 +257,8 @@ class MetaDepthState {
     this.dailyBestTimedKey = 0,
     this.dailyVaultClaimed = false,
     this.checkInDay = 1,
+    this.vaultStreak = 0,
+    this.vaultStreakDay = '',
     this.pushPeakDate = '',
     this.pushPeakFloor = 0,
     this.prevPushPeakDate = '',
@@ -480,6 +482,13 @@ class MetaDepthState {
   /// Advances only on that claim. A missed UTC day does not reset it.
   /// Day 7 wraps back to 1. Survives Ascend with the rest of meta.
   final int checkInDay;
+
+  /// Days in a row the Daily Vault was claimed (one per UTC day). A skipped
+  /// day restarts it at 1. Unlike [checkInDay] this one resets.
+  final int vaultStreak;
+
+  /// Day key of the last claim that counted toward [vaultStreak].
+  final String vaultStreakDay;
 
   /// UTC date key for today's best PUSH floor clear (Daily Run scaling).
   final String pushPeakDate;
@@ -975,6 +984,8 @@ class MetaDepthState {
     int? dailyBestTimedKey,
     bool? dailyVaultClaimed,
     int? checkInDay,
+    int? vaultStreak,
+    String? vaultStreakDay,
     String? pushPeakDate,
     int? pushPeakFloor,
     String? prevPushPeakDate,
@@ -1176,6 +1187,8 @@ class MetaDepthState {
       dailyBestTimedKey: dailyBestTimedKey ?? this.dailyBestTimedKey,
       dailyVaultClaimed: dailyVaultClaimed ?? this.dailyVaultClaimed,
       checkInDay: checkInDay ?? this.checkInDay,
+      vaultStreak: vaultStreak ?? this.vaultStreak,
+      vaultStreakDay: vaultStreakDay ?? this.vaultStreakDay,
       pushPeakDate: pushPeakDate ?? this.pushPeakDate,
       pushPeakFloor: pushPeakFloor ?? this.pushPeakFloor,
       prevPushPeakDate: prevPushPeakDate ?? this.prevPushPeakDate,
@@ -1398,6 +1411,8 @@ class MetaDepthState {
     'dailyBestTimedKey': dailyBestTimedKey,
     'dailyVaultClaimed': dailyVaultClaimed,
     'checkInDay': checkInDay,
+    'vaultStreak': vaultStreak,
+    'vaultStreakDay': vaultStreakDay,
     'pushPeakDate': pushPeakDate,
     'pushPeakFloor': pushPeakFloor,
     'prevPushPeakDate': prevPushPeakDate,
@@ -1619,6 +1634,8 @@ class MetaDepthState {
           .clamp(0, kEndlessLadderBound),
       dailyVaultClaimed: (json['dailyVaultClaimed'] as bool?) ?? false,
       checkInDay: ((json['checkInDay'] as num?)?.toInt() ?? 1).clamp(1, 7),
+      vaultStreak: ((json['vaultStreak'] as num?)?.toInt() ?? 0).clamp(0, 9999),
+      vaultStreakDay: (json['vaultStreakDay'] as String?) ?? '',
       pushPeakDate: (json['pushPeakDate'] as String?) ?? '',
       pushPeakFloor: ((json['pushPeakFloor'] as num?)?.toInt() ?? 0).clamp(
         0,
