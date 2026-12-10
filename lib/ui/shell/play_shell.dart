@@ -21,6 +21,7 @@ import '../../visual/rig/hero_rig_painter.dart';
 import '../hub_screen.dart';
 import '../is2_shell.dart';
 import 'app_bottom_bar.dart';
+import 'drop_moment_plate.dart';
 import 'leave_card_dialog.dart';
 import 'menu_surface.dart';
 import 'wisp_gift_overlay.dart';
@@ -273,8 +274,17 @@ class _PlayShellState extends State<PlayShell> {
               // Under the place line and the action row, not across them.
               : Alignment(0, director.celebrating ? -0.55 : -0.62))
         : const Alignment(0, -0.55);
+    final dropMoment = director.dropMoment;
     final tipsAndMenus = <Widget>[
       if (!router.isOpen || inDungeon) FirstSessionTips(director: director),
+      if (dropMoment != null && !router.isOpen)
+        Positioned.fill(
+          child: DropMomentPlate(
+            moment: dropMoment,
+            progress: director.dropMomentProgress,
+            reducedVfx: director.state.vfxQuality.reduced,
+          ),
+        ),
       MenuSurface(director: director, router: router),
       if (director.toast != null && !(inDungeon && !router.isOpen))
         Positioned.fill(

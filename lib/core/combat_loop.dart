@@ -317,6 +317,11 @@ extension GameDirectorCombatLoop on GameDirector {
         }
       }
       if (result.state.gearStash.length > _lastStashLen) {
+        final moment = DropMoment.bestNew(
+          before.gearStash,
+          result.state.gearStash,
+        );
+        if (moment != null) presentDropMoment(moment);
         if (!playedLoot) {
           GameAudio.lootRarity(_bestNewLootRarity(before, result.state));
           playedLoot = true;

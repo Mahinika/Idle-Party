@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:idle_party/core/analytics_events.dart';
+import 'package:idle_party/core/app_analytics.dart';
 import 'package:idle_party/core/play_games_bridge.dart';
 import 'package:idle_party/core/play_games_scores.dart';
 import 'package:idle_party/core/play_leaderboard_ids.dart';
@@ -210,6 +212,37 @@ void main() {
     await tester.pump();
     expect(find.text('2 players passed you on PARTY'), findsOneWidget);
     await tester.pump(RankChange.visibleFor);
+    expect(find.byKey(RankChangeStripKeys.strip), findsNothing);
+  });
+
+  testWidgets('tap opens RANKS and the shown and tap events are counted', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      RankChange.prefsKey: jsonEncode({_party: 15}),
+    });
+    RankChange.debugRunInTests = true;
+    PlayGamesBridge.debugLoadMyRanks = (_) async => {_party: 12};
+    final events = <String>[];
+    AppAnalytics.debugSink = (name, params) =>
+        events.add('$name:${params?['dir']}');
+    addTearDown(() => AppAnalytics.debugSink = null);
+    var opened = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RankChangeStrip(monthKey: _month, onOpen: () => opened++),
+        ),
+      ),
+    );
+    await tester.pump(RankChange.startDelay);
+    await tester.pump();
+    await tester.pump();
+    expect(events, contains('${AnalyticsEvents.rankChangeShown}:up'));
+    await tester.tap(find.byKey(RankChangeStripKeys.strip));
+    await tester.pump();
+    expect(opened, 1);
+    expect(events, contains('${AnalyticsEvents.rankChangeTap}:up'));
     expect(find.byKey(RankChangeStripKeys.strip), findsNothing);
   });
 }

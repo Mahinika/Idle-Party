@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'analytics_events.dart';
+import 'app_analytics.dart';
 import 'flutter_test_env_stub.dart'
     if (dart.library.io) 'flutter_test_env_io.dart'
     as test_env;
@@ -216,11 +218,31 @@ abstract final class RankChange {
       final next = compare(boards: boards, before: before, now: now);
       if (next == null) return;
       line.value = next;
+      unawaited(
+        AppAnalytics.logEvent(AnalyticsEvents.rankChangeShown, {
+          'dir': next.up ? 'up' : 'down',
+          'board': next.label,
+        }),
+      );
       _hide?.cancel();
       _hide = Timer(visibleFor, dismiss);
     } catch (e, st) {
       if (kDebugMode) debugPrint('Rank change skipped: $e\n$st');
     }
+  }
+
+  /// The player tapped the line: count it, then hide it.
+  static void tapped() {
+    final l = line.value;
+    if (l != null) {
+      unawaited(
+        AppAnalytics.logEvent(AnalyticsEvents.rankChangeTap, {
+          'dir': l.up ? 'up' : 'down',
+          'board': l.label,
+        }),
+      );
+    }
+    dismiss();
   }
 
   static void dismiss() {

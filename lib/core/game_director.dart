@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../models/achievement_def.dart';
+import 'drop_moment.dart';
 import '../models/apex_craft.dart';
 import '../models/dungeon_mode.dart';
 import '../models/dungeon_room.dart';
@@ -890,11 +891,49 @@ class GameDirector extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Epic / legendary drop plate. Null when none is up.
+  DropMoment? get dropMoment => _dropMomentLife > 0 ? _dropMoment : null;
+
+  /// 1 at the start of the plate, 0 when it is gone.
+  double get dropMomentProgress => _dropMoment == null
+      ? 0
+      : (_dropMomentLife / _dropMoment!.life).clamp(0.0, 1.0);
+
+  DropMoment? _dropMoment;
+  double _dropMomentLife = 0;
+  double _dropSinceShown = 999;
+  LootRarity? _dropLastRarity;
+
+  /// Shows the drop plate when the rules in [DropMoment.shouldShow] allow it.
+  /// Returns true when it was shown.
+  bool presentDropMoment(DropMoment moment) {
+    if (!DropMoment.shouldShow(
+      rarity: moment.rarity,
+      sinceLastShown: _dropSinceShown,
+      lastRarity: _dropLastRarity,
+    )) {
+      return false;
+    }
+    _dropMoment = moment;
+    _dropMomentLife = moment.life;
+    _dropSinceShown = 0;
+    _dropLastRarity = moment.rarity;
+    DebugPlayLog.toast('${moment.headline} ${moment.name}');
+    _ensureUiTimer();
+    notifyListeners();
+    return true;
+  }
+
   void _ensureUiTimer() {
     if (_uiTimer != null) return;
     _uiTimer = Timer.periodic(const Duration(milliseconds: 200), (_) {
       tickWisp(deltaMs: 200);
-      if (!uiFeedback.hasActiveTimers && !isWispVisible) return;
+      _dropSinceShown = (_dropSinceShown + 0.2).clamp(0, 999);
+      if (!uiFeedback.hasActiveTimers &&
+          !isWispVisible &&
+          _dropMomentLife <= 0) {
+        return;
+      }
       _tickUiTimers(0.2);
       notifyListeners();
     });
@@ -902,6 +941,9 @@ class GameDirector extends ChangeNotifier {
 
   void _tickUiTimers(double dt) {
     uiFeedback.tick(dt);
+    if (_dropMomentLife > 0) {
+      _dropMomentLife = (_dropMomentLife - dt).clamp(0, 99);
+    }
     if (_feelCritCooldown > 0) {
       _feelCritCooldown = (_feelCritCooldown - dt).clamp(0, 99);
     }

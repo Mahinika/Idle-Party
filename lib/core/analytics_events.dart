@@ -57,6 +57,11 @@ abstract final class AnalyticsEvents {
 
   static const questReroll = 'quest_reroll';
 
+  /// The launch rank line was shown / tapped (param `dir`: up or down).
+  /// Tells us whether the line brings players back to RANKS.
+  static const rankChangeShown = 'rank_change_shown';
+  static const rankChangeTap = 'rank_change_tap';
+
   static const notifyOpen = 'notify_open';
   static const notifyPromptShown = 'notify_prompt_shown';
   static const notifyLater = 'notify_later';
