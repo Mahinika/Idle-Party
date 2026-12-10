@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:idle_party/core/chase_contract.dart';
 import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/game_state.dart';
 import 'package:idle_party/core/next_goal.dart';
@@ -10,6 +11,7 @@ GameState _afterBoss({required int gold}) => GameLogic.createInitialState(
 ).copyWith(bossVictories: 1, gold: gold);
 
 void main() {
+  _goalLineTests();
   test('meter fills toward the BEST TRAIN track and caps at full', () {
     final cost = NextGoal.trainCost(_afterBoss(gold: 0));
     expect(cost, greaterThan(0));
@@ -49,5 +51,27 @@ void main() {
     );
     expect(find.byKey(TrainGoalMeter.barKey), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+}
+
+void _goalLineTests() {
+  test('goal line says Buy TRAIN once gold covers it, not before', () {
+    final poor = _afterBoss(gold: 0);
+    expect(
+      ChaseContract.goalLine(poor, inDungeon: true),
+      isNot(startsWith('Buy TRAIN')),
+    );
+    final cost = NextGoal.trainCost(poor);
+    final rich = _afterBoss(gold: cost);
+    expect(NextGoal.readyLine(rich), startsWith('Buy TRAIN '));
+    expect(NextGoal.readyLine(poor), isNull);
+    expect(
+      NextGoal.readyLine(
+        GameLogic.createInitialState(
+          now: DateTime(2026, 12, 8),
+        ).copyWith(gold: 999999),
+      ),
+      isNull,
+    );
   });
 }

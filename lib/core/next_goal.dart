@@ -44,4 +44,12 @@ abstract final class NextGoal {
     if (s.gold >= cost) return 'Next TRAIN: $name ready to buy';
     return 'Next TRAIN: $name · ${s.gold}/${cost}g';
   }
+
+  /// Goal line when gold already covers the next TRAIN buy, else null.
+  static String? readyLine(GameState s) {
+    if (!showTrainMeter(s)) return null;
+    final cost = trainCost(s);
+    if (cost <= 0 || s.gold < cost) return null;
+    return 'Buy TRAIN ${trackName(trainTrack(s))}';
+  }
 }
