@@ -97,14 +97,19 @@ Future<void> main() async {
   if (_touchesGear(dirtyText)) {
     final visual = await _run(
       'flutter',
-      <String>['test', 'test/visual', '--exclude-tags', 'facit'],
+      <String>[
+        'test',
+        'test/visual',
+        '--exclude-tags',
+        'facit,artifact',
+      ],
     );
     if (visual.exitCode != 0) {
       _emit(<String, dynamic>{
         'followup_message':
             'Stop-hook: visual tests failed after a gear edit. Fix the '
             'resolver or the asset list, then re-run '
-            '`flutter test test/visual --exclude-tags facit`.\n\n'
+            '`flutter test test/visual --exclude-tags facit,artifact`.\n\n'
             '${_trim(visual.combined)}',
       });
       return;
