@@ -813,7 +813,12 @@ abstract final class MissionBoard {
     int flawlessFloors = 0,
     int upgradesWorn = 0,
   }) {
-    state = ensureDailyQuest(state);
+    // Cave hooks (flask, AUTO EQUIP) call this every loot tick. Rolling the
+    // calendar spends [GameLogic.random] on Daily creation — balance sims
+    // seed that stream for SpatialCombat only. Hub / claim refresh separately.
+    if (!state.inDungeon) {
+      state = ensureDailyQuest(state);
+    }
     if (state.missions.isEmpty) {
       return state;
     }

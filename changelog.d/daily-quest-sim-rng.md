@@ -1,0 +1,1 @@
+Fix balance sim RNG: mid-fight Daily quest progress no longer rolls the calendar against wall time, so class-balance sims keep combat RNG stable after R2-084 AUTO EQUIP/flask hooks.
