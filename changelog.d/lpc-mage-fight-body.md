@@ -1,0 +1,1 @@
+- LPC fight art (debug / `lpc_heroes_enabled` off): mage-body specs (mage, warlock, elemental shaman, balance druid) paint shipped tier frames through the shared `LpcFightPainter` / `LpcFrameCatalog` stack. Seven-frame spellcast for attacks; none/low/high robe tiers from `tool/lpc_mage/build.py`. GEAR dolls stay on the cutout rig.
