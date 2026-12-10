@@ -37,6 +37,7 @@ import 'crash_report.dart';
 import 'debug_play_log.dart';
 import 'boss_finale.dart';
 import 'boss_hit_stop.dart';
+import 'combat_screen_punch.dart';
 import 'first_power_moment.dart';
 import 'fight_frame_budget.dart';
 import 'funnel_analytics.dart';
@@ -426,6 +427,9 @@ class GameDirector extends ChangeNotifier {
 
   /// Throttle kill pops so a pack wipe is one thump, not five.
   double _feelKillCooldown = 0;
+
+  /// Throttle big-hit screen punch so a cleave is one nudge.
+  double _feelBigHitCooldown = 0;
 
   /// Screen punch 0..1 (presentation only; decays each combat tick).
   double combatShake = 0;
@@ -958,6 +962,9 @@ class GameDirector extends ChangeNotifier {
     }
     if (_feelKillCooldown > 0) {
       _feelKillCooldown = (_feelKillCooldown - dt).clamp(0, 99);
+    }
+    if (_feelBigHitCooldown > 0) {
+      _feelBigHitCooldown = (_feelBigHitCooldown - dt).clamp(0, 99);
     }
     if (combatShake > 0) {
       combatShake = (combatShake - dt * 5.5).clamp(0.0, 1.0);

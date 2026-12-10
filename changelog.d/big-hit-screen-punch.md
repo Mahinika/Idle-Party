@@ -1,0 +1,1 @@
+- Fight feel: a very short screen punch plays on a big outgoing hit only (same damage bar as loud combat numbers in FEWER mode). Battery saver and minimal VFX skip it. Boss finale and name-card shake are unchanged. Camera follow taus stay 0.05 / 0.09.

@@ -193,7 +193,6 @@ extension GameDirectorCombatLoop on GameDirector {
       if (result.critHits > 0 && _feelCritCooldown <= 0) {
         GameAudio.crit();
         _feelCritCooldown = 0.16;
-        pulseCombatShake(0.45);
         if (_spatial != null &&
             CombatHitStop.allowCrit(
               pace: pace,
@@ -211,7 +210,10 @@ extension GameDirectorCombatLoop on GameDirector {
       if (result.kills > 0 && _feelKillCooldown <= 0) {
         GameAudio.kill();
         _feelKillCooldown = 0.22;
-        pulseCombatShake(0.28);
+      }
+      if (result.bigHits > 0 && _feelBigHitCooldown <= 0) {
+        pulseCombatShake(CombatScreenPunch.strength);
+        _feelBigHitCooldown = CombatScreenPunch.cooldownSec;
       }
       if (_spatial != null &&
           _bossDiedThisStep(bossHpBefore, _spatial!) &&

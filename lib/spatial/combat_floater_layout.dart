@@ -605,6 +605,15 @@ abstract final class CombatFloaterLayout {
     return math.max(fewerAbsoluteCap, hpCap);
   }
 
+  /// Same bar as [CombatNumbersDensity.fewer]: loud numbers and screen punch.
+  static int bigHitDamageThreshold({int? targetMaxHp}) =>
+      _fewerCap(targetMaxHp: targetMaxHp);
+
+  static bool qualifiesForScreenPunch(int dealt, {required int targetMaxHp}) {
+    if (dealt <= 0) return false;
+    return dealt > bigHitDamageThreshold(targetMaxHp: targetMaxHp);
+  }
+
   /// Whether [spawnFloater] should paint this gutter combat number.
   static bool visibleAtNumbersDensity({
     required CombatNumbersDensity density,
