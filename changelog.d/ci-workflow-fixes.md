@@ -1,1 +1,0 @@
-- CI: only cancel in-progress workflow runs for pull requests; main and release pushes run to completion. Retry sdkmanager Android SDK/NDK install on corrupt zip flakes.

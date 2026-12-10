@@ -1,1 +1,0 @@
-- Guide: the first TRAIN step now opens MARKET on the TRAIN tab, and the card says TRAIN makes the whole party stronger. TRAIN rows read "+2 AP for the whole party" (was "+2 ATK for the next floor", which looked like a one-floor buff).

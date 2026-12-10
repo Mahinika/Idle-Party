@@ -1,1 +1,0 @@
-- Daily Vault streak: claiming the vault on consecutive days builds a streak. Day 2 adds one extra CAMP click of essence, growing each day up to day 7 (6 extra clicks), and a skipped day restarts it. The Welcome Back card and the vault line show today's streak bonus and tomorrow's reminder. The 7-day check-in prize ladder is unchanged and still never resets.

@@ -1,2 +1,0 @@
-- Leaderboards: January 2027 KEY, Gauntlet and Greater Rift boards exist in Play Console and their ids are wired; later 2027 months fall back to them.
-- Tools: `tool/play_games_leaderboards.py` creates monthly Play Games boards and `tool/remote_config.py` reads and publishes the Remote Config template, both through the existing Play service account and dry run by default; `tool/google_api_check.py` checks access. Setup in `docs/GOOGLE_API_ACCESS.md`. No game code changed.

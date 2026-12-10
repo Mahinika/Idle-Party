@@ -1,1 +1,0 @@
-- Guide: the numbered tour now reads "Step 1 of 4" to "Step 4 of 4" and ends at your first TRAIN buy. God Hand is an ordinary tip instead of a fifth step.

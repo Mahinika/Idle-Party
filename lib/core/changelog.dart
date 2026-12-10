@@ -97,7 +97,7 @@ class ChangelogRelease {
 /// Patch notes catalog. A version bump edits this file and pubspec.yaml.
 abstract final class ChangelogCatalog {
   /// Current build's changelog version. Keep in sync with pubspec version.
-  static const String currentVersion = '1.16.0';
+  static const String currentVersion = '1.17.0';
 
   /// Last three player-facing versions. Dev-only bullets stay in [releases].
   static List<ChangelogRelease> get playerNotes {
@@ -122,6 +122,57 @@ abstract final class ChangelogCatalog {
   static const List<ChangelogRelease> releases = <ChangelogRelease>[
     ChangelogRelease(
       version: currentVersion,
+      date: 'Dec 13, 2026',
+      summary:
+          'Your party fights on its own. Tap ENTER DUNGEON from town. Town is home. '
+          'This update sharpens the first hour, makes comebacks clearer, and polishes fight feel, saves, and the shop — with clearer names across town and the cave.',
+      added: <String>[
+        'Paragon after AL20 Grand Rebirth: each Grand Rebirth grants 1 Paragon point (max 20, kept on later Grand Rebirths). MENU → essence keep → PARAGON spends a point on +1% gold find or +1% essence. No combat stats.',
+        'Daily Vault streak: claim the vault on consecutive days for extra essence from day 2 up through day 7; skip a day and the streak restarts. Welcome Back and the vault line show today’s bonus and tomorrow’s reminder.',
+        'Daily quest variety (after floor 6 or any Rebirth): besides kill counts, quests can ask you to open chests, use flasks in the cave, clear PUSH floors with nobody down, or wear bag upgrades. Rerolls skip the current job type.',
+        'MENU → TODAY (after the first boss): Daily Vault, Daily Run, and quests on one card with status and buttons (CLAIM, VAULT, RUN, QUESTS).',
+        'Leave card: backing out at town or the cave offers STAY / EXIT with what waits next time (unclaimed vault, tomorrow’s check-in, or the first boss).',
+        'Rank line on launch: when signed in to Play Games, a short line can show how your KEY or PARTY rank moved since last time; tap opens RANKS.',
+        'Epic / legendary drop plate: a short rarity plate with the item name (legendary always; epic at most once every 25 seconds). Reduced effects skip the edge light.',
+        'EQUIP BEST on the fight screen when the bag has a clear upgrade; gear rows show green ▲ / red ▼ and +N% strength.',
+        'POWER / STRONGER pulse: a brief line when the party gets stronger (gear, level, TRAIN).',
+        'Chest opening show: chests shake, glow, burst into sparks; legendary drops get a tall light beam. Battery saver keeps a calm glow only.',
+        'First climb boss tease: on floor 1 of a new game, a breathing silhouette past the stairs is labelled BOSS · F2 (presentation only; gone after the first boss or any Rebirth).',
+        'Live gold events: when a Remote Config event is on, a strip under the top bar shows the event name, multiplier, and time left (town and cave).',
+      ],
+      changed: <String>[
+        'Clearer names: MARKET → STORE, WISP → LANTERN, CRAFT label → FORGE, Ascend → Rebirth (Ascension Level → Rebirth Level; AL unchanged), Reborn → Grand Rebirth, CAMP tracks Attack / Health / Defense / XP Well, HEROES tab → PARTY. Tutorial tips say what each place is for.',
+        'Guided tour: numbered Step 1 of 4 through Step 4 of 4, ending at your first TRAIN buy; God Hand is a tip, not a fifth step. First TRAIN stays in the cave and targets TRAIN under the fight. TRAIN copy says it strengthens the whole party; rows read +2 AP for the whole party.',
+        'Goal line under TRAIN fills toward the next TRAIN buy and can read Buy TRAIN … when gold covers it.',
+        'Shared dusk palette on button faces, four caves (Sandy, Crypt of the Dead, Hell’s Gate, Crystal Spire), and menu icons — same art, recoloured to read as one game.',
+        'HOME chrome: gold NEW! on ESSENCE, MAP, and SHOP until opened; larger alert dots; slightly larger combat titles.',
+        'Welcome Back rolls rare gear out one piece at a time (up to five, rarest first) and shows today’s Daily quest progress and pay.',
+        'Fight feel: boss name card adds a short shake; boss kill finale (slow motion, shake, gold rain) respects Battery saver; mid-fight level-ups get rings and sparks for every hero; upgrade drops read UPGRADE · name with a longer callout; damage numbers slightly larger, crits punch harder. Rank climbs add a short gold flash on the launch rank line (Battery saver skips the flash).',
+        'Level-up fanfare: LEVEL UP! banner with gold flash (~2.5 s) on home; battery saver keeps the banner, skips the flash.',
+        'After a boss: WATCH chip can read WATCH +1 TICKET for a few seconds; party waits briefly on the cleared floor so it can be tapped.',
+        'SETTINGS → DISPLAY: Readable text enlarges menu body and hints (titles, buttons, and combat numbers keep their size). COMBAT LOOK → Battery saver turns off drifting snow, embers, and dust over the cave (fights unchanged). RESET DISPLAY DEFAULTS clears both.',
+        'Class picker copy: new-game and roster pickers say what a class brings before the armor and resource lines.',
+        'The town GUILD still carries a QUESTS sign, and the daily chest is still at the VAULT.',
+        'PATH still runs Sandy through Mothveil (Tidehold, Ashen Vault, Hollow Grove, Stormwake, Rimeglass, Blightfen, Brassvault).',
+        'At party Lv100, MENU → CRAFT still runs a monthly Craft Trial.',
+        'Race still locks after New Game START.',
+        'KEY waits until every active hero is Lv100.',
+        'Ranked GR packs still scale with rank only. TRAIN under the fight does not buff monsters.',
+        'Rebirth still says Rebuild your bag. At AL 20, BLESSING still has optional Grand Rebirth.',
+      ],
+      fixed: <String>[
+        'Saves & cloud: reinstall can offer Android Auto Backup before a new game overwrites it; Play Games backup after midnight; safer RESTORE PREVIOUS with confirm and undo; clipboard import no longer blocks the save queue behind billing replay; clipboard import keeps pasted Cinders.',
+        'Fair play: device clock set back no longer re-earns offline gold or re-fills daily counters; Comeback Chest opens after a real 3+ day absence, not from clock tricks.',
+        'Purchases: VIP grants even if Remote Config has not listed it yet; empty grants are not acknowledged; cloud replace and clipboard import keep paid VIP; clipboard import does not grant VIP perks from pasted saves.',
+        'Apex FORGE: fast double-tap no longer double-spends; bag Apex listed under VAULT with Equip; NEXT RANK row matches NOW for legacy stats.',
+        'Ads: rewarded load retries back off (30 s up to 10 min) instead of hammering every screen; load failures report AdMob error code.',
+        'Readable text: fight target strip second line keeps “6 to the door” readable on narrow phones with DPS pill and quest chip.',
+        'Consent / analytics: collection waits for the UMP answer again so new installs count in GA4; EEA/UK consent shows before the guided tour like 1.14.',
+        'Many fight, town, and menu fixes from the 1.16 test pass and tutorial QA.',
+      ],
+    ),
+    ChangelogRelease(
+      version: '1.16.0',
       date: 'Dec 6, 2026',
       summary:
           'Your party fights on its own. Tap ENTER DUNGEON from town. Town is home.',
