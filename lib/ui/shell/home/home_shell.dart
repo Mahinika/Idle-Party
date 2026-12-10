@@ -14,6 +14,7 @@ import '../../../core/game_state.dart';
 import '../../../core/hub_chase.dart';
 import '../../../core/menu_alerts.dart';
 import '../../../core/menu_router.dart';
+import '../../../core/new_tab_mark.dart';
 import '../../../core/remote_tune.dart';
 import '../../../core/tutorial_machine.dart';
 import '../../first_session_tips.dart';
@@ -162,6 +163,16 @@ class _HomeShellState extends State<HomeShell> {
       DateTime.now().isBefore(_fightTapMuteUntil!);
 
   void _onRouter() {
+    // Opening ESSENCE, MAP or SHOP clears its "NEW!" flag for good.
+    final opened = router.route;
+    if (NewTabMark.routes.contains(opened)) {
+      final id = NewTabMark.tipId(opened);
+      if (!director.state.seenTips.contains(id)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          director.dismissTip(id);
+        });
+      }
+    }
     // In the cave GOLD is the dock under the fight, not a destination.
     // In town MARKET is a real GoldDock overlay (listings), so leave it open.
     if (router.route == MenuRoute.gold && director.state.inDungeon) {

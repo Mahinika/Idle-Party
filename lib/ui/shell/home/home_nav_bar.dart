@@ -4,12 +4,14 @@ import '../../../core/ashen_crown.dart';
 import '../../../core/game_state.dart';
 import '../../../core/menu_alerts.dart';
 import '../../../core/menu_router.dart';
+import '../../../core/new_tab_mark.dart';
 import '../../menu_chrome.dart';
 import '../../chunky_face.dart';
 import '../../game_icon.dart';
 import '../../game_theme.dart';
 import '../../web_click_bridge.dart';
 import '../tutorial_spot.dart';
+import 'attention_dot.dart';
 
 /// HEROES · ESSENCE · FIGHT · MAP · SHOP. The open tab shows icon_close_tab.
 class HomeNavBar extends StatelessWidget {
@@ -278,12 +280,15 @@ class HomeNavBar extends StatelessWidget {
 
   Widget _tab(MenuRoute route, String label, String icon, {String? count}) {
     final selected = router.route == route;
-    final alert = !selected && _alert(route);
+    final isNew = !selected && NewTabMark.isNew(state, route);
+    final alert = !selected && !isNew && _alert(route);
     final button = _button(
       label: selected ? 'Close $label' : label,
-      semantics: count == null
-          ? tabSemantics(label, selected: selected)
-          : '${tabSemantics(label, selected: selected)}, $count waiting',
+      semantics: count != null
+          ? '${tabSemantics(label, selected: selected)}, $count waiting'
+          : isNew
+          ? '${tabSemantics(label, selected: selected)}, new'
+          : tabSemantics(label, selected: selected),
       selected: selected,
       onTap: () {
         if (selected) {
@@ -299,6 +304,7 @@ class HomeNavBar extends StatelessWidget {
         count: count,
         selected: selected,
         alert: alert,
+        isNew: isNew,
       ),
     );
     return button;
@@ -313,6 +319,7 @@ class HomeNavBar extends StatelessWidget {
     required String? count,
     required bool selected,
     required bool alert,
+    bool isNew = false,
   }) {
     final face = Column(
       key: switch (route) {
@@ -332,8 +339,10 @@ class HomeNavBar extends StatelessWidget {
                 top: -6,
                 child: _CountPip(key: HomeNavBar.countKey, text: count),
               )
+            else if (isNew)
+              const Positioned(right: -16, top: -8, child: NewTabFlag())
             else if (alert)
-              const Positioned(right: -3, top: -3, child: _Dot()),
+              const Positioned(right: -4, top: -4, child: AttentionDot()),
             if (selected)
               Positioned(
                 right: -6,
@@ -355,7 +364,11 @@ class HomeNavBar extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: GameTheme.body(
               size: GameTheme.typeHint,
-              color: selected ? GameTheme.toggleOnText : GameTheme.parchment,
+              color: selected
+                  ? GameTheme.toggleOnText
+                  : isNew
+                  ? GameTheme.torchHot
+                  : GameTheme.parchment,
             ),
           ),
         ),
@@ -471,22 +484,6 @@ class _CountPip extends StatelessWidget {
             color: GameTheme.parchment,
           ).copyWith(height: 1.0),
         ),
-      ),
-    );
-  }
-}
-
-class _Dot extends StatelessWidget {
-  const _Dot();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 8,
-      height: 8,
-      decoration: const BoxDecoration(
-        color: GameTheme.hudHpDamage,
-        shape: BoxShape.circle,
       ),
     );
   }
