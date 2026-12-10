@@ -1,1 +1,1 @@
-- Home: a gold "NEW!" flag on ESSENCE, MAP and SHOP when they unlock, until you open the tab. Nav and rail alert dots are bigger. Battle text is one step larger (10 and 12 px). MENU no longer lists WATCH twice (SCROLLS opens the same sheet).
+- Home: a gold "NEW!" flag on ESSENCE, MAP and SHOP when they unlock, until you open the tab. Red alert dots on tabs and side buttons are bigger. Combat title and label text is one step larger (11 to 12 px).
