@@ -3,6 +3,7 @@ import 'first_climb_coach.dart';
 import 'game_logic.dart';
 import 'game_state.dart';
 import 'hub_chase.dart';
+import 'next_goal.dart';
 import 'return_week.dart';
 
 /// Shared “what am I chasing?” for hub TODAY, offline Up next, and Ascend copy.
@@ -137,6 +138,14 @@ class ChaseContract {
       return 'Tap CLAIM VAULT.';
     }
     final chase = HubChase.forState(state, now: now);
+    // D1: nothing to claim, but gold already covers the next TRAIN buy. Say
+    // so: it is the smallest step that makes the party stronger.
+    final trainReady = NextGoal.readyLine(state);
+    if (trainReady != null &&
+        chase.urgency != HubChaseUrgency.ready &&
+        !ChaseContract(chase: chase).isClaimable) {
+      return trainReady;
+    }
     final title = chase.title.trim();
     if (title.isEmpty || title.startsWith('Tomorrow:')) return null;
     if (inDungeon) {

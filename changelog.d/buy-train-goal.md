@@ -1,0 +1,1 @@
+- Goal line now says "Buy TRAIN AP" (or the best track) as soon as your gold covers it and nothing else is waiting to be claimed.
