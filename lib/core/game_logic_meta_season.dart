@@ -150,6 +150,7 @@ int _dailyVaultClaimPreviewEssence(GameState state, {DateTime? now}) {
   }
   if (GameLogic.checkInActive(state)) {
     gain += GameLogic.checkInPayout(state).essence;
+    gain += GameLogic.vaultStreakBonus(state, now: now);
   }
   return gain;
 }
@@ -205,6 +206,27 @@ GameState _claimDailyVault(GameState state, {DateTime? now}) {
     essenceGain += checkIn.essence;
     notices.add('${checkIn.name} · ${checkIn.prize}');
   }
+  final clock = now ?? DateTime.now();
+  final todayKey = MetaSystems.dailyDateKey(clock, md.roi2);
+  final streak = CheckIn.streakAfterClaim(
+    streak: md.vaultStreak,
+    lastDay: md.vaultStreakDay,
+    today: todayKey,
+    yesterday: MetaSystems.dailyDateKey(
+      clock.subtract(const Duration(days: 1)),
+      md.roi2,
+    ),
+  );
+  final streakBonus = GameLogic.checkInActive(next)
+      ? CheckIn.streakBonusEssence(
+          streak,
+          GameLogic.cheapestSanctuaryNextCost(next),
+        )
+      : 0;
+  if (streakBonus > 0) {
+    essenceGain += streakBonus;
+    notices.add('Streak $streak days · +${streakBonus}e');
+  }
   if (MonthPass.active(md, now: now)) {
     essenceGain += MonthPass.vaultEssence;
     notices.add('30-day pass · +${MonthPass.vaultEssence}e');
@@ -227,6 +249,8 @@ GameState _claimDailyVault(GameState state, {DateTime? now}) {
     lifetimeGoldEarned: next.lifetimeGoldEarned + (checkIn?.gold ?? 0),
     metaDepth: md.copyWith(
       dailyVaultClaimed: true,
+      vaultStreak: streak,
+      vaultStreakDay: todayKey,
       cinders: CinderWallet.earn(md.cinders, 1 + (checkIn?.cinders ?? 0)),
       embers: md.embers + (checkIn?.embers ?? 0),
       adTickets: min(9999, md.adTickets + (checkIn?.adTickets ?? 0)),
