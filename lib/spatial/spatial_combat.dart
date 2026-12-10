@@ -1025,6 +1025,9 @@ class SpatialWorld {
 
   /// The chest, trap, or altar in the first room already fired this visit.
   bool happeningSpent;
+  /// Seconds the treasure chest shakes before it bursts open.
+  static const double treasureShowSec = 2.0;
+
   double treasureTimer;
   bool awaitingExit;
 
@@ -3211,7 +3214,7 @@ abstract final class SpatialCombat {
       groundLoot: groundLoot,
       isTreasure: isTreasure,
       happeningSpent: RoomHappening.alreadyClaimed(state),
-      treasureTimer: isTreasure ? 1.2 : 0,
+      treasureTimer: isTreasure ? SpatialWorld.treasureShowSec : 0,
       activeChamber: firstCombat,
       clearedChambers: <int>{0},
       openGateIds: {
@@ -4173,6 +4176,22 @@ abstract final class SpatialCombat {
           radius: 0.7,
           life: 0.4,
         );
+        if (!state.reducedVfx) {
+          // Loot flies out of the chest in a ring of gold and violet sparks.
+          for (var i = 0; i < 8; i++) {
+            final a = i * math.pi / 4 + 0.2;
+            spawnBurst(
+              world,
+              x: cell.$1 + 0.5,
+              y: cell.$2 + 0.4,
+              argb: i.isEven ? 0xFFFFE08A : 0xFFCC77FF,
+              radius: 0.22,
+              life: 0.5,
+              vx: math.cos(a) * 3.2,
+              vy: math.sin(a) * 3.2 - 1.5,
+            );
+          }
+        }
         world.pendingFeelPickups += 1;
         // Chest gold paid once in completeCurrentRoom via treasureGoldBudget.
         return _stepResult(
