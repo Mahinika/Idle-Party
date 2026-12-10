@@ -1284,6 +1284,8 @@ metaDepth.stashGoldBuys
 metaDepth.titles
 metaDepth.torchKeepLevel
 metaDepth.unlockedSpecs
+metaDepth.vaultStreak
+metaDepth.vaultStreakDay
 metaDepth.weeklyBestTimedKey
 metaDepth.weeklyClaimed
 metaDepth.weeklyKey
