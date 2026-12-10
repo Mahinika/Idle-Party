@@ -14,6 +14,7 @@ changes this file.
 ## [1.17.0] — 2026-12-13
 
 - Release prep for 1.17.0 (255): version bump, in-game patch notes, Play What's New (en-US, sv-SE).
+- CI: only cancel in-progress workflow runs for pull requests; main and release pushes run to completion. Retry sdkmanager Android SDK/NDK install on corrupt zip flakes.
 
 - Rank-up fanfare: when the launch rank line shows a climb on KEY, GAUNTLET, GR, or PARTY, a short gold flash plays on the strip. Battery saver keeps the line and skips the flash. Drops look the same as before.
 - Fix balance sim RNG: mid-fight Daily quest progress no longer rolls the calendar in the cave, so class-balance sims keep combat RNG stable after R2-084 AUTO EQUIP/flask hooks. Offline determinism fixtures updated.
