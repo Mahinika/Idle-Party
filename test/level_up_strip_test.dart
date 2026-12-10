@@ -28,5 +28,8 @@ void main() {
     expect(find.text('LEVEL UP!'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
     expect(find.text('LEVEL UP!'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    director.dispose();
+    await tester.pump(const Duration(seconds: 10));
   });
 }
