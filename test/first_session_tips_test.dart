@@ -298,7 +298,7 @@ void main() {
     expect(FirstSessionTips.nextTipId(withBag, inDungeon: false), 'bag');
     expect(
       FirstSessionTips.lineFor(withBag, CoachTarget.gear, inDungeon: false),
-      contains('HEROES'),
+      contains('PARTY'),
     );
   });
 

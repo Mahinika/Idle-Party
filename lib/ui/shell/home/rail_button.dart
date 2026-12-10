@@ -5,6 +5,7 @@ import '../../../core/game_state.dart';
 import '../../../core/menu_router.dart';
 import '../../game_icon.dart';
 import '../../game_theme.dart';
+import 'attention_dot.dart';
 import '../../web_click_bridge.dart';
 import 'home_catalog.dart';
 
@@ -83,14 +84,7 @@ class RailButton extends StatelessWidget {
                         Positioned(
                           right: -2,
                           top: -2,
-                          child: Container(
-                            width: 7,
-                            height: 7,
-                            decoration: const BoxDecoration(
-                              color: GameTheme.hudHpDamage,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
+                          child: const AttentionDot(),
                         ),
                     ],
                   ),
@@ -155,14 +149,7 @@ class RailButton extends StatelessWidget {
                 Positioned(
                   right: -3,
                   top: -3,
-                  child: Container(
-                    width: 7,
-                    height: 7,
-                    decoration: const BoxDecoration(
-                      color: GameTheme.hudHpDamage,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
+                  child: const AttentionDot(),
                 ),
             ],
           ),

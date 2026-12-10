@@ -156,7 +156,7 @@ void main() {
     expect(state.tutorialProgress.stepId, TutorialSteps.wearGear);
   });
 
-  test('TRAIN and HEROES cards show on their own steps and pay 0', () {
+  test('TRAIN and PARTY cards show on their own steps and pay 0', () {
     final train = GameLogic.enterDungeon(
       GameLogic.createInitialState().copyWith(
         bossVictories: 1,
@@ -463,7 +463,7 @@ void main() {
       ),
     );
     expect(TutorialPresenter.card(glowing)?.id, TutorialSteps.legendaryDrop);
-    expect(TutorialPresenter.card(glowing)!.text, contains('HEROES'));
+    expect(TutorialPresenter.card(glowing)!.text, contains('PARTY'));
     expect(
       TutorialMachine.dismissTip(
         glowing,
