@@ -46,34 +46,13 @@ install_from_google_zip() {
 }
 
 install_via_sdkmanager() {
-  local sdkmanager=""
-  for candidate in \
-    "${android_home}/cmdline-tools/latest/bin/sdkmanager" \
-    "${android_home}/cmdline-tools/bin/sdkmanager" \
-    "${android_home}/tools/bin/sdkmanager"; do
-    if [[ -x "$candidate" ]]; then
-      sdkmanager="$candidate"
-      break
-    fi
-  done
-  if [[ -z "$sdkmanager" ]]; then
-    echo "sdkmanager not found under ${android_home}" >&2
-    return 1
+  local script_dir
+  script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  # shellcheck source=sdkmanager_install_retry.sh
+  source "${script_dir}/sdkmanager_install_retry.sh"
+  if sdkmanager_install_retry "$android_home" "$NDK_VERSION" "${NDK_PKG}" && ndk_ready; then
+    return 0
   fi
-  echo "Using sdkmanager: ${sdkmanager}"
-  set +o pipefail
-  yes | "$sdkmanager" --licenses >/dev/null 2>&1 || true
-  for attempt in 1 2 3; do
-    echo "sdkmanager ${NDK_PKG} (attempt ${attempt}/3)..."
-    rm -rf "$ndk_dir" "${android_home}/.temp/PackageOperation" 2>/dev/null || true
-    yes | "$sdkmanager" --install "${NDK_PKG}" || true
-    if ndk_ready; then
-      set -o pipefail
-      return 0
-    fi
-    sleep $((attempt * 20))
-  done
-  set -o pipefail
   return 1
 }
 

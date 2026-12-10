@@ -49,7 +49,11 @@ void main() {
       expect(yaml, isNot(contains("flutter-version: '3.47.9'")), reason: path);
     }
     final ci = File('.github/workflows/ci.yml').readAsStringSync();
-    expect(ci, contains('cancel-in-progress: true'));
+    expect(
+      ci,
+      contains("cancel-in-progress: \${{ github.event_name == 'pull_request' }}"),
+    );
+    expect(ci, contains('install_android_sdk_ci.sh'));
     expect(ci, contains('timeout-minutes: 45'));
     expect(ci, contains('timeout-minutes: 40'));
     expect(ci, contains('timeout-minutes: 10'));
