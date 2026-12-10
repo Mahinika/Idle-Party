@@ -201,7 +201,7 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
     _loadImages(widget.director.state.dungeonId);
     LpcWarriorPaperdollFlags.listenable.addListener(_onLpcFlagChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && LpcWarriorPaperdollFlags.enabled) {
+      if (mounted && LpcWarriorPaperdollFlags.fightEnabled) {
         unawaited(_mergeLpcFramesIfNeeded());
       }
     });
@@ -209,7 +209,7 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
 
   void _onLpcFlagChanged() {
     if (!mounted) return;
-    if (LpcWarriorPaperdollFlags.enabled) {
+    if (LpcWarriorPaperdollFlags.fightEnabled) {
       unawaited(_mergeLpcFramesIfNeeded());
     } else {
       setState(() {});
@@ -219,7 +219,7 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
   /// Loads LPC composite PNGs into [_bodyByPath] when the flag turns on after
   /// the dungeon already cached rig-only paths.
   Future<void> _mergeLpcFramesIfNeeded() async {
-    if (!LpcWarriorPaperdollFlags.enabled) return;
+    if (!LpcWarriorPaperdollFlags.fightEnabled) return;
     final heroes = widget.director.state.heroes;
     if (!LpcWarriorBodyArt.partyNeedsLpc(heroes)) return;
     final missing = LpcWarriorBodyArt.pathsMissingFrom(
@@ -748,7 +748,7 @@ class _SpatialDungeonViewState extends State<SpatialDungeonView>
     final bodyPaths = [
       ...BodyFamilyCatalog.allAssetPaths,
       ...OwnedGearAssets.dollOverlayPaths,
-      if (LpcWarriorPaperdollFlags.enabled)
+      if (LpcWarriorPaperdollFlags.fightEnabled)
         ...LpcWarriorCatalog.pathsForParty(widget.director.state.heroes),
     ];
     final bodyImages = await _loadInSlices(

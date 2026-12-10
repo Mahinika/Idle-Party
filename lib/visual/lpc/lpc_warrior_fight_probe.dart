@@ -64,7 +64,7 @@ class _LpcWarriorFightProbePainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
   final useLpc =
         flagOn &&
-        LpcWarriorPaperdollFlags.enabled &&
+        LpcWarriorPaperdollFlags.fightEnabled &&
         LpcWarriorCatalog.supportsHero(hero);
     if (useLpc &&
         LpcWarriorPainter.paint(

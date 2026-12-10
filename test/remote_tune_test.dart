@@ -3,6 +3,7 @@ import 'package:idle_party/core/ad_boost.dart';
 import 'package:idle_party/core/remote_tune.dart';
 import 'package:idle_party/core/shop_catalog.dart';
 import 'package:idle_party/core/wisp_gift.dart';
+import 'package:idle_party/visual/lpc/lpc_warrior_flags.dart';
 
 void main() {
   tearDown(RemoteTune.reset);
@@ -126,5 +127,15 @@ void main() {
       RemoteTune.pin(ShopCatalog.foreverBundle).first.id,
       'perm_scrolls_all',
     );
+  });
+
+  test('lpc_heroes_enabled is off by default and drives the fight flag', () {
+    expect(RemoteTune.lpcHeroesEnabled, isFalse);
+    expect(LpcWarriorPaperdollFlags.fightEnabled, isFalse);
+    RemoteTune.apply(lpcHeroesEnabled: true);
+    expect(LpcWarriorPaperdollFlags.fightEnabled, isTrue);
+    expect(LpcWarriorPaperdollFlags.enabled, isFalse);
+    RemoteTune.reset();
+    expect(LpcWarriorPaperdollFlags.fightEnabled, isFalse);
   });
 }

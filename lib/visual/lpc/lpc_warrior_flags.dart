@@ -1,8 +1,9 @@
 import 'package:flutter/foundation.dart';
 
-/// Debug-only LPC warrior paperdoll. Always false in release builds.
+/// LPC warrior paperdoll. [enabled] (GEAR/hub dolls) is debug-only and false
+/// in release; [fightEnabled] also follows Remote Config `lpc_heroes_enabled`.
 ///
-/// No Remote Config — QA enables via MORE → SETTINGS (debug) or
+/// QA enables via MORE → SETTINGS (debug) or
 /// `--dart-define=LPC_WARRIOR_PAPERDOLL=true` in debug/profile builds.
 abstract final class LpcWarriorPaperdollFlags {
   static const compileEnable = bool.fromEnvironment(
@@ -22,6 +23,19 @@ abstract final class LpcWarriorPaperdollFlags {
     return compileEnable || _debugSession;
   }
 
+  static bool _remote = false;
+
+  /// Remote Config `lpc_heroes_enabled`. Turns LPC heroes on in dungeon
+  /// fights only, in release too. GEAR and hub dolls keep the shipped art.
+  static void setRemote(bool value) {
+    if (_remote == value) return;
+    _remote = value;
+    _notifier.touch();
+  }
+
+  /// LPC heroes in fights: debug toggle, dart-define, or Remote Config.
+  static bool get fightEnabled => enabled || _remote;
+
   static void setDebugSession(bool value) {
     assert(kDebugMode);
     if (_debugSession == value) return;
@@ -38,6 +52,7 @@ abstract final class LpcWarriorPaperdollFlags {
   @visibleForTesting
   static void resetForTest() {
     _debugSession = false;
+    _remote = false;
     _notifier.touch();
   }
 }

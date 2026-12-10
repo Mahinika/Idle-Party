@@ -1,4 +1,5 @@
 import 'ad_boost.dart';
+import '../visual/lpc/lpc_warrior_flags.dart';
 import 'shop_catalog.dart';
 
 /// Live knobs from Firebase Remote Config.
@@ -28,6 +29,7 @@ abstract final class RemoteTune {
   static const String keyLiveEventEnd = 'live_event_end_utc';
   static const String keyLiveEventName = 'live_event_name';
   static const String keyRankChangeStrip = 'rank_change_strip';
+  static const String keyLpcHeroesEnabled = 'lpc_heroes_enabled';
 
   static const int defaultDailyCap = 8;
   static const bool defaultTownEnabled = true;
@@ -63,6 +65,7 @@ abstract final class RemoteTune {
   static String _liveEventEnd = '';
   static String _liveEventName = '';
   static bool _rankChangeStrip = true;
+  static bool _lpcHeroesEnabled = false;
 
   static int get wispDailyCap => _dailyCap;
   static int get wispFirstDelayMs => _firstDelaySec * 1000;
@@ -91,6 +94,9 @@ abstract final class RemoteTune {
 
   /// Home line "Up 3 places on PARTY" after launch. Shipped on.
   static bool get rankChangeStrip => _rankChangeStrip;
+
+  /// LPC hero art in fights. Shipped off.
+  static bool get lpcHeroesEnabled => _lpcHeroesEnabled;
 
   static String get liveEventId => _liveEventId;
   static double get liveEventMultiplier => _liveEventMul;
@@ -143,6 +149,7 @@ abstract final class RemoteTune {
     keyLiveEventEnd: '',
     keyLiveEventName: '',
     keyRankChangeStrip: true,
+    keyLpcHeroesEnabled: false,
   };
 
   /// [fromRemote] is true only after a fetch this process accepted.
@@ -168,6 +175,7 @@ abstract final class RemoteTune {
     String? liveEventEnd,
     String? liveEventName,
     bool? rankChangeStrip,
+    bool? lpcHeroesEnabled,
     bool fromRemote = false,
   }) {
     final cap = _inRange(dailyCap, minDailyCap, maxDailyCap, defaultDailyCap);
@@ -202,6 +210,8 @@ abstract final class RemoteTune {
     _liveEventEnd = (liveEventEnd ?? _liveEventEnd).trim();
     _liveEventName = (liveEventName ?? _liveEventName).trim();
     _rankChangeStrip = rankChangeStrip ?? _rankChangeStrip;
+    _lpcHeroesEnabled = lpcHeroesEnabled ?? _lpcHeroesEnabled;
+    LpcWarriorPaperdollFlags.setRemote(_lpcHeroesEnabled);
     _wispFromRemote =
         fromRemote &&
         (cap != defaultDailyCap ||
@@ -226,6 +236,7 @@ abstract final class RemoteTune {
     liveEventEnd: '',
     liveEventName: '',
     rankChangeStrip: true,
+    lpcHeroesEnabled: false,
   );
 
   /// Bool feature flag from Remote Config. Web, tests, and a missing value
