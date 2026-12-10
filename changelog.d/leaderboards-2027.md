@@ -1,0 +1,1 @@
+- RANKS: every month of 2027 has its own KEY, Gauntlet, and Ranked GR boards.

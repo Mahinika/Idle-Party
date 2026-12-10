@@ -360,8 +360,8 @@ void main() {
 
     test('a month without Console ids does not pretend Play is missing', () {
       expect(PlayLeaderboardIds.hasBoards('2026-11'), isTrue);
-      expect(PlayLeaderboardIds.usesFallbackMonth('2027-02'), isTrue);
-      expect(PlayLeaderboardIds.hasBoards('2027-02'), isTrue);
+      expect(PlayLeaderboardIds.usesFallbackMonth('2028-01'), isTrue);
+      expect(PlayLeaderboardIds.hasBoards('2028-01'), isTrue);
       expect(
         PlayLeaderboardIds.unavailableMessage(
           playGamesSupported: true,
@@ -393,28 +393,36 @@ void main() {
       expect(PlayLeaderboardIds.reusedBoardNotice('2027-01'), isNull);
     });
 
-    test('2027 placeholder rows fall back to the newest live boards', () {
-      for (var m = 2; m <= 12; m++) {
+    test('every 2027 month has its own boards', () {
+      final ids = <String>{};
+      for (var m = 1; m <= 12; m++) {
         final month = '2027-${m.toString().padLeft(2, '0')}';
         expect(PlayLeaderboardIds.byMonth.containsKey(month), isTrue);
-        expect(PlayLeaderboardIds.hasBoards(month), isTrue);
-        expect(PlayLeaderboardIds.usesFallbackMonth(month), isTrue);
-        expect(
-          PlayLeaderboardIds.timedKeyId(month),
-          PlayLeaderboardIds.timedKeyId('2027-01'),
-        );
-        expect(
-          PlayLeaderboardIds.gauntletId(month),
-          PlayLeaderboardIds.gauntletId('2027-01'),
-        );
-        expect(
-          PlayLeaderboardIds.greaterRiftId(month),
-          PlayLeaderboardIds.greaterRiftId('2027-01'),
-        );
-        expect(PlayLeaderboardIds.reusedBoardNotice(month), isNotNull);
+        expect(PlayLeaderboardIds.usesFallbackMonth(month), isFalse);
+        expect(PlayLeaderboardIds.reusedBoardNotice(month), isNull);
+        ids
+          ..add(PlayLeaderboardIds.timedKeyId(month))
+          ..add(PlayLeaderboardIds.gauntletId(month))
+          ..add(PlayLeaderboardIds.greaterRiftId(month));
       }
-      expect(PlayLeaderboardIds.usesFallbackMonth('2026-12'), isFalse);
-      expect(PlayLeaderboardIds.timedKeyId('2028-03'), isNot(contains('XXXX')));
+      expect(ids.length, 36);
+    });
+
+    test('a month past the table falls back to the newest live boards', () {
+      expect(PlayLeaderboardIds.usesFallbackMonth('2028-03'), isTrue);
+      expect(
+        PlayLeaderboardIds.timedKeyId('2028-03'),
+        PlayLeaderboardIds.timedKeyId('2027-12'),
+      );
+      expect(
+        PlayLeaderboardIds.gauntletId('2028-03'),
+        PlayLeaderboardIds.gauntletId('2027-12'),
+      );
+      expect(
+        PlayLeaderboardIds.greaterRiftId('2028-03'),
+        PlayLeaderboardIds.greaterRiftId('2027-12'),
+      );
+      expect(PlayLeaderboardIds.reusedBoardNotice('2028-03'), isNotNull);
     });
 
     test('legacy save defaults Play Games fields', () {
