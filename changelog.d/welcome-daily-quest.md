@@ -1,1 +1,0 @@
-- Welcome Back now shows today's Daily quest with its progress and pay (gold and essence), so the reward is visible the moment the game opens.

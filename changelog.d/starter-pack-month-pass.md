@@ -1,2 +1,0 @@
-- SHOP: Starter pack (R2-047) for 48 hours after the first boss: 6h Scroll of Battle, 2 Ad Tickets and 500 gold, one purchase. It leads the hub SHOP offer during its window. Off until Remote Config `starter_pack_listed` is on and Play lists `starter_pack`.
-- SHOP: 30-day pass (R2-124) beside VIP: claim 5 Ad Tickets a day in SCROLLS and +10 essence on each Daily Vault claim. Not Ad-free, no gold boost, no auto-renew; each buy adds 30 days. Off until Remote Config `month_pass_listed` is on and Play lists `month_pass`.

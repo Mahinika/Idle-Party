@@ -1,1 +1,0 @@
-- Rank-up fanfare: when the launch rank line shows a climb on KEY, GAUNTLET, GR, or PARTY, a short gold flash plays on the strip. Battery saver keeps the line and skips the flash. Drops look the same as before.

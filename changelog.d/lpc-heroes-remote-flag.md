@@ -1,1 +1,0 @@
-- Remote Config key `lpc_heroes_enabled` (off by default) can switch on the new LPC hero art in fights without a new build.

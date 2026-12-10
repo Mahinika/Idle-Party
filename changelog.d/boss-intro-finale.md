@@ -1,1 +1,0 @@
-- Boss fights: the name card now comes with a short screen shake, and the boss kill finale (slow motion, shake, gold rain) respects battery saver: no shake and no gold rain, slow motion stays.
