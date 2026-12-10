@@ -4,13 +4,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/analytics_events.dart';
 import 'package:idle_party/core/app_analytics.dart';
+import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/play_games_bridge.dart';
 import 'package:idle_party/core/play_games_scores.dart';
 import 'package:idle_party/core/play_leaderboard_ids.dart';
 import 'package:idle_party/core/rank_change.dart';
 import 'package:idle_party/core/remote_tune.dart';
+import 'package:idle_party/models/hero_spec.dart';
 import 'package:idle_party/ui/shell/rank_change_strip.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+Future<GameDirector> _bootDirector() async {
+  final director = GameDirector(
+    InMemoryGameStorage(),
+    enableSpatialLoop: false,
+  );
+  await director.boot();
+  await director.startNewGame(HeroSpecs.starterUnlocked);
+  return director;
+}
 
 const _month = '2027-01';
 
@@ -174,14 +186,17 @@ void main() {
   testWidgets('strip shows the line, hides on tap and after a while', (
     tester,
   ) async {
+    final director = await _bootDirector();
     SharedPreferences.setMockInitialValues({
       RankChange.prefsKey: jsonEncode({_party: 15}),
     });
     RankChange.debugRunInTests = true;
     PlayGamesBridge.debugLoadMyRanks = (_) async => {_party: 12};
     await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(body: RankChangeStrip(monthKey: _month)),
+      MaterialApp(
+        home: Scaffold(
+          body: RankChangeStrip(director: director, monthKey: _month),
+        ),
       ),
     );
     expect(find.byKey(RankChangeStripKeys.strip), findsNothing);
@@ -202,22 +217,63 @@ void main() {
       RankChange.prefsKey: jsonEncode({_party: 10}),
     });
     await tester.pumpWidget(const SizedBox());
+    director.dispose();
+    await tester.pump(RankChange.visibleFor);
+    final director2 = await _bootDirector();
     await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(body: RankChangeStrip(monthKey: _month)),
+      MaterialApp(
+        home: Scaffold(
+          body: RankChangeStrip(director: director2, monthKey: _month),
+        ),
       ),
     );
     await tester.pump(RankChange.startDelay);
     await tester.pump();
     await tester.pump();
     expect(find.text('2 players passed you on PARTY'), findsOneWidget);
+    expect(find.byType(TweenAnimationBuilder<double>), findsNothing);
     await tester.pump(RankChange.visibleFor);
     expect(find.byKey(RankChangeStripKeys.strip), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    director2.dispose();
+    await tester.pump(RankChange.visibleFor);
+  });
+
+  testWidgets('climb plays a gold flash; battery saver keeps the line calm', (
+    tester,
+  ) async {
+    final director = await _bootDirector();
+    SharedPreferences.setMockInitialValues({
+      RankChange.prefsKey: jsonEncode({_party: 15}),
+    });
+    RankChange.debugRunInTests = true;
+    PlayGamesBridge.debugLoadMyRanks = (_) async => {_party: 12};
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RankChangeStrip(director: director, monthKey: _month),
+        ),
+      ),
+    );
+    await tester.pump(RankChange.startDelay);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(TweenAnimationBuilder<double>), findsOneWidget);
+
+    director.setBatterySaver(true);
+    await tester.pump();
+    expect(find.byType(TweenAnimationBuilder<double>), findsNothing);
+    expect(find.text('Up 3 places on PARTY'), findsOneWidget);
+    RankChange.dismiss();
+    await tester.pumpWidget(const SizedBox());
+    director.dispose();
+    await tester.pump(RankChange.visibleFor);
   });
 
   testWidgets('tap opens RANKS and the shown and tap events are counted', (
     tester,
   ) async {
+    final director = await _bootDirector();
     SharedPreferences.setMockInitialValues({
       RankChange.prefsKey: jsonEncode({_party: 15}),
     });
@@ -231,7 +287,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: RankChangeStrip(monthKey: _month, onOpen: () => opened++),
+          body: RankChangeStrip(
+            director: director,
+            monthKey: _month,
+            onOpen: () => opened++,
+          ),
         ),
       ),
     );
@@ -244,5 +304,8 @@ void main() {
     expect(opened, 1);
     expect(events, contains('${AnalyticsEvents.rankChangeTap}:up'));
     expect(find.byKey(RankChangeStripKeys.strip), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    director.dispose();
+    await tester.pump(RankChange.visibleFor);
   });
 }

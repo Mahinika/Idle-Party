@@ -272,6 +272,7 @@ class _HomeShellState extends State<HomeShell> {
                     // Play board rank moved since last launch. Once a session.
                     if (!sheet)
                       RankChangeStrip(
+                        director: director,
                         compact: true,
                         monthKey: _rankMonthKey(state),
                         onOpen: () => openHubRanksSheet(context, director),
