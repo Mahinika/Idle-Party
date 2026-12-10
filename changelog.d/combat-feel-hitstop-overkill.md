@@ -1,0 +1,1 @@
+- Fight feel: crit hit-stop (~0.1 s) only on a killing crit or a crit far above a normal hit; battery saver and Minimal VFX skip it. OVERKILL, green heal numbers, and fast-kill shouts (TRIPLE, RAMPAGE). DODGE, BLOCK, and PARRY unchanged.

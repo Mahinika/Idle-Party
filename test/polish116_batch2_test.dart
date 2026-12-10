@@ -158,9 +158,8 @@ void main() {
       expect(FightFieldControls.panelToggleFaceText(full: false), 'FIGHT');
     });
 
-    test('crit hit-stop is 1–2 frames and respects reduced motion', () {
-      expect(CombatHitStop.critSeconds, closeTo(0.032, 0.0001));
-      expect(CombatHitStop.critSeconds, lessThan(0.04));
+    test('crit hit-stop is ~0.1 s and respects reduced motion', () {
+      expect(CombatHitStop.critSeconds, closeTo(0.10, 0.02));
       expect(
         CombatHitStop.allowCrit(
           pace: 1,

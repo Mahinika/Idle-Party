@@ -299,12 +299,23 @@ int combatHurtEnemy(
   SpatialActor enemy,
   int dealt, {
   bool soft = false,
+  bool isCrit = false,
+  int typicalDealt = 0,
 }) {
   if (dealt <= 0 || enemy.team != SpatialTeam.enemy) return 0;
   if (enemy.role == EnemyRole.boss && world.relicBossDamageMul > 1) {
     dealt = math.max(1, (dealt * world.relicBossDamageMul).round());
   }
+  final hpBefore = enemy.hp;
   enemy.hp = math.max(0, enemy.hp - dealt);
+  CombatPayoffFeel.onEnemyDamaged(
+    world,
+    enemy,
+    hpBefore: hpBefore,
+    dealt: dealt,
+    isCrit: isCrit,
+    typicalDealt: typicalDealt,
+  );
   final life = enemy.hp <= 0
       ? 0.45
       : soft

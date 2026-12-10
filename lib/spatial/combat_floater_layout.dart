@@ -189,7 +189,10 @@ abstract final class CombatFloaterLayout {
 
   static bool isPayoffBannerWord(String text) {
     final t = text.trim().toUpperCase();
-    return t.contains('ELITE DOWN') ||
+    return t == 'OVERKILL' ||
+        t == 'TRIPLE' ||
+        t == 'RAMPAGE' ||
+        t.contains('ELITE DOWN') ||
         t.contains('LEVEL UP') ||
         t.contains('BOSS DOWN') ||
         t.contains('CHEST');
@@ -510,7 +513,7 @@ abstract final class CombatFloaterLayout {
       return 0xFFF4E8D0;
     }
     if (RegExp(r'^([A-Za-z] )?\+').hasMatch(t)) {
-      return 0xFFB8F5E8;
+      return 0xFF6AE878;
     }
     if (isAbilityOrStatusName(t) || RegExp(r' x\d+$').hasMatch(t)) {
       return 0xFFFFE4B5;

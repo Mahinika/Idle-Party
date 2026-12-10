@@ -1354,6 +1354,7 @@ abstract final class AbilityEffectRunner {
       (raw * spellcraftMul).round(),
     );
     final spellCrit = hero.spellCrit > 0 && rng.nextInt(100) < hero.spellCrit;
+    final rawBeforeSpellCrit = raw;
     if (spellCrit) raw = math.max(2, (raw * 1.5).round());
     // Vendetta / Combustion still use combustionTimer. Cold Blood and
     // Arcane Power are their own windows so they do not amp white swings.
@@ -1534,8 +1535,21 @@ abstract final class AbilityEffectRunner {
       defense: enemy.effectiveDefense,
       attackerAttack: hero.attack,
     );
+    final typicalDealt = spellCrit
+        ? CombatRatings.mitigateByArmor(
+            rawDamage: rawBeforeSpellCrit,
+            defense: enemy.effectiveDefense,
+            attackerAttack: hero.attack,
+          )
+        : dealt;
     final wasAlive = enemy.hp > 0;
-    SpatialCombat.hurtEnemy(world, enemy, dealt);
+    SpatialCombat.hurtEnemy(
+      world,
+      enemy,
+      dealt,
+      isCrit: spellCrit,
+      typicalDealt: typicalDealt,
+    );
     SpatialCombat.recordHeroDamage(hero, dealt);
     SpatialCombat.applyTankSoftThreat(hero, enemy);
     SpatialCombat.spawnSlash(world, from: hero, to: enemy, isCrit: spellCrit);
