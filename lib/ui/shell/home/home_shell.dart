@@ -25,6 +25,7 @@ import '../../web_click_bridge.dart';
 import '../live_event_strip.dart';
 import '../../hub/hub_ranks.dart';
 import '../rank_change_strip.dart';
+import '../level_up_strip.dart';
 import '../power_pulse_strip.dart';
 import '../menu_surface.dart';
 import 'director_select.dart';
@@ -266,6 +267,8 @@ class _HomeShellState extends State<HomeShell> {
                     // Power went up (gear, level, TRAIN): a few seconds only.
                     if (!sheet)
                       PowerPulseStrip(director: director, compact: true),
+                    // A hero leveled up: short banner with a gold flash.
+                    if (!sheet) LevelUpStrip(director: director, compact: true),
                     // Play board rank moved since last launch. Once a session.
                     if (!sheet)
                       RankChangeStrip(

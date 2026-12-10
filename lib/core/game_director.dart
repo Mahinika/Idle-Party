@@ -735,6 +735,15 @@ class GameDirector extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Test helper: first hero gains a level and listeners are notified.
+  @visibleForTesting
+  void debugLevelUpFirstHero() {
+    final h = [..._state.heroes];
+    h[0] = h[0].levelUp();
+    _state = _state.copyWith(heroes: h);
+    notifyListeners();
+  }
+
   /// Test helper: move wallet gold without touching meta.
   @visibleForTesting
   void debugSetGold(int gold) {
