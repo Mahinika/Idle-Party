@@ -8,6 +8,7 @@ import '../../core/analytics_events.dart';
 import '../../core/chase_contract.dart';
 import '../../core/offline_progress.dart';
 import '../../core/remote_tune.dart';
+import '../../core/today_board.dart';
 import '../../core/chase_dispatcher.dart';
 import '../../core/comeback_chest.dart';
 import '../../core/game_director.dart';
@@ -62,6 +63,7 @@ Future<void> showOfflineProgressDialog(
   final contract = ChaseContract.fromState(rewardState);
   final upNext = contract.upNextLine;
   final checkInLine = GameLogic.checkInWelcomeLine(rewardState);
+  final dailyQuestLine = TodayBoard.dailyQuestLine(rewardState);
   final chase = contract.chase;
   final rows = summary?.highlightRows ?? const <(String, String)>[];
   // lootLead merged into welcomeLead in the dialog body.
@@ -312,6 +314,13 @@ Future<void> showOfflineProgressDialog(
               Text(
                 checkInLine,
                 style: GameTheme.readable(color: GameTheme.torchHot),
+              ),
+            ],
+            if (dailyQuestLine.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                dailyQuestLine,
+                style: GameTheme.readable(color: GameTheme.parchment),
               ),
             ],
             if (upNext.isNotEmpty) ...[
