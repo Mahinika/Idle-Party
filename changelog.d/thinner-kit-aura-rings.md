@@ -1,0 +1,1 @@
+- Fight: hero shield, ward, and other kit buff rings use thinner strokes and lower alpha so LPC bodies stay readable; effect colors unchanged.
