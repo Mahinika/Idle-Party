@@ -936,6 +936,7 @@ class SpatialWorld {
     this.petHealBoost = 0,
     this.pendingAbilityCasts = 0,
     this.pendingFeelCrits = 0,
+    this.pendingFeelBigHits = 0,
     this.pendingFeelLevelUps = 0,
     this.pendingFeelKills = 0,
     this.pendingFeelPickups = 0,
@@ -1102,6 +1103,9 @@ class SpatialWorld {
   /// Crit hits this step (audio/haptics; counted even when VFX is reduced).
   int pendingFeelCrits;
 
+  /// Outgoing hits that cleared [CombatFloaterLayout.bigHitDamageThreshold].
+  int pendingFeelBigHits;
+
   /// Hero level-ups this step (audio/haptics; counted even when VFX is reduced).
   int pendingFeelLevelUps;
 
@@ -1170,6 +1174,7 @@ class SpatialStepResult {
     this.kills = 0,
     this.abilityCasts = 0,
     this.critHits = 0,
+    this.bigHits = 0,
     this.heroLevelUps = 0,
     this.lootPickups = 0,
     this.stairsOpened = false,
@@ -1191,6 +1196,9 @@ class SpatialStepResult {
 
   /// Crits landed this result — live juice only (offline ignores).
   final int critHits;
+
+  /// Big outgoing hits this result (screen punch; live juice only).
+  final int bigHits;
 
   /// Combat hit feel events (blade / bow / spell_*) for this step.
   final List<CombatFeelHit> feelHits;
@@ -3504,6 +3512,7 @@ abstract final class SpatialCombat {
         petHealBoost: state.petHealBoost,
         pendingAbilityCasts: world.pendingAbilityCasts,
         pendingFeelCrits: world.pendingFeelCrits,
+        pendingFeelBigHits: world.pendingFeelBigHits,
         pendingFeelLevelUps: world.pendingFeelLevelUps,
         pendingFeelKills: world.pendingFeelKills,
         pendingFeelPickups: world.pendingFeelPickups,
@@ -3965,6 +3974,8 @@ abstract final class SpatialCombat {
     world.pendingAbilityCasts = 0;
     final crits = world.pendingFeelCrits;
     world.pendingFeelCrits = 0;
+    final bigHits = world.pendingFeelBigHits;
+    world.pendingFeelBigHits = 0;
     final levels = world.pendingFeelLevelUps;
     world.pendingFeelLevelUps = 0;
     final kills = world.pendingFeelKills;
@@ -3994,6 +4005,7 @@ abstract final class SpatialCombat {
       kills: kills,
       abilityCasts: casts,
       critHits: crits,
+      bigHits: bigHits,
       heroLevelUps: levels,
       lootPickups: pickups,
       stairsOpened: stairs > 0,
@@ -4006,6 +4018,12 @@ abstract final class SpatialCombat {
 
   static void _noteFeelCrit(SpatialWorld world) {
     world.pendingFeelCrits++;
+  }
+
+  /// Big outgoing damage — one short screen punch per step max.
+  static void noteFeelBigHit(SpatialWorld world) {
+    if (world.pendingFeelBigHits > 0) return;
+    world.pendingFeelBigHits++;
   }
 
   static void _noteFeelLevelUp(SpatialWorld world) {

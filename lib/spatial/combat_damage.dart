@@ -311,5 +311,12 @@ int combatHurtEnemy(
       ? 0.12
       : (enemy.role == EnemyRole.boss ? 0.28 : 0.22);
   enemy.hitFlash = math.max(enemy.hitFlash, life);
+  if (!soft &&
+      CombatFloaterLayout.qualifiesForScreenPunch(
+        dealt,
+        targetMaxHp: enemy.maxHp,
+      )) {
+    SpatialCombat.noteFeelBigHit(world);
+  }
   return dealt;
 }
