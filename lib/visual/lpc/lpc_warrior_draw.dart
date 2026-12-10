@@ -1,10 +1,10 @@
-import '../character_visual_painter.dart';
+import 'lpc_fight_draw.dart';
 
-/// Logical draw span for 128×128 LPC composites (matches rig skeleton extent).
+export 'lpc_fight_draw.dart' show LpcFightDraw;
+
+@Deprecated('Use LpcFightDraw')
 abstract final class LpcWarriorDraw {
-  static const artPixels = 128;
+  static const artPixels = LpcFightDraw.artPixels;
 
-  /// Same footprint as [HeroRigPainter] skeleton frames (`pixelSpan(size) * 2`).
-  static double drawSpan(double layoutSize) =>
-      CharacterVisualPainter.pixelSpan(layoutSize) * 2;
+  static double drawSpan(double layoutSize) => LpcFightDraw.drawSpan(layoutSize);
 }

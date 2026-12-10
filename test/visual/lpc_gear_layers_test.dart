@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/models/hero.dart';
 import 'package:idle_party/models/hero_spec.dart';
 import 'package:idle_party/models/loot.dart';
+import 'package:idle_party/visual/body_family.dart';
 import 'package:idle_party/visual/character_visual_pose.dart';
 import 'package:idle_party/visual/hero_anim_state.dart';
 import 'package:idle_party/visual/lpc/lpc_gear_layers.dart';
@@ -103,7 +104,8 @@ void main() {
 
   test('every mapped variant exists in the layer manifest', () {
     final manifest = LpcLayerManifest.parse(
-      File(LpcLayerManifest.assetPath).readAsStringSync(),
+      File(LpcLayerManifest.assetPathFor(BodyFamily.warrior))
+          .readAsStringSync(),
     );
     final known = manifest.variants;
     final heroes = <PartyHero>[_warrior()];
@@ -136,7 +138,7 @@ void main() {
 
   test('every layer strip has a credit row', () {
     final csv = File('assets/credits/lpc_credits.csv').readAsStringSync();
-    final dir = Directory(LpcLayerManifest.root);
+    final dir = Directory(LpcLayerManifest.rootFor(BodyFamily.warrior));
     final strips = dir
         .listSync()
         .whereType<File>()
@@ -144,7 +146,8 @@ void main() {
         .toList();
     expect(strips, isNotEmpty);
     for (final f in strips) {
-      final rel = '${LpcLayerManifest.root}/${f.uri.pathSegments.last}';
+      final rel =
+          '${LpcLayerManifest.rootFor(BodyFamily.warrior)}/${f.uri.pathSegments.last}';
       expect(csv, contains('$rel,'), reason: rel);
     }
   });

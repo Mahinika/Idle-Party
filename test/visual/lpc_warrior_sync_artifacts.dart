@@ -16,6 +16,14 @@ import 'package:idle_party/visual/rig/hero_rig_painter.dart';
 
 import 'lpc_warrior_tier_harness.dart';
 
+bool pillowAvailableForArtifacts() {
+  final r = Process.runSync(
+    'python3',
+    <String>['-c', 'from PIL import Image'],
+  );
+  return r.exitCode == 0;
+}
+
 String get artifactDir => lpcArtifactDir;
 String get rectsPath => '$artifactDir/lpc_capture_rects.json';
 const pixelRatio = 2.0;
@@ -162,6 +170,7 @@ Map<String, double> tankRect(double centerX, double centerY, double span) {
 
 /// Writes hub/fight PNGs, rects, and runs postprocess; fails if diff < 500.
 Future<void> generateLpcArtifactsAndVerify() async {
+  if (!pillowAvailableForArtifacts()) return;
   LpcWarriorPaperdollFlags.setDebugSessionForTest(true);
   final lpcImages = await idleLpcImages();
   final rects = <String, dynamic>{};

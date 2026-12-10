@@ -7,10 +7,10 @@ import '../assets/custom_assets.dart';
 import '../models/hero.dart';
 import '../visual/body_family.dart';
 import '../visual/rig/hero_rig_library.dart';
-import '../visual/lpc/lpc_warrior_catalog.dart';
+import '../visual/lpc/lpc_fight_painter.dart';
+import '../visual/lpc/lpc_frame_catalog.dart';
+import '../visual/lpc/lpc_gear_tier.dart';
 import '../visual/lpc/lpc_warrior_flags.dart';
-import '../visual/lpc/lpc_warrior_painter.dart';
-import '../visual/lpc/lpc_warrior_tier.dart';
 import '../visual/rig/hero_rig_painter.dart';
 import '../visual/owned_gear_assets.dart';
 import '../visual/character_visual_pose.dart';
@@ -187,7 +187,7 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
     const decodeW = 128;
 
     final isLpcWarrior = LpcWarriorPaperdollFlags.enabled &&
-        LpcWarriorCatalog.supportsHero(widget.hero);
+        LpcFrameCatalog.supportsHero(widget.hero);
 
     ui.Image? body;
     final overlays = <String, ui.Image>{};
@@ -204,8 +204,8 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
       );
       final paths = <String>{
         if (isLpcWarrior)
-          ...LpcWarriorCatalog.pathsForIdleTier(
-            LpcWarriorGearTierResolver.forHero(widget.hero),
+          ...LpcFrameCatalog.pathsForIdleTier(
+            LpcGearTierResolver.forHero(widget.hero),
             family: BodyFamilyCatalog.familyFor(widget.hero),
           )
         else ...[
@@ -250,8 +250,8 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
 
     if (!mounted || gen != _loadGen) return;
     if (isLpcWarrior) {
-      final tier = LpcWarriorGearTierResolver.forHero(widget.hero);
-      final idlePath = LpcWarriorCatalog.framePath(
+      final tier = LpcGearTierResolver.forHero(widget.hero);
+      final idlePath = LpcFrameCatalog.framePath(
         tier: tier,
         stem: 'idle',
         frameIndex: 0,
@@ -389,7 +389,7 @@ class _OwnedDollPainter extends CustomPainter {
     );
     final images = Map<String, ui.Image>.of(overlays);
     final isLpcWarrior = LpcWarriorPaperdollFlags.enabled &&
-        LpcWarriorCatalog.supportsHero(hero);
+        LpcFrameCatalog.supportsHero(hero);
     if (!isLpcWarrior) {
       final idle = pose.bodyIdleAsset;
       if (idle != null) images[idle] = body;
@@ -397,7 +397,7 @@ class _OwnedDollPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final span = size.shortestSide;
     if (isLpcWarrior &&
-        LpcWarriorPainter.paint(
+        LpcFightPainter.paint(
           canvas,
           center,
           span,

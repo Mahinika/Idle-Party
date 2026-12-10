@@ -26,6 +26,15 @@ void main() {
     );
   });
 
+  test('enhancement shaman uses the rogue body via gear affinity', () {
+    final enh = PartyHero.starting(
+      name: 'T',
+      specId: HeroSpecId.enhancement,
+      stats: PartyHero.startingStatsForSpec(HeroSpecId.enhancement),
+    );
+    expect(BodyFamilyCatalog.familyFor(enh), BodyFamily.rogue);
+  });
+
   test('shadow uses the priest body, not the mage body', () {
     final shadow = PartyHero.starting(
       name: 'S',

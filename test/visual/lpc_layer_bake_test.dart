@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:idle_party/visual/body_family.dart';
 import 'package:idle_party/visual/lpc/lpc_layer_bake.dart';
 import 'package:idle_party/visual/lpc/lpc_layer_manifest.dart';
 
@@ -44,7 +45,8 @@ void main() {
   late LpcLayerManifest manifest;
   setUpAll(() {
     manifest = LpcLayerManifest.parse(
-      File(LpcLayerManifest.assetPath).readAsStringSync(),
+      File(LpcLayerManifest.assetPathFor(BodyFamily.warrior))
+          .readAsStringSync(),
     );
   });
 
@@ -56,7 +58,11 @@ void main() {
     expect(manifest.stems['block_unarmed'], hasLength(5));
     for (final p in manifest.parts) {
       expect(p.present, hasLength(manifest.frameCount), reason: p.id);
-      expect(File(LpcLayerManifest.pathOf(p)).existsSync(), isTrue, reason: p.file);
+      expect(
+        File(LpcLayerManifest.pathIn(BodyFamily.warrior, p)).existsSync(),
+        isTrue,
+        reason: p.file,
+      );
     }
   });
 
@@ -75,7 +81,8 @@ void main() {
       final fi = int.parse(bits.last);
       final parts = <LpcPartPixels>[];
       for (final p in manifest.partsFor(looks[look]!)) {
-        pixels[p.id] ??= await _rgba(LpcLayerManifest.pathOf(p));
+        pixels[p.id] ??=
+            await _rgba(LpcLayerManifest.pathIn(BodyFamily.warrior, p));
         parts.add(LpcPartPixels(p, pixels[p.id]!));
       }
       final job = LpcBakeJob(
