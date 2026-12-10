@@ -849,7 +849,7 @@ void main() {
       expect(kept.metaDepth.hasVipPerks, isTrue);
     });
 
-    test('clipboard import keeps device VIP and Cinders, grants neither', () {
+    test('clipboard import keeps device VIP, takes pasted Cinders', () {
       final base = GameLogic.createInitialState(now: now);
       final device = withVip(
         base,
@@ -873,7 +873,7 @@ void main() {
       expect(stripped.metaDepth.roi2.vipPass, isFalse);
       expect(stripped.metaDepth.roi2.vipPerkSplit, isTrue);
       expect(stripped.metaDepth.hasVipPerks, isFalse);
-      expect(stripped.metaDepth.cinders, 5);
+      expect(stripped.metaDepth.cinders, 900);
 
       final unsplitPaste = withVip(
         base,

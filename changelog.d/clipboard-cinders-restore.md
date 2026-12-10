@@ -1,0 +1,1 @@
+- Save: clipboard import again keeps the pasted Cinders balance (device VIP and Play ownership stay stripped as before).
