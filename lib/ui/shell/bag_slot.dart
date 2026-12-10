@@ -37,6 +37,9 @@ class _BagSlot extends StatelessWidget {
     final upgradePower = item != null
         ? GearUpgradeCopy.stashPowerDelta(state, item!)
         : null;
+    final upgradePercent = item != null
+        ? GearUpgradeCopy.stashPowerPercent(state, item!)
+        : null;
     final ilLabel = item == null ? null : gearDisplayIlvlLabel(item!);
     final a11yLabel = item == null
         ? 'Empty bag slot'
@@ -136,6 +139,7 @@ class _BagSlot extends StatelessWidget {
                               child: GearBagBadge(
                                 isBest: isBest,
                                 powerDelta: upgradePower,
+                                percent: upgradePercent,
                               ),
                             ),
                           if (isSoulboundItem(item!))

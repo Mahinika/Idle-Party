@@ -343,6 +343,28 @@ abstract final class GearScorer {
     return best;
   }
 
+  /// Strength change in percent for [candidate] against what [hero] wears in
+  /// the slot it would take. Null when the slot is empty (no base to compare)
+  /// or the piece cannot be worn.
+  static int? comparePercentForHero(
+    PartyHero hero,
+    EquipmentItem candidate, {
+    List<EquipmentItem>? pairingStash,
+  }) {
+    final cmp = compareForHero(hero, candidate, pairingStash: pairingStash);
+    if (cmp.powerDelta <= -9000) return null;
+    final current = hero.itemIn(cmp.intoSlot);
+    if (current == null) return null;
+    final curScore = slotEquipScore(
+      hero,
+      current,
+      slot: cmp.intoSlot,
+      pairingStash: pairingStash,
+    );
+    if (curScore <= 0) return null;
+    return (cmp.powerDelta * 100 / curScore).round();
+  }
+
   static ({
     int powerDelta,
     int atkDelta,

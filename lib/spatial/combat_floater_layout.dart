@@ -699,7 +699,23 @@ abstract final class CombatFloaterLayout {
   static double critScale({required bool isCrit, double lifeFrac = 1}) {
     if (!isCrit) return 1.0;
     final punch = lifeFrac.clamp(0.0, 1.0);
-    return 1.22 + 0.33 * punch;
+    return 1.35 + 0.40 * punch;
+  }
+
+  /// Smallest combat-number glyph. One px above [GameTheme.hudPixel] so hits
+  /// read on a phone; a long label still shrinks to fit its lane, never
+  /// below [GameTheme.hudPixel].
+  static const double floaterFloorPx = 10;
+
+  /// Final glyph size: floor the plain size first, then grow a crit, so a
+  /// crit is bigger than a hit even where both sit on the floor.
+  static double floaterFontPx({
+    required double plainPx,
+    required bool isCrit,
+    double lifeFrac = 1,
+  }) {
+    final base = plainPx < floaterFloorPx ? floaterFloorPx : plainPx;
+    return base * critScale(isCrit: isCrit, lifeFrac: lifeFrac);
   }
 
   /// Pill font in pixels. [textScale] multiplies after the 9 px floor so
@@ -711,9 +727,11 @@ abstract final class CombatFloaterLayout {
     double lifeFrac = 1,
     double textScale = 1,
   }) {
-    final crit = critScale(isCrit: isCrit, lifeFrac: lifeFrac);
-    final raw = tilePx * unitPillFontTiles * crit * styleScale;
-    final base = raw < GameTheme.hudPixel ? GameTheme.hudPixel : raw;
+    final base = floaterFontPx(
+      plainPx: tilePx * unitPillFontTiles * styleScale,
+      isCrit: isCrit,
+      lifeFrac: lifeFrac,
+    );
     final scale = textScale < 1 ? 1.0 : textScale;
     return base * scale;
   }

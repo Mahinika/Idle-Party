@@ -32,6 +32,13 @@ class _EquipHeroChip extends StatelessWidget {
       item: candidate,
       specId: hero.specId,
     );
+    final pctLabel = GearUpgradeCopy.percentLabel(
+      GearScorer.comparePercentForHero(
+        hero,
+        candidate,
+        pairingStash: pairingStash,
+      ),
+    );
     final cannotUse = reject != null || cmp.powerDelta <= -9000;
     final deltaColor = cannotUse
         ? GameTheme.parchmentDim
@@ -104,8 +111,15 @@ class _EquipHeroChip extends StatelessWidget {
                   style: GameTheme.hint(color: deltaColor),
                 ),
                 Text(
-                  'Score ${GameLogic.formatDelta(cmp.powerDelta)}',
-                  style: GameTheme.hint(color: GameTheme.parchmentDim),
+                  pctLabel.isEmpty
+                      ? 'Score ${GameLogic.formatDelta(cmp.powerDelta)}'
+                      : '${GearUpgradeCopy.arrowFor(cmp.powerDelta)}$pctLabel '
+                            'Score ${GameLogic.formatDelta(cmp.powerDelta)}',
+                  style: GameTheme.hint(
+                    color: pctLabel.isEmpty
+                        ? GameTheme.parchmentDim
+                        : deltaColor,
+                  ),
                 ),
                 if (plannedUpgrade && cmp.powerDelta > 0)
                   Text(

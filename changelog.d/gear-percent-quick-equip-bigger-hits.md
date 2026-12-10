@@ -1,0 +1,1 @@
+Gear shows green ▲ / red ▼ with "+N%" strength on bag tiles, tooltips and hero rows. A tap-to-wear EQUIP BEST chip now sits on the fight screen when the bag holds better gear. Damage numbers are one pixel larger and crits pop bigger with a bold outline.

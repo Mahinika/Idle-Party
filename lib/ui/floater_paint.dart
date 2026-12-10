@@ -604,10 +604,6 @@ List<({SpatialFloater floater, Rect rect})> layoutGutterLabelRects({
     final lifeFrac = floater.initialLife <= 0
         ? 1.0
         : (floater.life / floater.initialLife);
-    final critScale = CombatFloaterLayout.critScale(
-      isCrit: floater.isCrit,
-      lifeFrac: lifeFrac,
-    );
     final raw =
         CombatFloaterLayout.gutterTextTile(
           tile: tile,
@@ -615,9 +611,12 @@ List<({SpatialFloater floater, Rect rect})> layoutGutterLabelRects({
         ) *
         0.30 *
         SpatialCombat.floaterReadScale(floater.priority) *
-        critScale *
         floater.styleScale;
-    final preferred = raw < GameTheme.hudPixel ? GameTheme.hudPixel : raw;
+    final preferred = CombatFloaterLayout.floaterFontPx(
+      plainPx: raw,
+      isCrit: floater.isCrit,
+      lifeFrac: lifeFrac,
+    );
     final resolved = resolveGutterLaneLabel(
       text: floater.text,
       preferred: preferred,
@@ -799,10 +798,6 @@ void paintFloaterLabels({
               0.0,
               1.0,
             );
-      final critScale = CombatFloaterLayout.critScale(
-        isCrit: floater.isCrit,
-        lifeFrac: lifeFrac,
-      );
       final isPill = floater.placement == CombatFloaterPlacement.unitPill;
       final isGutter = isLaneHeld(floater);
       final textTile = isGutter
@@ -828,7 +823,6 @@ void paintFloaterLabels({
               ? 0.28
               : (isPill ? CombatFloaterLayout.unitPillFontTiles : 0.30)) *
           (isPill ? 1.0 : SpatialCombat.floaterReadScale(floater.priority)) *
-          critScale *
           floater.styleScale;
       final laneMaxW = isGutter
           ? gutterLaneMaxWidthPx(
@@ -839,7 +833,11 @@ void paintFloaterLabels({
                   floater.x == CombatFloaterLayout.laneLeftX,
             )
           : (isPill ? pillMaxW : maxW);
-      final preferred = size < GameTheme.hudPixel ? GameTheme.hudPixel : size;
+      final preferred = CombatFloaterLayout.floaterFontPx(
+        plainPx: size,
+        isCrit: floater.isCrit,
+        lifeFrac: lifeFrac,
+      );
       late final String paintText;
       late final double paintSize;
       late final int? paintMaxLines;
@@ -991,8 +989,10 @@ void paintFloaterLabels({
           pillFill.color = GameTheme.stoneDeep.withValues(alpha: alpha * 0.82);
           canvas.drawRRect(bubble, pillFill);
           pillStroke
-            ..color = Color(floater.argb).withValues(alpha: alpha * 0.65)
-            ..strokeWidth = 1;
+            ..color = Color(
+              floater.argb,
+            ).withValues(alpha: alpha * (floater.isCrit ? 1.0 : 0.65))
+            ..strokeWidth = floater.isCrit ? 2 : 1;
           canvas.drawRRect(bubble, pillStroke);
         } else if (speech) {
           final padX = tile * 0.12;
@@ -1058,11 +1058,10 @@ TextPainter layoutUnitPillLabelPainter({
   bool isCrit = false,
 }) {
   FloaterLabelCache.beginFrame();
-  final rawSize = CombatFloaterLayout.unitPillFontPx(
+  final size = CombatFloaterLayout.unitPillFontPx(
     tilePx: tile,
     isCrit: isCrit,
   );
-  final size = rawSize < GameTheme.hudPixel ? GameTheme.hudPixel : rawSize;
   final maxW = CombatFloaterLayout.unitPillLabelMaxWidth(
     tile: tile,
     text: text,
