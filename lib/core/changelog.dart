@@ -177,7 +177,7 @@ abstract final class ChangelogCatalog {
       summary:
           'Your party fights on its own. Tap ENTER DUNGEON from town. Town is home.',
       added: <String>[
-        'A guided tour walks you through town and the cave: eight spotlight steps, SKIP when you like, plus SHOP and CRAFT tips. Steps can pay a little gold straight to your wallet (55 across the ten stops; SKIP forfeits the rest).',
+        'A guided tour walks you through town and the cave: four spotlight steps on a new save (Step 1–4, ending at your first TRAIN buy), SKIP when you like, plus SHOP and CRAFT tips afterward. Coach steps can pay a little gold straight to your wallet; SKIP forfeits the rest.',
         'Town looks warmer and busier: new building art, cozy street props, chimney smoke, more decor and townsfolk, and walking smith and gardener folk.',
       ],
       changed: <String>[

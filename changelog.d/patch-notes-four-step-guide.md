@@ -1,0 +1,1 @@
+- PATCH NOTES: guided-tour copy now matches the live Step 1–4 coach (ends at first TRAIN buy), not an eight-step tour.
