@@ -65,6 +65,22 @@ void main() {
     expect(LiveEvent.scaleGold(100, DateTime.utc(2026, 12, 13)), 200);
   });
 
+  test('teaser shows only in the 48 h before the window', () {
+    _publish();
+    expect(LiveEvent.teaser(DateTime.utc(2026, 12, 10, 9)), isNull);
+    final near = LiveEvent.teaser(DateTime.utc(2026, 12, 11, 5, 40))!;
+    expect(near.upcoming, isTrue);
+    expect(near.name, 'WINTER GOLD');
+    expect(near.endsLine, 'Starts in 1d 4h');
+    expect(LiveEvent.teaser(DateTime.utc(2026, 12, 12, 9, 59, 30))!.endsLine,
+        'Starts in under a minute');
+    // Window open: the live banner takes over, no teaser.
+    expect(LiveEvent.teaser(DateTime.utc(2026, 12, 12, 10)), isNull);
+    expect(LiveEvent.bannerOrTeaser(DateTime.utc(2026, 12, 12, 10))!.upcoming,
+        isFalse);
+    expect(LiveEvent.bannerOrTeaser(DateTime.utc(2026, 12, 15)), isNull);
+  });
+
   test('published name wins over the id', () {
     _publish(name: 'Frost Fair', mul: 1.5);
     final on = LiveEvent.banner(DateTime.utc(2026, 12, 13))!;
@@ -119,8 +135,8 @@ void main() {
     expect(pings.map((p) => p.id), isNot(contains(LocalPing.liveEventId)));
   });
 
-  testWidgets('strip paints only while the event is live', (tester) async {
-    var now = DateTime.utc(2026, 12, 12, 9, 59, 50);
+  testWidgets('strip shows the teaser, then the live event, then nothing', (tester) async {
+    var now = DateTime.utc(2026, 12, 9, 9);
     _publish();
     await tester.pumpWidget(
       MaterialApp(
@@ -133,6 +149,9 @@ void main() {
       ),
     );
     expect(find.byKey(LiveEventStripKeys.strip), findsNothing);
+    now = DateTime.utc(2026, 12, 12, 9, 59, 50);
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.text('Starts in under a minute'), findsOneWidget);
     now = DateTime.utc(2026, 12, 12, 10);
     await tester.pump(const Duration(seconds: 5));
     expect(find.byKey(LiveEventStripKeys.strip), findsOneWidget);

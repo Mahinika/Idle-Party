@@ -23,6 +23,7 @@ import '../../game_theme.dart';
 import '../../loot_glow_layer.dart';
 import '../../web_click_bridge.dart';
 import '../live_event_strip.dart';
+import '../../hub/hub_ranks.dart';
 import '../rank_change_strip.dart';
 import '../power_pulse_strip.dart';
 import '../menu_surface.dart';
@@ -270,6 +271,7 @@ class _HomeShellState extends State<HomeShell> {
                       RankChangeStrip(
                         compact: true,
                         monthKey: _rankMonthKey(state),
+                        onOpen: () => openHubRanksSheet(context, director),
                       ),
                   ],
                 ),

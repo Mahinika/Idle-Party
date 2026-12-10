@@ -28,6 +28,35 @@ abstract final class LiveEvent {
     );
   }
 
+  /// How far ahead the "coming up" line shows.
+  static const Duration teaserLead = Duration(hours: 48);
+
+  /// Same strip, one step earlier: a published window that opens within
+  /// [teaserLead]. Reads `Starts in 1d 4h`. Null when the window is already
+  /// open, too far off, over, or not published.
+  static LiveEventBanner? teaser(DateTime now) {
+    final start = upcomingStart(now);
+    if (start == null) return null;
+    final until = start.difference(now.toUtc());
+    if (until > teaserLead) return null;
+    return LiveEventBanner(
+      name: displayName,
+      mulLabel: mulLabel(RemoteTune.liveEventMultiplier),
+      endsAt: RemoteTune.liveEventWindow!.end,
+      endsLine: startsLine(start, now),
+      upcoming: true,
+    );
+  }
+
+  /// `Starts in 1d 4h`, `Starts in 3h 20m`, `Starts in 12m`,
+  /// `Starts in under a minute`.
+  static String startsLine(DateTime start, DateTime now) =>
+      endsLine(start, now).replaceFirst('Ends in', 'Starts in');
+
+  /// The live banner, else the coming-up one, else null.
+  static LiveEventBanner? bannerOrTeaser(DateTime now) =>
+      banner(now) ?? teaser(now);
+
   /// Published `live_event_name`, else the id as words: `winter_gold` →
   /// `WINTER GOLD`.
   static String get displayName {
@@ -90,7 +119,11 @@ class LiveEventBanner {
     required this.mulLabel,
     required this.endsAt,
     required this.endsLine,
+    this.upcoming = false,
   });
+
+  /// True for the coming-up line ([endsLine] then reads `Starts in …`).
+  final bool upcoming;
 
   final String name;
   final String mulLabel;

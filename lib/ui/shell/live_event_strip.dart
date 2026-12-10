@@ -42,7 +42,7 @@ class _LiveEventStripState extends State<LiveEventStrip> {
   @override
   void initState() {
     super.initState();
-    _banner = LiveEvent.banner(_read());
+    _banner = LiveEvent.bannerOrTeaser(_read());
     _arm();
   }
 
@@ -50,7 +50,7 @@ class _LiveEventStripState extends State<LiveEventStrip> {
     _timer?.cancel();
     _timer = Timer.periodic(widget.period, (_) {
       if (!mounted) return;
-      final next = LiveEvent.banner(_read());
+      final next = LiveEvent.bannerOrTeaser(_read());
       if (_same(next, _banner)) return;
       setState(() => _banner = next);
     });
@@ -59,6 +59,7 @@ class _LiveEventStripState extends State<LiveEventStrip> {
   static bool _same(LiveEventBanner? a, LiveEventBanner? b) {
     if (a == null || b == null) return a == b;
     return a.name == b.name &&
+        a.upcoming == b.upcoming &&
         a.mulLabel == b.mulLabel &&
         a.endsLine == b.endsLine;
   }
@@ -80,6 +81,9 @@ class _LiveEventStripState extends State<LiveEventStrip> {
     final banner = _banner;
     if (banner == null) return const SizedBox.shrink();
     final title = '${banner.name} · ${banner.mulLabel} GOLD';
+    final accent = banner.upcoming
+        ? GameTheme.parchment
+        : GameTheme.tooltipGold;
     return Semantics(
       key: LiveEventStripKeys.strip,
       container: true,
@@ -91,7 +95,7 @@ class _LiveEventStripState extends State<LiveEventStrip> {
         decoration: BoxDecoration(
           color: GameTheme.hudWell,
           borderRadius: BorderRadius.circular(GameTheme.radiusPill),
-          border: Border.all(color: GameTheme.tooltipGold, width: 1.5),
+          border: Border.all(color: accent, width: 1.5),
         ),
         child: Row(
           children: [
@@ -103,7 +107,7 @@ class _LiveEventStripState extends State<LiveEventStrip> {
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.ellipsis,
-                style: GameTheme.hint(color: GameTheme.tooltipGold),
+                style: GameTheme.hint(color: accent),
               ),
             ),
             const SizedBox(width: 8),

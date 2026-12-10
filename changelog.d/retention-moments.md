@@ -1,0 +1,4 @@
+- Epic and legendary finds now get a short pixel plate (rarity word, item name, coloured edge light), at most one epic every 25 seconds. Legendary always shows. Reduced effects leaves out the edge light.
+- The launch rank line now opens RANKS when tapped, and GA4 counts `rank_change_shown` and `rank_change_tap`.
+- Weekend gold event template: `tool/weekly_event.py` plans or publishes the five `live_event_*` keys for the next Friday–Sunday, and the gold strip shows a "Starts in …" line for the 48 hours before an event opens. See `docs/PLAY_STORE.md`.
+- Docs: `docs/COMMUNITY_REPLIES.md` reply routine for reviews, comments and Discord.
