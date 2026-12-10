@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/game_director.dart';
 import '../../../core/game_state.dart';
 import '../../../core/ui_feedback.dart';
+import '../better_gear_chip.dart';
 import '../boost_ad_button.dart';
 import '../dungeon_loot_log.dart';
 import '../rift_progress_hud.dart';
@@ -85,7 +86,14 @@ class HomeFightTools extends StatelessWidget {
               left: 8,
               right: 72,
               bottom: seamClearance,
-              child: DungeonLootLog(lines: lines),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  BetterGearChip(director: director),
+                  DungeonLootLog(lines: lines),
+                ],
+              ),
             ),
             Positioned(
               right: 6,

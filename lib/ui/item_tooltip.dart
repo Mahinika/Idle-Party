@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/gear/gear_scorer.dart';
+import '../core/gear/gear_upgrade_copy.dart';
 import '../core/game_logic.dart';
 import '../core/game_state.dart';
 import '../models/equip_stat_weights.dart';
@@ -114,6 +116,15 @@ class ItemTooltipCard extends StatelessWidget {
       }
     }
 
+    final pctLabel = (hero != null && comparing)
+        ? GearUpgradeCopy.percentLabel(
+            GearScorer.comparePercentForHero(
+              hero!,
+              item,
+              pairingStash: pairingStash,
+            ),
+          )
+        : '';
     final statRows = _compareStatRows(item, worn);
     final ilvlDelta = comparing
         ? item.effectiveItemLevel - (worn?.effectiveItemLevel ?? 0)
@@ -392,6 +403,15 @@ class ItemTooltipCard extends StatelessWidget {
                                       ? _red
                                       : GameTheme.parchmentDim)),
                         ),
+                        if (pctLabel.isNotEmpty)
+                          Text(
+                            '${GearUpgradeCopy.arrowFor(powerDelta)} $pctLabel '
+                            '${powerDelta > 0 ? 'STRONGER' : 'WEAKER'}',
+                            textAlign: TextAlign.center,
+                            style: GameTheme.hint(
+                              color: powerDelta > 0 ? _green : _red,
+                            ),
+                          ),
                         Text(
                           'Score ${GameLogic.formatDelta(powerDelta)}',
                           textAlign: TextAlign.center,

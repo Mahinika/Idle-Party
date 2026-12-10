@@ -66,6 +66,26 @@ abstract final class GearUpgradeCopy {
     return best.powerDelta;
   }
 
+  /// "+12%" / "-8%" label, or empty when there is nothing to compare.
+  static String percentLabel(int? pct) {
+    if (pct == null || pct == 0) return '';
+    return pct > 0 ? '+$pct%' : '$pct%';
+  }
+
+  /// Arrow for a delta: up for better, down for weaker, empty for equal.
+  static String arrowFor(int delta) => delta > 0 ? '▲' : (delta < 0 ? '▼' : '');
+
+  /// Best hero's strength change in percent for a bag item, or null.
+  static int? stashPowerPercent(GameState state, EquipmentItem item) {
+    final best = bestStashCompare(state, item);
+    if (best == null) return null;
+    return GearScorer.comparePercentForHero(
+      state.heroes[best.heroIndex],
+      item,
+      pairingStash: state.gearStash,
+    );
+  }
+
   static const String bestBadgeLabel = 'Best';
 
   /// Visible chip on a bag tile (no [FittedBox]).
