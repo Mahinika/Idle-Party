@@ -31,8 +31,8 @@ abstract final class LpcFightPainter {
     bool dodging = false,
     bool parrying = false,
   }) {
-    final family = pose.bodyFamily;
-    if (family == null || !LpcFrameCatalog.drawsFamily(family)) return false;
+    final family = BodyFamilyCatalog.familyFor(hero);
+    if (!LpcFrameCatalog.drawsFamily(family)) return false;
 
     final stem = LpcFightAnim.stem(
       pose: pose.anim,

@@ -26,6 +26,55 @@ void main() {
     );
   });
 
+  test('every spec maps to the four LPC body families', () {
+    const expected = <HeroSpecId, BodyFamily>{
+      HeroSpecId.arms: BodyFamily.warrior,
+      HeroSpecId.fury: BodyFamily.warrior,
+      HeroSpecId.protection: BodyFamily.warrior,
+      HeroSpecId.holyPaladin: BodyFamily.healer,
+      HeroSpecId.protPaladin: BodyFamily.warrior,
+      HeroSpecId.retribution: BodyFamily.warrior,
+      HeroSpecId.beastMastery: BodyFamily.rogue,
+      HeroSpecId.marksmanship: BodyFamily.rogue,
+      HeroSpecId.survival: BodyFamily.rogue,
+      HeroSpecId.assassination: BodyFamily.rogue,
+      HeroSpecId.combat: BodyFamily.rogue,
+      HeroSpecId.subtlety: BodyFamily.rogue,
+      HeroSpecId.discipline: BodyFamily.healer,
+      HeroSpecId.holyPriest: BodyFamily.healer,
+      HeroSpecId.shadow: BodyFamily.healer,
+      HeroSpecId.blood: BodyFamily.warrior,
+      HeroSpecId.frostDk: BodyFamily.warrior,
+      HeroSpecId.unholy: BodyFamily.warrior,
+      HeroSpecId.elemental: BodyFamily.mage,
+      HeroSpecId.enhancement: BodyFamily.warrior,
+      HeroSpecId.restorationShaman: BodyFamily.healer,
+      HeroSpecId.arcane: BodyFamily.mage,
+      HeroSpecId.fire: BodyFamily.mage,
+      HeroSpecId.frostMage: BodyFamily.mage,
+      HeroSpecId.affliction: BodyFamily.mage,
+      HeroSpecId.demonology: BodyFamily.mage,
+      HeroSpecId.destruction: BodyFamily.mage,
+      HeroSpecId.balance: BodyFamily.mage,
+      HeroSpecId.feral: BodyFamily.rogue,
+      HeroSpecId.guardian: BodyFamily.warrior,
+      HeroSpecId.restorationDruid: BodyFamily.healer,
+    };
+    expect(expected.length, HeroSpecId.values.length);
+    for (final specId in HeroSpecId.values) {
+      final hero = PartyHero.starting(
+        name: 'T',
+        specId: specId,
+        stats: PartyHero.startingStatsForSpec(specId),
+      );
+      expect(
+        BodyFamilyCatalog.familyFor(hero),
+        expected[specId],
+        reason: specId.name,
+      );
+    }
+  });
+
   test('shadow uses the priest body, not the mage body', () {
     final shadow = PartyHero.starting(
       name: 'S',
