@@ -1630,6 +1630,28 @@ class GameLogic {
   /// Check-in prizes start after the first boss or Ascend.
   static bool checkInActive(GameState state) => showDailyChase(state);
 
+  /// Streak the next vault claim would make (1 after a skipped day).
+  static int vaultStreakNext(GameState state, {DateTime? now}) {
+    final md = state.metaDepth;
+    final clock = now ?? DateTime.now();
+    return CheckIn.streakAfterClaim(
+      streak: md.vaultStreak,
+      lastDay: md.vaultStreakDay,
+      today: MetaSystems.dailyDateKey(clock, md.roi2),
+      yesterday: MetaSystems.dailyDateKey(
+        clock.subtract(const Duration(days: 1)),
+        md.roi2,
+      ),
+    );
+  }
+
+  /// Extra essence the next vault claim adds for the streak.
+  static int vaultStreakBonus(GameState state, {DateTime? now}) =>
+      CheckIn.streakBonusEssence(
+        vaultStreakNext(state, now: now),
+        cheapestSanctuaryNextCost(state),
+      );
+
   static CheckInPayout checkInPayout(GameState state, {int? day}) {
     final zone = max(1, state.highestDungeonCleared + 1);
     return CheckIn.payout(
@@ -1714,9 +1736,16 @@ class GameLogic {
     if (!checkInActive(state)) return '';
     if (ReturnWeek.active(state)) return ReturnWeek.welcomeLine(state);
     final pay = checkInPayout(state);
-    if (state.metaDepth.dailyVaultClaimed) return pay.tomorrowLine;
-    if (canClaimDailyVault(state)) return pay.waitingLine;
-    return 'One cave fills the vault. Then ${pay.name}: ${pay.prize}.';
+    final md = state.metaDepth;
+    if (md.dailyVaultClaimed) {
+      return '${pay.tomorrowLine} Streak ${md.vaultStreak}: '
+          'come back tomorrow to keep it.';
+    }
+    final next = vaultStreakNext(state);
+    final bonus = vaultStreakBonus(state);
+    final streak = bonus > 0 ? ' Streak day $next: +$bonus essence extra.' : '';
+    if (canClaimDailyVault(state)) return '${pay.waitingLine}$streak';
+    return 'One cave fills the vault. Then ${pay.name}: ${pay.prize}.$streak';
   }
 
   /// Essence shown on CLAIM VAULT — same as [claimDailyVault], including

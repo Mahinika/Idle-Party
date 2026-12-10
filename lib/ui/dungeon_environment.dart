@@ -61,20 +61,21 @@ abstract final class DungeonEnvironment {
   }
 
   /// Soft oval under floor props — sand-brown in Sandy so clutter lifts.
-  static Color propShadow(String dungeonId) => dungeonId == 'sandy'
-      ? const Color(0x66402814)
-      : const Color(0x66000000);
+  static Color propShadow(String dungeonId) =>
+      dungeonId == 'sandy' ? const Color(0x66402814) : const Color(0x66000000);
 
   /// Wall face. A darker shade of that zone's floor, not one shared grey.
   /// Sandy stays warm bone (R > B) and darker than the sand tile.
+  /// Sandy, crypt (dead), lava (hell) and cave (crystal) use [IdlePalette]
+  /// shades; the other zones are not moved to the palette yet.
   static Color wallShade(String dungeonId) => switch (dungeonId) {
-    'sandy' => const Color(0xE05C3A28),
+    'sandy' => const Color(0xE074472A),
     'goblin' => const Color(0xE03A2C14),
     'king' => const Color(0xE02A3048),
     'underworld' => const Color(0xE0221430),
-    'dead' => const Color(0xE0283028),
-    'hell' => const Color(0xE0200C0A),
-    'crystal' => const Color(0xE0182838),
+    'dead' => const Color(0xE01E3228),
+    'hell' => const Color(0xE022090A),
+    'crystal' => const Color(0xE01A2A48),
     'tide' => const Color(0xE0102C30),
     'ember' => const Color(0xE0281408),
     'grove' => const Color(0xE0182C14),
@@ -95,7 +96,8 @@ abstract final class DungeonEnvironment {
     final art = ZoneArt.byId(dungeonId);
     final wash = atmosphereWash(dungeonId);
     int ch(Color c, int shift) => (c.toARGB32() >> shift) & 0xFF;
-    int mix(int w, int a, double t) => (w * t + a * (1 - t)).round().clamp(0, 255);
+    int mix(int w, int a, double t) =>
+        (w * t + a * (1 - t)).round().clamp(0, 255);
     final midR = mix(ch(wash, 16), ch(art.ambient, 16), 0.35);
     final midG = mix(ch(wash, 8), ch(art.ambient, 8), 0.35);
     final midB = mix(ch(wash, 0), ch(art.ambient, 0), 0.35);

@@ -274,6 +274,7 @@ abstract final class ZoneArt {
 
   // Not const: some Kenney tile paths resolve through getters.
   static final Map<String, ZoneArtDef> _byId = {
+    // Colours from IdlePalette (lib/ui/idle_palette.dart).
     'sandy': _customZone(
       id: 'sandy',
       // Buried dig sites: hatches + rubble, not generic barrel/crate dens.
@@ -292,12 +293,12 @@ abstract final class ZoneArt {
         MapPropKind.table,
       ],
       landmarks: [MapPropKind.hatch, MapPropKind.hatch, MapPropKind.rubble],
-      ambient: Color(0xFF0C0A08),
+      ambient: Color(0xFF141012),
       // Lighter wash so cracked sandstone tiles stay readable on phone.
-      wash: Color(0x38E8B060),
-      floorBlend: Color(0x42B07840),
-      corridorShade: Color(0x24080502),
-      projectileTint: Color(0xFFE0A050),
+      wash: Color(0x38EAC054),
+      floorBlend: Color(0x42A36E46),
+      corridorShade: Color(0x24141012),
+      projectileTint: Color(0xFFEAC054),
       normalRoomChestChance: 0.12,
       enemies: ZoneEnemyArt(
         boss: CustomAssets.enemyBossSandy,
@@ -446,6 +447,7 @@ abstract final class ZoneArt {
         support: KenneyAssets.enemyUnderworldSupport,
       ),
     ),
+    // Colours from IdlePalette (lib/ui/idle_palette.dart).
     'dead': _customZone(
       id: 'dead',
       props: [
@@ -467,10 +469,10 @@ abstract final class ZoneArt {
         MapPropKind.bones,
         MapPropKind.skull,
       ],
-      ambient: Color(0xFF070908),
-      wash: Color(0x3A305040),
-      floorBlend: Color(0x5A182028),
-      projectileTint: Color(0xFF70A090),
+      ambient: Color(0xFF0E1A14),
+      wash: Color(0x40355A44),
+      floorBlend: Color(0x5A1E3228),
+      projectileTint: Color(0xFF9CC0A0),
       corridorShade: Color(0x34000000),
       preferTreasureAlcove: true,
       treasureAlcoveChance: 0.30,
@@ -487,6 +489,7 @@ abstract final class ZoneArt {
         support: CustomAssets.enemyDeadSupport,
       ),
     ),
+    // Colours from IdlePalette (lib/ui/idle_palette.dart).
     'hell': _customZone(
       id: 'hell',
       props: [
@@ -508,11 +511,11 @@ abstract final class ZoneArt {
         MapPropKind.bones,
         MapPropKind.torchAlt,
       ],
-      ambient: Color(0xFF120606),
+      ambient: Color(0xFF22090A),
       // Deep blood-crimson — distinct from Ashen Vault amber.
-      wash: Color(0x54B01420),
-      floorBlend: Color(0x6A401010),
-      projectileTint: Color(0xFFE04038),
+      wash: Color(0x54C03A22),
+      floorBlend: Color(0x6A44120E),
+      projectileTint: Color(0xFFF46A30),
       corridorShade: Color(0x40000000),
       preferChoke: true,
       preferTreasureAlcove: false,
@@ -530,6 +533,7 @@ abstract final class ZoneArt {
         support: CustomAssets.enemyCultist,
       ),
     ),
+    // Colours from IdlePalette (lib/ui/idle_palette.dart).
     'crystal': _customZone(
       id: 'crystal',
       // Spire grammar: pillars + fountains (no forge anvil).
@@ -552,11 +556,11 @@ abstract final class ZoneArt {
         MapPropKind.fountain,
         MapPropKind.chest,
       ],
-      ambient: Color(0xFF081018),
-      wash: Color(0x4450A0F0),
-      floorBlend: Color(0x5A183050),
-      projectileTint: Color(0xFF80D0FF),
-      corridorShade: Color(0x40204078),
+      ambient: Color(0xFF0E1424),
+      wash: Color(0x443F8AC8),
+      floorBlend: Color(0x5A1A2A48),
+      projectileTint: Color(0xFF8CD0F4),
+      corridorShade: Color(0x402C4F80),
       normalRoomChestChance: 0.12,
       landmarkPerChamber: 2,
       enemies: ZoneEnemyArt(
