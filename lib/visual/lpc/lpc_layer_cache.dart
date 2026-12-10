@@ -81,18 +81,15 @@ abstract final class LpcLayerCache {
       unawaited(ensure(hero));
     }
     if (baked == null) return null;
-    final key =
-        pose.kind == HeroAnimKind.cast &&
-            stem == 'attack' &&
-            baked.manifest.stems.containsKey('cast')
-        ? 'cast'
-        : stem;
-    final idxs = _stemFrames(baked, key);
+    if (stem == 'cast' && !baked.manifest.stems.containsKey('cast')) {
+      return null;
+    }
+    final idxs = _stemFrames(baked, stem);
     final n = idxs.length;
     final int i;
     if (n <= 1) {
       i = 0;
-    } else if (key == 'idle') {
+    } else if (stem == 'idle') {
       i = pose.frame.clamp(0, n - 1);
     } else {
       i = (pose.progress.clamp(0.0, 1.0) * n).floor().clamp(0, n - 1);

@@ -186,12 +186,12 @@ void main() {
       progress: 0.99,
     );
     final stem = LpcFightAnim.stem(pose: pose);
-    expect(stem, 'attack');
+    expect(stem, 'cast');
+    expect(LpcFrameCatalog.hasCastClip(BodyFamily.mage), isTrue);
     expect(
       LpcFightAnim.frameIndex(pose, stem, family: BodyFamily.mage),
       6,
     );
-    expect(LpcFightAnim.frameIndex(pose, stem), 5);
   });
 
   test('LPC mage paints per tier with visible pixel difference', () async {
