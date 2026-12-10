@@ -246,7 +246,9 @@ jobs:
         if: steps.detect.outputs.run != '1'
         run: echo "release_preflight job idle (ordinary PR)."
       - name: Discord announcer unit tests
-        run: python3 -m unittest discover -s tool -p 'discord_announce_test.py'
+        run: |
+          python3 -m unittest discover -s tool -p 'discord_announce_test.py'
+          python3 -m unittest discover -s tool -p 'weekly_event_test.py'
 
   analyze-test:
     if: "!(github.event_name == 'pull_request' && github.event.pull_request.draft) && needs.changes.outputs.run_flutter == 'true'"
