@@ -95,6 +95,48 @@ Future<Uint8List> _paint(PartyHero hero, HeroAnimKind kind, double p) async {
   return data!.buffer.asUint8List();
 }
 
+Future<Uint8List> _strip(LpcLayerPart part) async {
+  final bytes = File(LpcLayerManifest.pathIn(_family, part)).readAsBytesSync();
+  final codec = await ui.instantiateImageCodec(bytes);
+  final frame = await codec.getNextFrame();
+  final data = await frame.image.toByteData(
+    format: ui.ImageByteFormat.rawStraightRgba,
+  );
+  codec.dispose();
+  frame.image.dispose();
+  return data!.buffer.asUint8List();
+}
+
+Uint8List _blit(LpcLayerPart part, Uint8List strip, int fi) {
+  final can = Uint8List(128 * 128 * 4);
+  if (!part.present[fi]) return can;
+  final stride = part.w * part.present.length;
+  for (var cy = 0; cy < part.h; cy++) {
+    final y = part.y + cy;
+    if (y < 0 || y >= 128) continue;
+    for (var cx = 0; cx < part.w; cx++) {
+      final x = part.x + cx;
+      if (x < 0 || x >= 128) continue;
+      final si = (cy * stride + fi * part.w + cx) * 4;
+      if (strip[si + 3] == 0) continue;
+      final di = (y * 128 + x) * 4;
+      can[di] = strip[si];
+      can[di + 1] = strip[si + 1];
+      can[di + 2] = strip[si + 2];
+      can[di + 3] = strip[si + 3];
+    }
+  }
+  return can;
+}
+
+bool _healerSkin(int r, int g, int b, int a) {
+  if (a < 180) return false;
+  return (r == 206 && g == 160 && b == 115) ||
+      (r == 163 && g == 110 && b == 70) ||
+      (r == 222 && g == 185 && b == 142) ||
+      (r == 121 && g == 80 && b == 44);
+}
+
 int _diff(Uint8List a, Uint8List b) {
   var n = 0;
   for (var i = 0; i < a.length; i += 4) {
@@ -267,6 +309,63 @@ void main() {
     final mace = await _paint(maceHero, HeroAnimKind.attack, 0.5);
     final staff = await _paint(staffHero, HeroAnimKind.cast, 0.5);
     expect(_diff(mace, staff), greaterThan(100));
+  });
+
+  test('mace cast grip crosses the raised fist', () async {
+    final m = _manifest();
+    final cast = m.stems['cast']!;
+    final raised = cast[4];
+    final idle = m.stems['idle']!.first;
+    final melee = m.stems['attack_melee']![2];
+    final body = m.parts.firstWhere((p) => p.id == 'body.0');
+    final mace = m.parts.firstWhere((p) => p.id == 'mace_gold.1');
+    final bodyPx = await _strip(body);
+    final macePx = await _strip(mace);
+
+    int nearHand(int fi) {
+      final hand = _blit(body, bodyPx, fi);
+      final weapon = _blit(mace, macePx, fi);
+      var n = 0;
+      for (var y = 0; y < 128; y++) {
+        for (var x = 0; x < 128; x++) {
+          final wi = (y * 128 + x) * 4;
+          if (weapon[wi + 3] < 200) continue;
+          var hit = false;
+          for (var oy = -1; oy <= 1 && !hit; oy++) {
+            for (var ox = -1; ox <= 1 && !hit; ox++) {
+              final nx = x + ox;
+              final ny = y + oy;
+              if (nx <= 78 || nx >= 128 || ny < 0 || ny >= 128) continue;
+              final bi = (ny * 128 + nx) * 4;
+              if (_healerSkin(
+                hand[bi],
+                hand[bi + 1],
+                hand[bi + 2],
+                hand[bi + 3],
+              )) {
+                hit = true;
+              }
+            }
+          }
+          if (hit) n++;
+        }
+      }
+      return n;
+    }
+
+    expect(nearHand(raised), greaterThan(40));
+    expect(nearHand(idle), 0, reason: 'ready mace stays at the hip');
+    expect(nearHand(melee), 0, reason: 'the swing is not the cast grip');
+    final seated = _blit(mace, macePx, raised);
+    var top = 128;
+    for (var y = 0; y < 128; y++) {
+      for (var x = 0; x < 128; x++) {
+        if (seated[(y * 128 + x) * 4 + 3] > 200) {
+          if (y < top) top = y;
+        }
+      }
+    }
+    expect(top, lessThan(70), reason: 'cast mace is up in the hand');
   });
 
   test('healer LPC stays off without the debug flag', () {

@@ -1,0 +1,1 @@
+- LPC fight art: a healer with a mace keeps that mace in the raised fist on the heal cast. The shipped spellcast clip is unchanged, and `lpc_heroes_enabled` stays off.
