@@ -100,6 +100,7 @@ Future<void> main() async {
       <String>[
         'test',
         'test/visual',
+        '--concurrency=1',
         '--exclude-tags',
         'facit,artifact',
       ],
