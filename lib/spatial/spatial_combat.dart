@@ -7,7 +7,9 @@ import '../core/boss_finale.dart';
 import '../core/ability_mastery.dart';
 import '../core/audio_assets.dart';
 import '../core/blessing_constellation.dart';
+import '../core/boss_hit_stop.dart';
 import '../core/combat_feel.dart';
+import '../ui/shell/combat_payoff_lines.dart';
 import '../core/enemy_flavor.dart';
 import '../core/game_logic.dart';
 import '../core/gear/find_upgrade.dart';
@@ -55,6 +57,7 @@ part 'spell_vfx.dart';
 part 'spell_particles.dart';
 part 'combat_pathing.dart';
 part 'combat_damage.dart';
+part 'combat_payoff_feel.dart';
 part 'floor_flow.dart';
 part 'spell_look.dart';
 part 'combat_audio_cues.dart';
@@ -1057,6 +1060,16 @@ class SpatialWorld {
   /// combat loop each step. Presentation only.
   bool calmFx = false;
 
+  /// Mirrors [GameState.vfxQuality] for presentation gates this step.
+  VfxQuality vfxQuality = VfxQuality.full;
+
+  /// Armed by [CombatPayoffFeel]; applied in the combat loop with pace/VFX gates.
+  double pendingCritHitStopSec = 0;
+
+  /// Fast-kill announcer chain (Triple / Rampage).
+  double fastKillChainSec = 0;
+  int fastKillCount = 0;
+
   /// The boss name card already shook the screen for this fight.
   bool bossIntroShaken = false;
   double mendTimer;
@@ -1386,7 +1399,10 @@ abstract final class SpatialCombat {
 
   /// Green gear spark at the moment a drop's picture ends.
   static int get gearPickupSparkArgb => _floaterGear;
-  static int get floaterHeal => colorblindMode ? 0xFFCC79A7 : 0xFF2EBEA0;
+  static int get floaterHeal => colorblindMode ? 0xFFCC79A7 : 0xFF4CD964;
+
+  /// OVERKILL / TRIPLE / RAMPAGE shout ink.
+  static int get payoffShoutArgb => _floaterCrit;
 
   /// Enemy ability tells (MEND / TOTEM) — not a heal amount.
   static int get floaterTell => colorblindMode ? 0xFF0072B2 : 0xFF5BB8C8;
@@ -3909,7 +3925,16 @@ abstract final class SpatialCombat {
     SpatialActor enemy,
     int dealt, {
     bool soft = false,
-  }) => combatHurtEnemy(world, enemy, dealt, soft: soft);
+    bool isCrit = false,
+    int typicalDealt = 0,
+  }) => combatHurtEnemy(
+    world,
+    enemy,
+    dealt,
+    soft: soft,
+    isCrit: isCrit,
+    typicalDealt: typicalDealt,
+  );
 
   /// Spawn floater when Full VFX, or priority (crit/heal/block) on Lite.
   static bool _allowFloater(VfxQuality quality, {required int priority}) {
@@ -4160,9 +4185,11 @@ abstract final class SpatialCombat {
     world.pulseTimer = math.max(0, world.pulseTimer - dt);
     world.guideTimer = math.max(0, world.guideTimer - dt);
     world.reducedVfx = state.reducedVfx;
+    world.vfxQuality = state.vfxQuality;
     world.combatPace = state.combatPace <= 0
         ? 1.0
         : state.combatPace.toDouble();
+    CombatPayoffFeel.tickChain(world, dt);
     world.spawnPersistentVfx = state.spawnPersistentVfx;
     _updateChambers(world, reducedVfx: state.reducedVfx, softLock: false);
     _pollBeatCallouts(world);
@@ -5002,6 +5029,12 @@ abstract final class SpatialCombat {
         damage = mods.damage;
         abilityTag = mods.tag;
         abilityTagArgb = mods.tagArgb;
+        var mitigatedTypical = damage;
+        if (target.role == EnemyRole.boss) {
+          mitigatedTypical =
+              (mitigatedTypical * BlessingConstellation.bossAtkMul(nextState))
+                  .round();
+        }
         if (isCrit) {
           damage = (damage * 1.75).round();
         }
@@ -5035,7 +5068,20 @@ abstract final class SpatialCombat {
             defense: target.effectiveDefense,
             attackerAttack: hero.attack,
           );
-          hurtEnemy(world, target, dealt);
+          final typicalDealt = isCrit
+              ? CombatRatings.mitigateByArmor(
+                  rawDamage: mitigatedTypical,
+                  defense: target.effectiveDefense,
+                  attackerAttack: hero.attack,
+                )
+              : dealt;
+          hurtEnemy(
+            world,
+            target,
+            dealt,
+            isCrit: isCrit,
+            typicalDealt: typicalDealt,
+          );
           recordHeroDamage(hero, dealt);
           if (dealt > 0) {
             final hitStyle = abilityTag != null
@@ -5456,7 +5502,20 @@ abstract final class SpatialCombat {
                 defense: v.effectiveDefense,
                 attackerAttack: caster?.attack ?? hitDmg,
               );
-              hurtEnemy(world, v, dealt);
+              final typicalDealt = p.isCrit
+                  ? CombatRatings.mitigateByArmor(
+                      rawDamage: (hitDmg / 1.75).round(),
+                      defense: v.effectiveDefense,
+                      attackerAttack: caster?.attack ?? hitDmg,
+                    )
+                  : dealt;
+              hurtEnemy(
+                world,
+                v,
+                dealt,
+                isCrit: p.isCrit,
+                typicalDealt: typicalDealt,
+              );
               if (caster != null) {
                 recordHeroDamage(caster, dealt);
                 applyTankSoftThreat(caster, v);
@@ -6047,6 +6106,7 @@ abstract final class SpatialCombat {
     );
     final rewardGold = payout.gold;
     _noteFeelKill(world);
+    CombatPayoffFeel.onEnemyKilled(world, enemy);
     combatNoteAudioCue(world, combatEnemyDieCue(enemy));
     final quietDeath = state.vfxQuality == VfxQuality.minimal;
     if (!quietDeath && enemy.role == EnemyRole.boss) {

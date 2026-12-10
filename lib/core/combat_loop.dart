@@ -193,18 +193,25 @@ extension GameDirectorCombatLoop on GameDirector {
       if (result.critHits > 0 && _feelCritCooldown <= 0) {
         GameAudio.crit();
         _feelCritCooldown = 0.16;
-        if (_spatial != null &&
-            CombatHitStop.allowCrit(
-              pace: pace,
-              debugScale: _debugTimeScale,
-              vfx: _state.vfxQuality,
-              steps: steps,
-            )) {
+        if (_spatial != null) {
           for (final e in _spatial!.enemies) {
             if (e.hitFlash > 0) {
               e.hitFlash = math.max(e.hitFlash, 0.32);
             }
           }
+        }
+      }
+      if (_spatial != null && _spatial!.pendingCritHitStopSec > 0) {
+        final pending = _spatial!.pendingCritHitStopSec;
+        _spatial!.pendingCritHitStopSec = 0;
+        if (CombatHitStop.allowCrit(
+          pace: pace,
+          debugScale: combatDebugScale,
+          vfx: _state.vfxQuality,
+          steps: steps,
+          batterySaver: _state.metaDepth.roi2.batterySaver,
+        )) {
+          _spatial!.hitStopSec = math.max(_spatial!.hitStopSec, pending);
         }
       }
       if (result.kills > 0 && _feelKillCooldown <= 0) {
