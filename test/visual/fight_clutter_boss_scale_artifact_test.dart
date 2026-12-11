@@ -2,15 +2,15 @@
 @Skip(
   'Manual A56 PR assets only — run tool/capture_fight_clutter_boss_scale.sh',
 )
+library fight_clutter_boss_scale_artifact_test;
+
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:idle_party/core/dungeon_generator.dart';
 import 'package:idle_party/core/game_director.dart';
-import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/game_state.dart';
 import 'package:idle_party/core/home_layout.dart';
 import 'package:idle_party/core/meta_systems.dart';
