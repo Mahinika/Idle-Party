@@ -174,6 +174,14 @@ const List<ClassAbilityDef> _druidKit = <ClassAbilityDef>[
       cooldown: 45,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.nature,
+        castArgb: 0xFF907050,
+        groundDisc: true,
+        groundLife: 2.8,
+        groundArgb: 0x66807048,
+        groundRadius: 1.6,
+      ),
     ),
 
     // —— feral ——
@@ -253,6 +261,14 @@ const List<ClassAbilityDef> _druidKit = <ClassAbilityDef>[
       effect: AbilityEffectKind.grantResource,
       tier: AbilityCastTier.filler,
       coeff: 30,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.nature,
+        castArgb: 0xFFFFB060,
+        groundDisc: true,
+        groundLife: 1.4,
+        groundArgb: 0x88FF9040,
+        groundRadius: 1.2,
+      ),
     ),
     ClassAbilityDef(
       id: AbilityId.feralSwipe,
@@ -353,6 +369,14 @@ const List<ClassAbilityDef> _druidKit = <ClassAbilityDef>[
       cooldown: 55,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.nature,
+        castArgb: 0xFFFFA858,
+        groundDisc: true,
+        groundLife: 3.0,
+        groundArgb: 0x66C07840,
+        groundRadius: 1.5,
+      ),
     ),
 
     // —— guardian ——
@@ -478,6 +502,14 @@ const List<ClassAbilityDef> _druidKit = <ClassAbilityDef>[
       effect: AbilityEffectKind.heal,
       tier: AbilityCastTier.filler,
       coeff: 1.2,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.nature,
+        castArgb: 0xFF70C050,
+        groundDisc: true,
+        groundLife: 2.0,
+        groundArgb: 0x7750A040,
+        groundRadius: 1.4,
+      ),
     ),
     ClassAbilityDef(
       id: AbilityId.barkskinGuard,
@@ -492,6 +524,14 @@ const List<ClassAbilityDef> _druidKit = <ClassAbilityDef>[
       cooldown: 40,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.nature,
+        castArgb: 0xFFB08050,
+        groundDisc: true,
+        groundLife: 2.8,
+        groundArgb: 0x6A906040,
+        groundRadius: 1.7,
+      ),
     ),
     ClassAbilityDef(
       id: AbilityId.berserkGuard,
@@ -524,6 +564,14 @@ const List<ClassAbilityDef> _druidKit = <ClassAbilityDef>[
       cooldown: 55,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.nature,
+        castArgb: 0xFFC09060,
+        groundDisc: true,
+        groundLife: 3.2,
+        groundArgb: 0x6E806050,
+        groundRadius: 1.8,
+      ),
     ),
     ClassAbilityDef(
       id: AbilityId.growl,
@@ -683,6 +731,14 @@ const List<ClassAbilityDef> _druidKit = <ClassAbilityDef>[
       effect: AbilityEffectKind.emergencyHeal,
       tier: AbilityCastTier.emergency,
       coeff: 2.2,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.nature,
+        castArgb: 0xFFA8F0A0,
+        groundDisc: true,
+        groundLife: 2.4,
+        groundArgb: 0x7790E888,
+        groundRadius: 2.0,
+      ),
     ),
     // —— abilities-61 ——
     ClassAbilityDef(
