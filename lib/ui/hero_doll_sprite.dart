@@ -186,7 +186,7 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
     // FilterQuality.none made GEAR dolls softer than the dungeon.
     const decodeW = 128;
 
-    final isLpcWarrior = LpcWarriorPaperdollFlags.enabled &&
+    final isLpcWarrior = LpcWarriorPaperdollFlags.fightEnabled &&
         LpcFrameCatalog.supportsHero(widget.hero);
 
     ui.Image? body;
@@ -388,7 +388,7 @@ class _OwnedDollPainter extends CustomPainter {
       owned: true,
     );
     final images = Map<String, ui.Image>.of(overlays);
-    final isLpcWarrior = LpcWarriorPaperdollFlags.enabled &&
+    final isLpcWarrior = LpcWarriorPaperdollFlags.fightEnabled &&
         LpcFrameCatalog.supportsHero(hero);
     if (!isLpcWarrior) {
       final idle = pose.bodyIdleAsset;
