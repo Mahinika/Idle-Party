@@ -425,8 +425,8 @@ class MenuAlerts {
           : 'Hide auto-sell rules';
     }
     return MenuTabs.showCamp(state)
-        ? 'When bag is near full: sell gold vs scrap essence'
-        : 'When bag is near full: sell junk for gold';
+        ? 'Pickup auto-sell gold and auto-scrap essence caps'
+        : 'Pickup auto-sell junk for gold caps';
   }
 
   static String meetRosterHint(GameState state, {GearPanel? panel}) {

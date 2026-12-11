@@ -32,8 +32,9 @@ class BagCleanupFilters extends StatelessWidget {
     final showScrap = MenuTabs.showCamp(state);
     final showMarket = MenuTabs.showGold(state);
     final keepLine =
+        'On pickup, upgrades, BiS, and one near-level backup per slot stay. '
         'SELL JUNK sells everything that matches, upgrades too. '
-        'Apex and bound gear are never sold.';
+        'Apex and bound gear are never sold or scrapped.';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -52,7 +53,8 @@ class BagCleanupFilters extends StatelessWidget {
           // One line up top, the rest folds so the controls stay high
           // (polish7 P038). Plain words, not iLvl / soulbound (P040).
           Text(
-            'When the bag is nearly full these rules tidy it.',
+            'These caps apply on pickup and when you tap SELL JUNK. '
+            'A full bag uses the same rules to make room.',
             style: GameTheme.hint(color: GameTheme.parchmentDim),
           ),
           MenuChrome.fold(
@@ -106,7 +108,7 @@ class BagCleanupFilters extends StatelessWidget {
         if (state.autoSellMaxPower > 0) ...[
           const SizedBox(height: 4),
           Text(
-            'SELL JUNK would sell ${GearCleanup.cleanSellPreviewCount(state)} stash items',
+            _sellPreviewLine(state),
             style: GameTheme.hint(color: GameTheme.mossLit),
           ),
         ],
@@ -118,8 +120,11 @@ class BagCleanupFilters extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Breaks what is left after selling into essence. '
-            '${state.autoDisassembleMaxIlvl <= 0 ? 'Off = never scraps.' : 'Scraps item level 1–${state.autoDisassembleMaxIlvl}, up to the rarity below.'}',
+            state.autoDisassembleMaxIlvl <= 0
+                ? 'On pickup and cleanup: off — never scraps stash gear.'
+                : 'On pickup, after auto-sell: scraps item level '
+                    '1–${state.autoDisassembleMaxIlvl}, up to the rarity below. '
+                    'SELL JUNK scraps leftovers the same way.',
             style: GameTheme.hint(color: GameTheme.parchmentDim),
           ),
           const SizedBox(height: 6),
@@ -155,21 +160,32 @@ class BagCleanupFilters extends StatelessWidget {
     );
   }
 
+  static String _sellPreviewLine(GameState state) {
+    final harsh = GearCleanup.cleanSellPreviewCount(state);
+    final pickup = GearCleanup.autoSellPreviewCount(state);
+    if (harsh == pickup) {
+      return 'Pickup and SELL JUNK: $harsh stash items match auto-sell';
+    }
+    return 'Pickup: $pickup match · SELL JUNK: $harsh (includes upgrades)';
+  }
+
   static String _sellRule(GameState state) {
     if (state.autoSellMaxPower <= 0) {
-      return 'Sells junk for gold when the bag is nearly full or you tap '
-          'SELL JUNK. Off = never sells.';
+      return 'On pickup, SELL JUNK, and bag cleanup: off — gear stays in the bag '
+          'unless you sell it elsewhere.';
     }
     final cap =
-        'Sells item level 1–${state.autoSellMaxPower}, up to the rarity below.';
+        'Matches item level 1–${state.autoSellMaxPower}, up to the rarity below.';
     final worn = GearCleanup.partyWornIlvl(state);
     if (worn == null) {
-      return 'Sells junk for gold when the bag is nearly full or you tap SELL JUNK. $cap';
+      return 'On pickup: sells matches for gold ($cap). '
+          'SELL JUNK ignores upgrade protection.';
     }
     final vs = state.autoSellMaxPower >= worn
-        ? ' Your worn gear is about item level $worn, so this can sell upgrades.'
-        : ' Your worn gear is about item level $worn.';
-    return 'Sells junk for gold when the bag is nearly full or you tap SELL JUNK. $cap$vs';
+        ? ' Worn gear is about item level $worn — SELL JUNK can sell upgrades here.'
+        : ' Worn gear is about item level $worn.';
+    return 'On pickup: sells matches for gold ($cap). '
+        'SELL JUNK ignores upgrade protection.$vs';
   }
 
   static String _footer({
