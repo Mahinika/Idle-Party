@@ -90,7 +90,6 @@ const List<ClassAbilityDef> _hunterKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.intimidation,
-      boltStyle: SpellBoltStyle.arrow,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.beastMastery,
       name: 'Intimidation',
@@ -101,6 +100,15 @@ const List<ClassAbilityDef> _hunterKit = <ClassAbilityDef>[
       resourceCost: 15,
       effect: AbilityEffectKind.root,
       tier: AbilityCastTier.filler,
+      boltStyle: SpellBoltStyle.arrow,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.arrow,
+        castArgb: 0xFFE8C060,
+        groundDisc: true,
+        groundLife: 2.0,
+        groundArgb: 0x66E8A040,
+        groundRadius: 1.6,
+      ),
     ),
     ClassAbilityDef(
       id: AbilityId.beastWithin,
@@ -125,7 +133,6 @@ const List<ClassAbilityDef> _hunterKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.feignDeath,
-      boltStyle: SpellBoltStyle.arrow,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.beastMastery,
       name: 'Feign Death',
@@ -135,6 +142,15 @@ const List<ClassAbilityDef> _hunterKit = <ClassAbilityDef>[
       cooldown: 45,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      boltStyle: SpellBoltStyle.shadow,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.shadow,
+        castArgb: 0xFF90A0B0,
+        groundDisc: true,
+        groundLife: 1.2,
+        groundArgb: 0x5590A0B0,
+        groundRadius: 1.2,
+      ),
     ),
 
     // —— marksmanship ——
@@ -258,7 +274,6 @@ const List<ClassAbilityDef> _hunterKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.rapidFire,
-      boltStyle: SpellBoltStyle.arrow,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.marksmanship,
       name: 'Rapid Fire',
@@ -271,6 +286,11 @@ const List<ClassAbilityDef> _hunterKit = <ClassAbilityDef>[
       tier: AbilityCastTier.filler,
 
       selfBuffKind: AbilitySelfBuffKind.haste,
+      boltStyle: SpellBoltStyle.arrow,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.arrow,
+        castArgb: 0xFFFFE080,
+      ),
     ),
     ClassAbilityDef(
       id: AbilityId.trueshot,
@@ -295,7 +315,6 @@ const List<ClassAbilityDef> _hunterKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.deterrence,
-      boltStyle: SpellBoltStyle.arrow,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.marksmanship,
       name: 'Deterrence',
@@ -305,6 +324,15 @@ const List<ClassAbilityDef> _hunterKit = <ClassAbilityDef>[
       cooldown: 50,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      boltStyle: SpellBoltStyle.holy,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.holy,
+        castArgb: 0xFFE0D080,
+        groundDisc: true,
+        groundLife: 2.5,
+        groundArgb: 0x88E0D080,
+        groundRadius: 1.4,
+      ),
     ),
 
     // —— survival ——
@@ -470,7 +498,6 @@ const List<ClassAbilityDef> _hunterKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.disengage,
-      boltStyle: SpellBoltStyle.arrow,
       gearAffinity: HeroRole.rogue,
       specId: HeroSpecId.survival,
       name: 'Disengage',
@@ -480,6 +507,15 @@ const List<ClassAbilityDef> _hunterKit = <ClassAbilityDef>[
       cooldown: 25,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      boltStyle: SpellBoltStyle.nature,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.nature,
+        castArgb: 0xFF70C090,
+        groundDisc: true,
+        groundLife: 0.8,
+        groundArgb: 0x6670C090,
+        groundRadius: 1.0,
+      ),
     ),
     // —— abilities-61 ——
     ClassAbilityDef(
