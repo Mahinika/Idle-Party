@@ -497,10 +497,16 @@ abstract final class RigAbilityClips {
     'executeFury' => executeFury,
     'piercingHowl' => piercingHowl,
     final registered =>
+<<<<<<< HEAD
         RigMageAbilityClips.forAbilityName(registered) ??
         _RigAbilityClipRegistry.byAbilityName[registered],
     };
   }
+=======
+        _WarlockRigClips.forName(registered) ??
+        _RigAbilityClipRegistry.byAbilityName[registered],
+  };
+>>>>>>> a79ab577 (Refresh gap baseline: drop warlock anim rows wired by owned clips)
 
   /// How long a named pose should stay up. Zero when this ability has no clip.
   static double holdFor(String? name) => forName(name)?.length ?? 0;
