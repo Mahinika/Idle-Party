@@ -484,10 +484,7 @@ const List<ClassAbilityDef> _mageKit = <ClassAbilityDef>[
       resourceCost: 15,
       effect: AbilityEffectKind.selfBuff,
       tier: AbilityCastTier.filler,
-<<<<<<< HEAD
       boltStyle: SpellBoltStyle.frost,
-=======
->>>>>>> bc3ced08 (Restore mage rig clips after rebase; chain paladin before mage)
       vfx: AbilityVfxSpec(
         boltStyle: SpellBoltStyle.frost,
         castArgb: 0xFF90E8FF,
