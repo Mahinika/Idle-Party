@@ -14,10 +14,15 @@ import 'package:idle_party/models/hero.dart';
 import 'package:idle_party/models/loot.dart';
 import 'package:idle_party/models/stats.dart';
 import 'package:idle_party/models/vfx_quality.dart';
+import 'package:idle_party/models/combat_numbers_density.dart';
 import 'package:idle_party/spatial/spatial_combat.dart';
 import 'package:idle_party/spatial/tile_map.dart';
 
 void main() {
+  setUp(() {
+    SpatialCombat.combatNumbersDensity = CombatNumbersDensity.all;
+  });
+
   test('treasure floor clears via spatial timer', () {
     final treasure = DungeonRoom(
       floorNumber: 4,

@@ -1599,7 +1599,8 @@ abstract final class SpatialCombat {
     if (packDemotedCast) {
       priority = 0;
     }
-    final densityPriority = packDemotedCast ? 1 : priority;
+    // Fewer hides routine casts unless priority ≥ 2; demoted tags still spawn.
+    final densityPriority = packDemotedCast ? 2 : priority;
     // One speech bark at a time — stacked Gotcha/Clean hit wallpaper the map.
     if (kind == SpatialFloaterKind.speech) {
       for (final f in world.floaters) {
