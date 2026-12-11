@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/class_audit_coverage.dart';
+import 'package:idle_party/models/class_ability.dart';
 import 'package:idle_party/models/hero_spec.dart';
 
 bool assetExists(String path) => File(path).existsSync();
@@ -29,6 +30,31 @@ void main() {
       containsAll([HeroSpecId.arms, HeroSpecId.fury, HeroSpecId.protection]),
     );
     expect(warriorClass.length, 3);
+  });
+
+  test('cast pose gaps are per spell not per body LPC stem', () {
+    expect(
+      ClassAuditCoverage.abilityAnimWired(
+        ClassKits.defFor(AbilityId.arcaneBarrage)!,
+      ),
+      isFalse,
+    );
+    expect(
+      ClassAuditCoverage.abilityAnimWired(ClassKits.defFor(AbilityId.frostbolt)!),
+      isFalse,
+    );
+    final gaps = ClassAuditCoverage.gapsForSpec(
+      HeroSpecId.arcane,
+      assetExists: assetExists,
+    );
+    expect(gaps, contains('Arcane · Arcane Barrage · Anim missing'));
+    expect(
+      ClassAuditCoverage.gapsForSpec(
+        HeroSpecId.frostMage,
+        assetExists: assetExists,
+      ),
+      contains('Frost Mage · Frostbolt · Anim missing'),
+    );
   });
 
   test('gap lines use spec ownership not shared body family', () {

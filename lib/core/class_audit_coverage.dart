@@ -9,7 +9,6 @@ import '../models/loot.dart';
 import '../visual/body_family.dart';
 import '../visual/equipment_visual_resolver.dart';
 import '../visual/hero_anim_state.dart';
-import '../visual/lpc/lpc_frame_catalog.dart';
 import '../visual/owned_gear_assets.dart';
 import '../visual/owned_gear_grips.dart';
 import '../visual/rig/rig_ability_clips.dart';
@@ -106,22 +105,14 @@ abstract final class ClassAuditCoverage {
     return out;
   }
 
-  /// Castable kit rows that should show a named rig pose or an LPC cast stem.
-  static bool abilityAnimWired(HeroSpecId specId, ClassAbilityDef def) {
+  /// Per-spell cast pose: a named [RigAbilityClips] row for [def.id.name].
+  ///
+  /// A shared body LPC spellcast or generic rig cast does not cover the whole
+  /// spec — Arcane Barrage and Frostbolt are separate rows; sharing one pose
+  /// without a named clip is an anim gap on each spell.
+  static bool abilityAnimWired(ClassAbilityDef def) {
     if (!def.runnerMayCast) return true;
     if (def.resolvedFireMode == AbilityFireMode.passive) return true;
-
-    if (CustomAssets.hasUniqueHeroSprite(specId)) {
-      // Persistent forms paint a dedicated sprite; cast uses the form clip stack.
-      return true;
-    }
-
-    final hero = _sampleHero(specId);
-    final family = BodyFamilyCatalog.familyFor(hero);
-    if (LpcFrameCatalog.hasCastClip(family)) {
-      return true;
-    }
-
     return RigAbilityClips.forName(def.id.name) != null;
   }
 
@@ -197,7 +188,7 @@ abstract final class ClassAuditCoverage {
     final gaps = <String>[];
 
     for (final def in spellsFor(specId)) {
-      if (!abilityAnimWired(specId, def)) {
+      if (!abilityAnimWired(def)) {
         gaps.add('$label · ${def.name} · Anim missing');
       }
       if (!abilityVfxWired(def)) {

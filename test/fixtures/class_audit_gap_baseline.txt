@@ -1,4 +1,24 @@
+Affliction · Corruption · Anim missing
+Affliction · Curse of Agony · Anim missing
+Affliction · Dark Soul · Anim missing
+Affliction · Drain Life · Anim missing
+Affliction · Haunt Burst · Anim missing
+Affliction · Haunt · Anim missing
+Affliction · Howl of Terror · Anim missing
+Affliction · Seed of Corruption · Anim missing
+Affliction · Soulburn · Anim missing
 Affliction · Soulburn · VFX missing
+Affliction · Unstable Affliction · Anim missing
+Arcane · Arcane Barrage · Anim missing
+Arcane · Arcane Blast · Anim missing
+Arcane · Arcane Explosion · Anim missing
+Arcane · Arcane Missiles · Anim missing
+Arcane · Arcane Power · Anim missing
+Arcane · Evocation · Anim missing
+Arcane · Ice Block · Anim missing
+Arcane · Presence of Mind · Anim missing
+Arcane · Prismatic Barrier · Anim missing
+Arcane · Slow · Anim missing
 Arms · Charge · Anim missing
 Arms · Colossus Smash · Anim missing
 Arms · Die by the Sword · Anim missing
@@ -17,7 +37,17 @@ Assassination · Mutilate · VFX missing
 Assassination · Rupture · Anim missing
 Assassination · Rupture · VFX missing
 Assassination · Vendetta · Anim missing
+Balance · Barkskin · Anim missing
 Balance · Barkskin · VFX missing
+Balance · Force of Nature · Anim missing
+Balance · Hurricane · Anim missing
+Balance · Insect Swarm · Anim missing
+Balance · Moonfire · Anim missing
+Balance · Starfall · Anim missing
+Balance · Starfire · Anim missing
+Balance · Starsurge · Anim missing
+Balance · Typhoon · Anim missing
+Balance · Wrath · Anim missing
 Beast Mastery · Arcane Shot · Anim missing
 Beast Mastery · Bestial Wrath · Anim missing
 Beast Mastery · Claw · Anim missing
@@ -51,12 +81,52 @@ Combat · Revealing Strike · Anim missing
 Combat · Slice and Dice · Anim missing
 Combat · Sprint · Anim missing
 Combat · Vanish · Anim missing
+Demonology · Call Dreadstalkers · Anim missing
+Demonology · Chaos Bolt · Anim missing
+Demonology · Demon Charge · Anim missing
 Demonology · Demon Charge · VFX missing
+Demonology · Demonic Sacrifice · Anim missing
 Demonology · Demonic Sacrifice · VFX missing
+Demonology · Hand of Gul'dan · Anim missing
+Demonology · Hellfire · Anim missing
+Demonology · Immolate · Anim missing
+Demonology · Metamorphosis · Anim missing
+Demonology · Shadow Bolt · Anim missing
+Demonology · Soul Fire · Anim missing
+Destruction · Backdraft · Anim missing
 Destruction · Backdraft · VFX missing
+Destruction · Chaos Bolt · Anim missing
+Destruction · Conflagrate · Anim missing
+Destruction · Immolate · Anim missing
+Destruction · Incinerate · Anim missing
+Destruction · Rain of Fire · Anim missing
+Destruction · Shadow Ward · Anim missing
 Destruction · Shadow Ward · VFX missing
+Destruction · Shadowburn · Anim missing
+Destruction · Shadowfury · Anim missing
+Destruction · Summon Infernal · Anim missing
+Discipline · Flash Heal · Anim missing
+Discipline · Halo · Anim missing
+Discipline · Pain Suppression · Anim missing
+Discipline · Penance · Anim missing
+Discipline · Power Infusion · Anim missing
+Discipline · Power Word: Barrier · Anim missing
+Discipline · Power Word: Fortitude · Anim missing
+Discipline · Power Word: Shield · Anim missing
+Discipline · Prayer of Mending · Anim missing
+Discipline · Shadowfiend · Anim missing
+Elemental · Astral Shift · Anim missing
 Elemental · Astral Shift · VFX missing
+Elemental · Chain Lightning · Anim missing
+Elemental · Earth Shock · Anim missing
+Elemental · Earthquake · Anim missing
+Elemental · Elemental Mastery · Anim missing
 Elemental · Elemental Mastery · VFX missing
+Elemental · Fire Elemental · Anim missing
+Elemental · Flame Shock · Anim missing
+Elemental · Lava Burst · Anim missing
+Elemental · Lightning Bolt · Anim missing
+Elemental · Thunderstorm · Anim missing
 Enhancement · Astral Shift · Anim missing
 Enhancement · Astral Shift · VFX missing
 Enhancement · Crash Lightning · Anim missing
@@ -68,9 +138,39 @@ Enhancement · Lava Lash · Anim missing
 Enhancement · Magma Totem · Anim missing
 Enhancement · Shamanistic Rage · Anim missing
 Enhancement · Stormstrike · Anim missing
+Feral · Berserk · Anim missing
+Feral · Ferocious Bite · Anim missing
+Feral · Maim · Anim missing
+Feral · Rake · Anim missing
+Feral · Rip · Anim missing
+Feral · Shred · Anim missing
+Feral · Survival Instincts · Anim missing
 Feral · Survival Instincts · VFX missing
+Feral · Swipe · Anim missing
+Feral · Thrash · Anim missing
+Feral · Tiger's Fury · Anim missing
 Feral · Tiger's Fury · VFX missing
+Fire · Blast Wave · Anim missing
+Fire · Blink · Anim missing
+Fire · Combustion · Anim missing
+Fire · Fireball · Anim missing
+Fire · Flamestrike · Anim missing
+Fire · Frost Nova · Anim missing
+Fire · Ice Block · Anim missing
+Fire · Living Bomb · Anim missing
+Fire · Meteor · Anim missing
+Fire · Pyroblast · Anim missing
+Frost Mage · Cone of Cold · Anim missing
+Frost Mage · Frost Disc · Anim missing
+Frost Mage · Frost Nova · Anim missing
+Frost Mage · Frost Rain · Anim missing
+Frost Mage · Frostbolt · Anim missing
+Frost Mage · Ice Barrier · Anim missing
+Frost Mage · Ice Block · Anim missing
+Frost Mage · Ice Lance · Anim missing
+Frost Mage · Icy Veins · Anim missing
 Frost Mage · Icy Veins · VFX missing
+Frost Mage · Water Elemental · Anim missing
 Frost · Breath of Sindragosa · Anim missing
 Frost · Chains of Ice · Anim missing
 Frost · Empower Rune Weapon · Anim missing
@@ -88,11 +188,41 @@ Fury · Enraged Regeneration · VFX missing
 Fury · Execute · Anim missing
 Fury · Piercing Howl · Anim missing
 Fury · Recklessness · VFX missing
+Guardian · Barkskin · Anim missing
 Guardian · Barkskin · VFX missing
+Guardian · Berserk · Anim missing
+Guardian · Frenzied Regeneration · Anim missing
 Guardian · Frenzied Regeneration · VFX missing
+Guardian · Growl · Anim missing
+Guardian · Lacerate · Anim missing
+Guardian · Mangle · Anim missing
+Guardian · Maul · Anim missing
+Guardian · Survival Instincts · Anim missing
 Guardian · Survival Instincts · VFX missing
+Guardian · Swipe · Anim missing
+Guardian · Thrash · Anim missing
+Holy Paladin · Beacon (tank) · Anim missing
+Holy Paladin · Consecration · Anim missing
+Holy Paladin · Divine Favor · Anim missing
+Holy Paladin · Flash of Light · Anim missing
+Holy Paladin · Hammer of Justice · Anim missing
+Holy Paladin · Holy Light · Anim missing
+Holy Paladin · Holy Shock · Anim missing
+Holy Paladin · Lay on Hands · Anim missing
+Holy Paladin · Light of Dawn · Anim missing
+Holy Paladin · Sacred Shield · Anim missing
 Holy Paladin · Sacred Shield · VFX missing
+Holy Priest · Circle of Healing · Anim missing
+Holy Priest · Desperate Prayer · Anim missing
 Holy Priest · Desperate Prayer · VFX missing
+Holy Priest · Divine Hymn · Anim missing
+Holy Priest · Flash Heal · Anim missing
+Holy Priest · Guardian Spirit · Anim missing
+Holy Priest · Holy Fire · Anim missing
+Holy Priest · Holy Nova · Anim missing
+Holy Priest · Holy Word: Sanctify · Anim missing
+Holy Priest · Prayer of Mending · Anim missing
+Holy Priest · Renew · Anim missing
 Marksmanship · Aimed Shot · Anim missing
 Marksmanship · Binding Shot · Anim missing
 Marksmanship · Chimera Shot · Anim missing
@@ -117,7 +247,27 @@ Protection Paladin · Holy Shield · VFX missing
 Protection Paladin · Holy Wrath · Anim missing
 Protection Paladin · Shield of Righteousness · Anim missing
 Protection Paladin · Word of Glory · Anim missing
+Restoration Druid · Entangling Roots · Anim missing
+Restoration Druid · Innervate · Anim missing
+Restoration Druid · Ironbark · Anim missing
+Restoration Druid · Lifebloom · Anim missing
+Restoration Druid · Nature's Swiftness · Anim missing
 Restoration Druid · Nature's Swiftness · VFX missing
+Restoration Druid · Nourish · Anim missing
+Restoration Druid · Regrowth · Anim missing
+Restoration Druid · Rejuvenation · Anim missing
+Restoration Druid · Tranquility · Anim missing
+Restoration Druid · Wild Growth · Anim missing
+Restoration · Chain Heal · Anim missing
+Restoration · Earth Shield · Anim missing
+Restoration · Earthbind Totem · Anim missing
+Restoration · Healing Rain · Anim missing
+Restoration · Healing Tide Totem · Anim missing
+Restoration · Healing Wave · Anim missing
+Restoration · Mana Tide Totem · Anim missing
+Restoration · Nature's Swiftness · Anim missing
+Restoration · Riptide · Anim missing
+Restoration · Spirit Link · Anim missing
 Retribution · Consecration · Anim missing
 Retribution · Crusader Strike · Anim missing
 Retribution · Divine Shield · Anim missing
@@ -130,7 +280,17 @@ Retribution · Templar's Verdict · Anim missing
 Retribution · Word of Glory · Anim missing
 Retribution · Zealotry · Anim missing
 Retribution · Zealotry · VFX missing
+Shadow · Devouring Plague · Anim missing
+Shadow · Dispersion · Anim missing
 Shadow · Dispersion · VFX missing
+Shadow · Mind Blast · Anim missing
+Shadow · Mind Flay · Anim missing
+Shadow · Mind Sear · Anim missing
+Shadow · Psychic Scream · Anim missing
+Shadow · Shadow Word: Death · Anim missing
+Shadow · Shadow Word: Pain · Anim missing
+Shadow · Shadowfiend · Anim missing
+Shadow · Vampiric Touch · Anim missing
 Subtlety · Backstab · Anim missing
 Subtlety · Cheap Shot · Anim missing
 Subtlety · Fan of Knives · Anim missing
