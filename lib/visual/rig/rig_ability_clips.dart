@@ -3,6 +3,7 @@ import 'rig_mage_ability_clips.dart';
 
 part 'rig_ability_clip_registry.dart';
 part 'rig_ability_clips_hunter.dart';
+part 'rig_ability_clips_warlock.dart';
 
 /// Warrior ability poses, keyed by the ability's Dart name.
 /// Other classes fall back to the attack or cast clip.
@@ -453,6 +454,8 @@ abstract final class RigAbilityClips {
     if (name == null) return null;
     final hunter = _RigAbilityClipsHunter.clipFor(name);
     if (hunter != null) return hunter;
+    final warlock = _WarlockRigClips.forName(name);
+    if (warlock != null) return warlock;
     return switch (name) {
     'hit' => hit,
     'hitRogue' => hitRogue,
