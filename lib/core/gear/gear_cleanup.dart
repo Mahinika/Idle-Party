@@ -65,6 +65,7 @@ abstract final class GearCleanup {
   }
 
   static bool shouldAutoSellOnPickup(GameState state, EquipmentItem item) {
+    if (_isProtectedGear(item)) return false;
     if (!matchesIlvlRarityFilter(
       item,
       maxIlvl: state.autoSellMaxPower,
@@ -129,6 +130,7 @@ abstract final class GearCleanup {
     GameState state,
     EquipmentItem item,
   ) {
+    if (_isProtectedGear(item)) return false;
     if (!matchesIlvlRarityFilter(
       item,
       maxIlvl: state.autoDisassembleMaxIlvl,

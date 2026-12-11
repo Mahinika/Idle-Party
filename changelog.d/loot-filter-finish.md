@@ -1,0 +1,1 @@
+- **BAG:** Pickup auto-sell and auto-scrap caps are editable in BAG → FILTERS and MORE → SETTINGS → BAG; copy explains pickup vs harsher SELL JUNK (upgrades stay on pickup). Apex and bound gear never auto-sell or auto-scrap on pickup.
