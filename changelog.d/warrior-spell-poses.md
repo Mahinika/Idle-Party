@@ -1,0 +1,2 @@
+- Warrior (Arms, Fury, Protection): named cutout rig poses for Colossus Smash, Die by the Sword, Arms Charge, Fury Execute, and Piercing Howl instead of the generic attack clip.
+- Warrior: Rallying Cry, Enrage, Enraged Regeneration, and Recklessness ship bolt style + cast VFX in fights (holy rally ring, fury slash bursts).

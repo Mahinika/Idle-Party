@@ -895,15 +895,25 @@ abstract final class AbilityEffectRunner {
           }
         }
         _selfBuff(hero, def);
-        announce(world, hero, def.shortLabel, 0xFF90E0FF, reducedVfx);
+        final buffStyle = SpatialCombat.boltStyleForAbility(hero, def: def);
+        final buffTint =
+            def.vfx?.castArgb ?? SpatialCombat.burstArgbForStyle(buffStyle);
+        announce(world, hero, def.shortLabel, buffTint, reducedVfx);
+        if (!reducedVfx && def.vfx != null) {
+          SpellVfx.spawnCast(
+            world,
+            hero: hero,
+            style: buffStyle,
+            id: def.id,
+            radius: 0.85,
+          );
+        }
         if (world.spawnPersistentVfx) {
           SpatialCombat.spawnRing(
             world,
             x: hero.x,
             y: hero.y,
-            argb: SpatialCombat.burstArgbForStyle(
-              SpatialCombat.boltStyleForAbility(hero, def: def),
-            ),
+            argb: SpatialCombat.burstArgbForStyle(buffStyle),
             radius: 0.85,
             life: 0.35,
           );
@@ -1191,11 +1201,23 @@ abstract final class AbilityEffectRunner {
             if (!ally.isAlive || ally.isPet) continue;
             _absorbLowest(world, hero, ally, def.coeff, def.shortLabel);
           }
+          final style = SpatialCombat.boltStyleForAbility(hero, def: def);
+          final tint =
+              def.vfx?.castArgb ?? SpatialCombat.burstArgbForStyle(style);
+          if (!reducedVfx) {
+            SpellVfx.spawnCast(
+              world,
+              hero: hero,
+              style: style,
+              id: def.id,
+              radius: 1.05,
+            );
+          }
           announce(
             world,
             hero,
             def.shortLabel,
-            0xFFFFE08A,
+            tint,
             reducedVfx,
             important: true,
           );

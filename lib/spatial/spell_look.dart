@@ -227,6 +227,9 @@ SpellBoltStyle? spellBoltStyleForAbilityId(AbilityId id) {
     AbilityId.armsExecute ||
     AbilityId.ragingBlow ||
     AbilityId.furyExecute ||
+    AbilityId.enrageBuff ||
+    AbilityId.enragedRegeneration ||
+    AbilityId.furyRecklessness ||
     AbilityId.devastate ||
     AbilityId.shieldSlam ||
     AbilityId.revenge ||
