@@ -164,6 +164,7 @@ const List<ClassAbilityDef> _druidKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.barkskinBal,
+      boltStyle: SpellBoltStyle.nature,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.balance,
       name: 'Barkskin',
@@ -241,6 +242,7 @@ const List<ClassAbilityDef> _druidKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.tigersFury,
+      boltStyle: SpellBoltStyle.nature,
       gearAffinity: HeroRole.rogue,
       specId: HeroSpecId.feral,
       name: 'Tiger\'s Fury',
@@ -341,6 +343,7 @@ const List<ClassAbilityDef> _druidKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.survivalInstincts,
+      boltStyle: SpellBoltStyle.nature,
       gearAffinity: HeroRole.rogue,
       specId: HeroSpecId.feral,
       name: 'Survival Instincts',
@@ -463,6 +466,7 @@ const List<ClassAbilityDef> _druidKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.frenziedRegen,
+      boltStyle: SpellBoltStyle.nature,
       gearAffinity: HeroRole.warrior,
       specId: HeroSpecId.guardian,
       name: 'Frenzied Regeneration',
@@ -477,6 +481,7 @@ const List<ClassAbilityDef> _druidKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.barkskinGuard,
+      boltStyle: SpellBoltStyle.nature,
       gearAffinity: HeroRole.warrior,
       specId: HeroSpecId.guardian,
       name: 'Barkskin',
@@ -508,6 +513,7 @@ const List<ClassAbilityDef> _druidKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.survivalInstinctsGuard,
+      boltStyle: SpellBoltStyle.nature,
       gearAffinity: HeroRole.warrior,
       specId: HeroSpecId.guardian,
       name: 'Survival Instincts',
@@ -666,6 +672,7 @@ const List<ClassAbilityDef> _druidKit = <ClassAbilityDef>[
     // AbilityId.barkskinResto — legacy save key; player-facing name is Nature's Swiftness.
     ClassAbilityDef(
       id: AbilityId.barkskinResto,
+      boltStyle: SpellBoltStyle.nature,
       gearAffinity: HeroRole.healer,
       specId: HeroSpecId.restorationDruid,
       name: 'Nature\'s Swiftness',

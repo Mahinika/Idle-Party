@@ -135,6 +135,7 @@ const List<ClassAbilityDef> _shamanKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.elementalMastery,
+      boltStyle: SpellBoltStyle.lightning,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.elemental,
       name: 'Elemental Mastery',
@@ -169,6 +170,7 @@ const List<ClassAbilityDef> _shamanKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.astralShift,
+      boltStyle: SpellBoltStyle.lightning,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.elemental,
       name: 'Astral Shift',
@@ -336,6 +338,7 @@ const List<ClassAbilityDef> _shamanKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.enhancementAstral,
+      boltStyle: SpellBoltStyle.lightning,
       gearAffinity: HeroRole.rogue,
       specId: HeroSpecId.enhancement,
       name: 'Astral Shift',

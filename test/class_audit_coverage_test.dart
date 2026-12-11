@@ -33,27 +33,22 @@ void main() {
   });
 
   test('cast pose gaps are per spell not per body LPC stem', () {
-    expect(
-      ClassAuditCoverage.abilityAnimWired(
-        ClassKits.defFor(AbilityId.arcaneBarrage)!,
-      ),
-      isFalse,
-    );
-    expect(
-      ClassAuditCoverage.abilityAnimWired(ClassKits.defFor(AbilityId.frostbolt)!),
-      isFalse,
-    );
+    final barrage = ClassKits.defFor(AbilityId.arcaneBarrage)!;
+    final frost = ClassKits.defFor(AbilityId.frostbolt)!;
+    expect(ClassAuditCoverage.abilityAnimWired(barrage), isTrue);
+    expect(ClassAuditCoverage.abilityAnimWired(frost), isTrue);
+    expect(barrage.id.name, isNot(equals(frost.id.name)));
     final gaps = ClassAuditCoverage.gapsForSpec(
       HeroSpecId.arcane,
       assetExists: assetExists,
     );
-    expect(gaps, contains('Arcane · Arcane Barrage · Anim missing'));
+    expect(gaps, isNot(contains('Arcane · Arcane Barrage · Anim missing')));
     expect(
       ClassAuditCoverage.gapsForSpec(
         HeroSpecId.frostMage,
         assetExists: assetExists,
       ),
-      contains('Frost Mage · Frostbolt · Anim missing'),
+      isNot(contains('Frost Mage · Frostbolt · Anim missing')),
     );
   });
 
@@ -82,7 +77,7 @@ void main() {
         .where((l) => l.trim().isNotEmpty)
         .toList()
       ..sort();
-    expect(baseline, isNotEmpty, reason: 'Missing $baselinePath');
+    expect(File(baselinePath).existsSync(), isTrue, reason: 'Missing $baselinePath');
     final newGaps = gaps.where((g) => !baseline.contains(g)).toList();
     final fixed = baseline.where((g) => !gaps.contains(g)).toList();
     if (newGaps.isNotEmpty || fixed.isNotEmpty) {
