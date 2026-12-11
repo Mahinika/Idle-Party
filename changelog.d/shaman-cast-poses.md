@@ -1,0 +1,1 @@
+- Shaman (Elemental, Enhancement, Restoration): each castable kit spell uses a dedicated cutout rig pose in `ShamanRigAbilityClips` instead of shared mage/rogue/healer hit or cast fallbacks.
