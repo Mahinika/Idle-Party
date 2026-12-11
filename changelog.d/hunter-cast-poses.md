@@ -1,0 +1,1 @@
+- Hunter (Beast Mastery, Marksmanship, Survival): named cutout rig cast poses for every combat ability instead of generic attack or cast clips.
