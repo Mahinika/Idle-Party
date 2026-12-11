@@ -12,11 +12,14 @@ abstract final class DungeonBarLayout {
   /// Owned hero size in the fight, before the family's phone-size read.
   ///
   /// A warrior then reads about as large as an elite. Bosses stay larger.
-  static const ownedBodyScale = 0.98;
+  static const ownedBodyScale = 0.86;
+
+  /// Post-read multiplier on [ownedBodyScale] for LPC / owned rig in fights.
+  static const ownedFightReadMul = 0.94;
 
   /// Clears the tallest owned fight body, including the warrior read and a
   /// strike flash, so a drop name above this bar never crosses it.
-  static const lootClearScale = ownedBodyScale * 1.10 * 1.38 * 1.32;
+  static const lootClearScale = ownedBodyScale * 1.10 * ownedFightReadMul * 1.32;
 
   /// Name chip for an epic or legendary picture. Its bottom sits a gap
   /// above the HP bar of a hero standing on the drop.
