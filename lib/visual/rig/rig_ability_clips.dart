@@ -8,6 +8,7 @@ part 'rig_ability_clips_paladin.dart';
 part 'rig_ability_clips_shaman.dart';
 part 'rig_ability_clips_death_knight.dart';
 part 'rig_ability_clip_registry_death_knight.dart';
+part 'rig_druid_ability_clips.dart';
 
 /// Warrior ability poses, keyed by the ability's Dart name.
 /// Other classes fall back to the attack or cast clip.
@@ -841,6 +842,8 @@ abstract final class RigAbilityClips {
 
   static RigClip? forName(String? name) {
     if (name == null) return null;
+    final druid = _DruidRigAbilityClips.byAbilityName[name];
+    if (druid != null) return druid;
     final shaman = ShamanRigAbilityClips.forName(name);
     if (shaman != null) return shaman;
     final hunter = _RigAbilityClipsHunter.clipFor(name);
@@ -850,7 +853,7 @@ abstract final class RigAbilityClips {
     final warlock = _WarlockRigClips.forName(name);
     if (warlock != null) return warlock;
     return switch (name) {
-    'hit' => hit,
+      'hit' => hit,
     'hitRogue' => hitRogue,
     'hitMage' => hitMage,
     'hitHealer' => hitHealer,
@@ -948,10 +951,10 @@ abstract final class RigAbilityClips {
     'dispersion' => priestWard,
     'shadowWordDeath' => priestShadowCast,
     'shadowfiendShadow' => priestShadowCast,
-    final registered =>
-      _PaladinAbilityClips.forName(registered) ??
-      RigMageAbilityClips.forAbilityName(registered) ??
-      _RigAbilityClipRegistry.byAbilityName[registered],
+      final registered =>
+          _PaladinAbilityClips.forName(registered) ??
+          RigMageAbilityClips.forAbilityName(registered) ??
+          _RigAbilityClipRegistry.byAbilityName[registered],
     };
   }
 

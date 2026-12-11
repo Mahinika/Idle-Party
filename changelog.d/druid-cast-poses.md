@@ -1,0 +1,1 @@
+- Druid (Balance, Feral, Guardian, Restoration): each castable spell has its own named skeleton cast pose on the rig, aliased from the shared mage / rogue / bear / healer motion templates.
