@@ -77,7 +77,6 @@ SpellBoltStyle? spellBoltStyleForAbilityId(AbilityId id) {
     AbilityId.powerWordShield ||
     AbilityId.prayerOfMending ||
     AbilityId.renew ||
-    AbilityId.armsRally ||
     AbilityId.guardianSpirit ||
     AbilityId.beaconOfLight ||
     AbilityId.layOnHands ||
