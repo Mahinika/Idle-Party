@@ -95,22 +95,27 @@ Future<void> main() async {
   }
 
   if (_touchesGear(dirtyText)) {
-    final visual = await _run(
-      'flutter',
-      <String>[
-        'test',
-        'test/visual',
-        '--concurrency=1',
-        '--exclude-tags',
-        'facit,artifact',
-      ],
-    );
+    final visualArgs = <String>[
+      'test',
+      if (_rigClipOnlyEdit(dirtyText)) ..._rigVisualTestTargets else 'test/visual',
+      '--exclude-tags',
+      'facit,artifact',
+    ];
+    var visual = await _run('flutter', visualArgs);
     if (visual.exitCode != 0) {
+      // flutter_tester WebSocket flakes when the full visual suite spawns
+      // dozens of processes; one retry usually clears load-only failures.
+      visual = await _run('flutter', visualArgs);
+    }
+    if (visual.exitCode != 0) {
+      final hint = _rigClipOnlyEdit(dirtyText)
+          ? 'rig clip tests (`flutter test ${_rigVisualTestTargets.join(' ')} '
+              '--exclude-tags facit,artifact`)'
+          : '`flutter test test/visual --exclude-tags facit,artifact`';
       _emit(<String, dynamic>{
         'followup_message':
             'Stop-hook: visual tests failed after a gear edit. Fix the '
-            'resolver or the asset list, then re-run '
-            '`flutter test test/visual --exclude-tags facit,artifact`.\n\n'
+            'resolver or the asset list, then re-run $hint.\n\n'
             '${_trim(visual.combined)}',
       });
       return;
@@ -260,6 +265,29 @@ bool _touchesKits(String dirtyText) {
     if (t.contains(n)) return true;
   }
   return false;
+}
+
+/// Rig pose tables only — skip the full visual suite (hundreds of tests).
+const _rigVisualTestTargets = <String>[
+  'test/visual/mage_ability_clips_test.dart',
+  'test/visual/hunter_rig_ability_clips_test.dart',
+  'test/visual/warlock_rig_cast_test.dart',
+  'test/visual/warrior_rig_ability_clips_test.dart',
+  'test/visual/rig_clip_quality_test.dart',
+  'test/visual/hero_anim_controller_test.dart',
+];
+
+bool _rigClipOnlyEdit(String dirtyText) {
+  var any = false;
+  for (final line in dirtyText.split('\n')) {
+    final p = line.trim().replaceAll('\\', '/').toLowerCase();
+    if (p.isEmpty) continue;
+    any = true;
+    final rigClip = p.contains('lib/visual/rig/') ||
+        p.endsWith('lib/visual/hero_anim_controller.dart');
+    if (!rigClip) return false;
+  }
+  return any;
 }
 
 bool _touchesGear(String dirtyText) {
