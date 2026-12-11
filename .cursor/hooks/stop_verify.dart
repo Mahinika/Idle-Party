@@ -256,6 +256,12 @@ bool _touchesKits(String dirtyText) {
   return false;
 }
 
+bool _isFlutterTesterLoadFlake(String output) {
+  final t = output.toLowerCase();
+  return t.contains('failed to load') &&
+      (t.contains('websocket') || t.contains('flutter_tester'));
+}
+
 bool _touchesGear(String dirtyText) {
   final t = dirtyText.toLowerCase().replaceAll('\\', '/');
   const needles = <String>[
@@ -329,9 +335,12 @@ Map<String, String> _processEnv() {
 }
 
 bool _looksLikeTesterFlake(String output) {
+  final t = output.toLowerCase();
   return output.contains('WebSocketException') ||
       output.contains('Unable to connect to flutter_tester') ||
-      output.contains('Invalid WebSocket upgrade');
+      output.contains('Invalid WebSocket upgrade') ||
+      (t.contains('failed to load') &&
+          (t.contains('websocket') || t.contains('flutter_tester')));
 }
 
 Future<({int exitCode, String combined})> _runVisualTests() async {
@@ -343,7 +352,11 @@ Future<({int exitCode, String combined})> _runVisualTests() async {
     'facit,artifact',
   ];
   var result = await _run('flutter', args);
-  if (result.exitCode != 0 && _looksLikeTesterFlake(result.combined)) {
+  for (var retry = 0;
+      retry < 2 &&
+          result.exitCode != 0 &&
+          _looksLikeTesterFlake(result.combined);
+      retry++) {
     result = await _run('flutter', args);
   }
   return result;
