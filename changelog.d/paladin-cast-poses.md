@@ -1,0 +1,1 @@
+- Paladin (Holy, Protection, Retribution): named per-spell rig cast poses instead of generic attack/cast fallback.

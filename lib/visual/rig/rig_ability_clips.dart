@@ -4,6 +4,7 @@ import 'rig_mage_ability_clips.dart';
 part 'rig_ability_clip_registry.dart';
 part 'rig_ability_clips_hunter.dart';
 part 'rig_ability_clips_warlock.dart';
+part 'rig_ability_clips_paladin.dart';
 
 /// Warrior ability poses, keyed by the ability's Dart name.
 /// Other classes fall back to the attack or cast clip.
@@ -497,8 +498,9 @@ abstract final class RigAbilityClips {
     'executeFury' => executeFury,
     'piercingHowl' => piercingHowl,
     final registered =>
-        RigMageAbilityClips.forAbilityName(registered) ??
-        _RigAbilityClipRegistry.byAbilityName[registered],
+      _PaladinAbilityClips.forName(registered) ??
+      RigMageAbilityClips.forAbilityName(registered) ??
+      _RigAbilityClipRegistry.byAbilityName[registered],
     };
   }
 
