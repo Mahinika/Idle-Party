@@ -475,6 +475,12 @@ def main():
         write_fixtures(Path(args.fixtures), frames, stems, parts, layers, order_of)
         return
     export(frames, stems, parts, layers, order_of, fam)
+    if args.family == "healer":
+        # Spellcast frames stay. The mace has no spellcast pose, so seat the
+        # ready mace into the raised fist after the strips are written.
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import seat_healer_mace_grip
+        seat_healer_mace_grip.seat_shipped(fam["out"])
 
 
 FIXTURE_LOOKS = {

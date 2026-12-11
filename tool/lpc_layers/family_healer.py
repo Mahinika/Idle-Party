@@ -109,6 +109,8 @@ def config(ex):
         # heal / smite: the 7-frame spellcast, light on the raise
         clip("attack", [S("spellcast", f, fx="spark", spark_at=(64, 36)) if f in (4, 5)
                         else S("spellcast", f) for f in range(7)])
+        # Same spellcast clip as attack. The mace is seated into the raised
+        # fist afterwards (seat_healer_mace_grip.py); these frames are not redrawn.
         stems["cast"] = stems["attack"]
         clip("attack_melee", [S("slash", f) for f in range(6)])
         clip("block", [S("thrust", 1, weapon_from=wf), S("thrust", 2, weapon_from=wf, shield=(2, -2)),
