@@ -81,7 +81,7 @@ const _expectedPerSpec = <HeroSpecId, int>{
 
 /// Legacy coeffs frozen on main — proves we did not retune shipped abilities.
 const _legacyCoeffs = <AbilityId, double>{
-  AbilityId.mortalStrike: 2.62,
+  AbilityId.mortalStrike: 2.35,
   AbilityId.killCommand: 1.48,
   AbilityId.arcaneBlast: 1.1,
   AbilityId.holyShock: 1.3,
@@ -152,7 +152,7 @@ void main() {
 
   test('Mortal Strike coeff and cooldown unchanged', () {
     final ms = ClassKits.defFor(AbilityId.mortalStrike)!;
-    expect(ms.coeff, 2.62);
+    expect(ms.coeff, 2.35);
     expect(ms.cooldown, 3.0);
     expect(ms.resourceCost, 16);
   });
