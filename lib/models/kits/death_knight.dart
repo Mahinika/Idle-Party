@@ -33,6 +33,10 @@ const List<ClassAbilityDef> _deathKnightKit = <ClassAbilityDef>[
       effect: AbilityEffectKind.damage,
       tier: AbilityCastTier.filler,
       coeff: 1.28,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.weapon,
+        castArgb: 0xFFB8A0C8,
+      ),
     ),
     ClassAbilityDef(
       id: AbilityId.heartStrike,
@@ -48,7 +52,10 @@ const List<ClassAbilityDef> _deathKnightKit = <ClassAbilityDef>[
       effect: AbilityEffectKind.damage,
       tier: AbilityCastTier.filler,
       coeff: 1.22,
-
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.weapon,
+        castArgb: 0xFFC05060,
+      ),
       gate: AbilityGate(maintainDot: true),
     ),
     ClassAbilityDef(
@@ -65,6 +72,10 @@ const List<ClassAbilityDef> _deathKnightKit = <ClassAbilityDef>[
       effect: AbilityEffectKind.heal,
       tier: AbilityCastTier.filler,
       coeff: 1.45,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.shadow,
+        castArgb: 0xFF8060A0,
+      ),
     ),
     ClassAbilityDef(
       id: AbilityId.bloodBoil,
@@ -147,6 +158,14 @@ const List<ClassAbilityDef> _deathKnightKit = <ClassAbilityDef>[
       cooldown: 40,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.shadow,
+        castArgb: 0xFF904070,
+        groundDisc: true,
+        groundLife: 2.4,
+        groundArgb: 0x77904070,
+        groundRadius: 1.6,
+      ),
     ),
     ClassAbilityDef(
       id: AbilityId.dancingRuneWeapon,
@@ -181,6 +200,14 @@ const List<ClassAbilityDef> _deathKnightKit = <ClassAbilityDef>[
       cooldown: 55,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.frost,
+        castArgb: 0xFFA0E0FF,
+        groundDisc: true,
+        groundLife: 2.6,
+        groundArgb: 0x6680C8F0,
+        groundRadius: 1.8,
+      ),
     ),
     ClassAbilityDef(
       id: AbilityId.darkCommand,
@@ -294,6 +321,10 @@ const List<ClassAbilityDef> _deathKnightKit = <ClassAbilityDef>[
       resourceCost: 12,
       effect: AbilityEffectKind.root,
       tier: AbilityCastTier.filler,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.frost,
+        castArgb: 0xFF90D0FF,
+      ),
     ),
     ClassAbilityDef(
       id: AbilityId.pillarOfFrost,
@@ -308,7 +339,14 @@ const List<ClassAbilityDef> _deathKnightKit = <ClassAbilityDef>[
       resourceCost: 15,
       effect: AbilityEffectKind.selfBuff,
       tier: AbilityCastTier.filler,
-
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.frost,
+        castArgb: 0xFFB0F0FF,
+        groundDisc: true,
+        groundLife: 3.0,
+        groundArgb: 0x7790D8FF,
+        groundRadius: 1.4,
+      ),
       selfBuffKind: AbilitySelfBuffKind.amp,
       selfBuffDuration: 8,
     ),
@@ -346,6 +384,14 @@ const List<ClassAbilityDef> _deathKnightKit = <ClassAbilityDef>[
       cooldown: 55,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.frost,
+        castArgb: 0xFFA0E0FF,
+        groundDisc: true,
+        groundLife: 2.6,
+        groundArgb: 0x6680C8F0,
+        groundRadius: 1.8,
+      ),
     ),
 
     // —— unholy ——
@@ -378,7 +424,10 @@ const List<ClassAbilityDef> _deathKnightKit = <ClassAbilityDef>[
       effect: AbilityEffectKind.damage,
       tier: AbilityCastTier.filler,
       coeff: 1.12,
-
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.weapon,
+        castArgb: 0xFF80B050,
+      ),
       gate: AbilityGate(maintainDot: true),
     ),
     ClassAbilityDef(
@@ -489,6 +538,14 @@ const List<ClassAbilityDef> _deathKnightKit = <ClassAbilityDef>[
       effect: AbilityEffectKind.absorb,
       tier: AbilityCastTier.filler,
       coeff: 1.0,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.arcane,
+        castArgb: 0xFF8090E0,
+        groundDisc: true,
+        groundLife: 2.2,
+        groundArgb: 0x668090E0,
+        groundRadius: 1.6,
+      ),
     ),
     ClassAbilityDef(
       id: AbilityId.armyOfDead,
@@ -532,6 +589,14 @@ const List<ClassAbilityDef> _deathKnightKit = <ClassAbilityDef>[
       cooldown: 55,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.frost,
+        castArgb: 0xFFA0E0FF,
+        groundDisc: true,
+        groundLife: 2.6,
+        groundArgb: 0x6680C8F0,
+        groundRadius: 1.8,
+      ),
     ),
     // —— abilities-61 ——
     ClassAbilityDef(
