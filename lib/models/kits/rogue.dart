@@ -197,7 +197,6 @@ const List<ClassAbilityDef> _rogueKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.mutilate,
-      boltStyle: SpellBoltStyle.poison,
       gearAffinity: HeroRole.rogue,
       specId: HeroSpecId.assassination,
       name: 'Mutilate',
@@ -209,6 +208,11 @@ const List<ClassAbilityDef> _rogueKit = <ClassAbilityDef>[
       effect: AbilityEffectKind.damage,
       tier: AbilityCastTier.filler,
       coeff: 1.45,
+      boltStyle: SpellBoltStyle.weapon,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.weapon,
+        castArgb: 0xFFE8C878,
+      ),
     ),
     ClassAbilityDef(
       id: AbilityId.envenom,
@@ -254,7 +258,6 @@ const List<ClassAbilityDef> _rogueKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.rupture,
-      boltStyle: SpellBoltStyle.poison,
       gearAffinity: HeroRole.rogue,
       specId: HeroSpecId.assassination,
       name: 'Rupture',
@@ -266,12 +269,16 @@ const List<ClassAbilityDef> _rogueKit = <ClassAbilityDef>[
       effect: AbilityEffectKind.damage,
       tier: AbilityCastTier.filler,
       coeff: 1.0,
+      boltStyle: SpellBoltStyle.poison,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.poison,
+        castArgb: 0xFFC05030,
+      ),
 
       gate: AbilityGate(maintainDot: true),
     ),
     ClassAbilityDef(
       id: AbilityId.coldBlood,
-      boltStyle: SpellBoltStyle.poison,
       gearAffinity: HeroRole.rogue,
       specId: HeroSpecId.assassination,
       name: 'Cold Blood',
@@ -282,6 +289,15 @@ const List<ClassAbilityDef> _rogueKit = <ClassAbilityDef>[
       cooldown: 35,
       effect: AbilityEffectKind.selfBuff,
       tier: AbilityCastTier.filler,
+      boltStyle: SpellBoltStyle.poison,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.poison,
+        castArgb: 0xFF70E0FF,
+        groundDisc: true,
+        groundLife: 2.2,
+        groundArgb: 0x6670C0E0,
+        groundRadius: 1.6,
+      ),
 
       selfBuffKind: AbilitySelfBuffKind.amp,
       selfBuffDuration: 6,
@@ -334,7 +350,6 @@ const List<ClassAbilityDef> _rogueKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.cloakOfShadows,
-      boltStyle: SpellBoltStyle.shadow,
       gearAffinity: HeroRole.rogue,
       specId: HeroSpecId.assassination,
       name: 'Cloak of Shadows',
@@ -344,6 +359,15 @@ const List<ClassAbilityDef> _rogueKit = <ClassAbilityDef>[
       cooldown: 50,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      boltStyle: SpellBoltStyle.shadow,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.shadow,
+        castArgb: 0xFF9080B0,
+        groundDisc: true,
+        groundLife: 2.6,
+        groundArgb: 0x778060A0,
+        groundRadius: 1.8,
+      ),
     ),
 
     // —— subtlety ——
@@ -427,7 +451,6 @@ const List<ClassAbilityDef> _rogueKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.premeditation,
-      boltStyle: SpellBoltStyle.weapon,
       gearAffinity: HeroRole.rogue,
       specId: HeroSpecId.subtlety,
       name: 'Premeditation',
@@ -438,6 +461,15 @@ const List<ClassAbilityDef> _rogueKit = <ClassAbilityDef>[
       effect: AbilityEffectKind.grantResource,
       tier: AbilityCastTier.filler,
       coeff: 2,
+      boltStyle: SpellBoltStyle.shadow,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.shadow,
+        castArgb: 0xFFA080D8,
+        groundDisc: true,
+        groundLife: 1.2,
+        groundArgb: 0x668070C0,
+        groundRadius: 1.3,
+      ),
     ),
     ClassAbilityDef(
       id: AbilityId.shadowDance,
@@ -525,7 +557,6 @@ const List<ClassAbilityDef> _rogueKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.preparation,
-      boltStyle: SpellBoltStyle.weapon,
       gearAffinity: HeroRole.rogue,
       specId: HeroSpecId.subtlety,
       name: 'Preparation',
@@ -535,6 +566,15 @@ const List<ClassAbilityDef> _rogueKit = <ClassAbilityDef>[
       cooldown: 55,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      boltStyle: SpellBoltStyle.shadow,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.shadow,
+        castArgb: 0xFFB090E8,
+        groundDisc: true,
+        groundLife: 2.0,
+        groundArgb: 0x778060D0,
+        groundRadius: 1.7,
+      ),
     ),
     // —— abilities-61 ——
     ClassAbilityDef(

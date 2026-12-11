@@ -1,1 +1,2 @@
 - Rogue rig: named cast poses for Assassination, Combat, and Subtlety kit spells (dual-dagger signatures instead of the generic LPC cast stem).
+- Rogue kit VFX: explicit cast/ground specs for Mutilate, Rupture, Cold Blood, Cloak of Shadows, Premeditation, and Preparation.
