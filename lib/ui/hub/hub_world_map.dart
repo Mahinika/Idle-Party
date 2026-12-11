@@ -10,6 +10,7 @@ import '../shell/shell_layout.dart';
 import '../../assets/kenney_assets.dart';
 import '../kenney_sprite.dart';
 import '../web_click_bridge.dart';
+import 'zone_path_layout.dart';
 
 class SelectedZoneCaption extends StatelessWidget {
   const SelectedZoneCaption({
@@ -227,30 +228,13 @@ class ZonePathMap extends StatelessWidget {
 
   /// `world_path_map.png` is 864×1152. Contain-fit uses this so lands
   /// are not stretched into the hub's leftover band.
-  static const double mapAspect = 864 / 1152;
+  static const double mapAspect = ZonePathLayout.mapAspect;
 
   /// Short boards scroll instead of vanishing. A 100 px slot still paints.
   static const double minBoardHeight = 120;
 
   /// Marker centers on the continent board (catalog order 0…14).
-  /// Not a vertical road — clusters are lands (frost, dunes, ash, veil…).
-  static const List<Offset> markerNorm = [
-    Offset(0.20, 0.78), // sandy — dune coast
-    Offset(0.34, 0.74), // goblin — dune hills
-    Offset(0.20, 0.38), // king — crownlands
-    Offset(0.36, 0.42), // underworld — deep highland
-    Offset(0.42, 0.58), // dead — blight
-    Offset(0.58, 0.82), // hell — ash isles
-    Offset(0.28, 0.14), // crystal — frost
-    Offset(0.12, 0.56), // tide — western isles
-    Offset(0.74, 0.78), // ember — ash caldera
-    Offset(0.58, 0.36), // grove — green belt
-    Offset(0.74, 0.18), // storm — storm reach
-    Offset(0.46, 0.12), // rime — frost rift
-    Offset(0.54, 0.62), // fen — blight mire
-    Offset(0.80, 0.56), // brass — brass coast
-    Offset(0.86, 0.34), // veil — moth woods
-  ];
+  static const List<Offset> markerNorm = ZonePathLayout.markerNorm;
 
   /// Overlay word on a ring. Continent art already names the land.
   static String ringLabel({
@@ -338,11 +322,12 @@ class ZonePathMap extends StatelessWidget {
 
   Widget _board(BuildContext context, Size box) {
     final image = containRect(box);
-    final discSize = (image.width * 0.16).clamp(32.0, 44.0);
-    final hitSize = math.max(discSize + 6, GameTheme.minTouch + 4);
+    final discSize = (image.width * 0.13).clamp(28.0, 40.0);
+    final hitSize = math.max(discSize + 8, GameTheme.minTouch);
     final textScale = MediaQuery.textScalerOf(context).scale(1);
-    // Hint is 12px * line height 1.2. Leave room so HERE is not clipped.
+  // Hint is 12px * line height 1.2. Leave room so HERE is not clipped.
     final statusH = 26.0 * textScale;
+    final labelBandH = 30.0 * textScale;
 
     final dungeons = this.dungeons;
     assert(
@@ -351,6 +336,7 @@ class ZonePathMap extends StatelessWidget {
     );
     final n = math.min(dungeons.length, ZonePathMap.markerNorm.length);
     final dpr = MediaQuery.devicePixelRatioOf(context);
+    final frontierIndex = highestCleared + 1;
 
     final pathChildren = <Widget>[
       Positioned.fill(
@@ -365,11 +351,20 @@ class ZonePathMap extends StatelessWidget {
           ),
         ),
       ),
+      Positioned.fill(
+        child: CustomPaint(
+          painter: ZonePathTrailPainter(
+            imageRect: image,
+            throughIndex: highestCleared.clamp(0, n - 1),
+            frontierIndex: frontierIndex,
+          ),
+        ),
+      ),
     ];
 
     for (var i = 0; i < n; i++) {
       final d = dungeons[i];
-      final anchor = ZonePathMap.markerNorm[i];
+      final slot = ZonePathLayout.labelSlots[i];
       final unlocked = DungeonCatalog.isUnlocked(
         d.id,
         partyLevel,
@@ -385,7 +380,8 @@ class ZonePathMap extends StatelessWidget {
         frontier: frontier,
       );
       final labelH = statusWord.isEmpty ? 0.0 : statusH;
-      final columnW = math.max(hitSize, 96.0);
+      final columnW = hitSize;
+      final anchor = ZonePathMap.markerNorm[i];
       final cx = image.left + anchor.dx * image.width;
       final cy = image.top + anchor.dy * image.height;
       final totalH = hitSize + labelH;
@@ -415,11 +411,119 @@ class ZonePathMap extends StatelessWidget {
           ),
         ),
       );
+
+      final nameRect = ZonePathLayout.labelWidgetRect(
+        mapSize: box,
+        slot: slot,
+        textHeight: labelBandH,
+      );
+      pathChildren.add(
+        Positioned.fromRect(
+          rect: nameRect,
+          child: ExcludeSemantics(
+            child: Text(
+              d.name,
+              textAlign: slot.align,
+              maxLines: slot.maxLines,
+              overflow: TextOverflow.ellipsis,
+              style: ZonePathLayout.labelStyle(
+                unlocked: unlocked,
+                selected: selected,
+              ),
+            ),
+          ),
+        ),
+      );
     }
+
+    pathChildren.add(
+      Positioned(
+        left: image.left + 6,
+        bottom: box.height - image.bottom + 6,
+        child: const _PathMapLegend(),
+      ),
+    );
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(GameTheme.radiusSm),
       child: Stack(clipBehavior: Clip.hardEdge, children: pathChildren),
+    );
+  }
+}
+
+class _PathMapLegend extends StatelessWidget {
+  const _PathMapLegend();
+
+  @override
+  Widget build(BuildContext context) {
+    Text legendLine(String text) => Text(
+      text,
+      style: GameTheme.hint(color: GameTheme.parchmentDim).copyWith(
+        fontSize: 9,
+        height: 1.2,
+        shadows: const [
+          Shadow(color: GameTheme.stoneDeep, blurRadius: 2),
+        ],
+      ),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: GameTheme.stoneDeep.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(GameTheme.radiusSm),
+        border: Border.all(color: GameTheme.buyGreyEdge.withValues(alpha: 0.6)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _LegendDot(filled: true),
+                const SizedBox(width: 6),
+                legendLine('Visited'),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _LegendDot(filled: false),
+                const SizedBox(width: 6),
+                legendLine('Unexplored'),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  const _LegendDot({required this.filled});
+
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 12,
+      height: 12,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: filled
+              ? GameTheme.torch.withValues(alpha: 0.85)
+              : Colors.transparent,
+          border: Border.all(
+            color: filled ? GameTheme.torchHot : GameTheme.parchmentDim,
+            width: 1.5,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -622,15 +726,33 @@ class MapZoneMarker extends StatelessWidget {
   }
 
   Widget _discShell({required double pulseValue, required Widget child}) {
-    final borderW = selected ? 2.0 : (cleared ? 1.0 : 0.0);
+    final borderW = selected ? 2.5 : (unlocked ? 1.5 : 2.0);
+    final ring = _ringColor(pulseValue);
     return SizedBox(
       width: discSize,
       height: discSize,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(GameTheme.radiusHud),
-          border: borderW > 0
-              ? Border.all(color: _ringColor(pulseValue), width: borderW)
+          shape: BoxShape.circle,
+          color: unlocked
+              ? Color.lerp(
+                  GameTheme.torch.withValues(alpha: 0.82),
+                  GameTheme.torchHot.withValues(alpha: 0.92),
+                  selected ? pulseValue : 0,
+                )
+              : Colors.transparent,
+          border: Border.all(
+            color: unlocked ? ring : GameTheme.parchmentDim.withValues(alpha: 0.7),
+            width: borderW,
+          ),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: GameTheme.torchHot.withValues(alpha: 0.35),
+                    blurRadius: 8,
+                    spreadRadius: 0.5,
+                  ),
+                ]
               : null,
         ),
         child: Padding(
