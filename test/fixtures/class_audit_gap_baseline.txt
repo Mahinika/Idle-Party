@@ -19,10 +19,6 @@ Arcane · Ice Block · Anim missing
 Arcane · Presence of Mind · Anim missing
 Arcane · Prismatic Barrier · Anim missing
 Arcane · Slow · Anim missing
-Arms · Charge · Anim missing
-Arms · Colossus Smash · Anim missing
-Arms · Die by the Sword · Anim missing
-Arms · Rallying Cry · VFX missing
 Assassination · Cloak of Shadows · Anim missing
 Assassination · Cloak of Shadows · VFX missing
 Assassination · Cold Blood · Anim missing
@@ -183,11 +179,6 @@ Frost · Icebound Fortitude · VFX missing
 Frost · Obliterate · Anim missing
 Frost · Pillar of Frost · Anim missing
 Frost · Pillar of Frost · VFX missing
-Fury · Enrage · VFX missing
-Fury · Enraged Regeneration · VFX missing
-Fury · Execute · Anim missing
-Fury · Piercing Howl · Anim missing
-Fury · Recklessness · VFX missing
 Guardian · Barkskin · Anim missing
 Guardian · Barkskin · VFX missing
 Guardian · Berserk · Anim missing

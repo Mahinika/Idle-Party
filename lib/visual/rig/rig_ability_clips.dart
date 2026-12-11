@@ -333,6 +333,39 @@ abstract final class RigAbilityClips {
     ],
   );
 
+  static const colossusSmash = RigClip(
+    name: 'colossusSmash',
+    length: 0.78,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.28, rootX: 0, rootY: -2, bones: {'torso': 14, 'upper_r': 36, 'fore_r': -28, 'sword': 10}),
+      RigKey(0.5, rootX: 0, rootY: 3, bones: {'torso': -18, 'upper_r': -26, 'fore_r': -8, 'sword': -58}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const dieByTheSword = RigClip(
+    name: 'dieByTheSword',
+    length: 0.75,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.32, bones: {'torso': 8, 'upper_l': -38, 'fore_l': -22, 'upper_r': 18, 'sword': 14, 'head': -4}),
+      RigKey(0.55, bones: {'torso': 6, 'upper_l': -44, 'fore_l': -26, 'sword': 8}),
+      RigKey(1.0, bones: {'torso': 6, 'upper_l': -44, 'fore_l': -26}),
+    ],
+  );
+
+  static const piercingHowl = RigClip(
+    name: 'piercingHowl',
+    length: 0.82,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.3, rootX: 0, rootY: -3, bones: {'torso': 10, 'head': 12, 'upper_l': 28, 'upper_r': -28}),
+      RigKey(0.55, rootX: 0, rootY: 4, bones: {'torso': 14, 'head': 14, 'upper_l': -16, 'upper_r': 16}),
+      RigKey(1.0),
+    ],
+  );
+
   /// Short recoil. Warrior keeps the shared hit. The others are not that chop.
   static const hit = RigClips.hit;
 
@@ -394,6 +427,7 @@ abstract final class RigAbilityClips {
     'hitHealer' => hitHealer,
     'defensiveStance' => defensiveStance,
     'charge' => charge,
+    'armsCharge' => charge,
     'shieldBlock' => shieldBlock,
     'thunderClap' => thunderClap,
     'devastate' => devastate,
@@ -422,6 +456,10 @@ abstract final class RigAbilityClips {
     'furyExecute' => furyExecute,
     'enragedRegeneration' => enragedRegeneration,
     'furyRecklessness' => furyRecklessness,
+    'colossusSmash' => colossusSmash,
+    'dieByTheSword' => dieByTheSword,
+    'executeFury' => furyExecute,
+    'piercingHowl' => piercingHowl,
     _ => null,
   };
 
