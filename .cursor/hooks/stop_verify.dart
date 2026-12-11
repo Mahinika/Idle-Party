@@ -95,20 +95,12 @@ Future<void> main() async {
   }
 
   if (_touchesGear(dirtyText)) {
-    final visualArgs = <String>[
-      'test',
-      if (_rigClipOnlyEdit(dirtyText)) ..._rigVisualTestTargets else 'test/visual',
-      '--exclude-tags',
-      'facit,artifact',
-    ];
-    var visual = await _run('flutter', visualArgs);
+    final rigOnly = _rigClipOnlyEdit(dirtyText);
+    final visual = await _runVisualGate(
+      rigOnly ? _rigVisualTestTargets : await _visualTestFiles(),
+    );
     if (visual.exitCode != 0) {
-      // flutter_tester WebSocket flakes when the full visual suite spawns
-      // dozens of processes; one retry usually clears load-only failures.
-      visual = await _run('flutter', visualArgs);
-    }
-    if (visual.exitCode != 0) {
-      final hint = _rigClipOnlyEdit(dirtyText)
+      final hint = rigOnly
           ? 'rig clip tests (`flutter test ${_rigVisualTestTargets.join(' ')} '
               '--exclude-tags facit,artifact`)'
           : '`flutter test test/visual --exclude-tags facit,artifact`';
@@ -360,6 +352,57 @@ Map<String, String> _processEnv() {
   env['PROGRAMFILES(X86)'] = x86;
   env['ProgramFiles(x86)'] = x86;
   return env;
+}
+
+Future<List<String>> _visualTestFiles() async {
+  final dir = Directory('test/visual');
+  if (!dir.existsSync()) return const <String>[];
+  final files = <String>[
+    for (final e in dir.listSync())
+      if (e is File && e.path.replaceAll('\\', '/').endsWith('_test.dart'))
+        e.path.replaceAll('\\', '/'),
+  ];
+  files.sort();
+  return files;
+}
+
+bool _testLoadFailure(String output) {
+  final t = output.toLowerCase();
+  return t.contains('failed to load') &&
+      (t.contains('unable to connect to flutter_tester') ||
+          t.contains('websocketexception'));
+}
+
+bool _tagExcludeSkippedAllTests(String output) {
+  return output.contains('No tests ran') ||
+      output.contains('No tests match the requested tag selectors');
+}
+
+/// One file per `flutter test` — avoids parallel flutter_tester WebSocket flakes.
+Future<({int exitCode, String combined})> _runVisualGate(
+  List<String> testFiles,
+) async {
+  final combined = StringBuffer();
+  for (final file in testFiles) {
+    var result = await _run(
+      'flutter',
+      <String>['test', file, '--exclude-tags', 'facit,artifact'],
+    );
+    if (result.exitCode != 0 && _testLoadFailure(result.combined)) {
+      result = await _run(
+        'flutter',
+        <String>['test', file, '--exclude-tags', 'facit,artifact'],
+      );
+    }
+    combined.write(result.combined);
+    if (result.exitCode != 0 && _tagExcludeSkippedAllTests(result.combined)) {
+      continue;
+    }
+    if (result.exitCode != 0) {
+      return (exitCode: result.exitCode, combined: combined.toString());
+    }
+  }
+  return (exitCode: 0, combined: combined.toString());
 }
 
 Future<({int exitCode, String combined})> _run(
