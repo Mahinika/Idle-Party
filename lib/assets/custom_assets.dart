@@ -333,6 +333,9 @@ abstract final class CustomAssets {
 
   /// Street lantern, crates, flower planter, bench. Rects in `TownCozyProps`.
   static const String townCozyProps = '$_townRoot/cozy_props.png';
+
+  /// Plum-hood keeper at street scale, tending the cobble lane lamp.
+  static const String townLanternKeeper = '$_townRoot/lantern_keeper.png';
   static const String townDecor = '$_townRoot/decor.png';
   static const String townDecorBig = '$_townRoot/decor_big.png';
   static const String townFolkStatic = '$_townRoot/townsfolk.png';
@@ -371,6 +374,7 @@ abstract final class CustomAssets {
     townFolk,
     townYardProps,
     townCozyProps,
+    townLanternKeeper,
     townDecor,
     townDecorBig,
     townFolkStatic,

@@ -158,7 +158,7 @@ List<TownLightPool> townLightPools(TownSceneLayout layout, Size size) {
           ),
           14,
           6,
-          0.9,
+          0.72,
         ),
   ];
   return pools;
@@ -289,6 +289,12 @@ abstract final class TownBigDecorCells {
 /// Cells of townsfolk.png (tool/art_src/town/townsfolk.png): static
 /// townsfolk and animals authored at the innkeeper walker's density,
 /// [density] source px per logical px.
+/// Street-scale dusk keeper (`lantern_keeper.png`), 4 source px per logical px.
+abstract final class TownLanternKeeper {
+  static const density = 4.0;
+  static const cell = Rect.fromLTWH(0, 0, 38, 90);
+}
+
 abstract final class TownFolkCells {
   static const density = 4.0;
   static const blacksmith = Rect.fromLTWH(0, 8, 45, 95);
@@ -310,7 +316,7 @@ abstract final class TownFolkCells {
 }
 
 /// Which image a [TownDecorMark] is cut from.
-enum TownDecorSheet { small, big, folk, cozy }
+enum TownDecorSheet { small, big, folk, cozy, keeper }
 
 /// One static decor sprite: a cell of [sheet] drawn into [dst].
 class TownDecorMark extends TownYardProp {
@@ -369,7 +375,11 @@ List<TownDecorMark> townDecor(TownSceneLayout layout, Size size, int tier) {
     List<Offset> spots, {
     TownDecorMark? on,
   }) {
-    final scale = sheet == TownDecorSheet.folk ? TownFolkCells.density : 1.0;
+    final scale = switch (sheet) {
+      TownDecorSheet.folk => TownFolkCells.density,
+      TownDecorSheet.keeper => TownLanternKeeper.density,
+      _ => 1.0,
+    };
     final w = src.width / scale;
     final h = src.height / scale;
     for (final spot in spots) {
@@ -419,6 +429,21 @@ List<TownDecorMark> townDecor(TownSceneLayout layout, Size size, int tier) {
   put(big, TownBigDecorCells.barrels, [
     Offset(marketFace.right - 14, marketFace.top),
   ]);
+  // Lantern keeper tends the lower street lamp (MARKET / INN gap).
+  if (layout.front.length >= 3) {
+    final lamps = townCozyProps(layout, size)
+        .where((p) => p.src == TownCozyProps.lantern)
+        .toList();
+    if (lamps.length >= 2) {
+      final lamp = lamps[1];
+      final kw = TownLanternKeeper.cell.width / TownLanternKeeper.density;
+      put(TownDecorSheet.keeper, TownLanternKeeper.cell, [
+        for (final dy in const [6.0, 18.0, 30.0])
+          Offset(lamp.dst.center.dx - kw * 0.55, street.bottom + dy),
+      ]);
+    }
+  }
+
   put(folk, TownFolkCells.blacksmith, [
     for (final dy in const [40.0, 60.0, 80.0])
       Offset(craftGap, street.bottom + dy),
@@ -615,6 +640,9 @@ class _TownAmbientLayerState extends State<TownAmbientLayer> {
   ImageStream? _folkStream;
   ImageStreamListener? _folkListener;
   ui.Image? _folk;
+  ImageStream? _keeperStream;
+  ImageStreamListener? _keeperListener;
+  ui.Image? _keeper;
 
   @override
   void didChangeDependencies() {
@@ -674,6 +702,16 @@ class _TownAmbientLayerState extends State<TownAmbientLayer> {
       _folkStream = folk;
       folk.addListener(listener);
     }
+    final keeper = AssetImage(CustomAssets.townLanternKeeper).resolve(config);
+    if (keeper.key != _keeperStream?.key) {
+      final listener = _keeperListener ??= ImageStreamListener((info, _) {
+        if (!mounted || identical(_keeper, info.image)) return;
+        setState(() => _keeper = info.image);
+      });
+      _keeperStream?.removeListener(listener);
+      _keeperStream = keeper;
+      keeper.addListener(listener);
+    }
   }
 
   @override
@@ -688,6 +726,8 @@ class _TownAmbientLayerState extends State<TownAmbientLayer> {
     if (bigListener != null) _bigStream?.removeListener(bigListener);
     final folkListener = _folkListener;
     if (folkListener != null) _folkStream?.removeListener(folkListener);
+    final keeperListener = _keeperListener;
+    if (keeperListener != null) _keeperStream?.removeListener(keeperListener);
     super.dispose();
   }
 
@@ -703,6 +743,7 @@ class _TownAmbientLayerState extends State<TownAmbientLayer> {
             decor: _decor,
             big: _big,
             folk: _folk,
+            keeper: _keeper,
             layout: widget.layout,
             size: widget.size,
             tier: widget.tier,
@@ -721,6 +762,7 @@ class _AmbientPainter extends CustomPainter {
     required this.decor,
     required this.big,
     required this.folk,
+    required this.keeper,
     required this.layout,
     required this.size,
     required this.tier,
@@ -731,6 +773,7 @@ class _AmbientPainter extends CustomPainter {
   final ui.Image? decor;
   final ui.Image? big;
   final ui.Image? folk;
+  final ui.Image? keeper;
   final TownSceneLayout layout;
   final Size size;
   final int tier;
@@ -756,6 +799,7 @@ class _AmbientPainter extends CustomPainter {
         TownDecorSheet.big => big,
         TownDecorSheet.folk => folk,
         TownDecorSheet.cozy => cozy,
+        TownDecorSheet.keeper => keeper,
       };
       if (image != null) {
         canvas.drawImageRect(image, mark.src, mark.dst, paint);

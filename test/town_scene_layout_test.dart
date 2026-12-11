@@ -337,6 +337,7 @@ void main() {
         if (m.sheet == sheet) m.src,
     ];
     final people = <Rect, int>{
+      TownLanternKeeper.cell: 0,
       TownFolkCells.blacksmith: 0,
       TownFolkCells.guard: 0,
       TownFolkCells.vendor: 1,
@@ -348,7 +349,10 @@ void main() {
     };
     for (var tier = 0; tier < TownTier.paintedTiers; tier++) {
       final folk = cells(tier, TownDecorSheet.folk);
+      final keepers = cells(tier, TownDecorSheet.keeper);
+      expect(keepers.contains(TownLanternKeeper.cell), tier >= 0);
       for (final MapEntry(key: cell, value: from) in people.entries) {
+        if (cell == TownLanternKeeper.cell) continue;
         expect(folk.contains(cell), tier >= from, reason: 't$tier $cell');
       }
     }
@@ -393,6 +397,10 @@ void main() {
             // Innkeeper density: 4 source px per logical px.
             expect(m.dst.width, m.src.width / TownFolkCells.density);
             expect(m.dst.height, m.src.height / TownFolkCells.density);
+          }
+          if (m.sheet == TownDecorSheet.keeper) {
+            expect(m.dst.width, m.src.width / TownLanternKeeper.density);
+            expect(m.dst.height, m.src.height / TownLanternKeeper.density);
           }
         }
         // Only riders (ducks on the pond, the bard on his bench) overlap.

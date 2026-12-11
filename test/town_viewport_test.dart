@@ -118,7 +118,11 @@ void main() {
 
   group('CustomAssets town files', () {
     test('every town asset exists on disk', () {
-      expect(CustomAssets.townAssetPaths.length, 39);
+      expect(CustomAssets.townAssetPaths.length, 40);
+      expect(
+        CustomAssets.townAssetPaths,
+        contains(CustomAssets.townLanternKeeper),
+      );
       expect(CustomAssets.townAssetPaths, contains(CustomAssets.townCozyProps));
       expect(CustomAssets.townAssetPaths, contains(CustomAssets.townDecor));
       expect(CustomAssets.townAssetPaths, contains(CustomAssets.townDecorBig));

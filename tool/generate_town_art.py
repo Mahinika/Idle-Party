@@ -1247,6 +1247,34 @@ def generate_backdrop() -> Image.Image:
             pix.rect(cx, y, rw, 2, tone)
             pix.put(cx, y, CLOUD[2])
             pix.put(cx + rw - 1, y + 1, CLOUD[0])
+            if i == len(runs) - 1:
+                for x in range(cx + 1, cx + rw - 1):
+                    pix.put(x, y + 1, AMBER[2] if (x + y) % 3 else AMBER[1])
+    # Amber horizon under the plum, so the sky matches the street lamps.
+    for y in range(118, 152):
+        t = (y - 118) / 34
+        for x in range(360):
+            base = SKY[clamp_i(int(2 + t * 2), len(SKY))]
+            warm = AMBER[clamp_i(int(1 + t * 3), len(AMBER))]
+            mix = (
+                int(base[0] * (1 - t * 0.45) + warm[0] * t * 0.45),
+                int(base[1] * (1 - t * 0.35) + warm[1] * t * 0.55),
+                int(base[2] * (1 - t * 0.25) + warm[2] * t * 0.35),
+            )
+            pix.put(x, y, mix)
+    # Distant bluff and a round cave mouth, like the road out of town.
+    for x in range(268, 348):
+        col = 132 + int(10 * math.sin(x * 0.11))
+        for y in range(col, 172):
+            pix.put(x, y, STONE[1] if y < col + 4 else STONE[0])
+    for y in range(148, 170):
+        for x in range(290, 326):
+            d = (x - 308) ** 2 + (y - 159) ** 2
+            if d <= 180:
+                glow = EMBER[4] if d > 120 else EMBER[5] if d > 48 else EMBER[6]
+                pix.put(x, y, glow)
+            elif d <= 220:
+                pix.put(x, y, STONE[2])
     # Distant ridge with tree bumps.
     for x in range(360):
         ridge = 150 + int(6 * math.sin(x * 0.05) + 3 * math.sin(x * 0.13))
@@ -1412,6 +1440,27 @@ AUTHORED_SIZES = {
 }
 
 
+def cozy_props_dying() -> Image.Image:
+    """Street lantern with a low, guttering flame (not a noon torch)."""
+    img = authored("cozy_props").copy()
+    px = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            if r > 200 and g > 100 and b < 90:
+                px[x, y] = (
+                    max(120, int(r * 0.72)),
+                    max(48, int(g * 0.55)),
+                    max(18, int(b * 0.65)),
+                    a,
+                )
+            elif r > 160 and g > 70 and b < 40:
+                px[x, y] = (r, max(42, g - 18), b, a)
+    return img
+
+
 def authored(name: str) -> Image.Image:
     key = name.rsplit("_t", 1)[0] if name[-3:-1] == "_t" else name
     img = Image.open(AUTHORED_DIR / f"{name}.png").convert("RGBA")
@@ -1448,7 +1497,8 @@ def main() -> int:
         ("folk.png", with_authored_folk(generate_folk())),
         ("yard_props.png", street_art.clothesline()),
         ("alert.png", life_art.alert()),
-        ("cozy_props.png", authored("cozy_props")),
+        ("cozy_props.png", cozy_props_dying()),
+        ("lantern_keeper.png", life_art.lantern_keeper()),
         ("decor.png", decor_art.decor_sheet()[0]),
         ("decor_big.png", authored("decor_big")),
         ("townsfolk.png", authored("townsfolk")),

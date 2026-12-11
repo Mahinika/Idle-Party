@@ -1,0 +1,1 @@
+- Town square: dusk plum-and-amber sky with a distant cave glow, a guttering street lantern, and a plum-hood lantern keeper on the cobble lane (layout and taps unchanged).
