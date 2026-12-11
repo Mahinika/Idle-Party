@@ -394,6 +394,285 @@ abstract final class RigAbilityClips {
     ],
   );
 
+  // ——— Rogue (Assassination / Combat / Subtlety) ———
+
+  static const rogueBuilder = RigClip(
+    name: 'rogueBuilder',
+    length: 0.55,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.28, bones: {'torso': 6, 'upper_r': 22, 'fore_r': -14, 'upper_l': -8}),
+      RigKey(0.5, bones: {'torso': -8, 'upper_r': -18, 'fore_r': -6, 'fore_l': 10}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const rogueMutilate = RigClip(
+    name: 'rogueMutilate',
+    length: 0.65,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.22, bones: {'torso': 4, 'upper_r': 18, 'upper_l': -20, 'fore_r': -10, 'fore_l': 12}),
+      RigKey(0.45, bones: {'torso': -6, 'upper_r': -14, 'upper_l': 16, 'fore_r': -4, 'fore_l': 8}),
+      RigKey(0.7, bones: {'torso': 4, 'upper_r': 12, 'upper_l': -12}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const rogueEnvenom = RigClip(
+    name: 'rogueEnvenom',
+    length: 0.6,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.35, bones: {'torso': -4, 'upper_l': 28, 'fore_l': 16, 'head': -4}),
+      RigKey(0.55, bones: {'torso': 8, 'upper_r': -22, 'fore_r': -8, 'upper_l': 10}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const rogueGarrote = RigClip(
+    name: 'rogueGarrote',
+    length: 0.7,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.3, rootX: 2, bones: {'torso': 10, 'upper_l': -32, 'fore_l': -18, 'upper_r': 8}),
+      RigKey(0.55, bones: {'torso': -6, 'upper_l': -14, 'fore_l': 6, 'head': 4}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const rogueRupture = RigClip(
+    name: 'rogueRupture',
+    length: 0.65,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.3, bones: {'torso': 8, 'upper_r': 24, 'fore_r': -16}),
+      RigKey(0.52, bones: {'torso': -10, 'upper_r': -20, 'fore_r': 8}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const rogueSliceAndDice = RigClip(
+    name: 'rogueSliceAndDice',
+    length: 0.55,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.35, bones: {'upper_r': -12, 'fore_r': 14, 'upper_l': 14, 'fore_l': -10, 'torso': 4}),
+      RigKey(0.7, bones: {'upper_r': 8, 'fore_r': -8, 'torso': -2}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const rogueKidneyShot = RigClip(
+    name: 'rogueKidneyShot',
+    length: 0.6,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.32, rootX: 3, bones: {'torso': -6, 'upper_r': 30, 'fore_r': -22}),
+      RigKey(0.5, bones: {'torso': 6, 'upper_r': -8, 'fore_r': 10}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const rogueFanOfKnives = RigClip(
+    name: 'rogueFanOfKnives',
+    length: 0.7,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.3, bones: {'upper_l': 38, 'upper_r': -38, 'fore_l': 12, 'fore_r': -12, 'torso': -4}),
+      RigKey(0.55, rootY: 2, bones: {'upper_l': -16, 'upper_r': 16, 'fore_l': -8, 'fore_r': 8}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const rogueColdBlood = RigClip(
+    name: 'rogueColdBlood',
+    length: 0.75,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.4, bones: {'torso': -8, 'head': -6, 'upper_l': -24, 'upper_r': -24, 'fore_l': -12, 'fore_r': -12}),
+      RigKey(1.0, bones: {'torso': -6, 'head': -4, 'upper_l': -18, 'upper_r': -18}),
+    ],
+  );
+
+  static const rogueVendetta = RigClip(
+    name: 'rogueVendetta',
+    length: 0.8,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.35, rootY: -3, bones: {'torso': -10, 'head': -8, 'upper_r': 34, 'fore_r': 8}),
+      RigKey(0.65, bones: {'torso': -6, 'upper_r': 22, 'fore_r': 4}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const rogueCloakOfShadows = RigClip(
+    name: 'rogueCloakOfShadows',
+    length: 0.8,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.4, bones: {'torso': 8, 'upper_l': -42, 'upper_r': -42, 'fore_l': -28, 'fore_r': -28, 'head': 6}),
+      RigKey(1.0, bones: {'torso': 6, 'upper_l': -36, 'upper_r': -36, 'fore_l': -22, 'fore_r': -22}),
+    ],
+  );
+
+  static const rogueCrimsonVial = RigClip(
+    name: 'rogueCrimsonVial',
+    length: 0.65,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.35, bones: {'upper_l': -36, 'fore_l': -22, 'head': 8, 'torso': 4}),
+      RigKey(0.6, bones: {'upper_l': -28, 'fore_l': -16, 'torso': 2}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const rogueBladeFlurry = RigClip(
+    name: 'rogueBladeFlurry',
+    length: 0.85,
+    keys: [
+      RigKey(0.0, bones: {'upper_l': 12, 'upper_r': -12}),
+      RigKey(0.25, bones: {'torso': 10, 'upper_l': 28, 'upper_r': -28, 'fore_l': 8, 'fore_r': -8}),
+      RigKey(0.5, bones: {'torso': -10, 'upper_l': -20, 'upper_r': 20}),
+      RigKey(0.75, bones: {'torso': 8, 'upper_l': 24, 'upper_r': -24}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const rogueSprint = RigClip(
+    name: 'rogueSprint',
+    length: 0.55,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.35, rootY: 2, bones: {'torso': -12, 'thigh_l': 20, 'thigh_r': -8, 'shin_l': -18, 'upper_r': 12}),
+      RigKey(0.7, bones: {'torso': -8, 'thigh_l': 14, 'thigh_r': -4}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const rogueVanish = RigClip(
+    name: 'rogueVanish',
+    length: 0.7,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.35, rootY: 6, bones: {'torso': 14, 'head': 10, 'upper_l': -28, 'upper_r': -28, 'thigh_l': 12, 'thigh_r': 12}),
+      RigKey(0.6, rootY: 8, bones: {'torso': 10, 'head': 8, 'upper_l': -36, 'upper_r': -36}),
+      RigKey(1.0, rootY: 8, bones: {'torso': 10, 'upper_l': -32, 'upper_r': -32}),
+    ],
+  );
+
+  static const rogueKillingSpree = RigClip(
+    name: 'rogueKillingSpree',
+    length: 0.9,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.2, rootX: 2, bones: {'torso': -8, 'upper_l': 20, 'upper_r': -20}),
+      RigKey(0.45, rootX: -2, bones: {'torso': 8, 'upper_l': -18, 'upper_r': 18}),
+      RigKey(0.7, rootX: 2, bones: {'torso': -6, 'upper_l': 16, 'upper_r': -16}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const rogueAdrenalineRush = RigClip(
+    name: 'rogueAdrenalineRush',
+    length: 0.75,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.35, rootY: -4, bones: {'torso': -8, 'upper_l': 32, 'upper_r': 32, 'fore_l': 8, 'fore_r': 8}),
+      RigKey(0.65, bones: {'torso': -4, 'upper_l': 20, 'upper_r': 20}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const rogueHemorrhage = RigClip(
+    name: 'rogueHemorrhage',
+    length: 0.6,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.3, bones: {'torso': 6, 'upper_r': 20, 'fore_r': -12, 'upper_l': -6}),
+      RigKey(0.52, bones: {'torso': -8, 'upper_r': -16, 'fore_r': 6}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const rogueBackstab = RigClip(
+    name: 'rogueBackstab',
+    length: 0.7,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.28, rootX: -3, bones: {'torso': 12, 'upper_l': -28, 'fore_l': -14}),
+      RigKey(0.5, bones: {'torso': -14, 'upper_l': -10, 'fore_l': -6, 'upper_r': 14}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const rogueShadowstep = RigClip(
+    name: 'rogueShadowstep',
+    length: 0.55,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.25, rootY: 4, bones: {'torso': 8, 'thigh_l': 16, 'thigh_r': 16, 'upper_r': -12}),
+      RigKey(0.5, rootY: 0, bones: {'torso': -4, 'thigh_l': -6, 'thigh_r': 10}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const roguePremeditation = RigClip(
+    name: 'roguePremeditation',
+    length: 0.6,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.4, bones: {'torso': -6, 'upper_l': -18, 'upper_r': -18, 'fore_l': -10, 'fore_r': -10, 'head': -4}),
+      RigKey(1.0, bones: {'torso': -4, 'upper_l': -12, 'upper_r': -12}),
+    ],
+  );
+
+  static const rogueShadowDance = RigClip(
+    name: 'rogueShadowDance',
+    length: 0.85,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.3, rootY: -2, bones: {'torso': -10, 'upper_l': 26, 'upper_r': -26, 'head': -6}),
+      RigKey(0.55, bones: {'torso': 8, 'upper_l': -20, 'upper_r': 20}),
+      RigKey(0.8, bones: {'torso': -6, 'upper_l': 18, 'upper_r': -18}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const rogueCheapShot = RigClip(
+    name: 'rogueCheapShot',
+    length: 0.65,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.3, rootX: 2, bones: {'torso': -8, 'upper_r': 34, 'fore_r': -18, 'upper_l': 20}),
+      RigKey(0.55, bones: {'torso': 4, 'upper_r': -6, 'fore_r': 8}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const roguePreparation = RigClip(
+    name: 'roguePreparation',
+    length: 0.75,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.35, bones: {'torso': 6, 'upper_l': -30, 'fore_l': -16, 'upper_r': 24, 'fore_r': 10}),
+      RigKey(0.65, bones: {'torso': -4, 'upper_l': -18, 'upper_r': 14}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const rogueSecretTechnique = RigClip(
+    name: 'rogueSecretTechnique',
+    length: 0.9,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.25, bones: {'upper_l': 30, 'upper_r': -30, 'torso': -6}),
+      RigKey(0.5, rootY: 3, bones: {'torso': 10, 'upper_l': -24, 'upper_r': 24}),
+      RigKey(0.75, bones: {'torso': -8, 'upper_l': 20, 'upper_r': -20}),
+      RigKey(1.0),
+    ],
+  );
+
   /// Short recoil. Warrior keeps the shared hit. The others are not that chop.
   static const hit = RigClips.hit;
 
@@ -497,6 +776,34 @@ abstract final class RigAbilityClips {
     'dieByTheSword' => dieByTheSword,
     'executeFury' => executeFury,
     'piercingHowl' => piercingHowl,
+    'mutilate' => rogueMutilate,
+    'envenom' => rogueEnvenom,
+    'garrote' => rogueGarrote,
+    'rupture' => rogueRupture,
+    'coldBlood' => rogueColdBlood,
+    'fanOfKnives' => rogueFanOfKnives,
+    'vendetta' => rogueVendetta,
+    'cloakOfShadows' => rogueCloakOfShadows,
+    'crimsonVial' => rogueCrimsonVial,
+    'kidneyShotAssa' => rogueKidneyShot,
+    'sliceAndDice' => rogueSliceAndDice,
+    'kidneyShot' => rogueKidneyShot,
+    'bladeFlurry' => rogueBladeFlurry,
+    'sprint' => rogueSprint,
+    'vanish' => rogueVanish,
+    'killingSpree' => rogueKillingSpree,
+    'fanOfKnivesCombat' => rogueFanOfKnives,
+    'adrenalineRush' => rogueAdrenalineRush,
+    'revealingStrike' => rogueBuilder,
+    'hemorrhage' => rogueHemorrhage,
+    'backstab' => rogueBackstab,
+    'shadowstep' => rogueShadowstep,
+    'premeditation' => roguePremeditation,
+    'shadowDance' => rogueShadowDance,
+    'fanOfKnivesSub' => rogueFanOfKnives,
+    'cheapShot' => rogueCheapShot,
+    'preparation' => roguePreparation,
+    'secretTechnique' => rogueSecretTechnique,
     final registered =>
       _PaladinAbilityClips.forName(registered) ??
       RigMageAbilityClips.forAbilityName(registered) ??

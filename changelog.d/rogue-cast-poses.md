@@ -1,0 +1,1 @@
+- Rogue rig: named cast poses for Assassination, Combat, and Subtlety kit spells (dual-dagger signatures instead of the generic LPC cast stem).
