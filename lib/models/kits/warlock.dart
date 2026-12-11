@@ -160,7 +160,6 @@ const List<ClassAbilityDef> _warlockKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.soulburn,
-      boltStyle: SpellBoltStyle.shadow,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.affliction,
       name: 'Soulburn',
@@ -170,6 +169,15 @@ const List<ClassAbilityDef> _warlockKit = <ClassAbilityDef>[
       cooldown: 50,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      boltStyle: SpellBoltStyle.shadow,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.shadow,
+        castArgb: 0xFF9030B0,
+        groundDisc: true,
+        groundLife: 2.5,
+        groundArgb: 0x669030B0,
+        groundRadius: 1.6,
+      ),
     ),
 
     // —— demonology ——
@@ -290,7 +298,6 @@ const List<ClassAbilityDef> _warlockKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.demonCharge,
-      boltStyle: SpellBoltStyle.demon,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.demonology,
       name: 'Demon Charge',
@@ -301,6 +308,11 @@ const List<ClassAbilityDef> _warlockKit = <ClassAbilityDef>[
       resourceCost: 10,
       effect: AbilityEffectKind.selfBuff,
       tier: AbilityCastTier.filler,
+      boltStyle: SpellBoltStyle.demon,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.demon,
+        castArgb: 0xFF60FF40,
+      ),
 
       selfBuffKind: AbilitySelfBuffKind.haste,
     ),
@@ -322,7 +334,6 @@ const List<ClassAbilityDef> _warlockKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.sacrifice,
-      boltStyle: SpellBoltStyle.demon,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.demonology,
       name: 'Demonic Sacrifice',
@@ -332,6 +343,15 @@ const List<ClassAbilityDef> _warlockKit = <ClassAbilityDef>[
       cooldown: 55,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      boltStyle: SpellBoltStyle.demon,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.demon,
+        castArgb: 0xFF50E030,
+        groundDisc: true,
+        groundLife: 2.8,
+        groundArgb: 0x6650E030,
+        groundRadius: 1.5,
+      ),
     ),
 
     // —— destruction ——
@@ -448,7 +468,6 @@ const List<ClassAbilityDef> _warlockKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.backdraft,
-      boltStyle: SpellBoltStyle.fire,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.destruction,
       name: 'Backdraft',
@@ -459,6 +478,11 @@ const List<ClassAbilityDef> _warlockKit = <ClassAbilityDef>[
       resourceCost: 10,
       effect: AbilityEffectKind.selfBuff,
       tier: AbilityCastTier.filler,
+      boltStyle: SpellBoltStyle.fire,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.fire,
+        castArgb: 0xFFFF6040,
+      ),
 
       selfBuffKind: AbilitySelfBuffKind.haste,
     ),
@@ -481,7 +505,6 @@ const List<ClassAbilityDef> _warlockKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.shadowWard,
-      boltStyle: SpellBoltStyle.shadow,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.destruction,
       name: 'Shadow Ward',
@@ -491,6 +514,15 @@ const List<ClassAbilityDef> _warlockKit = <ClassAbilityDef>[
       cooldown: 50,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      boltStyle: SpellBoltStyle.shadow,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.shadow,
+        castArgb: 0xFF8040C0,
+        groundDisc: true,
+        groundLife: 2.5,
+        groundArgb: 0x668040C0,
+        groundRadius: 1.6,
+      ),
     ),
     // —— abilities-61 ——
     ClassAbilityDef(

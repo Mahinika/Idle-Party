@@ -1,1 +1,2 @@
 - Warlock (Affliction, Demonology, Destruction): per-spell owned cutout rig cast poses on the skeleton (`RigAbilityClips`), replacing the generic cast fallback for those kits only.
+- Warlock: `AbilityVfxSpec` on Soulburn, Demon Charge, Demonic Sacrifice, Backdraft, and Shadow Ward so class-audit VFX coverage matches in-fight absorbs and buffs.

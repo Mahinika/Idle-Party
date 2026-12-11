@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:idle_party/core/class_audit_coverage.dart';
 import 'package:idle_party/models/class_ability.dart';
 import 'package:idle_party/models/hero_spec.dart';
 import 'package:idle_party/visual/rig/rig_ability_clips.dart';
@@ -27,5 +28,15 @@ void main() {
     expect(wired.length, 30);
     expect(wired, contains('chaosBolt'));
     expect(wired, contains('callDreadstalkers'));
+  });
+
+  test('warlock kit has no class-audit anim or vfx gaps', () {
+    for (final specId in warlockSpecs) {
+      final gaps = ClassAuditCoverage.gapsForSpec(
+        specId,
+        assetExists: (_) => true,
+      );
+      expect(gaps, isEmpty, reason: '${specId.name}: $gaps');
+    }
   });
 }
