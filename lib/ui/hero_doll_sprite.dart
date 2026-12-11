@@ -35,7 +35,7 @@ class HeroDollSprite extends StatefulWidget {
     this.walkFrame = 0,
     this.demonForm = false,
     this.forcePaperDoll = false,
-    this.lpcPaperdoll = false,
+    this.lpcPaperdoll = true,
   });
 
   final PartyHero hero;
@@ -49,8 +49,8 @@ class HeroDollSprite extends StatefulWidget {
   /// is a form (Druid, Shadow). Hub and dungeon leave this off.
   final bool forcePaperDoll;
 
-  /// GEAR sheet dolls: same LPC stack as the live fight when the LPC flag is
-  /// on. Town, roster, and fight HUD chips leave this off (cutout rig).
+  /// Player-facing dolls: same LPC stack as the live fight when the LPC flag
+  /// is on. Dev lookbook / paper-doll measures set this false.
   final bool lpcPaperdoll;
 
   /// Reserved for future walk-frame previews (idle in GEAR for now).

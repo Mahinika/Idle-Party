@@ -163,7 +163,7 @@ class _LookCell extends StatelessWidget {
         color: GameTheme.panel,
         child: Column(
           children: [
-            HeroDollSprite(hero: hero, size: 64, lpcPaperdoll: true),
+            HeroDollSprite(hero: hero, size: 64, lpcPaperdoll: false),
             const SizedBox(height: 2),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
