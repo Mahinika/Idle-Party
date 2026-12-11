@@ -36,4 +36,13 @@ void main() {
     expect(wired, contains('mangleBear'));
     expect(wired, contains('rejuvenation'));
   });
+
+  test('druid specs have no anim or vfx audit gaps', () {
+    bool assetExists(String path) => true;
+    final gaps = <String>[];
+    for (final spec in druidSpecs) {
+      gaps.addAll(ClassAuditCoverage.gapsForSpec(spec, assetExists: assetExists));
+    }
+    expect(gaps, isEmpty, reason: gaps.join('\n'));
+  });
 }
