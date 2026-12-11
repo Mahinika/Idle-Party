@@ -54,7 +54,6 @@ const List<ClassAbilityDef> _paladinKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.sacredShield,
-      boltStyle: SpellBoltStyle.holy,
       gearAffinity: HeroRole.healer,
       specId: HeroSpecId.holyPaladin,
       name: 'Sacred Shield',
@@ -216,7 +215,6 @@ const List<ClassAbilityDef> _paladinKit = <ClassAbilityDef>[
 
       selfBuffKind: AbilitySelfBuffKind.block,
       selfBuffDuration: 6,
-      boltStyle: SpellBoltStyle.holy,
       vfx: AbilityVfxSpec(
         boltStyle: SpellBoltStyle.holy,
         castArgb: 0xFFFFF0B0,
@@ -321,7 +319,6 @@ const List<ClassAbilityDef> _paladinKit = <ClassAbilityDef>[
       cooldown: 55,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
-      boltStyle: SpellBoltStyle.holy,
       vfx: AbilityVfxSpec(
         boltStyle: SpellBoltStyle.holy,
         castArgb: 0xFFFFF0C0,
@@ -457,7 +454,6 @@ const List<ClassAbilityDef> _paladinKit = <ClassAbilityDef>[
 
       selfBuffKind: AbilitySelfBuffKind.amp,
       selfBuffDuration: 8,
-      boltStyle: SpellBoltStyle.holy,
       vfx: AbilityVfxSpec(
         boltStyle: SpellBoltStyle.holy,
         castArgb: 0xFFFFE080,
@@ -491,7 +487,6 @@ const List<ClassAbilityDef> _paladinKit = <ClassAbilityDef>[
       cooldown: 60,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
-      boltStyle: SpellBoltStyle.holy,
       vfx: AbilityVfxSpec(
         boltStyle: SpellBoltStyle.holy,
         castArgb: 0xFFFFFFFF,
