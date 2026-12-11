@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ABILITY_FILE = ROOT / "lib/models/class_ability.dart"
 OUT = ROOT / "lib/visual/rig/rig_ability_clip_registry.dart"
+MAGE_CLIPS_FILE = ROOT / "lib/visual/rig/rig_mage_ability_clips.dart"
 
 # Warrior gaps intentionally left for another branch.
 SKIP_CLIP_NAMES = frozenset(
@@ -59,6 +60,17 @@ ALREADY_IN_SWITCH = frozenset(
         "furyRecklessness",
     }
 )
+
+
+def parse_mage_named_clips() -> frozenset[str]:
+    text = MAGE_CLIPS_FILE.read_text(encoding="utf-8")
+    m = re.search(
+        r"static const castAbilityNames = \[([\s\S]*?)\];",
+        text,
+    )
+    if not m:
+        return frozenset()
+    return frozenset(re.findall(r"'(\w+)'", m.group(1)))
 
 
 def parse_ability_ids() -> list[str]:
@@ -129,9 +141,10 @@ def main() -> None:
     ids = parse_ability_ids()
     aff = parse_kit_affinity()
     eff = parse_kit_effects()
+    mage_named = parse_mage_named_clips()
     lines: list[str] = []
     for aid in ids:
-        if aid in ALREADY_IN_SWITCH or aid in SKIP_CLIP_NAMES:
+        if aid in ALREADY_IN_SWITCH or aid in SKIP_CLIP_NAMES or aid in mage_named:
             continue
         if eff.get(aid) == "passive":
             continue

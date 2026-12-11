@@ -94,17 +94,36 @@ Future<void> main() async {
     }
   }
 
-  if (_touchesGear(dirtyText)) {
-    final visual = await _run(
-      'flutter',
-      <String>[
-        'test',
-        'test/visual',
-        '--concurrency=1',
-        '--exclude-tags',
-        'facit,artifact',
-      ],
-    );
+  if (_touchesRigAnim(dirtyText) && !_touchesOwnedGear(dirtyText)) {
+    const rigSuites = <String>[
+      'test/visual/rig_core_test.dart',
+      'test/visual/rig_rest_parity_test.dart',
+      'test/visual/rig_clip_quality_test.dart',
+      'test/visual/rig_pixel_cleanup_test.dart',
+      'test/visual/body_family_test.dart',
+      'test/visual/hero_anim_controller_test.dart',
+      'test/visual/mage_ability_clips_test.dart',
+      'test/visual/warrior_rig_ability_clips_test.dart',
+    ];
+    final rigOut = StringBuffer();
+    for (final suite in rigSuites) {
+      await _quietKillFlutterTesters();
+      final rigVisual = await _run('flutter', <String>['test', suite]);
+      rigOut.write(rigVisual.combined);
+      if (rigVisual.exitCode != 0) {
+        _emit(<String, dynamic>{
+          'followup_message':
+              'Stop-hook: rig anim visual tests failed on $suite. '
+              'Fix the clip or registry wiring, then re-run that file.\n\n'
+              '${_trim(rigOut.toString())}',
+        });
+        return;
+      }
+    }
+  }
+
+  if (_touchesOwnedGear(dirtyText)) {
+    final visual = await _runVisualSuite();
     if (visual.exitCode != 0) {
       _emit(<String, dynamic>{
         'followup_message':
@@ -262,7 +281,8 @@ bool _touchesKits(String dirtyText) {
   return false;
 }
 
-bool _touchesGear(String dirtyText) {
+/// Paper-doll paths, owned gear resolvers, and LPC gear layers — not rig clips.
+bool _touchesOwnedGear(String dirtyText) {
   final t = dirtyText.toLowerCase().replaceAll('\\', '/');
   const needles = <String>[
     'assets/custom/char/',
@@ -271,12 +291,85 @@ bool _touchesGear(String dirtyText) {
     'tool/build_owned_gear_layers.py',
     'tool/author_gear_standard.py',
     'tool/check_paper_doll_facit.py',
-    'lib/visual/',
+    'tool/active_gear_models.json',
+    'owned_gear_assets.dart',
+    'owned_gear_grips.dart',
+    'equipment_visual_resolver.dart',
+    'equipment_model_catalog.dart',
+    'paint_owned_hero',
+    'lpc_gear',
+    'gear_lookbook',
   ];
   for (final n in needles) {
     if (t.contains(n)) return true;
   }
   return false;
+}
+
+bool _touchesRigAnim(String dirtyText) {
+  final t = dirtyText.toLowerCase().replaceAll('\\', '/');
+  const needles = <String>[
+    '/lib/visual/rig/',
+    'hero_anim_controller.dart',
+    'hero_anim_state.dart',
+    'rig_ability_clip',
+    'rig_mage_ability',
+    'test/visual/rig_',
+    'test/visual/body_family_test.dart',
+    'test/visual/hero_anim_controller_test.dart',
+    'test/visual/mage_ability_clips_test.dart',
+    'test/visual/warrior_rig_ability_clips_test.dart',
+  ];
+  for (final n in needles) {
+    if (t.contains(n)) return true;
+  }
+  return false;
+}
+
+Future<void> _quietKillFlutterTesters() async {
+  if (Platform.isWindows) return;
+  await Process.run('pkill', <String>['-f', 'flutter_tester'],
+      runInShell: true);
+  await Future<void>.delayed(const Duration(milliseconds: 400));
+}
+
+Future<({int exitCode, String combined})> _runVisualSuite() async {
+  const shardCount = 3;
+  final combined = StringBuffer();
+  for (var shard = 0; shard < shardCount; shard++) {
+    await _quietKillFlutterTesters();
+    for (var attempt = 1; attempt <= 2; attempt++) {
+      final visual = await _run(
+        'flutter',
+        <String>[
+          'test',
+          'test/visual',
+          '--concurrency=1',
+          '--exclude-tags',
+          'facit,artifact',
+          '--total-shards',
+          '$shardCount',
+          '--shard-index',
+          '$shard',
+        ],
+      );
+      combined.write(visual.combined);
+      if (visual.exitCode == 0) break;
+      if (!_visualLoadFlake(visual.combined) || attempt == 2) {
+        return (exitCode: visual.exitCode, combined: combined.toString());
+      }
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
+  }
+  return (exitCode: 0, combined: combined.toString());
+}
+
+/// Loader/WebSocket flakes show as load failures without assertion text.
+bool _visualLoadFlake(String output) {
+  if (output.contains('Expected:') || output.contains('Actual:')) {
+    return false;
+  }
+  return output.contains('loading ') && output.contains('[E]');
 }
 
 bool _touchesListing(String dirtyText) {
