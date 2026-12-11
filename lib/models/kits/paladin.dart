@@ -54,6 +54,7 @@ const List<ClassAbilityDef> _paladinKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.sacredShield,
+      boltStyle: SpellBoltStyle.holy,
       gearAffinity: HeroRole.healer,
       specId: HeroSpecId.holyPaladin,
       name: 'Sacred Shield',
@@ -191,6 +192,7 @@ const List<ClassAbilityDef> _paladinKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.holyShield,
+      boltStyle: SpellBoltStyle.holy,
       gearAffinity: HeroRole.warrior,
       specId: HeroSpecId.protPaladin,
       name: 'Holy Shield',
@@ -291,6 +293,7 @@ const List<ClassAbilityDef> _paladinKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.divineProtection,
+      boltStyle: SpellBoltStyle.holy,
       gearAffinity: HeroRole.warrior,
       specId: HeroSpecId.protPaladin,
       name: 'Divine Protection',
@@ -413,6 +416,7 @@ const List<ClassAbilityDef> _paladinKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.zealotry,
+      boltStyle: SpellBoltStyle.holy,
       gearAffinity: HeroRole.warrior,
       specId: HeroSpecId.retribution,
       name: 'Zealotry',
@@ -445,6 +449,7 @@ const List<ClassAbilityDef> _paladinKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.divineShield,
+      boltStyle: SpellBoltStyle.holy,
       gearAffinity: HeroRole.warrior,
       specId: HeroSpecId.retribution,
       name: 'Divine Shield',

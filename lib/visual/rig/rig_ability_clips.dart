@@ -1,5 +1,7 @@
 import 'rig_clips.dart';
 
+part 'rig_ability_clip_registry.dart';
+
 /// Warrior ability poses, keyed by the ability's Dart name.
 /// Other classes fall back to the attack or cast clip.
 abstract final class RigAbilityClips {
@@ -370,6 +372,9 @@ abstract final class RigAbilityClips {
     ],
   );
 
+  static const castSpell = RigClips.cast;
+  static const meleeSwing = RigClips.attack;
+
   static const hitHealer = RigClip(
     name: 'hitHealer',
     length: 0.28,
@@ -422,7 +427,7 @@ abstract final class RigAbilityClips {
     'furyExecute' => furyExecute,
     'enragedRegeneration' => enragedRegeneration,
     'furyRecklessness' => furyRecklessness,
-    _ => null,
+    final registered => _RigAbilityClipRegistry.byAbilityName[registered],
   };
 
   /// How long a named pose should stay up. Zero when this ability has no clip.

@@ -137,6 +137,7 @@ const List<ClassAbilityDef> _deathKnightKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.vampiricBlood,
+      boltStyle: SpellBoltStyle.shadow,
       gearAffinity: HeroRole.warrior,
       specId: HeroSpecId.blood,
       name: 'Vampiric Blood',
@@ -170,6 +171,7 @@ const List<ClassAbilityDef> _deathKnightKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.iceboundFortitude,
+      boltStyle: SpellBoltStyle.frost,
       gearAffinity: HeroRole.warrior,
       specId: HeroSpecId.blood,
       name: 'Icebound Fortitude',
@@ -295,6 +297,7 @@ const List<ClassAbilityDef> _deathKnightKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.pillarOfFrost,
+      boltStyle: SpellBoltStyle.frost,
       gearAffinity: HeroRole.warrior,
       specId: HeroSpecId.frostDk,
       name: 'Pillar of Frost',
@@ -333,6 +336,7 @@ const List<ClassAbilityDef> _deathKnightKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.frostDkIbf,
+      boltStyle: SpellBoltStyle.frost,
       gearAffinity: HeroRole.warrior,
       specId: HeroSpecId.frostDk,
       name: 'Icebound Fortitude',
@@ -518,6 +522,7 @@ const List<ClassAbilityDef> _deathKnightKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.unholyIbf,
+      boltStyle: SpellBoltStyle.frost,
       gearAffinity: HeroRole.warrior,
       specId: HeroSpecId.unholy,
       name: 'Icebound Fortitude',

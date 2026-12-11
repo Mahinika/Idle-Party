@@ -197,6 +197,7 @@ const List<ClassAbilityDef> _rogueKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.mutilate,
+      boltStyle: SpellBoltStyle.poison,
       gearAffinity: HeroRole.rogue,
       specId: HeroSpecId.assassination,
       name: 'Mutilate',
@@ -253,6 +254,7 @@ const List<ClassAbilityDef> _rogueKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.rupture,
+      boltStyle: SpellBoltStyle.poison,
       gearAffinity: HeroRole.rogue,
       specId: HeroSpecId.assassination,
       name: 'Rupture',
@@ -269,6 +271,7 @@ const List<ClassAbilityDef> _rogueKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.coldBlood,
+      boltStyle: SpellBoltStyle.poison,
       gearAffinity: HeroRole.rogue,
       specId: HeroSpecId.assassination,
       name: 'Cold Blood',
@@ -331,6 +334,7 @@ const List<ClassAbilityDef> _rogueKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.cloakOfShadows,
+      boltStyle: SpellBoltStyle.shadow,
       gearAffinity: HeroRole.rogue,
       specId: HeroSpecId.assassination,
       name: 'Cloak of Shadows',
@@ -423,6 +427,7 @@ const List<ClassAbilityDef> _rogueKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.premeditation,
+      boltStyle: SpellBoltStyle.weapon,
       gearAffinity: HeroRole.rogue,
       specId: HeroSpecId.subtlety,
       name: 'Premeditation',
@@ -520,6 +525,7 @@ const List<ClassAbilityDef> _rogueKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.preparation,
+      boltStyle: SpellBoltStyle.weapon,
       gearAffinity: HeroRole.rogue,
       specId: HeroSpecId.subtlety,
       name: 'Preparation',

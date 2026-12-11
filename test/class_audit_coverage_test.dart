@@ -33,27 +33,30 @@ void main() {
   });
 
   test('cast pose gaps are per spell not per body LPC stem', () {
+    // Warrior anim gaps stay on the Warrior branch — use them as unwired examples.
     expect(
       ClassAuditCoverage.abilityAnimWired(
-        ClassKits.defFor(AbilityId.arcaneBarrage)!,
+        ClassKits.defFor(AbilityId.colossusSmash)!,
       ),
       isFalse,
     );
     expect(
-      ClassAuditCoverage.abilityAnimWired(ClassKits.defFor(AbilityId.frostbolt)!),
+      ClassAuditCoverage.abilityAnimWired(
+        ClassKits.defFor(AbilityId.executeFury)!,
+      ),
       isFalse,
     );
     final gaps = ClassAuditCoverage.gapsForSpec(
       HeroSpecId.arcane,
       assetExists: assetExists,
     );
-    expect(gaps, contains('Arcane · Arcane Barrage · Anim missing'));
+    expect(gaps, isNot(contains('Arcane · Arcane Barrage · Anim missing')));
     expect(
       ClassAuditCoverage.gapsForSpec(
         HeroSpecId.frostMage,
         assetExists: assetExists,
       ),
-      contains('Frost Mage · Frostbolt · Anim missing'),
+      isNot(contains('Frost Mage · Frostbolt · Anim missing')),
     );
   });
 

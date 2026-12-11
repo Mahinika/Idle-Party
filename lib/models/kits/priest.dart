@@ -304,6 +304,7 @@ const List<ClassAbilityDef> _priestKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.desperatePrayer,
+      boltStyle: SpellBoltStyle.holy,
       gearAffinity: HeroRole.healer,
       specId: HeroSpecId.holyPriest,
       name: 'Desperate Prayer',
@@ -467,6 +468,7 @@ const List<ClassAbilityDef> _priestKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.dispersion,
+      boltStyle: SpellBoltStyle.shadow,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.shadow,
       name: 'Dispersion',

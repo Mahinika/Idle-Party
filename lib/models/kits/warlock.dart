@@ -160,6 +160,7 @@ const List<ClassAbilityDef> _warlockKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.soulburn,
+      boltStyle: SpellBoltStyle.shadow,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.affliction,
       name: 'Soulburn',
@@ -289,6 +290,7 @@ const List<ClassAbilityDef> _warlockKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.demonCharge,
+      boltStyle: SpellBoltStyle.demon,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.demonology,
       name: 'Demon Charge',
@@ -320,6 +322,7 @@ const List<ClassAbilityDef> _warlockKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.sacrifice,
+      boltStyle: SpellBoltStyle.demon,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.demonology,
       name: 'Demonic Sacrifice',
@@ -445,6 +448,7 @@ const List<ClassAbilityDef> _warlockKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.backdraft,
+      boltStyle: SpellBoltStyle.fire,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.destruction,
       name: 'Backdraft',
@@ -477,6 +481,7 @@ const List<ClassAbilityDef> _warlockKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.shadowWard,
+      boltStyle: SpellBoltStyle.shadow,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.destruction,
       name: 'Shadow Ward',

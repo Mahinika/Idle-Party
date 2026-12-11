@@ -90,6 +90,7 @@ const List<ClassAbilityDef> _hunterKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.intimidation,
+      boltStyle: SpellBoltStyle.arrow,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.beastMastery,
       name: 'Intimidation',
@@ -124,6 +125,7 @@ const List<ClassAbilityDef> _hunterKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.feignDeath,
+      boltStyle: SpellBoltStyle.arrow,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.beastMastery,
       name: 'Feign Death',
@@ -256,6 +258,7 @@ const List<ClassAbilityDef> _hunterKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.rapidFire,
+      boltStyle: SpellBoltStyle.arrow,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.marksmanship,
       name: 'Rapid Fire',
@@ -292,6 +295,7 @@ const List<ClassAbilityDef> _hunterKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.deterrence,
+      boltStyle: SpellBoltStyle.arrow,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.marksmanship,
       name: 'Deterrence',
@@ -466,6 +470,7 @@ const List<ClassAbilityDef> _hunterKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.disengage,
+      boltStyle: SpellBoltStyle.arrow,
       gearAffinity: HeroRole.rogue,
       specId: HeroSpecId.survival,
       name: 'Disengage',

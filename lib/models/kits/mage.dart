@@ -474,6 +474,7 @@ const List<ClassAbilityDef> _mageKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.icyVeins,
+      boltStyle: SpellBoltStyle.frost,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.frostMage,
       name: 'Icy Veins',
