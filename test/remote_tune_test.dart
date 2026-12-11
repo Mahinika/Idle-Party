@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/ad_boost.dart';
 import 'package:idle_party/core/remote_tune.dart';
@@ -129,8 +130,12 @@ void main() {
     );
   });
 
-  test('lpc_heroes_enabled is off by default and drives the fight flag', () {
+  test('lpc_heroes_enabled drives fight in debug; release is always on', () {
     expect(RemoteTune.lpcHeroesEnabled, isFalse);
+    if (kReleaseMode) {
+      expect(LpcWarriorPaperdollFlags.fightEnabled, isTrue);
+      return;
+    }
     expect(LpcWarriorPaperdollFlags.fightEnabled, isFalse);
     RemoteTune.apply(lpcHeroesEnabled: true);
     expect(LpcWarriorPaperdollFlags.fightEnabled, isTrue);

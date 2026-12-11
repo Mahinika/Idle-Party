@@ -7,6 +7,8 @@ with the commit hash. Read Open at the start of a batch.
 
 ## Open
 
+- 2026-12-11 · LPC fight bodies are on in release builds for all four shipped families (warrior, mage, rogue, healer). GEAR still shows the cutout doll. Try `test-1.17.2` on the A56 after the PR lands; grips for mage Ball cast, healer heal mace, and rogue off-hand fist shipped on main in #241–#245.
+
 - 2026-11-01 · On a fresh fight the green CLAIM chip and two quest batches paid themselves while the screen was only being read (log 23:46:01 Claimed 1 quest, 23:46:02 Daily Vault claimed · Check-in 1/7, 23:46:04 Claimed 2 quests). The game only pays those from a tap. The playtest UI dump is the suspect, because Android can turn a semantics tap into a click. · kod · forvirrar · playtest prefers uiautomator and skips parallel dump before semantics · fixed in 1.13.16
 
 ## Done
