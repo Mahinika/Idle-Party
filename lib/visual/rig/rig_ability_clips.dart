@@ -2,6 +2,7 @@ import 'rig_clips.dart';
 import 'rig_mage_ability_clips.dart';
 
 part 'rig_ability_clip_registry.dart';
+part 'rig_ability_clips_hunter.dart';
 
 /// Warrior ability poses, keyed by the ability's Dart name.
 /// Other classes fall back to the attack or cast clip.
@@ -448,7 +449,11 @@ abstract final class RigAbilityClips {
     ],
   );
 
-  static RigClip? forName(String? name) => switch (name) {
+  static RigClip? forName(String? name) {
+    if (name == null) return null;
+    final hunter = _RigAbilityClipsHunter.clipFor(name);
+    if (hunter != null) return hunter;
+    return switch (name) {
     'hit' => hit,
     'hitRogue' => hitRogue,
     'hitMage' => hitMage,
@@ -491,7 +496,8 @@ abstract final class RigAbilityClips {
     final registered =>
         RigMageAbilityClips.forAbilityName(registered) ??
         _RigAbilityClipRegistry.byAbilityName[registered],
-  };
+    };
+  }
 
   /// How long a named pose should stay up. Zero when this ability has no clip.
   static double holdFor(String? name) => forName(name)?.length ?? 0;

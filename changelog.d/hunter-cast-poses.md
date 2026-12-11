@@ -1,0 +1,3 @@
+- Hunter (Beast Mastery, Marksmanship, Survival): named cutout rig cast poses for every combat ability instead of generic attack or cast clips.
+- Class-audit baseline: drop the thirty Hunter anim-gap rows closed by this batch (VFX gap lines unchanged).
+- Hunter VFX: Intimidation, Feign Death, Rapid Fire, Deterrence, and Disengage carry explicit cast/ground specs matching in-fight rings.
