@@ -1,4 +1,5 @@
 import 'rig_clips.dart';
+import 'rig_mage_ability_clips.dart';
 
 part 'rig_ability_clip_registry.dart';
 
@@ -487,7 +488,9 @@ abstract final class RigAbilityClips {
     'dieByTheSword' => dieByTheSword,
     'executeFury' => executeFury,
     'piercingHowl' => piercingHowl,
-    final registered => _RigAbilityClipRegistry.byAbilityName[registered],
+    final registered =>
+        RigMageAbilityClips.forAbilityName(registered) ??
+        _RigAbilityClipRegistry.byAbilityName[registered],
   };
 
   /// How long a named pose should stay up. Zero when this ability has no clip.
