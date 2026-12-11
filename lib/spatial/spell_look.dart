@@ -83,6 +83,11 @@ SpellBoltStyle? spellBoltStyleForAbilityId(AbilityId id) {
     AbilityId.lightOfDawn ||
     AbilityId.hammerOfJusticeHoly ||
     AbilityId.ardentDefender ||
+    AbilityId.divineProtection ||
+    AbilityId.divineShield ||
+    AbilityId.holyShield ||
+    AbilityId.sacredShield ||
+    AbilityId.zealotry ||
     AbilityId.wordOfGloryProt ||
     AbilityId.consecrationRet ||
     AbilityId.hammerOfJusticeRet ||

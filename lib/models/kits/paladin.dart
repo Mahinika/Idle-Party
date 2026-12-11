@@ -66,6 +66,15 @@ const List<ClassAbilityDef> _paladinKit = <ClassAbilityDef>[
       effect: AbilityEffectKind.absorb,
       tier: AbilityCastTier.filler,
       coeff: 1.15,
+      boltStyle: SpellBoltStyle.holy,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.holy,
+        castArgb: 0xFFFFE8A8,
+        groundDisc: true,
+        groundLife: 2.4,
+        groundArgb: 0x66FFE8A0,
+        groundRadius: 1.5,
+      ),
     ),
     ClassAbilityDef(
       id: AbilityId.holyLight,
@@ -207,6 +216,15 @@ const List<ClassAbilityDef> _paladinKit = <ClassAbilityDef>[
 
       selfBuffKind: AbilitySelfBuffKind.block,
       selfBuffDuration: 6,
+      boltStyle: SpellBoltStyle.holy,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.holy,
+        castArgb: 0xFFFFF0B0,
+        groundDisc: true,
+        groundLife: 2.0,
+        groundArgb: 0x77FFE8A0,
+        groundRadius: 1.2,
+      ),
     ),
     ClassAbilityDef(
       id: AbilityId.hammerOfTheRighteous,
@@ -303,6 +321,15 @@ const List<ClassAbilityDef> _paladinKit = <ClassAbilityDef>[
       cooldown: 55,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      boltStyle: SpellBoltStyle.holy,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.holy,
+        castArgb: 0xFFFFF0C0,
+        groundDisc: true,
+        groundLife: 2.6,
+        groundArgb: 0x88FFE8A0,
+        groundRadius: 1.4,
+      ),
     ),
     ClassAbilityDef(
       id: AbilityId.handOfReckoning,
@@ -430,6 +457,11 @@ const List<ClassAbilityDef> _paladinKit = <ClassAbilityDef>[
 
       selfBuffKind: AbilitySelfBuffKind.amp,
       selfBuffDuration: 8,
+      boltStyle: SpellBoltStyle.holy,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.holy,
+        castArgb: 0xFFFFE080,
+      ),
     ),
     ClassAbilityDef(
       id: AbilityId.templarsVerdict,
@@ -459,6 +491,15 @@ const List<ClassAbilityDef> _paladinKit = <ClassAbilityDef>[
       cooldown: 60,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      boltStyle: SpellBoltStyle.holy,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.holy,
+        castArgb: 0xFFFFFFFF,
+        groundDisc: true,
+        groundLife: 3.2,
+        groundArgb: 0x99FFF8E0,
+        groundRadius: 1.6,
+      ),
     ),
     // —— abilities-61 ——
     ClassAbilityDef(

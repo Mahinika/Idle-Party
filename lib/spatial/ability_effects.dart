@@ -918,6 +918,10 @@ abstract final class AbilityEffectRunner {
             life: 0.35,
           );
         }
+        if (!reducedVfx &&
+            (def.id == AbilityId.holyShield || def.id == AbilityId.zealotry)) {
+          _spawnAbilityCastGlint(world, hero, def, reducedVfx);
+        }
         return true;
       case AbilityEffectKind.root:
         if (def.id == AbilityId.slow) {
@@ -1185,14 +1189,19 @@ abstract final class AbilityEffectRunner {
         if (def.id == AbilityId.divineShield) {
           spendAndCd(world, hero, def);
           hero.iceBlockTimer = math.max(hero.iceBlockTimer, 4.0);
+          final tint =
+              def.vfx?.castArgb ?? SpatialCombat.burstArgbForStyle(
+                SpatialCombat.boltStyleForAbility(hero, def: def),
+              );
           announce(
             world,
             hero,
             def.shortLabel,
-            0xFFFFF0C0,
+            tint,
             reducedVfx,
             important: true,
           );
+          _spawnAbilityCastGlint(world, hero, def, reducedVfx, radius: 1.05);
           return true;
         }
         if (def.id == AbilityId.armsRally) {
@@ -1268,20 +1277,29 @@ abstract final class AbilityEffectRunner {
           hero.lastStandTimer = math.max(hero.lastStandTimer, 4.0);
           hero.hp = math.min(hero.effectiveMaxHp, hero.hp + bonus ~/ 2);
         }
+        final tint = def.id == AbilityId.divineProtection
+            ? (def.vfx?.castArgb ??
+                SpatialCombat.burstArgbForStyle(
+                  SpatialCombat.boltStyleForAbility(hero, def: def),
+                ))
+            : 0xFFB8D4FF;
         announce(
           world,
           hero,
           def.shortLabel,
-          0xFFB8D4FF,
+          tint,
           reducedVfx,
           important: true,
         );
+        if (def.id == AbilityId.divineProtection) {
+          _spawnAbilityCastGlint(world, hero, def, reducedVfx, radius: 1.0);
+        }
         if (!reducedVfx) {
           SpatialCombat.spawnRing(
             world,
             x: defendTarget.x,
             y: defendTarget.y,
-            argb: 0xFFB8D4FF,
+            argb: tint,
             radius: 1.0,
             life: 0.4,
           );
@@ -2990,6 +3008,24 @@ abstract final class AbilityEffectRunner {
       text: label.toUpperCase(),
       argb: 0xFF90C0FF,
       life: 0.55,
+    );
+  }
+
+  static void _spawnAbilityCastGlint(
+    SpatialWorld world,
+    SpatialActor hero,
+    ClassAbilityDef def,
+    bool reducedVfx, {
+    double radius = 0.75,
+  }) {
+    if (reducedVfx) return;
+    final style = SpatialCombat.boltStyleForAbility(hero, def: def);
+    SpellVfx.spawnCast(
+      world,
+      hero: hero,
+      style: style,
+      id: def.id,
+      radius: radius,
     );
   }
 
