@@ -978,7 +978,12 @@ class GameDirector extends ChangeNotifier {
         _state.metaDepth.roi2.batterySaver) {
       return;
     }
-    final next = amount.clamp(0.0, 1.0);
+    final punchMul = switch (_state.vfxQuality) {
+      VfxQuality.full => 0.82,
+      VfxQuality.lite => 0.55,
+      VfxQuality.minimal => 0.0,
+    };
+    final next = (amount * punchMul).clamp(0.0, 1.0);
     if (next > combatShake) combatShake = next;
   }
 

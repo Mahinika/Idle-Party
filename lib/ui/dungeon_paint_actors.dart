@@ -286,7 +286,7 @@ extension _DungeonPaintActors on _TileRoomPainter {
       final zoneTint = DungeonEnvironment.projectileTint(dungeonId);
       var c = center(enemy.x, enemy.y);
       final scale =
-          (isBoss ? 1.42 : (isElite ? 1.18 : 1.22)) *
+          (isBoss ? 1.02 : (isElite ? 0.84 : 0.86)) *
           (1 + flash * 0.18 + hit * 0.12);
       final moving = enemy.vx.abs() > 0.05 || enemy.vy.abs() > 0.05;
       if (moving && enemy.isAlive) {
@@ -608,10 +608,12 @@ extension _DungeonPaintActors on _TileRoomPainter {
             : 1.0;
         scale =
             (formImg != null
-                ? 1.42
+                ? 0.96
                 : (usingOwnedBody
-                      ? DungeonBarLayout.ownedBodyScale * read * 1.38
-                      : 1.31)) *
+                      ? DungeonBarLayout.ownedBodyScale *
+                            read *
+                            DungeonBarLayout.ownedFightReadMul
+                      : 0.92)) *
             (1 + flash * (hero.heroRole == HeroRole.warrior ? 0.32 : 0.2));
         if (partyHero.specId == HeroSpecId.demonology &&
             hero.combustionTimer > 0) {

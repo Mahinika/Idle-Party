@@ -42,10 +42,10 @@ enum CombatFloaterPlacement {
 /// Central classification for [SpatialCombat.spawnFloater].
 abstract final class CombatFloaterLayout {
   /// Wall-clock window to roll repeated gutter lines on one side.
-  static const double mergeWindowSec = 3.0;
+  static const double mergeWindowSec = 2.4;
 
   /// Newest-only cap per gutter lane (paint may also trim).
-  static const int maxGutterLaneFloaters = 12;
+  static const int maxGutterLaneFloaters = 8;
 
   /// Sentinel [SpatialFloater.x] — left gutter (paint only).
   static const double laneLeftX = -900;
@@ -54,14 +54,14 @@ abstract final class CombatFloaterLayout {
   static const double laneRightX = -901;
 
   /// Minimum on-screen life for heal/hit gutter numbers (readability).
-  static const double gutterLaneLifeSec = 1.85;
+  static const double gutterLaneLifeSec = 1.55;
 
   /// Centre scrum band (matches fight golden tests on 360-wide phones).
   static const double scrumBandLeftFraction = 0.34;
   static const double scrumBandRightFraction = 0.66;
 
   /// Max new gutter lines per second per lane (feeds stay readable).
-  static const double gutterSpawnMinGapSec = 0.28;
+  static const double gutterSpawnMinGapSec = 0.36;
 
   /// Routine hits at or below this absolute value may hide in [fewer] mode.
   static const int fewerAbsoluteCap = 2;
@@ -74,7 +74,7 @@ abstract final class CombatFloaterLayout {
 
   /// Vertical step between stacked gutter labels, in tiles.
   /// Must clear priority-2 / crit glyph height (0.30 × 1.75 × 1.12).
-  static const double gutterLaneLineTiles = 0.70;
+  static const double gutterLaneLineTiles = 0.64;
 
   /// Extra pixels above [cameraBottomInset]: FARM/PUSH hint capsule plus
   /// glyph height so the lowest label sits clear of the action row.
@@ -630,10 +630,13 @@ abstract final class CombatFloaterLayout {
     required int? combatAmount,
   }) {
     if (mitigationPill) return true;
-    if (isPartyRewardOrEvent(text, priority) ||
-        isPayoffBannerWord(text) ||
-        isAbilityOrStatusName(text)) {
+    if (isPartyRewardOrEvent(text, priority) || isPayoffBannerWord(text)) {
       return true;
+    }
+    if (isAbilityOrStatusName(text)) {
+      if (density == CombatNumbersDensity.off) return false;
+      if (density == CombatNumbersDensity.fewer) return priority >= 2;
+      return priority >= 1;
     }
     if (density == CombatNumbersDensity.all) return true;
     if (density == CombatNumbersDensity.off) {
@@ -711,7 +714,7 @@ abstract final class CombatFloaterLayout {
   static double critScale({required bool isCrit, double lifeFrac = 1}) {
     if (!isCrit) return 1.0;
     final punch = lifeFrac.clamp(0.0, 1.0);
-    return 1.35 + 0.40 * punch;
+    return 1.28 + 0.32 * punch;
   }
 
   /// Smallest combat-number glyph. One px above [GameTheme.hudPixel] so hits

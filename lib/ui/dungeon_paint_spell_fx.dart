@@ -11,7 +11,7 @@ extension _DungeonPaintSpellFx on _TileRoomPainter {
     double originY,
   ) {
     if (vfxQuality == VfxQuality.minimal) return;
-    final strength = vfxQuality == VfxQuality.full ? 0.5 : 0.22;
+    final strength = vfxQuality == VfxQuality.full ? 0.36 : 0.18;
     Offset center(double tx, double ty) =>
         Offset(originX + tx * tile, originY + ty * tile);
 

@@ -675,6 +675,13 @@ List<({SpatialFloater floater, Rect rect})> layoutGutterLabelRects({
 
   final left = floaters.where((f) => f.placement.isLeftGutter).toList();
   final right = floaters.where((f) => f.placement.isRightGutter).toList();
+  final cap = CombatFloaterLayout.maxGutterLaneFloaters;
+  if (left.length > cap) {
+    left.removeRange(0, left.length - cap);
+  }
+  if (right.length > cap) {
+    right.removeRange(0, right.length - cap);
+  }
   return [...place(left, left: true), ...place(right, left: false)];
 }
 
