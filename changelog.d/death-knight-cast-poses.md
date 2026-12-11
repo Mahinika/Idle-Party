@@ -1,0 +1,1 @@
+- Death Knight rig poses: Blood, Frost, and Unholy spells use owned dkMeleeSwing / dkCastFrost / dkCastUnholy families instead of generic warrior attack or cast fallbacks; boltStyle on emergency buff rows that lacked VFX wiring.

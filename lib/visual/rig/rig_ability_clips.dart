@@ -6,6 +6,8 @@ part 'rig_ability_clips_hunter.dart';
 part 'rig_ability_clips_warlock.dart';
 part 'rig_ability_clips_paladin.dart';
 part 'rig_ability_clips_shaman.dart';
+part 'rig_ability_clips_death_knight.dart';
+part 'rig_ability_clip_registry_death_knight.dart';
 
 /// Warrior ability poses, keyed by the ability's Dart name.
 /// Other classes fall back to the attack or cast clip.
@@ -737,6 +739,8 @@ abstract final class RigAbilityClips {
     if (shaman != null) return shaman;
     final hunter = _RigAbilityClipsHunter.clipFor(name);
     if (hunter != null) return hunter;
+    final dk = _RigAbilityClipRegistryDeathKnight.byAbilityName[name];
+    if (dk != null) return dk;
     final warlock = _WarlockRigClips.forName(name);
     if (warlock != null) return warlock;
     return switch (name) {
