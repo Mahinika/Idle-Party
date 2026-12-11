@@ -16,7 +16,9 @@ import 'home/home_shell.dart';
 import '../confirm_dialogs.dart';
 import '../feedback_toast.dart';
 import '../first_session_tips.dart';
+import '../../models/hero.dart';
 import '../../models/vfx_quality.dart';
+import '../../visual/lpc/lpc_fight_body_art.dart';
 import '../../visual/rig/hero_rig_painter.dart';
 import '../hub_screen.dart';
 import '../is2_shell.dart';
@@ -51,7 +53,12 @@ class _PlayShellState extends State<PlayShell> {
     _inDungeon = director.state.inDungeon;
     router.addListener(_onRouter);
     _syncPause();
-    unawaited(HeroRigPainter.warmParty(director.state.heroes));
+    unawaited(_warmHeroArt(director.state.heroes));
+  }
+
+  Future<void> _warmHeroArt(Iterable<PartyHero> heroes) async {
+    await HeroRigPainter.warmParty(heroes);
+    await LpcFightBodyArt.warmLayerBakesForParty(heroes);
   }
 
   @override
@@ -68,7 +75,7 @@ class _PlayShellState extends State<PlayShell> {
       if (nav != null) router.apply(nav);
     }
     if (!_inDungeon && now) {
-      unawaited(HeroRigPainter.warmParty(director.state.heroes));
+      unawaited(_warmHeroArt(director.state.heroes));
     }
     if (_inDungeon != now) {
       _inDungeon = now;

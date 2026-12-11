@@ -39,6 +39,20 @@ void main() {
     expect(LpcFrameCatalog.supportsHero(hero), isFalse);
   });
 
+  testWidgets('lpcPaperdoll defaults on when LPC enabled', (tester) async {
+    final director = GameDirector.preview();
+    final hero = director.state.heroes.first.copyWith(
+      specId: HeroSpecId.discipline,
+    );
+    LpcWarriorPaperdollFlags.setDebugSessionForTest(true);
+
+    await tester.pumpWidget(
+      MaterialApp(home: HeroDollSprite(hero: hero, size: 48)),
+    );
+    await tester.pump();
+    expect(find.byType(CustomPaint), findsWidgets);
+  });
+
   testWidgets('lpcPaperdoll on builds for healer-body hero when LPC enabled', (
     tester,
   ) async {

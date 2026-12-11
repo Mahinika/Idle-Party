@@ -327,7 +327,7 @@ Widget _raceCell(
   return SizedBox(
     width: 108,
     height: 120,
-    child: HeroDollSprite(hero: hero, size: 96),
+    child: HeroDollSprite(hero: hero, size: 96, lpcPaperdoll: false),
   );
 }
 
@@ -671,7 +671,10 @@ Widget _mixCell(
     id: 'mix-${family.name}-$label',
     equipped: items,
   );
-  return _frame(label, HeroDollSprite(hero: hero, size: 96));
+  return _frame(
+    label,
+    HeroDollSprite(hero: hero, size: 96, lpcPaperdoll: false),
+  );
 }
 
 Widget _kitCell(Map<String, dynamic> outfits, BodyFamily family) {
@@ -695,7 +698,10 @@ Widget _kitCell(Map<String, dynamic> outfits, BodyFamily family) {
     id: 'kit-${family.name}',
     equipped: items,
   );
-  return _frame(family.name, HeroDollSprite(hero: hero, size: 112));
+  return _frame(
+    family.name,
+    HeroDollSprite(hero: hero, size: 112, lpcPaperdoll: false),
+  );
 }
 
 Widget _dollCell(
@@ -711,7 +717,10 @@ Widget _dollCell(
     id: 'sheet-${family.name}-$visualSetId-${material?.name ?? 'native'}',
     equipped: {item.slot: item},
   );
-  return _frame(label, HeroDollSprite(hero: hero, size: 96));
+  return _frame(
+    label,
+    HeroDollSprite(hero: hero, size: 96, lpcPaperdoll: false),
+  );
 }
 
 Widget _frame(String label, Widget doll) {
