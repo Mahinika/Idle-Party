@@ -304,7 +304,6 @@ const List<ClassAbilityDef> _priestKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.desperatePrayer,
-      boltStyle: SpellBoltStyle.holy,
       gearAffinity: HeroRole.healer,
       specId: HeroSpecId.holyPriest,
       name: 'Desperate Prayer',
@@ -315,6 +314,15 @@ const List<ClassAbilityDef> _priestKit = <ClassAbilityDef>[
       effect: AbilityEffectKind.emergencyHeal,
       tier: AbilityCastTier.emergency,
       coeff: 2.4,
+      boltStyle: SpellBoltStyle.holy,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.holy,
+        castArgb: 0xFFFFF8C0,
+        groundDisc: true,
+        groundLife: 2.4,
+        groundArgb: 0x88FFE8A0,
+        groundRadius: 1.6,
+      ),
     ),
 
     // —— shadow ——
@@ -468,7 +476,6 @@ const List<ClassAbilityDef> _priestKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.dispersion,
-      boltStyle: SpellBoltStyle.shadow,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.shadow,
       name: 'Dispersion',
@@ -478,6 +485,15 @@ const List<ClassAbilityDef> _priestKit = <ClassAbilityDef>[
       cooldown: 55,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      boltStyle: SpellBoltStyle.shadow,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.shadow,
+        castArgb: 0xFFB070E8,
+        groundDisc: true,
+        groundLife: 3.2,
+        groundArgb: 0x779040C0,
+        groundRadius: 1.9,
+      ),
     ),
     // —— abilities-61 ——
     ClassAbilityDef(

@@ -1,0 +1,2 @@
+- Priest class audit: named rig cast poses for Discipline, Holy Priest, and Shadow (shared holy/shadow/channel/radiant/ward stems). Shadow keeps the priest healer body.
+- Holy Priest Desperate Prayer and Shadow Dispersion get explicit cast tints and ground discs.
