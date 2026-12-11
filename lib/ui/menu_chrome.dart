@@ -706,7 +706,10 @@ abstract final class MenuChrome {
     return Builder(
       builder: (context) {
         final scale = MediaQuery.textScalerOf(context).scale(1);
-        final wanted = GameTheme.minTouch * (scale < 1 ? 1.0 : scale);
+        final touchFloor = dense && icons != null
+            ? GameTheme.primaryTouch
+            : GameTheme.minTouch;
+        final wanted = touchFloor * (scale < 1 ? 1.0 : scale);
         final cap = maxHeight;
         // The chunky rim sits outside the 44 dp tap rows.
         final full = wanted + 2 * GameTheme.chunkyRim;

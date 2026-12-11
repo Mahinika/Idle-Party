@@ -56,7 +56,7 @@ class HomeGoldDock extends StatelessWidget {
               // of growing with large text, so the fight keeps its rows
               // (1.16 F1).
               maxHeight: HomeGoldDock.shortScreen(context)
-                  ? GameTheme.minTouch + 2 * GameTheme.chunkyRim
+                  ? GameTheme.primaryTouch + 2 * GameTheme.chunkyRim
                   : null,
               labels: const ['TRAIN', 'CAMP', 'STORE'],
               icons: UiIcon.goldDockSegment,

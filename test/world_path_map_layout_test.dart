@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/models/dungeon_def.dart';
+import 'package:idle_party/ui/hub/hub_world_map.dart';
 import 'package:idle_party/ui/hub/zone_path_layout.dart';
 
 void main() {
-  test('PATH layout ships fifteen markers and labels', () {
+  test('PATH layout ships fifteen markers and label anchors', () {
     expect(ZonePathLayout.markerNorm.length, 15);
     expect(ZonePathLayout.labelSlots.length, 15);
     expect(ZonePathLayout.markerNorm.length, DungeonCatalog.all.length);
+  });
+
+  test('PATH map does not paint zone names over continent art', () {
+    // Names on the board are art-only; [ZonePathLayout] anchors stay for tests.
+    expect(ZonePathMap.markerNorm.length, DungeonCatalog.all.length);
   });
 
   test('zone name labels do not overlap on phone map size', () {

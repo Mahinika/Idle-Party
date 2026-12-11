@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/chase_contract.dart';
 import '../../core/game_director.dart';
 import '../../core/game_logic.dart';
 import '../../core/game_state.dart';
@@ -223,9 +222,6 @@ class _MenuSurfaceState extends State<MenuSurface> {
     // last open (RELICS / PETS used to retitle the same tile grid).
     final essenceHub =
         widget.home && router.route == MenuRoute.essence && !router.homeAtSub;
-    final goal = widget.home
-        ? ChaseContract.goalLine(state, inDungeon: state.inDungeon)
-        : null;
     String sheetSubtitle() {
       // Each sheet names itself. The chase line stays on the town card and
       // the fight coach, not under GEAR / SHOP / SETTINGS.
@@ -233,7 +229,6 @@ class _MenuSurfaceState extends State<MenuSurface> {
       if (essenceHub) return MenuSurface.essenceHubHint;
       final own = router.jobHintFor(state);
       if (own.isNotEmpty) return own;
-      if (goal != null && goal.isNotEmpty) return goal;
       return '';
     }
 

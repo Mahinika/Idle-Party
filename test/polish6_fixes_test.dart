@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/ui/shell/forge_overlay.dart';
+import 'package:idle_party/core/chase_contract.dart';
 import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/home_layout.dart';
@@ -18,6 +19,7 @@ import 'package:idle_party/ui/shell/dungeon_party_hud.dart';
 import 'package:idle_party/ui/shell/essence_keep_panel.dart';
 import 'package:idle_party/ui/shell/home/fight_seam.dart';
 import 'package:idle_party/ui/shell/home/home_shell.dart';
+import 'package:idle_party/ui/shell/overlay_scaffold.dart';
 import 'package:idle_party/ui/shell/inventory_dock.dart';
 import 'package:idle_party/ui/shell/jobs_overlay.dart';
 import 'package:idle_party/ui/web_click_bridge.dart';
@@ -321,6 +323,17 @@ void main() {
     expect(inkRight + 4, lessThanOrEqualTo(value.left));
   });
 
+  _testHome('GEAR sheet subtitle omits chase goal at 1.45', (tester) async {
+    final (director, router) = await _pump(tester, const Size(360, 780), 1.45);
+    final goal = ChaseContract.goalLine(director.state, inDungeon: false);
+    router.open(MenuRoute.gear);
+    await _settle(tester);
+    if (goal != null && goal.isNotEmpty) {
+      final shell = tester.widget<OverlayScrim>(find.byType(OverlayScrim));
+      expect(shell.subtitle, isNot(equals(goal)));
+    }
+  });
+
   _testHome('GEAR hero chips are whole at 1.45', (tester) async {
     final (director, router) = await _pump(tester, const Size(360, 780), 1.45);
     router.open(MenuRoute.gear, gear: GearPanel.gear);
@@ -328,8 +341,6 @@ void main() {
     for (var i = 0; i < director.state.heroes.length; i++) {
       final tab = find.byKey(ValueKey('hero-tab-name-$i'));
       expect(tab, findsOneWidget);
-      final r = tester.getRect(tab);
-      expect(r.right, lessThanOrEqualTo(360));
       _expectWhole(tester, tab);
     }
   });

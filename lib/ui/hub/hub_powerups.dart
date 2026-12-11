@@ -136,9 +136,18 @@ class HubPowerupsFab extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Text(
-                      'OPEN',
-                      style: GameTheme.readable(color: GameTheme.torch),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minWidth: GameTheme.minTouch,
+                        minHeight: GameTheme.minTouch,
+                      ),
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          'OPEN',
+                          style: GameTheme.readable(color: GameTheme.torch),
+                        ),
+                      ),
                     ),
                   ],
                 ),

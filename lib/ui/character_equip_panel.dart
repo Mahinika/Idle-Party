@@ -169,7 +169,7 @@ class CharacterEquipPanel extends StatelessWidget {
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final roomyText = textScale <= GameTheme.typeScaleMax - 0.01;
     // Slots at the 44/48 dp touch size, not 40 (polish7 P050).
-    final slotSize = compact ? 44.0 : 48.0;
+    final slotSize = compact ? GameTheme.primaryTouch : GameTheme.primaryTouch;
     final slotGap = compact ? (roomyText ? 4.0 : 3.0) : 5.0;
     final dollSize = compact ? (roomyText ? 96.0 : 88.0) : 128.0;
     final weaponSize = compact ? 44.0 : 50.0;
@@ -216,14 +216,11 @@ class CharacterEquipPanel extends StatelessWidget {
       final role = h.displayName(
         plainEnglish: GameLogic.plainPlayerChrome(state),
       );
-      final nameChip = fourHeroes
-          ? (role.length <= 4 ? role : role.substring(0, 4))
-          : role;
       final level = 'Lv${h.level}';
-      final label = fourHeroes ? '$nameChip · $level' : '$role · $level';
+      final label = '$role · $level';
       final textScale = MediaQuery.textScalerOf(context).scale(1);
       final tightChip = compact && textScale >= GameTheme.typeScaleMax - 0.01;
-      final visible = fourHeroes || tightChip ? nameChip : '$role · $level';
+      final visible = tightChip ? role : '$role · $level';
       return Semantics(
         button: true,
         selected: active,
@@ -231,7 +228,10 @@ class CharacterEquipPanel extends StatelessWidget {
         child: InkWell(
           onTap: () => onSelectHero(i),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: GameTheme.minTouch),
+            constraints: BoxConstraints(
+              minHeight: GameTheme.minTouch,
+              minWidth: fourHeroes ? 76 : GameTheme.minTouch,
+            ),
             child: Container(
               padding: EdgeInsets.symmetric(
                 horizontal: compact ? 6 : 8,
@@ -240,6 +240,7 @@ class CharacterEquipPanel extends StatelessWidget {
               alignment: Alignment.center,
               decoration: MenuChrome.cardBox(selected: active),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   if (!compact) ...[
                     HeroDollSprite(
@@ -250,42 +251,41 @@ class CharacterEquipPanel extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                   ],
-                  Expanded(
-                    child: tightChip
-                        ? Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  nameChip,
-                                  key: ValueKey('hero-tab-name-$i'),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GameTheme.readable(
-                                    color: GameTheme.torchHot,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                level,
-                                maxLines: 1,
-                                style: GameTheme.hint(
-                                  color: GameTheme.parchmentDim,
-                                ),
-                              ),
-                            ],
-                          )
-                        : Text(
-                            visible,
-                            key: ValueKey('hero-tab-name-$i'),
-                            maxLines: 1,
-                            softWrap: false,
-                            overflow: TextOverflow.ellipsis,
-                            style: GameTheme.readable(
-                              color: GameTheme.torchHot,
-                            ),
+                  if (tightChip)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          role,
+                          key: ValueKey('hero-tab-name-$i'),
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.visible,
+                          style: GameTheme.readable(
+                            color: GameTheme.torchHot,
                           ),
-                  ),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          level,
+                          maxLines: 1,
+                          style: GameTheme.hint(
+                            color: GameTheme.parchmentDim,
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    Text(
+                      visible,
+                      key: ValueKey('hero-tab-name-$i'),
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.visible,
+                      style: GameTheme.readable(
+                        color: GameTheme.torchHot,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -318,13 +318,11 @@ class CharacterEquipPanel extends StatelessWidget {
         if (showHeroStrip) ...[
           SizedBox(
             height: GameTheme.minTouch,
-            child: Row(
-              children: [
-                for (var i = 0; i < heroes.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 4),
-                  Expanded(child: heroTab(i)),
-                ],
-              ],
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: heroes.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 4),
+              itemBuilder: (context, i) => heroTab(i),
             ),
           ),
           SizedBox(height: compact ? 4 : 8),
