@@ -107,6 +107,12 @@ abstract final class _HitPose {
   }
 }
 
+/// Persistent kit buff rings — thin strokes so heroes stay readable in fight.
+abstract final class _KitAuraRing {
+  static double strokeW(double tile, double tileFrac) =>
+      math.max(1.0, tile * tileFrac);
+}
+
 final Paint _actorBarPaint = Paint()..isAntiAlias = false;
 
 extension _DungeonPaintActors on _TileRoomPainter {
@@ -719,15 +725,15 @@ extension _DungeonPaintActors on _TileRoomPainter {
         canvas.drawCircle(
           c,
           tile * 0.62,
-          Paint()..color = const Color(0x5540B0FF),
+          Paint()..color = const Color(0x2840B0FF),
         );
         canvas.drawCircle(
           c,
           tile * 0.62,
           Paint()
-            ..color = const Color(0xCCA0E8FF)
+            ..color = const Color(0x66A0E8FF)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(2, tile * 0.1),
+            ..strokeWidth = _KitAuraRing.strokeW(tile, 0.042),
         );
       }
       // Power Word: Shield — physical bubble around the target (WoW-style).
@@ -736,20 +742,20 @@ extension _DungeonPaintActors on _TileRoomPainter {
             0.92 + 0.08 * math.sin(hero.x * 3 + hero.absorbShield * 0.2);
         final br = tile * 0.72 * pulse;
         // Soft filled dome
-        canvas.drawCircle(c, br, Paint()..color = const Color(0x5548A0E8));
+        canvas.drawCircle(c, br, Paint()..color = const Color(0x2248A0E8));
         canvas.drawCircle(
           c,
           br * 0.82,
-          Paint()..color = const Color(0x3340B0FF),
+          Paint()..color = const Color(0x1440B0FF),
         );
         // Outer rim
         canvas.drawCircle(
           c,
           br,
           Paint()
-            ..color = const Color(0xEE90D8FF)
+            ..color = const Color(0x8890D8FF)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(2.5, tile * 0.1),
+            ..strokeWidth = _KitAuraRing.strokeW(tile, 0.045),
         );
         // Specular highlight (top-left) like a glass bubble
         canvas.drawArc(
@@ -761,9 +767,9 @@ extension _DungeonPaintActors on _TileRoomPainter {
           1.2,
           false,
           Paint()
-            ..color = const Color(0xAAF0FFFF)
+            ..color = const Color(0x44F0FFFF)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(1.5, tile * 0.06)
+            ..strokeWidth = _KitAuraRing.strokeW(tile, 0.026)
             ..strokeCap = StrokeCap.round,
         );
       }
@@ -772,9 +778,9 @@ extension _DungeonPaintActors on _TileRoomPainter {
           c,
           tile * 0.5,
           Paint()
-            ..color = const Color(0x88FF5020)
+            ..color = const Color(0x44FF5020)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(2, tile * 0.07),
+            ..strokeWidth = _KitAuraRing.strokeW(tile, 0.032),
         );
       }
       if (showAuras && hero.painSuppressionTimer > 0) {
@@ -782,9 +788,9 @@ extension _DungeonPaintActors on _TileRoomPainter {
           c,
           tile * 0.52,
           Paint()
-            ..color = const Color(0x88FF8080)
+            ..color = const Color(0x44FF8080)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(1.5, tile * 0.06),
+            ..strokeWidth = _KitAuraRing.strokeW(tile, 0.028),
         );
       }
       if (showAuras && hero.fortitudeTimer > 0) {
@@ -792,9 +798,9 @@ extension _DungeonPaintActors on _TileRoomPainter {
           c,
           tile * 0.44,
           Paint()
-            ..color = const Color(0x55FFE8A0)
+            ..color = const Color(0x30FFE8A0)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(1.2, tile * 0.05),
+            ..strokeWidth = _KitAuraRing.strokeW(tile, 0.024),
         );
       }
       if (showAuras && hero.bladeFlurryTimer > 0) {
@@ -802,9 +808,9 @@ extension _DungeonPaintActors on _TileRoomPainter {
           c,
           tile * 0.7,
           Paint()
-            ..color = const Color(0x55FF8060)
+            ..color = const Color(0x30FF8060)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(1.5, tile * 0.05),
+            ..strokeWidth = _KitAuraRing.strokeW(tile, 0.024),
         );
       }
       if (showAuras && hero.killingSpreeTimer > 0) {
@@ -813,9 +819,9 @@ extension _DungeonPaintActors on _TileRoomPainter {
           c,
           tile * 0.65 * pulse,
           Paint()
-            ..color = const Color(0x88FF3030)
+            ..color = const Color(0x44FF3030)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(2, tile * 0.08),
+            ..strokeWidth = _KitAuraRing.strokeW(tile, 0.036),
         );
       }
       if (showAuras && hero.powerInfusionTimer > 0) {
@@ -823,14 +829,14 @@ extension _DungeonPaintActors on _TileRoomPainter {
           c,
           tile * 0.58,
           Paint()
-            ..color = const Color(0x88C070FF)
+            ..color = const Color(0x44C070FF)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(2, tile * 0.07),
+            ..strokeWidth = _KitAuraRing.strokeW(tile, 0.032),
         );
         canvas.drawCircle(
           c,
           tile * 0.35,
-          Paint()..color = const Color(0x44E0A0FF),
+          Paint()..color = const Color(0x1AE0A0FF),
         );
       }
       if (showAuras && hero.pomCharges > 0) {
@@ -853,9 +859,9 @@ extension _DungeonPaintActors on _TileRoomPainter {
           c,
           tile * 0.38,
           Paint()
-            ..color = const Color(0x55FFE8A0)
+            ..color = const Color(0x30FFE8A0)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(1.2, tile * 0.05),
+            ..strokeWidth = _KitAuraRing.strokeW(tile, 0.024),
         );
       }
       if (showAuras && hero.sliceAndDiceTimer > 0) {
@@ -863,16 +869,16 @@ extension _DungeonPaintActors on _TileRoomPainter {
           c,
           tile * 0.46,
           Paint()
-            ..color = const Color(0x88FFD070)
+            ..color = const Color(0x44FFD070)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(1.4, tile * 0.05),
+            ..strokeWidth = _KitAuraRing.strokeW(tile, 0.024),
         );
       }
       if (showAuras && hero.sprintTimer > 0) {
         canvas.drawCircle(
           c,
           tile * 0.4,
-          Paint()..color = const Color(0x44FFFFA0),
+          Paint()..color = const Color(0x22FFFFA0),
         );
       }
       if (showAuras && hero.shieldWallTimer > 0) {
@@ -880,18 +886,18 @@ extension _DungeonPaintActors on _TileRoomPainter {
           c,
           tile * 0.55,
           Paint()
-            ..color = const Color(0x8890B8FF)
+            ..color = const Color(0x4490B8FF)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(2, tile * 0.08),
+            ..strokeWidth = _KitAuraRing.strokeW(tile, 0.036),
         );
       } else if (showAuras && hero.shieldBlockTimer > 0) {
         canvas.drawCircle(
           c,
           tile * 0.48,
           Paint()
-            ..color = const Color(0x779AD0FF)
+            ..color = const Color(0x3A9AD0FF)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(1.5, tile * 0.06),
+            ..strokeWidth = _KitAuraRing.strokeW(tile, 0.028),
         );
       }
       if (showAuras && hero.lastStandTimer > 0) {
@@ -899,9 +905,9 @@ extension _DungeonPaintActors on _TileRoomPainter {
           c,
           tile * 0.6,
           Paint()
-            ..color = const Color(0x88FFA040)
+            ..color = const Color(0x44FFA040)
             ..style = PaintingStyle.stroke
-            ..strokeWidth = math.max(2, tile * 0.08),
+            ..strokeWidth = _KitAuraRing.strokeW(tile, 0.036),
         );
       }
       // Generic kit buffTimers (shield / buff) when no dedicated aura fired.
@@ -914,9 +920,9 @@ extension _DungeonPaintActors on _TileRoomPainter {
             c,
             tile * 0.55,
             Paint()
-              ..color = const Color(0x8870E0A0)
+              ..color = const Color(0x4470E0A0)
               ..style = PaintingStyle.stroke
-              ..strokeWidth = math.max(1.5, tile * 0.06),
+              ..strokeWidth = _KitAuraRing.strokeW(tile, 0.028),
           );
         }
         if (shieldT > 0 &&
@@ -927,9 +933,9 @@ extension _DungeonPaintActors on _TileRoomPainter {
             c,
             tile * 0.5,
             Paint()
-              ..color = const Color(0x7790C0FF)
+              ..color = const Color(0x3A90C0FF)
               ..style = PaintingStyle.stroke
-              ..strokeWidth = math.max(1.5, tile * 0.06),
+              ..strokeWidth = _KitAuraRing.strokeW(tile, 0.028),
           );
         }
         if (buffT > 0 &&
@@ -939,9 +945,9 @@ extension _DungeonPaintActors on _TileRoomPainter {
             c,
             tile * 0.46,
             Paint()
-              ..color = const Color(0x66E0A060)
+              ..color = const Color(0x33E0A060)
               ..style = PaintingStyle.stroke
-              ..strokeWidth = math.max(1.4, tile * 0.05),
+              ..strokeWidth = _KitAuraRing.strokeW(tile, 0.024),
           );
         }
       }

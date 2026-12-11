@@ -33,6 +33,10 @@ abstract final class LpcFightPainter {
   }) {
     final family = BodyFamilyCatalog.familyFor(hero);
     if (!LpcFrameCatalog.drawsFamily(family)) return false;
+    if (pose.anim.kind == HeroAnimKind.cast &&
+        !LpcFrameCatalog.hasCastClip(family)) {
+      return false;
+    }
 
     final stem = LpcFightAnim.stem(
       pose: pose.anim,

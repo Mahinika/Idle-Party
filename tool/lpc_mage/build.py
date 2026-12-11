@@ -27,6 +27,8 @@ os.environ.setdefault("LPC_SPRITESHEETS", str(ROOT / "tool/lpc_warrior/vendor/ul
 import lpclib  # noqa: E402
 import restyle  # noqa: E402
 from lpclib import load, cell_of, ROW  # noqa: E402
+sys.path.insert(0, str(ROOT / "tool/lpc_mage"))
+from seat_cast_grip import seat_tier_frames  # noqa: E402
 
 DIR = "front"
 TIERS = ["none", "low", "high"]
@@ -76,11 +78,12 @@ def items_for(tier: str, anim: str):
     add(40, "robe", f"legs/skirts/plain/male/{a}.png")
     add(3, "violet", f"cape/solid/bg/{a}.png")
     add(85, "violet", f"cape/solid/fg/{a}.png")
-    add(9, "wood" if tier == "low" else "gold",
-        f"weapon/magic/simple/background/{a}/simple.png",
-        f"weapon/magic/simple/background/walk/simple.png")
-    # In spellcast the front staff runs across the face; keep only its back half.
+    # Spellcast's LPC staff lies across the hood. Both halves stay off that
+    # clip; seat_cast_grip copies the ready right-hand staff on afterwards.
     if a != "spellcast":
+        add(9, "wood" if tier == "low" else "gold",
+            f"weapon/magic/simple/background/{a}/simple.png",
+            f"weapon/magic/simple/background/walk/simple.png")
         add(140, "wood" if tier == "low" else "gold",
             f"weapon/magic/simple/foreground/{a}/simple.png",
             f"weapon/magic/simple/foreground/walk/simple.png")
@@ -276,6 +279,13 @@ def main():
             frames[(t, a)] = [render(t, s) for s in seq]
             for i, im in enumerate(frames[(t, a)]):
                 im.save(out / f"{t}_{a}_{i}.png")
+        if t != "none":
+            tier_frames = {a: frames[(t, a)] for a in anims()}
+            seat_tier_frames(tier_frames)
+            for a, seq in tier_frames.items():
+                frames[(t, a)] = seq
+                for i, im in enumerate(seq):
+                    im.save(out / f"{t}_{a}_{i}.png")
     print(f"wrote {sum(len(v) for v in frames.values())} frames to {out}")
     if args.preview:
         p = Path(args.preview)

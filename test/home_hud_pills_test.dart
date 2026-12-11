@@ -138,6 +138,27 @@ void main() {
     expect(find.bySemanticsLabel('Rebirth Level 9'), findsOneWidget);
   });
 
+  testWidgets('gold pill semantics includes amount and per minute', (
+    tester,
+  ) async {
+    final (director, _) = await pumpBar(tester, dungeon: true);
+    final perMin = GoldIncome.hubGoldPerMinute(director.state);
+    final label = goldPillSemanticsLabel(
+      director.state,
+      perMin: perMin,
+      tightWallet: false,
+    );
+    expect(find.bySemanticsLabel(label), findsOneWidget);
+  });
+
+  testWidgets('MENU button semantics in town and cave', (tester) async {
+    for (final dungeon in [false, true]) {
+      await pumpBar(tester, dungeon: dungeon);
+      expect(find.bySemanticsLabel('MENU'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
   testWidgets('AL pill opens Rebirth Level sheet', (tester) async {
     await pumpBar(tester, dungeon: false, al: 9, bossVictories: 0);
     await tester.tap(find.bySemanticsLabel('Rebirth Level 9'));

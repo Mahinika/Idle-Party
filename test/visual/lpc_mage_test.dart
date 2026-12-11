@@ -10,6 +10,7 @@ import 'package:idle_party/visual/body_family.dart';
 import 'package:idle_party/visual/character_visual_pose.dart';
 import 'package:idle_party/visual/hero_anim_state.dart';
 import 'package:idle_party/visual/lpc/lpc_fight_anim.dart';
+import 'package:idle_party/visual/lpc/lpc_mage_cast_grip.dart';
 import 'package:idle_party/visual/lpc/lpc_fight_painter.dart';
 import 'package:idle_party/visual/lpc/lpc_frame_catalog.dart';
 import 'package:idle_party/visual/lpc/lpc_gear_tier.dart';
@@ -179,6 +180,83 @@ void main() {
     expect(mageSpecs.length, 8);
   });
 
+  test('mage Ball cast holds the staff beside the hood', () async {
+    Future<List<int>> rgba(String name) async {
+      final image = await _loadPng(
+        'assets/custom/char/mage/lpc/frames/$name',
+      );
+      final data = await image.toByteData(
+        format: ui.ImageByteFormat.rawRgba,
+      );
+      image.dispose();
+      return data!.buffer.asUint8List();
+    }
+
+    bool gold(List<int> bytes, int x, int y) {
+      final i = (y * 128 + x) * 4;
+      final r = bytes[i];
+      final g = bytes[i + 1];
+      final b = bytes[i + 2];
+      final a = bytes[i + 3];
+      return a > 180 && r > 175 && r > b + 100 && g > 80 && b < 150;
+    }
+
+    bool woodTip(List<int> bytes, int x, int y) {
+      final i = (y * 128 + x) * 4;
+      return bytes[i] == 0x6B &&
+          bytes[i + 1] == 0x3C &&
+          bytes[i + 2] == 0x1B &&
+          bytes[i + 3] > 180;
+    }
+
+    final high = await rgba('high_attack_5.png');
+    final low = await rgba('low_attack_5.png');
+    final idle = await rgba('high_idle_0.png');
+    var highRight = 0;
+    var highHood = 0;
+    var idleReady = 0;
+    var lowRight = 0;
+    var lowHood = 0;
+    for (var y = 48; y < 72; y++) {
+      for (var x = 0; x < 128; x++) {
+        if (gold(high, x, y)) {
+          if (x >= 78) highRight++;
+          if (x >= 48 && x <= 70) highHood++;
+        }
+        if (gold(idle, x, y) && x >= 70 && x <= 76) idleReady++;
+        if (woodTip(low, x, y)) {
+          if (x >= 76) lowRight++;
+          if (x >= 50 && x <= 70) lowHood++;
+        }
+      }
+    }
+    expect(highRight, greaterThan(10), reason: 'staff in the raised hand');
+    expect(highHood, 0, reason: 'staff crosses the hood');
+    expect(idleReady, greaterThan(8), reason: 'ready pose staff moved');
+    expect(lowRight, greaterThan(4));
+    expect(lowHood, 0);
+  });
+
+  test('mage fireball picture leaves the staff hand', () {
+    expect(LpcMageCastGrip.mageBody(HeroSpecId.fire), isTrue);
+    expect(LpcMageCastGrip.mageBody(HeroSpecId.affliction), isTrue);
+    expect(LpcMageCastGrip.mageBody(HeroSpecId.elemental), isTrue);
+    expect(LpcMageCastGrip.mageBody(HeroSpecId.balance), isTrue);
+    expect(LpcMageCastGrip.mageBody(HeroSpecId.shadow), isFalse);
+    expect(LpcMageCastGrip.mageBody(HeroSpecId.discipline), isFalse);
+    expect(LpcMageCastGrip.mageBody(HeroSpecId.arms), isFalse);
+
+    final left = LpcMageCastGrip.fireLead(vx: -6, vy: 0, distTiles: 0);
+    expect(left.dx, lessThan(0), reason: 'bolt stays on the weapon side');
+    expect(left.dy, lessThan(0));
+    expect(left.trailScale, lessThan(1));
+    final away = LpcMageCastGrip.fireLead(vx: -6, vy: 0, distTiles: 2);
+    expect(away.dx, 0);
+    expect(away.trailScale, 1);
+    final right = LpcMageCastGrip.fireLead(vx: 6, vy: -1, distTiles: 0);
+    expect(right.dx, greaterThan(0));
+  });
+
   test('mage attack uses all 7 spellcast frames', () {
     const pose = HeroAnimPose(
       kind: HeroAnimKind.cast,
@@ -186,12 +264,12 @@ void main() {
       progress: 0.99,
     );
     final stem = LpcFightAnim.stem(pose: pose);
-    expect(stem, 'attack');
+    expect(stem, 'cast');
+    expect(LpcFrameCatalog.hasCastClip(BodyFamily.mage), isTrue);
     expect(
       LpcFightAnim.frameIndex(pose, stem, family: BodyFamily.mage),
       6,
     );
-    expect(LpcFightAnim.frameIndex(pose, stem), 5);
   });
 
   test('LPC mage paints per tier with visible pixel difference', () async {

@@ -67,7 +67,24 @@ abstract final class LpcFrameCatalog {
   static int frameCount(
     String stem, {
     BodyFamily family = BodyFamily.warrior,
-  }) => frameCountsFor(family)[stem] ?? 1;
+  }) {
+    if (stem == 'cast' && family == BodyFamily.mage) {
+      return frameCountsFor(family)['attack']!;
+    }
+    return frameCountsFor(family)[stem] ?? 1;
+  }
+
+  /// Bodies with a shipped LPC spellcast clip (tier composites or layer bake).
+  static bool hasCastClip(BodyFamily family) => switch (family) {
+    BodyFamily.mage || BodyFamily.healer => true,
+    BodyFamily.warrior || BodyFamily.rogue => false,
+  };
+
+  /// On-disk tier file stem (`mage` spellcast lives under `attack_*`).
+  static String _tierStem(String stem, {BodyFamily family = BodyFamily.warrior}) {
+    if (stem == 'cast' && family == BodyFamily.mage) return 'attack';
+    return stem;
+  }
 
   static String framePath({
     required LpcGearTier tier,
@@ -76,8 +93,9 @@ abstract final class LpcFrameCatalog {
     BodyFamily family = BodyFamily.warrior,
   }) {
     final folder = LpcGearTierResolver.folder(tier);
+    final fileStem = _tierStem(stem, family: family);
     final clamped = frameIndex.clamp(0, frameCount(stem, family: family) - 1);
-    return '${framesDirFor(family)}/${folder}_${stem}_$clamped.png';
+    return '${framesDirFor(family)}/${folder}_${fileStem}_$clamped.png';
   }
 
   /// Doll / roster idle preview — avoid loading every animation stem.
