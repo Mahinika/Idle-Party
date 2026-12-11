@@ -1259,6 +1259,52 @@ abstract final class AbilityEffectRunner {
           _castAbsorb(world, hero, hero, def, reducedVfx: reducedVfx);
           return true;
         }
+        if (def.id == AbilityId.astralShift ||
+            def.id == AbilityId.enhancementAstral) {
+          spendAndCd(world, hero, def);
+          hero.shieldWallTimer = math.max(hero.shieldWallTimer, 3.5);
+          hero.buffTimers['shield'] = 3.5;
+          final style = SpatialCombat.boltStyleForAbility(hero, def: def);
+          final tint = def.vfx?.castArgb ?? SpatialCombat.burstArgbForStyle(style);
+          announce(
+            world,
+            hero,
+            def.shortLabel,
+            tint,
+            reducedVfx,
+            important: true,
+          );
+          if (!reducedVfx) {
+            SpellVfx.spawnCast(
+              world,
+              hero: hero,
+              style: style,
+              id: def.id,
+              radius: 1.0,
+            );
+            SpatialCombat.spawnRing(
+              world,
+              x: hero.x,
+              y: hero.y,
+              argb: tint,
+              radius: 1.05,
+              life: 0.45,
+            );
+          }
+          final vfx = def.vfx;
+          if (world.spawnPersistentVfx && vfx?.groundDisc == true) {
+            SpatialCombat.spawnGroundFx(
+              world,
+              x: hero.x,
+              y: hero.y,
+              argb: vfx!.groundArgb ?? ((tint & 0x00FFFFFF) | 0x55000000),
+              radius: vfx.groundRadius ?? 1.7,
+              life: vfx.groundLife,
+              kind: SpellVfx.groundKindFor(style: style, id: def.id),
+            );
+          }
+          return true;
+        }
         // Self walls stay on the caster. Ally saves are named casts.
         final defendTarget = hero;
         defendTarget.shieldWallTimer = math.max(

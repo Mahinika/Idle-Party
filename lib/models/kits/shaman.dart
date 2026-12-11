@@ -135,7 +135,6 @@ const List<ClassAbilityDef> _shamanKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.elementalMastery,
-      boltStyle: SpellBoltStyle.lightning,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.elemental,
       name: 'Elemental Mastery',
@@ -146,6 +145,15 @@ const List<ClassAbilityDef> _shamanKit = <ClassAbilityDef>[
       resourceCost: 15,
       effect: AbilityEffectKind.selfBuff,
       tier: AbilityCastTier.filler,
+      boltStyle: SpellBoltStyle.lightning,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.lightning,
+        castArgb: 0xFFB8F0FF,
+        groundDisc: true,
+        groundLife: 2.2,
+        groundArgb: 0x66A0E8FF,
+        groundRadius: 1.6,
+      ),
 
       selfBuffKind: AbilitySelfBuffKind.haste,
     ),
@@ -170,7 +178,6 @@ const List<ClassAbilityDef> _shamanKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.astralShift,
-      boltStyle: SpellBoltStyle.lightning,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.elemental,
       name: 'Astral Shift',
@@ -180,6 +187,15 @@ const List<ClassAbilityDef> _shamanKit = <ClassAbilityDef>[
       cooldown: 50,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      boltStyle: SpellBoltStyle.lightning,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.lightning,
+        castArgb: 0xFF80C8FF,
+        groundDisc: true,
+        groundLife: 3.5,
+        groundArgb: 0x5580C8FF,
+        groundRadius: 1.7,
+      ),
     ),
 
     // —— enhancement ——
@@ -338,7 +354,6 @@ const List<ClassAbilityDef> _shamanKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.enhancementAstral,
-      boltStyle: SpellBoltStyle.lightning,
       gearAffinity: HeroRole.rogue,
       specId: HeroSpecId.enhancement,
       name: 'Astral Shift',
@@ -348,6 +363,15 @@ const List<ClassAbilityDef> _shamanKit = <ClassAbilityDef>[
       cooldown: 50,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      boltStyle: SpellBoltStyle.lightning,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.lightning,
+        castArgb: 0xFF90D8FF,
+        groundDisc: true,
+        groundLife: 3.5,
+        groundArgb: 0x5590D8FF,
+        groundRadius: 1.7,
+      ),
     ),
 
     // —— restorationShaman ——

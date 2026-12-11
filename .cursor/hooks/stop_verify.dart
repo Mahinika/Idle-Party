@@ -95,22 +95,16 @@ Future<void> main() async {
   }
 
   if (_touchesGear(dirtyText)) {
-    final visual = await _run(
-      'flutter',
-      <String>[
-        'test',
-        'test/visual',
-        '--concurrency=1',
-        '--exclude-tags',
-        'facit,artifact',
-      ],
-    );
+    final visual = await _runVisualTests();
     if (visual.exitCode != 0) {
       _emit(<String, dynamic>{
         'followup_message':
             'Stop-hook: visual tests failed after a gear edit. Fix the '
             'resolver or the asset list, then re-run '
-            '`flutter test test/visual --exclude-tags facit,artifact`.\n\n'
+            '`flutter test test/visual --concurrency=1 --exclude-tags '
+            'facit,artifact` (parallel default often flakes on tester '
+            'WebSocket). Real gear failures mention resolver paths, '
+            'OwnedGearAssets, or missing PNGs — not WebSocket.\n\n'
             '${_trim(visual.combined)}',
       });
       return;
@@ -332,6 +326,27 @@ Map<String, String> _processEnv() {
   env['PROGRAMFILES(X86)'] = x86;
   env['ProgramFiles(x86)'] = x86;
   return env;
+}
+
+bool _looksLikeTesterFlake(String output) {
+  return output.contains('WebSocketException') ||
+      output.contains('Unable to connect to flutter_tester') ||
+      output.contains('Invalid WebSocket upgrade');
+}
+
+Future<({int exitCode, String combined})> _runVisualTests() async {
+  const args = <String>[
+    'test',
+    'test/visual',
+    '--concurrency=1',
+    '--exclude-tags',
+    'facit,artifact',
+  ];
+  var result = await _run('flutter', args);
+  if (result.exitCode != 0 && _looksLikeTesterFlake(result.combined)) {
+    result = await _run('flutter', args);
+  }
+  return result;
 }
 
 Future<({int exitCode, String combined})> _run(
