@@ -1594,10 +1594,12 @@ abstract final class SpatialCombat {
     if (creditActor != null) {
       sourceInitial = CombatFloaterLayout.heroInitial(creditActor.name);
     }
-    // Pack shouts own the stage — routine cast tags step back.
-    if (priority == 1 && _packShoutLive(world)) {
+    // Pack shouts own the stage — routine cast tags step back in paint order.
+    final packDemotedCast = priority == 1 && _packShoutLive(world);
+    if (packDemotedCast) {
       priority = 0;
     }
+    final densityPriority = packDemotedCast ? 1 : priority;
     // One speech bark at a time — stacked Gotcha/Clean hit wallpaper the map.
     if (kind == SpatialFloaterKind.speech) {
       for (final f in world.floaters) {
@@ -1773,7 +1775,7 @@ abstract final class SpatialCombat {
             density: combatNumbersDensity,
             text: rawText,
             argb: newest.argb,
-            priority: newest.priority,
+            priority: densityPriority,
             healArgb: floaterHeal,
             mitigationPill: mitigationPill,
             isCrit: newest.isCrit,
@@ -1846,7 +1848,7 @@ abstract final class SpatialCombat {
         density: combatNumbersDensity,
         text: rawText,
         argb: argb,
-        priority: priority,
+        priority: densityPriority,
         healArgb: floaterHeal,
         mitigationPill: mitigationPill,
         isCrit: isCrit,
