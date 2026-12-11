@@ -242,7 +242,12 @@ class CharacterEquipPanel extends StatelessWidget {
               child: Row(
                 children: [
                   if (!compact) ...[
-                    HeroDollSprite(hero: h, partyIndex: i, size: 26),
+                    HeroDollSprite(
+                      hero: h,
+                      partyIndex: i,
+                      size: 26,
+                      lpcPaperdoll: true,
+                    ),
                     const SizedBox(width: 4),
                   ],
                   Expanded(
@@ -432,6 +437,7 @@ class CharacterEquipPanel extends StatelessWidget {
                       hero: hero,
                       partyIndex: index,
                       size: dollSize,
+                      lpcPaperdoll: true,
                     ),
                   ),
                   if (state.soulboundItem != null) ...[

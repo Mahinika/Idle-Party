@@ -10,6 +10,8 @@ import '../visual/rig/hero_rig_library.dart';
 import '../visual/lpc/lpc_fight_painter.dart';
 import '../visual/lpc/lpc_frame_catalog.dart';
 import '../visual/lpc/lpc_gear_tier.dart';
+import '../visual/lpc/lpc_gear_layers.dart';
+import '../visual/lpc/lpc_layer_cache.dart';
 import '../visual/lpc/lpc_warrior_flags.dart';
 import '../visual/rig/hero_rig_painter.dart';
 import '../visual/owned_gear_assets.dart';
@@ -33,6 +35,7 @@ class HeroDollSprite extends StatefulWidget {
     this.walkFrame = 0,
     this.demonForm = false,
     this.forcePaperDoll = false,
+    this.lpcPaperdoll = false,
   });
 
   final PartyHero hero;
@@ -45,6 +48,10 @@ class HeroDollSprite extends StatefulWidget {
   /// Draw the undertunic and worn gear even for a spec whose fight picture
   /// is a form (Druid, Shadow). Hub and dungeon leave this off.
   final bool forcePaperDoll;
+
+  /// GEAR sheet dolls: same LPC stack as the live fight when the LPC flag is
+  /// on. Town, roster, and fight HUD chips leave this off (cutout rig).
+  final bool lpcPaperdoll;
 
   /// Reserved for future walk-frame previews (idle in GEAR for now).
   final int walkFrame;
@@ -65,6 +72,12 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
   int _loadGen = 0;
   int _artEpoch = 0;
   bool _reloadQueued = false;
+  bool _lpcDollReady = false;
+
+  bool _wantsLpcDoll(PartyHero hero) =>
+      widget.lpcPaperdoll &&
+      LpcWarriorPaperdollFlags.enabled &&
+      LpcFrameCatalog.drawsHeroInFight(hero);
 
   @override
   void initState() {
@@ -127,6 +140,7 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
         oldWidget.hero.race != widget.hero.race ||
         oldWidget.hero.sex != widget.hero.sex ||
         oldWidget.forcePaperDoll != widget.forcePaperDoll ||
+        oldWidget.lpcPaperdoll != widget.lpcPaperdoll ||
         !_sameEquipKeys(oldWidget.hero, widget.hero)) {
       _reload();
     }
@@ -175,27 +189,28 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
         _body = form;
         _overlays = const {};
         _fallbackPath = null;
+        _lpcDollReady = false;
         _artEpoch = DecodedImageCache.epoch;
       });
       return;
     }
 
+    final family = BodyFamilyCatalog.familyFor(widget.hero);
+    final wantsLpc = _wantsLpcDoll(widget.hero);
     final bodyPath = BodyFamilyCatalog.assetFor(widget.hero, HeroAnimKind.idle);
     _fallbackPath = KenneyAssets.heroSpriteForSpec(widget.hero.specId);
     // Owned bodies/overlays are 128×128. Upscaling to 256 then painting with
     // FilterQuality.none made GEAR dolls softer than the dungeon.
     const decodeW = 128;
 
-    final isLpcWarrior = LpcWarriorPaperdollFlags.fightEnabled &&
-        LpcFrameCatalog.supportsHero(widget.hero);
-
     ui.Image? body;
     final overlays = <String, ui.Image>{};
+    var lpcDollReady = false;
     try {
-      if (!isLpcWarrior) {
+      if (!wantsLpc) {
         body = await DecodedImageCache.load(bodyPath, targetWidth: decodeW);
       }
-      await HeroRigLibrary.load(BodyFamilyCatalog.familyFor(widget.hero));
+      await HeroRigLibrary.load(family);
       final pose = CharacterVisualPose.resolve(
         hero: widget.hero,
         anim: const HeroAnimPose(kind: HeroAnimKind.idle, frame: 0),
@@ -203,12 +218,12 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
         owned: true,
       );
       final paths = <String>{
-        if (isLpcWarrior)
+        if (wantsLpc && LpcFrameCatalog.hasTierFrames(family))
           ...LpcFrameCatalog.pathsForIdleTier(
             LpcGearTierResolver.forHero(widget.hero),
-            family: BodyFamilyCatalog.familyFor(widget.hero),
+            family: family,
           )
-        else ...[
+        else if (!wantsLpc) ...[
           if (pose.bodyTintAsset != null) pose.bodyTintAsset!,
           for (final layer in pose.layers)
             if (layer.ownedAsset != null) layer.ownedAsset!,
@@ -249,15 +264,29 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
     }
 
     if (!mounted || gen != _loadGen) return;
-    if (isLpcWarrior) {
-      final tier = LpcGearTierResolver.forHero(widget.hero);
-      final idlePath = LpcFrameCatalog.framePath(
-        tier: tier,
-        stem: 'idle',
-        frameIndex: 0,
-        family: BodyFamilyCatalog.familyFor(widget.hero),
-      );
-      body = overlays[idlePath];
+    if (wantsLpc) {
+      if (LpcGearLayers.supports(family)) {
+        await LpcLayerCache.ensure(widget.hero);
+        lpcDollReady =
+            LpcLayerCache.frame(widget.hero, 'idle', 0) != null ||
+            LpcLayerCache.frameForPose(
+                  widget.hero,
+                  'idle',
+                  const HeroAnimPose(kind: HeroAnimKind.idle, frame: 0),
+                ) !=
+                null;
+      }
+      if (LpcFrameCatalog.hasTierFrames(family)) {
+        final tier = LpcGearTierResolver.forHero(widget.hero);
+        final idlePath = LpcFrameCatalog.framePath(
+          tier: tier,
+          stem: 'idle',
+          frameIndex: 0,
+          family: family,
+        );
+        body = overlays[idlePath];
+        lpcDollReady = body != null;
+      }
     } else {
       // Stay on the class picture until the skeleton is cut. Painting the
       // body early showed the still doll for several seconds.
@@ -272,6 +301,7 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
       _formPath = null;
       _body = body;
       _overlays = overlays;
+      _lpcDollReady = lpcDollReady;
       _artEpoch = DecodedImageCache.epoch;
     });
   }
@@ -296,7 +326,7 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
       } else {
         child = KenneySprite(asset: formPath, size: widget.size);
       }
-    } else if (body != null) {
+    } else if (body != null || _lpcDollReady) {
       child = CustomPaint(
         size: Size.square(widget.size),
         painter: _OwnedDollPainter(
@@ -304,6 +334,7 @@ class _HeroDollSpriteState extends State<HeroDollSprite>
           overlays: _overlays,
           hero: widget.hero,
           partyIndex: widget.partyIndex,
+          lpcPaperdoll: widget.lpcPaperdoll,
         ),
       );
     } else {
@@ -372,12 +403,14 @@ class _OwnedDollPainter extends CustomPainter {
     required this.overlays,
     required this.hero,
     required this.partyIndex,
+    required this.lpcPaperdoll,
   }) : super(repaint: HeroRigPainter.frameTick);
 
-  final ui.Image body;
+  final ui.Image? body;
   final Map<String, ui.Image> overlays;
   final PartyHero hero;
   final int partyIndex;
+  final bool lpcPaperdoll;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -388,15 +421,16 @@ class _OwnedDollPainter extends CustomPainter {
       owned: true,
     );
     final images = Map<String, ui.Image>.of(overlays);
-    final isLpcWarrior = LpcWarriorPaperdollFlags.fightEnabled &&
-        LpcFrameCatalog.supportsHero(hero);
-    if (!isLpcWarrior) {
+    final wantsLpc = lpcPaperdoll &&
+        LpcWarriorPaperdollFlags.enabled &&
+        LpcFrameCatalog.drawsHeroInFight(hero);
+    if (!wantsLpc && body != null) {
       final idle = pose.bodyIdleAsset;
-      if (idle != null) images[idle] = body;
+      if (idle != null) images[idle] = body!;
     }
     final center = Offset(size.width / 2, size.height / 2);
     final span = size.shortestSide;
-    if (isLpcWarrior &&
+    if (wantsLpc &&
         LpcFightPainter.paint(
           canvas,
           center,
@@ -407,12 +441,12 @@ class _OwnedDollPainter extends CustomPainter {
         )) {
       return;
     }
-    if (isLpcWarrior) return;
+    if (body == null) return;
     HeroRigPainter.paintOwned(
       canvas,
       center,
       span,
-      body: body,
+      body: body!,
       images: images,
       pose: pose,
       heroId: hero.id,
@@ -425,5 +459,6 @@ class _OwnedDollPainter extends CustomPainter {
       !identical(overlays, oldDelegate.overlays) ||
       hero.id != oldDelegate.hero.id ||
       hero.equipped != oldDelegate.hero.equipped ||
-      partyIndex != oldDelegate.partyIndex;
+      partyIndex != oldDelegate.partyIndex ||
+      lpcPaperdoll != oldDelegate.lpcPaperdoll;
 }
