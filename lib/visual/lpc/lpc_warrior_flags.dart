@@ -1,11 +1,12 @@
 import 'package:flutter/foundation.dart';
 
-/// LPC hero fight / debug paperdoll flags. [enabled] (GEAR/hub dolls) is
-/// debug-only and false in release; [fightEnabled] also follows Remote Config
-/// `lpc_heroes_enabled`. GEAR dolls stay on the cutout skeleton.
+/// LPC hero fight / debug paperdoll flags. [fightEnabled] is always true in
+/// release builds. Debug/profile builds use the dart-define, the DEV toggle,
+/// or Remote Config `lpc_heroes_enabled`. [enabled] (GEAR/hub dolls) stays
+/// debug-only and false in release; GEAR dolls stay on the cutout skeleton.
 ///
-/// QA enables via MORE → SETTINGS (debug) or
-/// `--dart-define=LPC_WARRIOR_PAPERDOLL=true` in debug/profile builds.
+/// QA in debug: MORE → SETTINGS (DEV: LPC WARRIOR PAPERDOLL) or
+/// `--dart-define=LPC_WARRIOR_PAPERDOLL=true`.
 abstract final class LpcWarriorPaperdollFlags {
   static const compileEnable = bool.fromEnvironment(
     'LPC_WARRIOR_PAPERDOLL',
@@ -27,15 +28,20 @@ abstract final class LpcWarriorPaperdollFlags {
   static bool _remote = false;
 
   /// Remote Config `lpc_heroes_enabled`. Turns LPC heroes on in dungeon
-  /// fights only, in release too. GEAR and hub dolls keep the shipped art.
+  /// fights in debug/profile builds. Release fights are always LPC when the
+  /// hero has shipped frames. GEAR and hub dolls keep the cutout skeleton.
   static void setRemote(bool value) {
     if (_remote == value) return;
     _remote = value;
     _notifier.touch();
   }
 
-  /// LPC heroes in fights: debug toggle, dart-define, or Remote Config.
-  static bool get fightEnabled => enabled || _remote;
+  /// LPC heroes in fights. Release builds are always on; otherwise debug
+  /// toggle, dart-define, or Remote Config.
+  static bool get fightEnabled {
+    if (kReleaseMode) return true;
+    return enabled || _remote;
+  }
 
   static void setDebugSession(bool value) {
     assert(kDebugMode);

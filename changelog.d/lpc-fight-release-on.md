@@ -1,0 +1,1 @@
+- Release builds draw LPC fight bodies for warrior, mage, rogue, and healer heroes where shipped frames exist. GEAR dolls stay on the cutout skeleton. Debug builds still use the DEV toggle or `LPC_WARRIOR_PAPERDOLL`; Remote Config `lpc_heroes_enabled` only applies outside release.

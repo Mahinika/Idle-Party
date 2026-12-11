@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/models/hero.dart';
@@ -368,8 +369,10 @@ void main() {
     expect(top, lessThan(70), reason: 'cast mace is up in the hand');
   });
 
-  test('healer LPC stays off without the debug flag', () {
+  test('healer LPC GEAR off without debug; fight off only in debug VM', () {
     expect(LpcWarriorPaperdollFlags.enabled, isFalse);
-    expect(LpcWarriorPaperdollFlags.fightEnabled, isFalse);
+    if (!kReleaseMode) {
+      expect(LpcWarriorPaperdollFlags.fightEnabled, isFalse);
+    }
   });
 }
