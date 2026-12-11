@@ -474,7 +474,6 @@ const List<ClassAbilityDef> _mageKit = <ClassAbilityDef>[
     ),
     ClassAbilityDef(
       id: AbilityId.icyVeins,
-      boltStyle: SpellBoltStyle.frost,
       gearAffinity: HeroRole.mage,
       specId: HeroSpecId.frostMage,
       name: 'Icy Veins',
@@ -485,6 +484,11 @@ const List<ClassAbilityDef> _mageKit = <ClassAbilityDef>[
       resourceCost: 15,
       effect: AbilityEffectKind.selfBuff,
       tier: AbilityCastTier.filler,
+      boltStyle: SpellBoltStyle.frost,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.frost,
+        castArgb: 0xFF90E8FF,
+      ),
 
       selfBuffKind: AbilitySelfBuffKind.haste,
     ),

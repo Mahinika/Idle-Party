@@ -223,6 +223,7 @@ abstract final class SpellVfx {
     AbilityId.frostNovaMage ||
     AbilityId.coneOfCold ||
     AbilityId.iceLance ||
+    AbilityId.icyVeins ||
     AbilityId.hungeringCold => SpatialBurstKind.shards,
     AbilityId.fireball ||
     AbilityId.pyroblast ||

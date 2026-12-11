@@ -894,10 +894,10 @@ abstract final class AbilityEffectRunner {
             hero.beginPictureRush(fromX, fromY);
           }
         }
-        _selfBuff(hero, def);
         final buffStyle = SpatialCombat.boltStyleForAbility(hero, def: def);
         final buffTint =
             def.vfx?.castArgb ?? SpatialCombat.burstArgbForStyle(buffStyle);
+        _selfBuff(hero, def);
         announce(world, hero, def.shortLabel, buffTint, reducedVfx);
         if (!reducedVfx && def.vfx != null) {
           SpellVfx.spawnCast(
@@ -913,7 +913,7 @@ abstract final class AbilityEffectRunner {
             world,
             x: hero.x,
             y: hero.y,
-            argb: SpatialCombat.burstArgbForStyle(buffStyle),
+            argb: buffTint,
             radius: 0.85,
             life: 0.35,
           );

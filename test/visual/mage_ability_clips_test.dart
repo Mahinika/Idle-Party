@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_party/core/class_audit_coverage.dart';
 import 'package:idle_party/models/class_ability.dart';
 import 'package:idle_party/models/hero_spec.dart';
+import 'package:idle_party/models/spell_bolt_style.dart';
 import 'package:idle_party/visual/rig/rig_ability_clips.dart';
 import 'package:idle_party/visual/rig/rig_clips.dart';
 import 'package:idle_party/visual/rig/rig_mage_ability_clips.dart';
@@ -47,6 +48,12 @@ void main() {
       barragePeak.angles['upper_l'],
       isNot(equals(frostPeak.angles['upper_l'])),
     );
+  });
+
+  test('Icy Veins has explicit frost cast VFX wiring', () {
+    final def = ClassKits.defFor(AbilityId.icyVeins)!;
+    expect(ClassAuditCoverage.abilityVfxWired(def), isTrue);
+    expect(def.vfx?.boltStyle, SpellBoltStyle.frost);
   });
 
   test('mage clips never drive sword bones', () {
