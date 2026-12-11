@@ -225,6 +225,25 @@ void main() {
     expect(m.stems['attack_ranged']!.length, greaterThan(6));
   });
 
+  test('off-hand fist sits on the other hand, above the sleeves', () {
+    final dagger = LpcGearLayers.variantsFor(
+      _hero(_rogueSpec, {
+        EquipmentSlot.weapon: _weapon(WeaponType.dagger),
+        EquipmentSlot.wrist: _armor(EquipmentSlot.wrist, ArmorType.leather),
+      }),
+    );
+    expect(dagger, contains('dagger_iron'));
+    expect(dagger, contains('off_hand'));
+    expect(dagger, contains('bracers_leather'));
+    final hand = _manifest().parts.where((p) => p.variant == 'off_hand').single;
+    // Left of centre: the dagger layer owns the right hand.
+    expect(hand.x + hand.w, lessThan(64));
+    // Above bracers (70) and the cape front (85) so the sleeve cannot cover it.
+    expect(hand.z, greaterThan(90));
+    expect(hand.kind, 'body');
+    expect(hand.present.where((v) => v).length, greaterThan(40));
+  });
+
   test('the bow shot plays different frames than a dagger slash', () async {
     LpcWarriorPaperdollFlags.setDebugSessionForTest(true);
     final archer = _hero(_rogueSpec, {

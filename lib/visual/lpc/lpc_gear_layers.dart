@@ -43,7 +43,9 @@ abstract final class LpcGearLayers {
       t == WeaponType.bow || t == WeaponType.crossbow || t == WeaponType.gun;
 
   static List<String> _rogue(PartyHero hero) {
-    final out = <String>['body', 'head', 'hair', 'shirt'];
+    // off_hand is the body's other fist, drawn above sleeves. The dagger
+    // stays the right-hand weapon layer.
+    final out = <String>['body', 'off_hand', 'head', 'hair', 'shirt'];
 
     final legs = hero.itemIn(EquipmentSlot.legs);
     out.add(switch (legs == null ? null : _material(legs)) {

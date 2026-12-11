@@ -464,6 +464,9 @@ def main():
     set_palette(fam["palette"]())
     frames, stems = fam["frame_specs"]()
     parts, layers, order_of = build_layers(frames, fam["variants"])
+    install = fam.get("install_off_hand")
+    if install:
+        parts, layers, order_of = install(parts, layers, order_of)
     if args.preview:
         preview(fam, frames, stems, parts, layers, order_of, Path(args.preview))
         return

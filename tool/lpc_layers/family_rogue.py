@@ -7,6 +7,8 @@ Napsio; tool/lpc_layers/credits.py refuses the export otherwise.
 """
 from __future__ import annotations
 
+from PIL import Image
+
 # Rogue ramps (dark -> light), picked from assets/custom/char/rogue/_src.
 RAMPS = {
     "rogue_green": [(14, 30, 22), (22, 46, 33), (31, 63, 44), (43, 84, 57), (61, 108, 72), (86, 134, 92)],
@@ -15,6 +17,56 @@ RAMPS = {
 }
 
 DAGGER_ANIMS = ("walk", "slash", "thrust", "hurt")
+
+# The dagger stays in the right hand. Sleeves cover the other fist, so that
+# skin is lifted back out of the body layer and drawn above the clothes.
+# Only the outer columns of the left hand; the torso and the dagger hand stay.
+_OFF_HAND_Y0 = 73
+_OFF_HAND_Y1 = 83
+_OFF_HAND_Z = 96
+
+
+def _off_hand_frame(body):
+    """128×128 off-hand fist copied from the body, or None when that frame has none."""
+    if body is None:
+        return None
+    px = body.load()
+    band = [
+        (x, y)
+        for y in range(_OFF_HAND_Y0, _OFF_HAND_Y1)
+        for x in range(body.width)
+        if px[x, y][3]
+    ]
+    if not band:
+        return None
+    min_x = min(p[0] for p in band)
+    if min_x >= 56:
+        return None
+    keep = [(x, y, px[x, y]) for x, y in band if x <= min_x + 4]
+    if len(keep) < 4:
+        return None
+    out = Image.new("RGBA", body.size, (0, 0, 0, 0))
+    dst = out.load()
+    for x, y, color in keep:
+        dst[x, y] = color
+    return out
+
+
+def install_off_hand(parts, layers, order_of):
+    """Append the off-hand fist part. `body.0` must already be in `layers`."""
+    frames = [_off_hand_frame(im) for im in layers["body.0"]]
+    pid = "off_hand.0"
+    idx = len(parts)
+
+    def sheet(_a):
+        return ("body/bodies/male/walk.png", 64, "walk")
+
+    parts = list(parts) + [(pid, "off_hand", (_OFF_HAND_Z, "skin", "body", sheet))]
+    layers = dict(layers)
+    layers[pid] = frames
+    order_of = dict(order_of)
+    order_of[pid] = (idx, _OFF_HAND_Z, "body", "skin")
+    return parts, layers, order_of
 
 
 def config(ex):
@@ -133,16 +185,17 @@ def config(ex):
     materials = {m for parts in variants.values() for _z, m, _k, _s2 in parts}
     root = ex.ROOT / "assets/custom/char/rogue/lpc/layers"
     looks = {
-        "bare": ["body", "head", "hair", "shirt", "legs_cloth", "shoes"],
-        "leather_dagger": ["body", "head", "hair", "shirt", "legs_leather", "boots_fold",
+        "bare": ["body", "off_hand", "head", "hair", "shirt", "legs_cloth", "shoes"],
+        "leather_dagger": ["body", "off_hand", "head", "hair", "shirt", "legs_leather", "boots_fold",
                            "chest_leather", "belt", "bracers_leather", "hood", "cape", "dagger_iron"],
-        "epic_bow": ["body", "head", "hair", "shirt", "legs_leather", "boots_fold", "chest_jerkin",
+        "epic_bow": ["body", "off_hand", "head", "hair", "shirt", "legs_leather", "boots_fold", "chest_jerkin",
                      "belt", "bracers_leather", "hood_dark", "cape_tattered", "cape_trim",
                      "quiver", "bow", "arrow"],
-        "mail_sword": ["body", "head", "hair", "shirt", "legs_mail", "boots_metal", "chest_mail",
+        "mail_sword": ["body", "off_hand", "head", "hair", "shirt", "legs_mail", "boots_metal", "chest_mail",
                        "pauldrons_metal", "bracers_metal", "helm_nasal", "sword_steel"],
     }
     return dict(out=root, variants=variants, frame_specs=frame_specs,
                 palette=lambda: ex.ramp_palette(materials), tiers={},
                 fixture_looks=looks,
-                stem_overrides={"bow": {"attack": "attack_ranged"}})
+                stem_overrides={"bow": {"attack": "attack_ranged"}},
+                install_off_hand=install_off_hand)
