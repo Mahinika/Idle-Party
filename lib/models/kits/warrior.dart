@@ -398,6 +398,15 @@ const List<ClassAbilityDef> _warriorKit = <ClassAbilityDef>[
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
       coeff: 1.0,
+      boltStyle: SpellBoltStyle.weapon,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.weapon,
+        castArgb: 0xFFFFE08A,
+        groundDisc: true,
+        groundLife: 2.8,
+        groundArgb: 0x88FFE08A,
+        groundRadius: 2.4,
+      ),
     ),
 
     // —— fury ——
@@ -486,6 +495,11 @@ const List<ClassAbilityDef> _warriorKit = <ClassAbilityDef>[
       cooldown: 20,
       effect: AbilityEffectKind.selfBuff,
       tier: AbilityCastTier.filler,
+      boltStyle: SpellBoltStyle.weapon,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.weapon,
+        castArgb: 0xFFFF5050,
+      ),
 
       selfBuffKind: AbilitySelfBuffKind.haste,
     ),
@@ -540,6 +554,15 @@ const List<ClassAbilityDef> _warriorKit = <ClassAbilityDef>[
       cooldown: 45,
       effect: AbilityEffectKind.emergencyDefend,
       tier: AbilityCastTier.emergency,
+      boltStyle: SpellBoltStyle.weapon,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.weapon,
+        castArgb: 0xFFFF8060,
+        groundDisc: true,
+        groundLife: 3.0,
+        groundArgb: 0x77FF8060,
+        groundRadius: 1.8,
+      ),
     ),
     ClassAbilityDef(
       id: AbilityId.furyRecklessness,
@@ -553,6 +576,11 @@ const List<ClassAbilityDef> _warriorKit = <ClassAbilityDef>[
       resourceCost: 25,
       effect: AbilityEffectKind.selfBuff,
       tier: AbilityCastTier.filler,
+      boltStyle: SpellBoltStyle.weapon,
+      vfx: AbilityVfxSpec(
+        boltStyle: SpellBoltStyle.weapon,
+        castArgb: 0xFFFFA040,
+      ),
 
       selfBuffKind: AbilitySelfBuffKind.amp,
       selfBuffDuration: 8,
