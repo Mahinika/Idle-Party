@@ -266,7 +266,7 @@ const List<ClassAbilityDef> _warriorKit = <ClassAbilityDef>[
       showInHud: true,
       effect: AbilityEffectKind.passive,
       tier: AbilityCastTier.passive,
-      passiveOutMul: 2.50,
+      passiveOutMul: 2.92,
       passiveInMul: 1.04,
     ),
     ClassAbilityDef(
@@ -281,7 +281,7 @@ const List<ClassAbilityDef> _warriorKit = <ClassAbilityDef>[
       resourceCost: 16,
       effect: AbilityEffectKind.damage,
       tier: AbilityCastTier.filler,
-      coeff: 2.35,
+      coeff: 2.62,
       boltStyle: SpellBoltStyle.weapon,
       vfx: AbilityVfxSpec(
         boltStyle: SpellBoltStyle.weapon,
@@ -300,7 +300,7 @@ const List<ClassAbilityDef> _warriorKit = <ClassAbilityDef>[
       resourceCost: 16,
       effect: AbilityEffectKind.damage,
       tier: AbilityCastTier.filler,
-      coeff: 1.58,
+      coeff: 1.68,
       boltStyle: SpellBoltStyle.weapon,
       vfx: AbilityVfxSpec(
         boltStyle: SpellBoltStyle.weapon,
@@ -320,7 +320,7 @@ const List<ClassAbilityDef> _warriorKit = <ClassAbilityDef>[
       resourceCost: 15,
       effect: AbilityEffectKind.damage,
       tier: AbilityCastTier.filler,
-      coeff: 0.9,
+      coeff: 1.02,
     ),
     ClassAbilityDef(
       id: AbilityId.sweepingStrikes,
@@ -352,7 +352,7 @@ const List<ClassAbilityDef> _warriorKit = <ClassAbilityDef>[
       resourceCost: 25,
       effect: AbilityEffectKind.aoe,
       tier: AbilityCastTier.signature,
-      coeff: 0.46,
+      coeff: 0.52,
       boltStyle: SpellBoltStyle.weapon,
       vfx: AbilityVfxSpec(
         boltStyle: SpellBoltStyle.weapon,
@@ -377,7 +377,7 @@ const List<ClassAbilityDef> _warriorKit = <ClassAbilityDef>[
       resourceCost: 15,
       effect: AbilityEffectKind.damage,
       tier: AbilityCastTier.signature,
-      coeff: 3.45,
+      coeff: 3.88,
       boltStyle: SpellBoltStyle.weapon,
       vfx: AbilityVfxSpec(
         boltStyle: SpellBoltStyle.weapon,
@@ -413,7 +413,7 @@ const List<ClassAbilityDef> _warriorKit = <ClassAbilityDef>[
       showInHud: true,
       effect: AbilityEffectKind.passive,
       tier: AbilityCastTier.passive,
-      passiveOutMul: 2.12,
+      passiveOutMul: 2.36,
       passiveHasteMul: 1.12,
       passiveInMul: 1.22,
     ),
@@ -429,7 +429,7 @@ const List<ClassAbilityDef> _warriorKit = <ClassAbilityDef>[
       resourceCost: 20,
       effect: AbilityEffectKind.damage,
       tier: AbilityCastTier.filler,
-      coeff: 1.3,
+      coeff: 1.44,
       boltStyle: SpellBoltStyle.weapon,
       vfx: AbilityVfxSpec(
         boltStyle: SpellBoltStyle.weapon,
@@ -473,7 +473,7 @@ const List<ClassAbilityDef> _warriorKit = <ClassAbilityDef>[
       resourceCost: 15,
       effect: AbilityEffectKind.damage,
       tier: AbilityCastTier.filler,
-      coeff: 1.55,
+      coeff: 1.68,
     ),
     ClassAbilityDef(
       id: AbilityId.enrageBuff,
@@ -522,7 +522,7 @@ const List<ClassAbilityDef> _warriorKit = <ClassAbilityDef>[
       resourceCost: 25,
       effect: AbilityEffectKind.damage,
       tier: AbilityCastTier.signature,
-      coeff: 2.1,
+      coeff: 2.32,
       boltStyle: SpellBoltStyle.weapon,
       vfx: AbilityVfxSpec(
         boltStyle: SpellBoltStyle.weapon,

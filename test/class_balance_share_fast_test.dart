@@ -21,5 +21,15 @@ void main() {
     expect(report, contains('| spec | share% | vs med | flag |'));
     expect(report, contains('Wrote tool/out/class_balance_share.json'));
     expect(report.contains('- **HIGH** combat'), isFalse);
+    expect(
+      report.contains('- **LOW** fury'),
+      isFalse,
+      reason: 'Fury DPS share must sit inside the ±20% band on this board',
+    );
+    expect(
+      report.contains('- **LOW** arms'),
+      isFalse,
+      reason: 'Arms DPS share must sit inside the ±20% band on this board',
+    );
   }, timeout: const Timeout(Duration(minutes: 4)));
 }

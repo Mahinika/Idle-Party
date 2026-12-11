@@ -1,0 +1,1 @@
+- Arms and Fury melee kits tuned so share-fast DPS sits inside the ±20% band; rig fallbacks wire Death Knight and Protection Paladin signature casts to existing warrior poses when LPC has no cast stem.
