@@ -1,0 +1,1 @@
+- Class audit coverage test: inventory grouped by the ten `HeroClassId` classes with a shared fight-body column; one gap line per missing cast pose, explicit VFX wiring, or starter weapon/grip/body silhouette (gaps stay under the owning spec, e.g. Arms under Warrior not plate-body reuse).

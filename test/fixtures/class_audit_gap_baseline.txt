@@ -1,0 +1,166 @@
+Affliction · Soulburn · VFX missing
+Arms · Charge · Anim missing
+Arms · Colossus Smash · Anim missing
+Arms · Die by the Sword · Anim missing
+Arms · Rallying Cry · VFX missing
+Assassination · Cloak of Shadows · Anim missing
+Assassination · Cloak of Shadows · VFX missing
+Assassination · Cold Blood · Anim missing
+Assassination · Cold Blood · VFX missing
+Assassination · Crimson Vial · Anim missing
+Assassination · Envenom · Anim missing
+Assassination · Fan of Knives · Anim missing
+Assassination · Garrote · Anim missing
+Assassination · Kidney Shot · Anim missing
+Assassination · Mutilate · Anim missing
+Assassination · Mutilate · VFX missing
+Assassination · Rupture · Anim missing
+Assassination · Rupture · VFX missing
+Assassination · Vendetta · Anim missing
+Balance · Barkskin · VFX missing
+Beast Mastery · Arcane Shot · Anim missing
+Beast Mastery · Bestial Wrath · Anim missing
+Beast Mastery · Claw · Anim missing
+Beast Mastery · Feign Death · Anim missing
+Beast Mastery · Feign Death · VFX missing
+Beast Mastery · Intimidation · Anim missing
+Beast Mastery · Intimidation · VFX missing
+Beast Mastery · Kill Command · Anim missing
+Beast Mastery · Kill Shot · Anim missing
+Beast Mastery · Multi-Shot · Anim missing
+Beast Mastery · Stampede · Anim missing
+Beast Mastery · The Beast Within · Anim missing
+Blood · Blood Boil · Anim missing
+Blood · Bone Shield · Anim missing
+Blood · Dancing Rune Weapon · Anim missing
+Blood · Dark Command · Anim missing
+Blood · Death Strike · Anim missing
+Blood · Death and Decay · Anim missing
+Blood · Heart Strike · Anim missing
+Blood · Icebound Fortitude · Anim missing
+Blood · Icebound Fortitude · VFX missing
+Blood · Rune Tap · Anim missing
+Blood · Vampiric Blood · Anim missing
+Blood · Vampiric Blood · VFX missing
+Combat · Adrenaline Rush · Anim missing
+Combat · Blade Flurry · Anim missing
+Combat · Fan of Knives · Anim missing
+Combat · Kidney Shot · Anim missing
+Combat · Killing Spree · Anim missing
+Combat · Revealing Strike · Anim missing
+Combat · Slice and Dice · Anim missing
+Combat · Sprint · Anim missing
+Combat · Vanish · Anim missing
+Demonology · Demon Charge · VFX missing
+Demonology · Demonic Sacrifice · VFX missing
+Destruction · Backdraft · VFX missing
+Destruction · Shadow Ward · VFX missing
+Elemental · Astral Shift · VFX missing
+Elemental · Elemental Mastery · VFX missing
+Enhancement · Astral Shift · Anim missing
+Enhancement · Astral Shift · VFX missing
+Enhancement · Crash Lightning · Anim missing
+Enhancement · Feral Spirit · Anim missing
+Enhancement · Fire Nova · Anim missing
+Enhancement · Frost Shock · Anim missing
+Enhancement · Healing Surge · Anim missing
+Enhancement · Lava Lash · Anim missing
+Enhancement · Magma Totem · Anim missing
+Enhancement · Shamanistic Rage · Anim missing
+Enhancement · Stormstrike · Anim missing
+Feral · Survival Instincts · VFX missing
+Feral · Tiger's Fury · VFX missing
+Frost Mage · Icy Veins · VFX missing
+Frost · Breath of Sindragosa · Anim missing
+Frost · Chains of Ice · Anim missing
+Frost · Empower Rune Weapon · Anim missing
+Frost · Frost Strike · Anim missing
+Frost · Frozen Orb · Anim missing
+Frost · Howling Blast · Anim missing
+Frost · Hungering Cold · Anim missing
+Frost · Icebound Fortitude · Anim missing
+Frost · Icebound Fortitude · VFX missing
+Frost · Obliterate · Anim missing
+Frost · Pillar of Frost · Anim missing
+Frost · Pillar of Frost · VFX missing
+Fury · Enrage · VFX missing
+Fury · Enraged Regeneration · VFX missing
+Fury · Execute · Anim missing
+Fury · Piercing Howl · Anim missing
+Fury · Recklessness · VFX missing
+Guardian · Barkskin · VFX missing
+Guardian · Frenzied Regeneration · VFX missing
+Guardian · Survival Instincts · VFX missing
+Holy Paladin · Sacred Shield · VFX missing
+Holy Priest · Desperate Prayer · VFX missing
+Marksmanship · Aimed Shot · Anim missing
+Marksmanship · Binding Shot · Anim missing
+Marksmanship · Chimera Shot · Anim missing
+Marksmanship · Deterrence · Anim missing
+Marksmanship · Deterrence · VFX missing
+Marksmanship · Kill Shot · Anim missing
+Marksmanship · Multi-Shot · Anim missing
+Marksmanship · Rapid Fire · Anim missing
+Marksmanship · Rapid Fire · VFX missing
+Marksmanship · Steady Shot · Anim missing
+Marksmanship · Trueshot · Anim missing
+Marksmanship · Volley · Anim missing
+Protection Paladin · Ardent Defender · Anim missing
+Protection Paladin · Avenger's Shield · Anim missing
+Protection Paladin · Consecration · Anim missing
+Protection Paladin · Divine Protection · Anim missing
+Protection Paladin · Divine Protection · VFX missing
+Protection Paladin · Hammer of the Righteous · Anim missing
+Protection Paladin · Hand of Reckoning · Anim missing
+Protection Paladin · Holy Shield · Anim missing
+Protection Paladin · Holy Shield · VFX missing
+Protection Paladin · Holy Wrath · Anim missing
+Protection Paladin · Shield of Righteousness · Anim missing
+Protection Paladin · Word of Glory · Anim missing
+Restoration Druid · Nature's Swiftness · VFX missing
+Retribution · Consecration · Anim missing
+Retribution · Crusader Strike · Anim missing
+Retribution · Divine Shield · Anim missing
+Retribution · Divine Shield · VFX missing
+Retribution · Divine Storm · Anim missing
+Retribution · Hammer of Justice · Anim missing
+Retribution · Hammer of Wrath · Anim missing
+Retribution · Judgment · Anim missing
+Retribution · Templar's Verdict · Anim missing
+Retribution · Word of Glory · Anim missing
+Retribution · Zealotry · Anim missing
+Retribution · Zealotry · VFX missing
+Shadow · Dispersion · VFX missing
+Subtlety · Backstab · Anim missing
+Subtlety · Cheap Shot · Anim missing
+Subtlety · Fan of Knives · Anim missing
+Subtlety · Hemorrhage · Anim missing
+Subtlety · Premeditation · Anim missing
+Subtlety · Premeditation · VFX missing
+Subtlety · Preparation · Anim missing
+Subtlety · Preparation · VFX missing
+Subtlety · Secret Technique · Anim missing
+Subtlety · Shadow Dance · Anim missing
+Subtlety · Shadowstep · Anim missing
+Survival · Black Arrow · Anim missing
+Survival · Disengage · Anim missing
+Survival · Disengage · VFX missing
+Survival · Explosive Shot · Anim missing
+Survival · Explosive Trap · Anim missing
+Survival · Freezing Trap · Anim missing
+Survival · Harpoon · Anim missing
+Survival · Mongoose Bite · Anim missing
+Survival · Multi-Shot · Anim missing
+Survival · Serpent Sting · Anim missing
+Survival · Wildfire Bomb · Anim missing
+Unholy · Anti-Magic Shell · Anim missing
+Unholy · Army of the Dead · Anim missing
+Unholy · Blood Boil · Anim missing
+Unholy · Dark Transformation · Anim missing
+Unholy · Death Coil · Anim missing
+Unholy · Death and Decay · Anim missing
+Unholy · Icebound Fortitude · Anim missing
+Unholy · Icebound Fortitude · VFX missing
+Unholy · Scourge Strike · Anim missing
+Unholy · Soul Reaper · Anim missing
+Unholy · Summon Gargoyle · Anim missing
