@@ -1,0 +1,1 @@
+- Warlock (Affliction, Demonology, Destruction): per-spell owned cutout rig cast poses on the skeleton (`RigAbilityClips`), replacing the generic cast fallback for those kits only.
