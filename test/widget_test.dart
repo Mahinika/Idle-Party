@@ -79,7 +79,8 @@ void main() {
     expect(find.text('ENTER DUNGEON'), findsOneWidget);
     expect(find.textContaining('+'), findsWidgets);
     expect(find.bySemanticsLabel(RegExp(r'Sandy Caverns')), findsWidgets);
-    expect(find.text('Sandy Caverns'), findsOneWidget);
+    // PATH map shows the zone name on the board and again in the caption.
+    expect(find.text('Sandy Caverns'), findsNWidgets(2));
     expect(find.text('GEAR'), findsOneWidget);
     expect(find.text('GOLD'), findsNothing);
     expect(find.text('SHOP'), findsNothing);
