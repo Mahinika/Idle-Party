@@ -2,7 +2,7 @@
 @Skip(
   'Manual A56 PR assets only — run tool/capture_fight_clutter_boss_scale.sh',
 )
-library fight_clutter_boss_scale_artifact_test;
+library;
 
 import 'dart:io';
 import 'dart:ui' as ui;
