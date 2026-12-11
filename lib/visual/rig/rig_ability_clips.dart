@@ -357,6 +357,28 @@ abstract final class RigAbilityClips {
     ],
   );
 
+  static const armsCharge = RigClip(
+    name: 'armsCharge',
+    length: 0.72,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.22, rootX: 5, rootY: 1, bones: {'torso': -16, 'upper_l': -38, 'fore_l': -12, 'upper_r': 24, 'sword': 14, 'thigh_l': 30, 'shin_l': -32, 'thigh_r': -6}),
+      RigKey(0.5, rootX: 12, rootY: 0, bones: {'torso': -10, 'upper_l': -18, 'upper_r': -14, 'sword': -40, 'thigh_l': -4, 'thigh_r': 26, 'shin_r': 16}),
+      RigKey(1.0),
+    ],
+  );
+
+  static const executeFury = RigClip(
+    name: 'executeFury',
+    length: 0.82,
+    keys: [
+      RigKey(0.0),
+      RigKey(0.32, rootY: -2, bones: {'torso': 10, 'upper_r': 30, 'fore_r': -26, 'sword': 4, 'upper_l': 18, 'fore_l': 8}),
+      RigKey(0.52, rootY: 3, bones: {'torso': -16, 'upper_r': -26, 'sword': -58, 'upper_l': -12}),
+      RigKey(1.0),
+    ],
+  );
+
   static const piercingHowl = RigClip(
     name: 'piercingHowl',
     length: 0.82,
@@ -432,7 +454,7 @@ abstract final class RigAbilityClips {
     'hitHealer' => hitHealer,
     'defensiveStance' => defensiveStance,
     'charge' => charge,
-    'armsCharge' => charge,
+    'armsCharge' => armsCharge,
     'shieldBlock' => shieldBlock,
     'thunderClap' => thunderClap,
     'devastate' => devastate,
@@ -463,7 +485,7 @@ abstract final class RigAbilityClips {
     'furyRecklessness' => furyRecklessness,
     'colossusSmash' => colossusSmash,
     'dieByTheSword' => dieByTheSword,
-    'executeFury' => furyExecute,
+    'executeFury' => executeFury,
     'piercingHowl' => piercingHowl,
     final registered => _RigAbilityClipRegistry.byAbilityName[registered],
   };
