@@ -1,9 +1,0 @@
-Arms · Charge · Anim missing
-Arms · Colossus Smash · Anim missing
-Arms · Die by the Sword · Anim missing
-Arms · Rallying Cry · VFX missing
-Fury · Enrage · VFX missing
-Fury · Enraged Regeneration · VFX missing
-Fury · Execute · Anim missing
-Fury · Piercing Howl · Anim missing
-Fury · Recklessness · VFX missing

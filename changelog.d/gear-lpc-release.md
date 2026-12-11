@@ -1,0 +1,1 @@
+- GEAR, roster, party pickers, and hub hero dolls use the same LPC paperdoll pipeline as dungeon fights in release builds (no more cutout skeleton as the live menu look).
