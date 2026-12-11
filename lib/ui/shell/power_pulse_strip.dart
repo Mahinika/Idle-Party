@@ -68,6 +68,8 @@ class _PowerPulseStripState extends State<PowerPulseStrip> {
   @override
   Widget build(BuildContext context) {
     if (_gain <= 0) return const SizedBox.shrink();
+    final fightCalm =
+        widget.compact && widget.director.state.inDungeon;
     return Semantics(
       key: PowerPulseKeys.strip,
       container: true,
@@ -79,13 +81,18 @@ class _PowerPulseStripState extends State<PowerPulseStrip> {
           margin: EdgeInsets.fromLTRB(8, widget.compact ? 2 : 4, 8, 0),
           padding: EdgeInsets.fromLTRB(6, widget.compact ? 2 : 3, 10, 3),
           decoration: BoxDecoration(
-            color: GameTheme.hudWell,
+            color: GameTheme.hudWell.withValues(alpha: fightCalm ? 0.92 : 1),
             borderRadius: BorderRadius.circular(GameTheme.radiusPill),
-            border: Border.all(color: GameTheme.tooltipGold, width: 1.5),
+            border: Border.all(
+              color: fightCalm
+                  ? GameTheme.borderLit.withValues(alpha: 0.45)
+                  : GameTheme.tooltipGold,
+              width: fightCalm ? 1 : 1.5,
+            ),
           ),
           child: Row(
             children: [
-              GameIcon.asset(UiIcon.ascend, size: 16),
+              GameIcon.asset(UiIcon.ascend, size: fightCalm ? 14 : 16),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -93,7 +100,9 @@ class _PowerPulseStripState extends State<PowerPulseStrip> {
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
-                  style: GameTheme.hint(color: GameTheme.tooltipGold),
+                  style: GameTheme.hint(
+                    color: fightCalm ? GameTheme.parchment : GameTheme.tooltipGold,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),

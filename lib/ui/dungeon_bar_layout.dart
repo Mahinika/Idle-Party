@@ -12,7 +12,7 @@ abstract final class DungeonBarLayout {
   /// Owned hero size in the fight, before the family's phone-size read.
   ///
   /// A warrior then reads about as large as an elite. Bosses stay larger.
-  static const ownedBodyScale = 1.15;
+  static const ownedBodyScale = 0.98;
 
   /// Clears the tallest owned fight body, including the warrior read and a
   /// strike flash, so a drop name above this bar never crosses it.

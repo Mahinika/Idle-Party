@@ -95,14 +95,22 @@ class _LevelUpStripState extends State<LevelUpStrip> {
   }
 
   Widget _body(double flash) {
-    final fill = Color.lerp(GameTheme.hudWell, IdlePalette.gold, flash * 0.8)!;
+    final fightCalm =
+        widget.compact && widget.director.state.inDungeon;
+    final flashMix = fightCalm ? flash * 0.35 : flash * 0.8;
+    final fill = Color.lerp(GameTheme.hudWell, IdlePalette.gold, flashMix)!;
     return Container(
       margin: EdgeInsets.fromLTRB(8, widget.compact ? 2 : 4, 8, 0),
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: widget.compact ? 2 : 3),
       decoration: BoxDecoration(
         color: fill,
         borderRadius: BorderRadius.circular(GameTheme.radiusPill),
-        border: Border.all(color: IdlePalette.glow, width: 1.5),
+        border: Border.all(
+          color: fightCalm
+              ? GameTheme.borderLit.withValues(alpha: 0.45)
+              : IdlePalette.glow,
+          width: fightCalm ? 1 : 1.5,
+        ),
       ),
       child: Row(
         children: [
@@ -112,7 +120,9 @@ class _LevelUpStripState extends State<LevelUpStrip> {
               maxLines: 1,
               softWrap: false,
               overflow: TextOverflow.ellipsis,
-              style: GameTheme.hint(color: IdlePalette.glow),
+              style: GameTheme.hint(
+                color: fightCalm ? GameTheme.parchment : IdlePalette.glow,
+              ),
             ),
           ),
           Text(

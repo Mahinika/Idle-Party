@@ -189,6 +189,51 @@ void main() {
     );
   });
 
+  test('ability gutters need priority at Fewer and hide at Off', () {
+    expect(
+      CombatFloaterLayout.visibleAtNumbersDensity(
+        density: CombatNumbersDensity.fewer,
+        text: 'HEW',
+        argb: SpatialCombat.floaterDamage,
+        priority: 1,
+        healArgb: SpatialCombat.floaterHeal,
+        mitigationPill: false,
+        isCrit: false,
+        targetMaxHp: 400,
+        combatAmount: null,
+      ),
+      isFalse,
+    );
+    expect(
+      CombatFloaterLayout.visibleAtNumbersDensity(
+        density: CombatNumbersDensity.fewer,
+        text: 'SLAM',
+        argb: SpatialCombat.floaterDamage,
+        priority: 2,
+        healArgb: SpatialCombat.floaterHeal,
+        mitigationPill: false,
+        isCrit: false,
+        targetMaxHp: 400,
+        combatAmount: null,
+      ),
+      isTrue,
+    );
+    expect(
+      CombatFloaterLayout.visibleAtNumbersDensity(
+        density: CombatNumbersDensity.off,
+        text: 'SLAM',
+        argb: SpatialCombat.floaterDamage,
+        priority: 2,
+        healArgb: SpatialCombat.floaterHeal,
+        mitigationPill: false,
+        isCrit: false,
+        targetMaxHp: 400,
+        combatAmount: null,
+      ),
+      isFalse,
+    );
+  });
+
   test('Fewer uses combatAmount not initial-prefixed gutter text', () {
     expect(
       CombatFloaterLayout.visibleAtNumbersDensity(
@@ -473,7 +518,7 @@ void main() {
     expect(world.floaters.length, 2);
   });
 
-  test('gutter lane keeps only the newest twelve floaters', () {
+  test('gutter lane keeps only the newest eight floaters', () {
     final world = _emptyWorld();
     for (var i = 0; i < 14; i++) {
       world.combatElapsed = i * 4.0;
@@ -489,8 +534,8 @@ void main() {
     final lane = world.floaters
         .where((f) => f.placement.isLeftGutter)
         .toList();
-    expect(lane.length, 12);
-    expect(lane.first.text, 'Mace 2');
+    expect(lane.length, 8);
+    expect(lane.first.text, 'Mace 6');
     expect(lane.last.text, 'Mace 13');
   });
 
@@ -678,7 +723,6 @@ void main() {
     const viewWidthPx = 360.0;
     const viewHeightPx = 640.0;
     final texts = <String>[
-      'POWER WORD: SHIELD',
       'DODGE',
       'ABSORB 119',
       '+1g • +3xp',
@@ -686,10 +730,7 @@ void main() {
       'BLOCK',
       'HEW',
       'Fort',
-      'Wrist',
-      'Demo',
-      'Neck',
-      'ABSORB 4',
+      'POWER WORD: SHIELD',
     ];
     final floaters = <SpatialFloater>[
       for (var i = 0; i < texts.length; i++)
