@@ -1,0 +1,1 @@
+- Priest class audit: named rig cast poses for Discipline, Holy Priest, and Shadow (shared holy/shadow/channel/radiant/ward stems). Shadow keeps the priest healer body.

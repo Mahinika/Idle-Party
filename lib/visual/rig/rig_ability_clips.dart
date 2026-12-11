@@ -676,6 +676,112 @@ abstract final class RigAbilityClips {
     ],
   );
 
+  // ——— Priest (Discipline / Holy Priest / Shadow) ———
+
+  /// Priest holy cast — raised hands; named per spell in [forName].
+  static const priestHolyCast = RigClip(
+    name: 'priestHolyCast',
+    length: 0.62,
+    keys: [
+      RigKey(0),
+      RigKey(0.42, rootY: -4, bones: {
+        'torso': -6,
+        'head': -4,
+        'upper_l': 40,
+        'upper_r': -34,
+        'fore_l': 22,
+        'fore_r': -16,
+      }),
+      RigKey(1),
+    ],
+  );
+
+  /// Priest void cast — one hand reaches; Shadow stays on healer body.
+  static const priestShadowCast = RigClip(
+    name: 'priestShadowCast',
+    length: 0.66,
+    keys: [
+      RigKey(0),
+      RigKey(0.38, rootY: -3, bones: {
+        'torso': -8,
+        'head': -6,
+        'upper_l': 22,
+        'fore_l': 10,
+        'upper_r': -46,
+        'fore_r': -26,
+      }),
+      RigKey(1),
+    ],
+  );
+
+  /// Channeled bolts (Penance, Mind Flay).
+  static const priestChannel = RigClip(
+    name: 'priestChannel',
+    length: 0.82,
+    keys: [
+      RigKey(0),
+      RigKey(0.45, rootY: -3, bones: {
+        'torso': -10,
+        'head': -8,
+        'upper_l': 34,
+        'fore_l': 18,
+        'upper_r': 30,
+        'fore_r': 12,
+      }),
+      RigKey(0.72, rootY: -2, bones: {
+        'torso': -8,
+        'upper_l': 30,
+        'fore_l': 14,
+        'upper_r': 26,
+        'fore_r': 10,
+      }),
+      RigKey(1),
+    ],
+  );
+
+  /// Holy nova, Halo, Psychic Scream, circle heals.
+  static const priestRadiant = RigClip(
+    name: 'priestRadiant',
+    length: 0.76,
+    keys: [
+      RigKey(0),
+      RigKey(0.38, bones: {
+        'upper_l': 42,
+        'fore_l': 10,
+        'upper_r': -42,
+        'fore_r': -10,
+        'torso': -4,
+        'head': -2,
+      }),
+      RigKey(0.58, rootY: 2, bones: {
+        'upper_l': -10,
+        'fore_l': -6,
+        'upper_r': 10,
+        'fore_r': 6,
+        'torso': 4,
+      }),
+      RigKey(1),
+    ],
+  );
+
+  /// Shields, barriers, emergency wards.
+  static const priestWard = RigClip(
+    name: 'priestWard',
+    length: 0.72,
+    keys: [
+      RigKey(0),
+      RigKey(0.36, bones: {
+        'torso': 4,
+        'head': -6,
+        'upper_l': -44,
+        'fore_l': -26,
+        'upper_r': 18,
+        'fore_r': 8,
+      }),
+      RigKey(1, bones: {'torso': 4, 'upper_l': -44, 'fore_l': -26}),
+    ],
+  );
+
   /// Short recoil. Warrior keeps the shared hit. The others are not that chop.
   static const hit = RigClips.hit;
 
@@ -811,6 +917,37 @@ abstract final class RigAbilityClips {
     'cheapShot' => rogueCheapShot,
     'preparation' => roguePreparation,
     'secretTechnique' => rogueSecretTechnique,
+    // Priest — Discipline / Holy Priest / Shadow (before mage/registry fallbacks).
+    'powerWordShield' => priestWard,
+    'prayerOfMending' => priestHolyCast,
+    'penance' => priestChannel,
+    'powerWordFortitude' => priestWard,
+    'flashHeal' => priestHolyCast,
+    'painSuppression' => priestWard,
+    'powerInfusion' => priestHolyCast,
+    'powerWordBarrier' => priestWard,
+    'halo' => priestRadiant,
+    'shadowfiendDisc' => priestShadowCast,
+    'renew' => priestHolyCast,
+    'holyPriestFlash' => priestHolyCast,
+    'circleOfHealing' => priestRadiant,
+    'guardianSpirit' => priestWard,
+    'holyPriestNova' => priestRadiant,
+    'divineHymn' => priestRadiant,
+    'desperatePrayer' => priestWard,
+    'holyFire' => priestHolyCast,
+    'holyWordSanctify' => priestRadiant,
+    'prayerOfMendingHoly' => priestHolyCast,
+    'mindFlay' => priestChannel,
+    'vampiricTouch' => priestShadowCast,
+    'devouringPlague' => priestShadowCast,
+    'shadowWordPain' => priestShadowCast,
+    'mindSear' => priestRadiant,
+    'psychicScream' => priestRadiant,
+    'mindBlast' => priestShadowCast,
+    'dispersion' => priestWard,
+    'shadowWordDeath' => priestShadowCast,
+    'shadowfiendShadow' => priestShadowCast,
     final registered =>
       _PaladinAbilityClips.forName(registered) ??
       RigMageAbilityClips.forAbilityName(registered) ??
