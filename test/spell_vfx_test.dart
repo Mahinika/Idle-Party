@@ -49,6 +49,17 @@ void main() {
         HeroSpecId.elemental,
         SpellBoltStyle.lightning,
       ),
+      (
+        AbilityId.elementalMastery,
+        HeroSpecId.elemental,
+        SpellBoltStyle.lightning,
+      ),
+      (AbilityId.astralShift, HeroSpecId.elemental, SpellBoltStyle.lightning),
+      (
+        AbilityId.enhancementAstral,
+        HeroSpecId.enhancement,
+        SpellBoltStyle.lightning,
+      ),
       (AbilityId.earthquake, HeroSpecId.elemental, SpellBoltStyle.nature),
       (AbilityId.lavaBurst, HeroSpecId.elemental, SpellBoltStyle.fire),
       (AbilityId.hurricane, HeroSpecId.balance, SpellBoltStyle.nature),

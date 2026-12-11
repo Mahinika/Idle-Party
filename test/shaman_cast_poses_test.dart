@@ -35,6 +35,11 @@ void main() {
           reason: '${def.name} still uses a shared body fallback',
         );
         expect(ClassAuditCoverage.abilityAnimWired(def), isTrue);
+        expect(
+          ClassAuditCoverage.abilityVfxWired(def),
+          isTrue,
+          reason: '${def.name} VFX',
+        );
         wired.add(def.id.name);
       }
     }
