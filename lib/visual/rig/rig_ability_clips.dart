@@ -489,8 +489,8 @@ abstract final class RigAbilityClips {
     'executeFury' => executeFury,
     'piercingHowl' => piercingHowl,
     final registered =>
-        _RigAbilityClipRegistry.byAbilityName[registered] ??
-        RigMageAbilityClips.forAbilityName(registered),
+        RigMageAbilityClips.forAbilityName(registered) ??
+        _RigAbilityClipRegistry.byAbilityName[registered],
   };
 
   /// How long a named pose should stay up. Zero when this ability has no clip.
