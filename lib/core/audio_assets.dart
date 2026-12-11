@@ -113,6 +113,8 @@ abstract final class AudioAssets {
     'boss': _one('boss'),
     'wipe': _one('wipe'),
     'enemy_hit': _letters('enemy_hit', 'abc'),
+    // Low-HP warning: one sharp hurt take (not the death sting).
+    'low_hp': _one('enemy_hit_c'),
     'hero_down': _one('hero_down'),
     'heal': _letters('heal', 'ab'),
     'shield': _letters('shield', 'ab'),
@@ -195,6 +197,7 @@ abstract final class AudioAssets {
   /// Body cues (hero hurt, death, tell). Own limiter, not the weapon hammer.
   static const Set<String> bodyCueIds = <String>{
     'enemy_hit',
+    'low_hp',
     'hero_down',
     'heal',
     'shield',

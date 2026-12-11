@@ -347,6 +347,7 @@ abstract final class CombatPresence {
     final maxHp = math.max(1, hero.effectiveMaxHp);
     if (hero.hp / maxHp > lowHpFrac) return;
     hero.lowHpBarked = true;
+    combatNoteAudioCue(world, 'low_hp');
     spawnBark(
       world,
       hero,
