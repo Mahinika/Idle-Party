@@ -106,9 +106,10 @@ abstract final class GameAudio {
     'forge_up': 0.80,
     'achievement': 0.82,
     'ascend': 0.84,
-    'enemy_hit': 0.62,
-    'hero_down': 0.80,
-    'heal': 0.70,
+    'enemy_hit': 0.74,
+    'low_hp': 0.86,
+    'hero_down': 0.84,
+    'heal': 0.84,
     'shield': 0.66,
     'boss_tell': 0.78,
     'enrage': 0.82,
@@ -121,8 +122,8 @@ abstract final class GameAudio {
     'boss': 0.75,
     'wipe': 0.78,
     'flask': 0.82,
-    'crit': 0.88,
-    'kill': 0.85,
+    'crit': 0.96,
+    'kill': 0.92,
     'hit_blade': 0.88,
     'hit_axe': 0.90,
     'hit_blunt': 0.90,
@@ -160,6 +161,10 @@ abstract final class GameAudio {
   @visibleForTesting
   static int debugPlayCount = 0;
 
+  /// Fight stings that briefly duck bed music and cave air.
+  @visibleForTesting
+  static int debugDuckCount = 0;
+
   /// Test clock so a gap can be measured without sleeping.
   @visibleForTesting
   static DateTime? debugNow;
@@ -175,8 +180,17 @@ abstract final class GameAudio {
   static int debugBackgroundStartCount = 0;
 
   @visibleForTesting
+  @visibleForTesting
+  static double debugEffectiveMusicVolume() => _effectiveMusicVolume();
+
+  @visibleForTesting
+  static void debugSetEncounterHot(bool hot) {
+    _encounterHot = hot;
+  }
+
   static void debugReset() {
     debugPlayCount = 0;
+    debugDuckCount = 0;
     debugBackgroundStartCount = 0;
     debugHapticIds.clear();
     debugNow = null;
@@ -465,7 +479,9 @@ abstract final class GameAudio {
         id == 'boss' ||
         id == 'clear' ||
         id == 'loot_legendary' ||
-        id == 'ascend') {
+        id == 'ascend' ||
+        id == 'crit' ||
+        id == 'kill') {
       _duckBackgroundBriefly();
     }
   }
@@ -475,8 +491,9 @@ abstract final class GameAudio {
     if (muted || !AudioAssets.bodyCueIds.contains(id)) return;
     final now = _clock();
     final gap = switch (id) {
-      'enemy_hit' => const Duration(milliseconds: 420),
-      'heal' || 'shield' => const Duration(milliseconds: 650),
+      'enemy_hit' => const Duration(milliseconds: 360),
+      'low_hp' => const Duration(seconds: 9),
+      'heal' || 'shield' => const Duration(milliseconds: 520),
       'boss_tell' || 'enrage' => const Duration(milliseconds: 900),
       _ => const Duration(milliseconds: 280),
     };
@@ -485,7 +502,14 @@ abstract final class GameAudio {
     _lastCueAt[id] = now;
     debugPlayCount++;
     _hapticFor(id);
-    _playLayer(id, volumeMul: 1.0, pan: 0.0, speedMul: 1.0);
+    if (id == 'heal' ||
+        id == 'low_hp' ||
+        id == 'hero_down' ||
+        id == 'boss_tell') {
+      _duckBackgroundBriefly();
+    }
+    final cueVol = id == 'low_hp' ? 1.12 : 1.0;
+    _playLayer(id, volumeMul: cueVol, pan: 0.0, speedMul: 1.0);
   }
 
   /// Arrow string or spell cast. Separate limiter so shots do not eat hits.
@@ -529,13 +553,24 @@ abstract final class GameAudio {
     if (_encounterHot == hot) return;
     _encounterHot = hot;
     final handle = _ambienceHandle;
-    if (handle == null || !_ready || muted) return;
+    if (!_ready || muted) return;
     try {
-      SoLoud.instance.fadeVolume(
-        handle,
-        _effectiveAmbienceVolume(),
-        const Duration(milliseconds: 1500),
-      );
+      final soloud = SoLoud.instance;
+      if (handle != null) {
+        soloud.fadeVolume(
+          handle,
+          _effectiveAmbienceVolume(),
+          const Duration(milliseconds: 1500),
+        );
+      }
+      final mus = _musicHandle;
+      if (mus != null) {
+        soloud.fadeVolume(
+          mus,
+          _musicGain(_playing),
+          const Duration(milliseconds: 1500),
+        );
+      }
     } catch (e, st) {
       if (kDebugMode) debugPrint('GameAudio encounter duck failed: $e\n$st');
     }
@@ -558,7 +593,7 @@ abstract final class GameAudio {
 
     final distGain = CombatFeel.distanceGain(hit.distance);
     final pan = hit.panBias.clamp(-0.55, 0.55);
-    final volMul = (0.75 + _rng.nextDouble() * 0.25) * distGain;
+    final volMul = (0.82 + _rng.nextDouble() * 0.20) * distGain;
     final heavyMul = hit.heavy ? 1.12 : 1.0;
     final speedMul = hit.heavy ? 0.94 : 1.0;
     final isSpell = id.startsWith('spell_');
@@ -567,7 +602,7 @@ abstract final class GameAudio {
       // Follow-through sits about 10 dB under the weapon contact.
       _playLayer(
         CombatFeel.swishIdFor(id),
-        volumeMul: volMul * 0.32,
+        volumeMul: volMul * 0.26,
         pan: pan,
         speedMul: speedMul,
         heavy: hit.heavy,
@@ -1127,13 +1162,17 @@ abstract final class GameAudio {
   static double _effectiveAmbienceVolume() {
     if (muted) return 0.0;
     final base = ambienceVolume.clamp(0.0, 1.0);
-    return _encounterHot ? base * 0.62 : base;
+    return _encounterHot ? base * 0.50 : base;
   }
 
-  static double _effectiveMusicVolume() =>
-      muted ? 0.0 : musicVolume.clamp(0.0, 1.0);
+  static double _effectiveMusicVolume() {
+    if (muted) return 0.0;
+    final base = musicVolume.clamp(0.0, 1.0);
+    return _encounterHot ? base * 0.58 : base;
+  }
 
   static void _duckBackgroundBriefly() {
+    debugDuckCount++;
     if (_playing == MusicStem.boss ||
         _playing == MusicStem.resolve ||
         _playing == MusicStem.down) {
@@ -1146,9 +1185,9 @@ abstract final class GameAudio {
     try {
       final soloud = SoLoud.instance;
       final ambBase = _effectiveAmbienceVolume();
-      if (amb != null) soloud.setVolume(amb, ambBase * 0.35);
-      if (mus != null) soloud.setVolume(mus, _musicGain(_playing) * 0.35);
-      Future<void>.delayed(const Duration(milliseconds: 700), () {
+      if (amb != null) soloud.setVolume(amb, ambBase * 0.30);
+      if (mus != null) soloud.setVolume(mus, _musicGain(_playing) * 0.28);
+      Future<void>.delayed(const Duration(milliseconds: 820), () {
         if (muted) return;
         try {
           if (amb != null && _ambienceHandle == amb) {
@@ -1209,6 +1248,8 @@ abstract final class GameAudio {
       case 'shield':
       case 'heal':
         _haptic(HapticFeedback.selectionClick, light: true);
+      case 'low_hp':
+        _haptic(HapticFeedback.mediumImpact);
       case 'hero_down':
       case 'boss_tell':
       case 'enrage':

@@ -164,6 +164,36 @@ void main() {
     expect(GameAudio.debugPlayCount, 1);
   });
 
+  test('encounter hot lowers music headroom for impacts', () {
+    GameAudio.debugReset();
+    GameAudio.musicVolume = 0.40;
+    GameAudio.debugSetEncounterHot(false);
+    expect(GameAudio.debugEffectiveMusicVolume(), closeTo(0.40, 0.001));
+    GameAudio.debugSetEncounterHot(true);
+    expect(GameAudio.debugEffectiveMusicVolume(), closeTo(0.40 * 0.58, 0.001));
+  });
+
+  test('crit, kill, and heal duck the fight bed briefly', () {
+    GameAudio.debugReset();
+    GameAudio.muted = false;
+    GameAudio.crit();
+    GameAudio.kill();
+    GameAudio.playCue('heal');
+    expect(GameAudio.debugDuckCount, 3);
+  });
+
+  test('low hp warning cue is wired', () {
+    expect(AudioAssets.bodyCueIds, contains('low_hp'));
+    expect(
+      File(AudioAssets.sfxVariants['low_hp']!.single).existsSync(),
+      isTrue,
+    );
+    expect(
+      AudioVariationCatalog.banks.containsKey('low_hp'),
+      isTrue,
+    );
+  });
+
   test('a kill and a crit still speak after a swing', () {
     GameAudio.debugReset();
     GameAudio.muted = false;

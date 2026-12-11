@@ -1,0 +1,1 @@
+- Fight audio reads clearer: weapon impacts sit louder over swishes, crits and kills duck cave music briefly, heals and boss tells cut through the bed, and heroes play a one-shot hurt sting the first time they cross low HP while enemies are up. Music and ambience both step back for live combat.
