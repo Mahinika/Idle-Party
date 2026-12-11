@@ -1,0 +1,1 @@
+- Mage (Arcane, Fire, Frost): each castable spell uses its own cutout rig pose instead of the shared generic cast clip (e.g. Arcane Barrage vs Frostbolt).
