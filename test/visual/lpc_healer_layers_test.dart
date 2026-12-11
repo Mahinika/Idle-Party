@@ -369,10 +369,13 @@ void main() {
     expect(top, lessThan(70), reason: 'cast mace is up in the hand');
   });
 
-  test('healer LPC GEAR off without debug; fight off only in debug VM', () {
-    expect(LpcWarriorPaperdollFlags.enabled, isFalse);
-    if (!kReleaseMode) {
-      expect(LpcWarriorPaperdollFlags.fightEnabled, isFalse);
+  test('healer LPC off without debug flags in debug VM; always on in release', () {
+    if (kReleaseMode) {
+      expect(LpcWarriorPaperdollFlags.enabled, isTrue);
+      expect(LpcWarriorPaperdollFlags.fightEnabled, isTrue);
+      return;
     }
+    expect(LpcWarriorPaperdollFlags.enabled, isFalse);
+    expect(LpcWarriorPaperdollFlags.fightEnabled, isFalse);
   });
 }

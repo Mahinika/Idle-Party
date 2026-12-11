@@ -130,17 +130,20 @@ void main() {
     );
   });
 
-  test('lpc_heroes_enabled drives fight in debug; release is always on', () {
+  test('lpc_heroes_enabled drives LPC in debug; release is always on', () {
     expect(RemoteTune.lpcHeroesEnabled, isFalse);
     if (kReleaseMode) {
       expect(LpcWarriorPaperdollFlags.fightEnabled, isTrue);
+      expect(LpcWarriorPaperdollFlags.enabled, isTrue);
       return;
     }
     expect(LpcWarriorPaperdollFlags.fightEnabled, isFalse);
+    expect(LpcWarriorPaperdollFlags.enabled, isFalse);
     RemoteTune.apply(lpcHeroesEnabled: true);
     expect(LpcWarriorPaperdollFlags.fightEnabled, isTrue);
-    expect(LpcWarriorPaperdollFlags.enabled, isFalse);
+    expect(LpcWarriorPaperdollFlags.enabled, isTrue);
     RemoteTune.reset();
     expect(LpcWarriorPaperdollFlags.fightEnabled, isFalse);
+    expect(LpcWarriorPaperdollFlags.enabled, isFalse);
   });
 }
