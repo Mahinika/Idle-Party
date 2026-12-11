@@ -323,12 +323,10 @@ class ZonePathMap extends StatelessWidget {
   Widget _board(BuildContext context, Size box) {
     final image = containRect(box);
     final discSize = (image.width * 0.13).clamp(28.0, 40.0);
-    final hitSize = math.max(discSize + 8, GameTheme.minTouch);
+    final hitSize = math.max(discSize + 8, GameTheme.primaryTouch);
     final textScale = MediaQuery.textScalerOf(context).scale(1);
   // Hint is 12px * line height 1.2. Leave room so HERE is not clipped.
     final statusH = 26.0 * textScale;
-    final labelBandH = 30.0 * textScale;
-
     final dungeons = this.dungeons;
     assert(
       dungeons.length == ZonePathMap.markerNorm.length,
@@ -364,7 +362,6 @@ class ZonePathMap extends StatelessWidget {
 
     for (var i = 0; i < n; i++) {
       final d = dungeons[i];
-      final slot = ZonePathLayout.labelSlots[i];
       final unlocked = DungeonCatalog.isUnlocked(
         d.id,
         partyLevel,
@@ -412,28 +409,8 @@ class ZonePathMap extends StatelessWidget {
         ),
       );
 
-      final nameRect = ZonePathLayout.labelWidgetRect(
-        mapSize: box,
-        slot: slot,
-        textHeight: labelBandH,
-      );
-      pathChildren.add(
-        Positioned.fromRect(
-          rect: nameRect,
-          child: ExcludeSemantics(
-            child: Text(
-              d.name,
-              textAlign: slot.align,
-              maxLines: slot.maxLines,
-              overflow: TextOverflow.ellipsis,
-              style: ZonePathLayout.labelStyle(
-                unlocked: unlocked,
-                selected: selected,
-              ),
-            ),
-          ),
-        ),
-      );
+      // Zone names live on the painted continent art; markers carry HERE /
+      // NEXT and the footer card names the pick (no second label on the ring).
     }
 
     pathChildren.add(

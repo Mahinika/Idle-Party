@@ -53,7 +53,10 @@ class _AutoEquipSwitch extends StatelessWidget {
           child: InkWell(
             onTap: () => onChanged(!on),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: GameTheme.minTouch),
+              constraints: const BoxConstraints(
+                minWidth: GameTheme.minTouch,
+                minHeight: GameTheme.minTouch,
+              ),
               child: Center(
                 widthFactor: 1,
                 child: ChunkyFace(

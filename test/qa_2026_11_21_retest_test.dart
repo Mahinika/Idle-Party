@@ -119,7 +119,7 @@ void main() {
     expect(find.text('Settings, guides, and the rest.'), findsOneWidget);
   });
 
-  testWidgets('hero tab keeps the level and ellipsizes the name', (
+  testWidgets('hero tab keeps the level beside a long name at 1.45', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 780);
@@ -164,7 +164,8 @@ void main() {
       find.byKey(const ValueKey('hero-tab-name-0')),
     );
     expect(chipText.text.toPlainText(), contains('Judic'));
-    expect(chipText.didExceedMaxLines, isTrue);
+    expect(chipText.didExceedMaxLines, isFalse);
+    expect(find.text('Lv14'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(r'Judic.*Lv14')), findsOneWidget);
     final textRect = tester.getRect(
       find.byKey(const ValueKey('hero-tab-name-0')),

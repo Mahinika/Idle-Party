@@ -320,9 +320,6 @@ class _MarketOverlayState extends State<MarketOverlay> {
     required bool compactControls,
   }) {
     final listings = _sortedFilteredListings(state);
-    final upgradeCount = state.marketListings
-        .where((l) => _upgradeHeroName(state, l) != null)
-        .length;
     final refreshCost = GameLogic.marketListingsPaidRefreshCost(state);
 
     return Padding(
@@ -347,26 +344,7 @@ class _MarketOverlayState extends State<MarketOverlay> {
             ),
           ],
           ShellLayout.gap(8),
-          if (compactControls)
-            _filterChips(state, director)
-          else
-            Row(
-              children: [
-                MenuChrome.chip(
-                  label: upgradeCount > 0
-                      ? 'UPGRADES · $upgradeCount'
-                      : 'UPGRADES',
-                  selected: _upgradesOnly,
-                  onTap: () => _setUpgradesOnly(true),
-                ),
-                const SizedBox(width: 6),
-                MenuChrome.chip(
-                  label: 'ALL GEAR',
-                  selected: !_upgradesOnly,
-                  onTap: () => _setUpgradesOnly(false),
-                ),
-              ],
-            ),
+          _filterChips(state, director),
           ShellLayout.gap(8),
           ShellLayout.hint(
             'Fills an empty slot. UPGRADE is stronger than what is worn.',
