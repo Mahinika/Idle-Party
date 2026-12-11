@@ -1234,6 +1234,51 @@ def write_ground_and_streets(folder: str) -> None:
     )
 
 
+PLUM_CLOAK = [
+    (28, 12, 36),
+    (48, 20, 58),
+    (72, 30, 82),
+    (98, 42, 104),
+    (128, 58, 128),
+    (158, 82, 152),
+]
+DRESS_DUSK = [
+    (42, 30, 26),
+    (62, 44, 34),
+    (86, 58, 44),
+    (112, 74, 56),
+    (138, 94, 72),
+    (164, 116, 90),
+]
+
+
+def lantern_keeper() -> Image.Image:
+    """Street-scale keeper in a plum hood, reaching toward a lamp."""
+    pix = Pix(38, 90)
+    cx = 19
+    _shade_rect(pix, cx - 11, 24, 22, 44, PLUM_CLOAK)
+    _shade_rect(pix, cx - 9, 52, 18, 28, DRESS_DUSK)
+    # Hood folds around the face.
+    pix.rect(cx - 13, 16, 26, 10, PLUM_CLOAK[2])
+    pix.rect(cx - 12, 12, 24, 6, PLUM_CLOAK[3])
+    pix.put(cx - 8, 14, PLUM_CLOAK[5])
+    pix.put(cx + 7, 15, PLUM_CLOAK[1])
+    _draw_head(pix, cx - 7, 8, "gardener")
+    _neck(pix, cx, 20, SKIN_WARM)
+    # One arm raised toward the lamp to the right.
+    _limb(pix, cx + 6, 30, cx + 14, 16, PLUM_CLOAK, 4)
+    _hand(pix, cx + 13, 14, SKIN_WARM)
+    _limb(pix, cx - 4, 32, cx - 8, 44, PLUM_CLOAK, 3)
+    _hand(pix, cx - 9, 44, SKIN_WARM)
+    _boot(pix, cx - 7, 78)
+    _boot(pix, cx + 2, 78)
+    pix.rect(cx - 10, 86, 20, 3, (18, 42, 22))
+    pix.put(cx - 6, 86, (26, 62, 28))
+    pix.put(cx + 2, 86, (26, 62, 28))
+    pix.outline()
+    return pix.image()
+
+
 def opaque_stats(im: Image.Image) -> tuple[int, float]:
     """Unique opaque colors, and the share of the most common one."""
     counts: dict[tuple[int, int, int], int] = {}
