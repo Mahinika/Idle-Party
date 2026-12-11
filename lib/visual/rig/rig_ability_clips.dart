@@ -489,7 +489,6 @@ abstract final class RigAbilityClips {
     'furyExecute' => furyExecute,
     'enragedRegeneration' => enragedRegeneration,
     'furyRecklessness' => furyRecklessness,
-<<<<<<< HEAD
     'colossusSmash' => colossusSmash,
     'dieByTheSword' => dieByTheSword,
     'executeFury' => executeFury,
@@ -497,12 +496,8 @@ abstract final class RigAbilityClips {
     final registered =>
         RigMageAbilityClips.forAbilityName(registered) ??
         _RigAbilityClipRegistry.byAbilityName[registered],
-  };
-=======
-    _ => null,
     };
   }
->>>>>>> 5f03f44d (Hunter rig: named cast pose per combat ability)
 
   /// How long a named pose should stay up. Zero when this ability has no clip.
   static double holdFor(String? name) => forName(name)?.length ?? 0;
