@@ -1,0 +1,1 @@
+- Fury melee kit tuned so share-fast DPS sits inside the ±20% band (Arms already on-band on the fast board; full Arms coeff pass avoided breaking Sandy prot/guardian/arms boss timing); rig fallbacks wire Death Knight and Protection Paladin signature casts to existing warrior poses when LPC has no cast stem.

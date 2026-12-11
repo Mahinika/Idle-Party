@@ -1,7 +1,8 @@
 import 'rig_clips.dart';
 
-/// Warrior ability poses, keyed by the ability's Dart name.
-/// Other classes fall back to the attack or cast clip.
+/// Named ability poses, keyed by the ability's Dart [AbilityId.name].
+/// Warrior kits define most clips; other plate-melee specs reuse those poses
+/// when LPC has no cast stem (no new PNG sheets).
 abstract final class RigAbilityClips {
   static const defensiveStance = RigClip(
     name: 'defensiveStance',
@@ -422,6 +423,19 @@ abstract final class RigAbilityClips {
     'furyExecute' => furyExecute,
     'enragedRegeneration' => enragedRegeneration,
     'furyRecklessness' => furyRecklessness,
+  // Death Knight signatures (warrior-body rig fallbacks).
+    'deathStrike' => mortalStrike,
+    'howlingBlast' => thunderClap,
+    'scourgeStrike' => devastate,
+    'obliterate' => mortalStrike,
+    'frostStrike' => overpower,
+    'heartStrike' => revenge,
+  // Protection Paladin signatures.
+    'avengersShield' => shieldSlam,
+    'shieldOfRighteousness' => shieldSlam,
+    'hammerOfTheRighteous' => shockwave,
+    'hammerOfWrath' => armsExecute,
+    'consecration' => thunderClap,
     _ => null,
   };
 

@@ -190,4 +190,19 @@ void main() {
     expect(hands.bones['upper_l']!.abs(), greaterThan(30));
     expect(hands.bones['torso']!.abs(), lessThan(12));
   });
+
+  test('plate-melee signature abilities reuse warrior rig clips', () {
+    expect(RigAbilityClips.forName('deathStrike'), isNotNull);
+    expect(RigAbilityClips.forName('howlingBlast'), isNotNull);
+    expect(RigAbilityClips.forName('scourgeStrike'), isNotNull);
+    expect(RigAbilityClips.forName('avengersShield'), isNotNull);
+    expect(
+      RigAbilityClips.forName('deathStrike'),
+      same(RigAbilityClips.mortalStrike),
+    );
+    expect(
+      RigAbilityClips.forName('avengersShield'),
+      same(RigAbilityClips.shieldSlam),
+    );
+  });
 }
