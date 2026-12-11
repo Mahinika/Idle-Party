@@ -31,6 +31,21 @@ import 'floor_jump_sheet.dart';
 import 'hud_pills.dart';
 import 'gold_count_pop.dart';
 
+/// Spoken label for the gold capsule (decorative numbers live under
+/// [ExcludeSemantics] on [HudPill]).
+String goldPillSemanticsLabel(
+  GameState state, {
+  required int perMin,
+  required bool tightWallet,
+}) {
+  final amount = formatGold(state.gold);
+  var label = 'Gold, $amount';
+  if (perMin > 0 && !tightWallet) {
+    label += ', +${GoldIncome.perMinuteLabel(perMin)} per minute';
+  }
+  return label;
+}
+
 double _hudTextWidth(String text, TextStyle style, TextScaler scaler) {
   final painter = TextPainter(
     text: TextSpan(text: text, style: style),
@@ -194,19 +209,25 @@ class HomeTopBar extends StatelessWidget {
                 const SizedBox(width: 4),
                 Expanded(
                   child: _tap(
-                    label: 'Gold',
+                    label: goldPillSemanticsLabel(
+                      state,
+                      perMin: perMin,
+                      tightWallet: tightWallet,
+                    ),
                     onTap: () => _openGold(context, state),
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: GoldCountPop(
-                        gold: state.gold,
-                        child: HudPill(
-                          icon: UiIcon.gold,
-                          text: formatGold(state.gold),
-                          sub: perMin > 0 && !tightWallet
-                              ? '+${GoldIncome.perMinuteLabel(perMin)}'
-                              : null,
-                          edge: GameTheme.buyGoldBottom,
+                      child: ExcludeSemantics(
+                        child: GoldCountPop(
+                          gold: state.gold,
+                          child: HudPill(
+                            icon: UiIcon.gold,
+                            text: formatGold(state.gold),
+                            sub: perMin > 0 && !tightWallet
+                                ? '+${GoldIncome.perMinuteLabel(perMin)}'
+                                : null,
+                            edge: GameTheme.buyGoldBottom,
+                          ),
                         ),
                       ),
                     ),
@@ -215,12 +236,14 @@ class HomeTopBar extends StatelessWidget {
                 if (third != null && !compactTop) ...[
                   const SizedBox(width: 4),
                   _tap(
-                    label: third.$1,
+                    label: '${third.$1}, ${third.$2}',
                     onTap: third.$3,
-                    child: HudPill(
-                      icon: third.$4,
-                      text: third.$2,
-                      reserveSub: goldHasSub,
+                    child: ExcludeSemantics(
+                      child: HudPill(
+                        icon: third.$4,
+                        text: third.$2,
+                        reserveSub: goldHasSub,
+                      ),
                     ),
                   ),
                 ],

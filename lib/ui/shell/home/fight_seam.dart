@@ -321,9 +321,9 @@ class FightFieldControls extends StatelessWidget {
                             FightFieldControls.panelToggleFaceText(full: full),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GameTheme.readable(
+                            style: GameTheme.hint(
                               color: GameTheme.torchHot,
-                            ).copyWith(fontSize: 11, height: 1),
+                            ).copyWith(height: 1),
                           ),
                         ),
                       ),

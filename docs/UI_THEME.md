@@ -33,7 +33,7 @@ flowchart TB
     ENTRY["lib/ui/theme.dart (start here)"]
     GT["GameTheme.dart<br/>colors · radii · touch · type scale"]
     MC["MenuChrome.dart<br/>panel · tabs · chips · helpers"]
-    GB["GameButton.dart<br/>brown · grey · ghost · red"]
+    GB["GameButton.dart<br/>go · brown · grey · ghost · red"]
     GI["GameIcon.dart<br/>UiIcon sprites · UiGlyph marks"]
     ENTRY --> GT
     GT --> MC
@@ -54,7 +54,7 @@ flowchart TB
   MC --> IA
 
   subgraph Actions["Action hierarchy (one screen)"]
-    P1["Primary brown"]
+    P1["Primary go (amber)"]
     P2["Secondary grey"]
     P3["Tertiary ghost / textLink"]
     PD["Destructive red"]
@@ -176,12 +176,12 @@ GEAR is the **default reference for menu sheets**, not a mold for hub or dungeon
 
 ## Action hierarchy (use all levels)
 
-Avoid stacking multiple **brown** full-width buttons on one screen (especially hub).
+Avoid stacking multiple **go** (amber) full-width buttons on one screen (especially hub). **Brown** is a neutral action face — not the default ENTER / CLAIM CTA.
 
 | Level | When | API |
 |-------|------|-----|
-| **Primary** | One main job on this screen (ENTER, CLAIM, BUY) | `GameButtonStyle.brown`, `primary: true` for hero CTAs |
-| **Secondary** | Valid alternate (skip for now, cancel, ENTER when claim is READY) | `GameButtonStyle.grey` |
+| **Primary** | One main job on this screen (ENTER, CLAIM, BUY) | `GameButtonStyle.go`, `primary: true` for hero CTAs |
+| **Secondary** | Valid alternate (skip for now, cancel, ENTER when claim is READY) | `GameButtonStyle.brown` or `GameButtonStyle.grey` |
 | **Tertiary / nav** | Open another menu (“KEY”), inline | `MenuChrome.textLink` or `GameButtonStyle.ghost` |
 | **Dense** | Cramped sheets (GEAR actions, CLOSE) | `dense: true` — tighter pad, still `minTouch` |
 | **Text link** | Low emphasis, inline | `MenuChrome.textLink` |
@@ -205,7 +205,7 @@ Three buckets — use in copy, section labels, and guides (not a new palette):
 
 Helpers: `sectionLabelScoped(title, scope: …)` tints the header. Plain `sectionLabel` when scope is obvious. A tab may show a tiny scope word under its label via `bridgedTabScoped`. Do **not** put RUN / TODAY / ACCOUNT chips in the menu body.
 
-**Hub stack (phone):** TODAY text → at most **one brown** primary + **one grey** secondary under it; everything else tertiary/link/chip. MetaPulse crumbs hide when TODAY is READY/ALMOST.
+**Hub stack (phone):** TODAY text → at most **one go** (amber) primary + **one grey** secondary under it; everything else tertiary/link/chip. MetaPulse crumbs hide when TODAY is READY/ALMOST.
 
 **Tab context:** status that belongs to one tab (e.g. “Claim: …”) → **`MenuChrome.tabBanner`** on that tab only, not every META sub-tab.
 
@@ -299,7 +299,7 @@ Do **not** force GEAR sheet chrome onto:
 - Material `Icons` or emoji (`🔑` `⚔` `★`) in chrome or chase labels — use `GameIcon` / `UiIcon` / plain text
 - Material `ChoiceChip` / `ExpansionTile` / `TextButton` — use `MenuChrome.segmented` / `chip` / `fold` / `GameButton`
 - Press Start for menu **titles** or long body paragraphs
-- **Three+ brown full-width CTAs** on one hub view
+- **Three+ go (amber) full-width CTAs** on one hub view
 - Global alert banners on every tab when only one tab owns the message
 - Hover-only affordances on shipping phone UI
 - A disabled button with no reason on the row or in a toast
