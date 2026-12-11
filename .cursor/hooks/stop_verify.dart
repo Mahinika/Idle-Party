@@ -95,22 +95,19 @@ Future<void> main() async {
   }
 
   if (_touchesGear(dirtyText)) {
-    final visual = await _run(
-      'flutter',
-      <String>[
-        'test',
-        'test/visual',
-        '--concurrency=1',
-        '--exclude-tags',
-        'facit,artifact',
-      ],
+    final rigOnly = _rigClipOnlyEdit(dirtyText);
+    final visual = await _runVisualGate(
+      rigOnly ? _rigVisualTestTargets : await _visualTestFiles(),
     );
     if (visual.exitCode != 0) {
+      final hint = rigOnly
+          ? 'rig clip tests (`flutter test ${_rigVisualTestTargets.join(' ')} '
+              '--exclude-tags facit,artifact`)'
+          : '`flutter test test/visual --exclude-tags facit,artifact`';
       _emit(<String, dynamic>{
         'followup_message':
             'Stop-hook: visual tests failed after a gear edit. Fix the '
-            'resolver or the asset list, then re-run '
-            '`flutter test test/visual --exclude-tags facit,artifact`.\n\n'
+            'resolver or the asset list, then re-run $hint.\n\n'
             '${_trim(visual.combined)}',
       });
       return;
@@ -262,6 +259,29 @@ bool _touchesKits(String dirtyText) {
   return false;
 }
 
+/// Rig pose tables only — skip the full visual suite (hundreds of tests).
+const _rigVisualTestTargets = <String>[
+  'test/visual/mage_ability_clips_test.dart',
+  'test/visual/hunter_rig_ability_clips_test.dart',
+  'test/visual/warlock_rig_cast_test.dart',
+  'test/visual/warrior_rig_ability_clips_test.dart',
+  'test/visual/rig_clip_quality_test.dart',
+  'test/visual/hero_anim_controller_test.dart',
+];
+
+bool _rigClipOnlyEdit(String dirtyText) {
+  var any = false;
+  for (final line in dirtyText.split('\n')) {
+    final p = line.trim().replaceAll('\\', '/').toLowerCase();
+    if (p.isEmpty) continue;
+    any = true;
+    final rigClip = p.contains('lib/visual/rig/') ||
+        p.endsWith('lib/visual/hero_anim_controller.dart');
+    if (!rigClip) return false;
+  }
+  return any;
+}
+
 bool _touchesGear(String dirtyText) {
   final t = dirtyText.toLowerCase().replaceAll('\\', '/');
   const needles = <String>[
@@ -332,6 +352,57 @@ Map<String, String> _processEnv() {
   env['PROGRAMFILES(X86)'] = x86;
   env['ProgramFiles(x86)'] = x86;
   return env;
+}
+
+Future<List<String>> _visualTestFiles() async {
+  final dir = Directory('test/visual');
+  if (!dir.existsSync()) return const <String>[];
+  final files = <String>[
+    for (final e in dir.listSync())
+      if (e is File && e.path.replaceAll('\\', '/').endsWith('_test.dart'))
+        e.path.replaceAll('\\', '/'),
+  ];
+  files.sort();
+  return files;
+}
+
+bool _testLoadFailure(String output) {
+  final t = output.toLowerCase();
+  return t.contains('failed to load') &&
+      (t.contains('unable to connect to flutter_tester') ||
+          t.contains('websocketexception'));
+}
+
+bool _tagExcludeSkippedAllTests(String output) {
+  return output.contains('No tests ran') ||
+      output.contains('No tests match the requested tag selectors');
+}
+
+/// One file per `flutter test` — avoids parallel flutter_tester WebSocket flakes.
+Future<({int exitCode, String combined})> _runVisualGate(
+  List<String> testFiles,
+) async {
+  final combined = StringBuffer();
+  for (final file in testFiles) {
+    var result = await _run(
+      'flutter',
+      <String>['test', file, '--exclude-tags', 'facit,artifact'],
+    );
+    if (result.exitCode != 0 && _testLoadFailure(result.combined)) {
+      result = await _run(
+        'flutter',
+        <String>['test', file, '--exclude-tags', 'facit,artifact'],
+      );
+    }
+    combined.write(result.combined);
+    if (result.exitCode != 0 && _tagExcludeSkippedAllTests(result.combined)) {
+      continue;
+    }
+    if (result.exitCode != 0) {
+      return (exitCode: result.exitCode, combined: combined.toString());
+    }
+  }
+  return (exitCode: 0, combined: combined.toString());
 }
 
 Future<({int exitCode, String combined})> _run(

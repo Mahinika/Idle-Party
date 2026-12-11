@@ -1,0 +1,1 @@
+- Agent stop hook: run visual tests one file at a time after `lib/visual/` edits to avoid flaky `flutter_tester` load failures; rig-only edits use a smaller test set.
