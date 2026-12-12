@@ -1,2 +1,0 @@
-- Druid (Balance, Feral, Guardian, Restoration): each castable spell has its own named skeleton cast pose on the rig, aliased from the shared mage / rogue / bear / healer motion templates.
-- Barkskin, Survival Instincts, Tiger's Fury, Frenzied Regeneration, and Nature's Swiftness now carry nature cast and ground-disc VFX specs so audit coverage is complete for Druid kits.

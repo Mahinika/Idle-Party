@@ -1,2 +1,0 @@
-- Paladin (Holy, Protection, Retribution): named per-spell rig cast poses instead of generic attack/cast fallback.
-- Paladin VFX: Sacred Shield, Holy Shield, Divine Protection, Divine Shield, and Zealotry carry holy cast/ground specs and spell burst wiring.

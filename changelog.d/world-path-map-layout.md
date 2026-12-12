@@ -1,1 +1,0 @@
-- PATH world map: zone names use separate label anchors (City of Dead west, Stormwake Hollow top-east) so no overlap; visited caves show filled torch markers and locked ones stay hollow, with a short legend and a progress trail across cleared lands.

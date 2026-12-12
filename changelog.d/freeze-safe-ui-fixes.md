@@ -1,2 +1,0 @@
-- Docs: `UI_THEME.md` matches code — primary ENTER/CLAIM CTAs use `GameButtonStyle.go` (amber), brown is secondary/neutral.
-- A11y: home top bar gold, context currency, and AL pills pair `ExcludeSemantics` decorative capsules with spoken labels; fight seam toggle uses `GameTheme.hint` instead of a free font size.

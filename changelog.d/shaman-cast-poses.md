@@ -1,2 +1,0 @@
-- Shaman (Elemental, Enhancement, Restoration): each castable kit spell uses a dedicated cutout rig pose in `ShamanRigAbilityClips` instead of shared mage/rogue/healer hit or cast fallbacks.
-- Elemental Mastery, Astral Shift (Elemental and Enhancement): `AbilityVfxSpec` lightning cast/disc; Astral Shift uses kit VFX in combat instead of the generic emergency wall ring only.

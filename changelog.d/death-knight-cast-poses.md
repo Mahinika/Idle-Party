@@ -1,1 +1,0 @@
-- Death Knight rig poses: Blood, Frost, and Unholy spells use owned dkMeleeSwing / dkCastFrost / dkCastUnholy families instead of generic warrior attack or cast fallbacks; explicit AbilityVfxSpec on every castable DK row. Class-audit baseline drops the DK anim and VFX gap lines those rows clear.
