@@ -1,1 +1,0 @@
-- Town party, fight HUD chips, roster, new-game picker, and other player-facing hero dolls now use the same LPC path as live fights (warrior, mage, rogue, healer); dev gear lookbook stays on the cutout paper doll for art reference.

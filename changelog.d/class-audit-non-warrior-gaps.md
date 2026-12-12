@@ -1,1 +1,0 @@
-Wire per-spell rig poses and combat VFX for Paladin through Druid kits; Warrior Arms/Fury gaps remain for a follow-up branch.

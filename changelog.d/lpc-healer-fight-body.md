@@ -1,1 +1,0 @@
-- LPC fight art: healer-body heroes (Priest including Shadow, Holy paladin, Restoration shaman and druid) bake per-slot gear layers in dungeon fights when LPC heroes are enabled. Layer sheets preload with the party; Remote Config `lpc_heroes_enabled` stays off and GEAR dolls stay on the cutout skeleton.

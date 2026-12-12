@@ -1,1 +1,0 @@
-- Warrior class audit: named cast poses for Arms Charge, Colossus Smash, Die by the Sword, Fury Execute, and Piercing Howl; VFX specs for Rallying Cry, Enrage, Enraged Regeneration, and Recklessness.

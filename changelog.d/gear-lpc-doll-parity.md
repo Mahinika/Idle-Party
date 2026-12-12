@@ -1,1 +1,0 @@
-- GEAR dolls use the same LPC body gate as live fights (warrior, mage, rogue, and healer families); town and other hub chips stay on the cutout rig.

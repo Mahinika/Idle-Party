@@ -1,1 +1,0 @@
-- LPC fight art (debug / `lpc_heroes_enabled` off): the mage Ball cast keeps the staff in the raised right hand, beside the hood. The fireball picture leaves that hand. Ready pose is unchanged. Healer, rogue, and warrior grips are unchanged.

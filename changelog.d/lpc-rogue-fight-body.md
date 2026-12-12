@@ -1,1 +1,0 @@
-- LPC rogue fight body: layer-baked Hunter, Rogue, Enhancement, and Feral heroes paint through `LpcFightPainter` when LPC fights are enabled (debug or Remote Config). No tier frames; shipped `assets/custom/char/rogue/lpc/layers/` strips only. `lpc_heroes_enabled` stays off; GEAR dolls unchanged.

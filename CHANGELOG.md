@@ -13,6 +13,54 @@ changes this file.
 
 ## [1.17.0] — 2026-12-13
 
+- Town square: dusk plum-and-amber sky with a distant cave glow, a guttering street lantern, and a plum-hood lantern keeper on the cobble lane (layout and taps unchanged).
+- **HUD:** Chase copy stays in the top bar only — menu sheets no longer repeat it under titles. GEAR hero tabs scroll so names read at 1.45. TRAIN / CAMP / STORE fight row and dense icon segments use 48 dp touch floors. PATH drops duplicate zone labels over the continent art; markers stay 48 dp. MARKET upgrade filter uses equal-width segments. SCROLLS OPEN, FILTERS AUTO, and gear slot chips get 44+ dp targets.
+- Fight audio reads clearer: weapon impacts sit louder over swishes, crits and kills duck cave music briefly, heals and boss tells cut through the bed, and heroes play a one-shot hurt sting the first time they cross low HP while enemies are up. Music and ambience both step back for live combat.
+- **BAG:** Pickup auto-sell and auto-scrap caps are editable in BAG → FILTERS and MORE → SETTINGS → BAG; copy explains pickup vs harsher SELL JUNK (upgrades stay on pickup). Apex and bound gear never auto-sell or auto-scrap on pickup.
+- Town party, fight HUD chips, roster, new-game picker, and other player-facing hero dolls now use the same LPC path as live fights (warrior, mage, rogue, healer); dev gear lookbook stays on the cutout paper doll for art reference.
+- GEAR dolls use the same LPC body gate as live fights (warrior, mage, rogue, and healer families); town and other hub chips stay on the cutout rig.
+- Druid (Balance, Feral, Guardian, Restoration): each castable spell has its own named skeleton cast pose on the rig, aliased from the shared mage / rogue / bear / healer motion templates.
+- Barkskin, Survival Instincts, Tiger's Fury, Frenzied Regeneration, and Nature's Swiftness now carry nature cast and ground-disc VFX specs so audit coverage is complete for Druid kits.
+- Priest class audit: named rig cast poses for Discipline, Holy Priest, and Shadow (shared holy/shadow/channel/radiant/ward stems). Shadow keeps the priest healer body.
+- Holy Priest Desperate Prayer and Shadow Dispersion get explicit cast tints and ground discs.
+- Death Knight rig poses: Blood, Frost, and Unholy spells use owned dkMeleeSwing / dkCastFrost / dkCastUnholy families instead of generic warrior attack or cast fallbacks; explicit AbilityVfxSpec on every castable DK row. Class-audit baseline drops the DK anim and VFX gap lines those rows clear.
+- Shaman (Elemental, Enhancement, Restoration): each castable kit spell uses a dedicated cutout rig pose in `ShamanRigAbilityClips` instead of shared mage/rogue/healer hit or cast fallbacks.
+- Elemental Mastery, Astral Shift (Elemental and Enhancement): `AbilityVfxSpec` lightning cast/disc; Astral Shift uses kit VFX in combat instead of the generic emergency wall ring only.
+- Rogue rig: named cast poses for Assassination, Combat, and Subtlety kit spells (dual-dagger signatures instead of the generic LPC cast stem).
+- Rogue kit VFX: explicit cast/ground specs for Mutilate, Rupture, Cold Blood, Cloak of Shadows, Premeditation, and Preparation.
+- Paladin (Holy, Protection, Retribution): named per-spell rig cast poses instead of generic attack/cast fallback.
+- Paladin VFX: Sacred Shield, Holy Shield, Divine Protection, Divine Shield, and Zealotry carry holy cast/ground specs and spell burst wiring.
+- Warlock (Affliction, Demonology, Destruction): per-spell owned cutout rig cast poses on the skeleton (`RigAbilityClips`), replacing the generic cast fallback for those kits only.
+- Warlock: `AbilityVfxSpec` on Soulburn, Demon Charge, Demonic Sacrifice, Backdraft, and Shadow Ward so class-audit VFX coverage matches in-fight absorbs and buffs.
+- Hunter (Beast Mastery, Marksmanship, Survival): named cutout rig cast poses for every combat ability instead of generic attack or cast clips.
+- Class-audit baseline: drop the thirty Hunter anim-gap rows closed by this batch (VFX gap lines unchanged).
+- Hunter VFX: Intimidation, Feign Death, Rapid Fire, Deterrence, and Disengage carry explicit cast/ground specs matching in-fight rings.
+- Mage (Arcane, Fire, Frost): each castable spell uses its own cutout rig pose instead of the shared generic cast clip (e.g. Arcane Barrage vs Frostbolt).
+- Frost Mage Icy Veins: explicit frost cast tint plus shard impact VFX on self haste.
+- Warrior (Arms, Fury, Protection): named cutout rig poses for Colossus Smash, Die by the Sword, Arms Charge, Fury Execute, and Piercing Howl instead of the generic attack clip.
+- Warrior: Rallying Cry, Enrage, Enraged Regeneration, and Recklessness ship bolt style + cast VFX in fights (holy rally ring, fury slash bursts).
+- Wire per-spell rig poses and combat VFX for Paladin through Druid kits; Warrior Arms/Fury gaps remain for a follow-up branch.
+- Warrior class audit: named cast poses for Arms Charge, Colossus Smash, Die by the Sword, Fury Execute, and Piercing Howl; VFX specs for Rallying Cry, Enrage, Enraged Regeneration, and Recklessness.
+- GEAR, roster, party pickers, and hub hero dolls use the same LPC paperdoll pipeline as dungeon fights in release builds (no more cutout skeleton as the live menu look).
+- PATH world map: zone names use separate label anchors (City of Dead west, Stormwake Hollow top-east) so no overlap; visited caves show filled torch markers and locked ones stay hollow, with a short legend and a progress trail across cleared lands.
+- Class audit coverage test: inventory grouped by the ten `HeroClassId` classes with a shared fight-body column; one gap line per spell for missing named cast pose, explicit VFX wiring, or starter weapon/grip/body silhouette (gaps stay under the owning spec, e.g. Arms under Warrior not plate-body reuse).
+- Fight gutters show fewer rows with shorter lives and tighter CRIT merges; new saves default to Combat numbers Fewer (legacy saves stay All). Full-tier spell glow and big-hit screen shake are softer; Minimal VFX unchanged. Home fight banners (STRONGER / LEVEL UP) use calmer compact chrome. Heroes and enemies draw smaller in caves (~one tile vs walls), with a second pass shrinking LPC and owned fight bodies further on A56 feedback.
+- Release builds draw LPC fight bodies for warrior, mage, rogue, and healer heroes where shipped frames exist. GEAR dolls stay on the cutout skeleton. Debug builds still use the DEV toggle or `LPC_WARRIOR_PAPERDOLL`; Remote Config `lpc_heroes_enabled` only applies outside release.
+- LPC rogue fight body: the off-hand fist is drawn above sleeves and cloaks, on the hand opposite the dagger. `lpc_heroes_enabled` stays off. No rogue cast clip is on disk, so casts still use the slash.
+- LPC fight art: a healer with a mace keeps that mace in the raised fist on the heal cast. The shipped spellcast clip is unchanged, and `lpc_heroes_enabled` stays off.
+- Docs: `UI_THEME.md` matches code — primary ENTER/CLAIM CTAs use `GameButtonStyle.go` (amber), brown is secondary/neutral.
+- A11y: home top bar gold, context currency, and AL pills pair `ExcludeSemantics` decorative capsules with spoken labels; fight seam toggle uses `GameTheme.hint` instead of a free font size.
+- LPC fight art (debug / `lpc_heroes_enabled` off): the mage Ball cast keeps the staff in the raised right hand, beside the hood. The fireball picture leaves that hand. Ready pose is unchanged. Healer, rogue, and warrior grips are unchanged.
+- LPC fight art (debug / `lpc_heroes_enabled` off): hero casts use the shipped spellcast clip on mage tier frames and healer layer bakes. Warrior and rogue bodies have no LPC cast clip and keep the cutout rig on cast poses.
+- Fight: hero shield, ward, and other kit buff rings use thinner strokes and lower alpha so LPC bodies stay readable; effect colors unchanged.
+- LPC fight art: healer-body heroes (Priest including Shadow, Holy paladin, Restoration shaman and druid) bake per-slot gear layers in dungeon fights when LPC heroes are enabled. Layer sheets preload with the party; Remote Config `lpc_heroes_enabled` stays off and GEAR dolls stay on the cutout skeleton.
+- LPC rogue fight body: layer-baked Hunter, Rogue, Enhancement, and Feral heroes paint through `LpcFightPainter` when LPC fights are enabled (debug or Remote Config). No tier frames; shipped `assets/custom/char/rogue/lpc/layers/` strips only. `lpc_heroes_enabled` stays off; GEAR dolls unchanged.
+- LPC fight art (debug / `lpc_heroes_enabled` off): mage-body specs (mage, warlock, elemental shaman, balance druid) paint shipped tier frames through the shared `LpcFightPainter` / `LpcFrameCatalog` stack. Seven-frame spellcast for attacks; none/low/high robe tiers from `tool/lpc_mage/build.py`. GEAR dolls stay on the cutout rig.
+- Fight feel: crit hit-stop (~0.1 s) only on a killing crit or a crit far above a normal hit; battery saver and Minimal VFX skip it. OVERKILL, green heal numbers, and fast-kill shouts (TRIPLE, RAMPAGE). DODGE, BLOCK, and PARRY unchanged.
+- LPC fight art: rename the warrior-only Dart stack to a shared family-id API (`LpcFightPainter`, `LpcFrameCatalog`, `LpcGearTier`, and friends). Fight painting resolves the body through `BodyFamilyCatalog.familyFor`. Warrior pixels and behaviour are unchanged; missing LPC frames still fall back to the cutout rig. Remote Config `lpc_heroes_enabled` stays off; GEAR dolls stay on the skeleton.
+- Fight feel: a very short screen punch plays on a big outgoing hit only (same damage bar as loud combat numbers in FEWER mode). Battery saver and minimal VFX skip it. Boss finale and name-card shake are unchanged. Camera follow taus stay 0.05 / 0.09.
+- PATCH NOTES: guided-tour copy now matches the live Step 1–4 coach (ends at first TRAIN buy), not an eight-step tour.
+
 - Release prep for 1.17.0 (255): version bump, in-game patch notes, Play What's New (en-US, sv-SE).
 - CI: only cancel in-progress workflow runs for pull requests; main and release pushes run to completion. Retry sdkmanager Android SDK/NDK install on corrupt zip flakes.
 
@@ -28,7 +76,7 @@ changes this file.
 - The launch rank line now opens RANKS when tapped, and GA4 counts `rank_change_shown` and `rank_change_tap`.
 - Weekend gold event template: `tool/weekly_event.py` plans or publishes the five `live_event_*` keys for the next Friday–Sunday, and the gold strip shows a "Starts in …" line for the 48 hours before an event opens. See `docs/PLAY_STORE.md`.
 - Docs: `docs/COMMUNITY_REPLIES.md` reply routine for reviews, comments and Discord.
-Gear shows green ▲ / red ▼ with "+N%" strength on bag tiles, tooltips and hero rows. A tap-to-wear EQUIP BEST chip now sits on the fight screen when the bag holds better gear. Damage numbers are one pixel larger and crits pop bigger with a bold outline.
+- Gear shows green ▲ / red ▼ with "+N%" strength on bag tiles, tooltips and hero rows. A tap-to-wear EQUIP BEST chip now sits on the fight screen when the bag holds better gear. Damage numbers are one pixel larger and crits pop bigger with a bold outline.
 - Look: a shared 30-colour palette (`lib/ui/idle_palette.dart`, built around the LPC heroes) now colours the button faces, four caves (Sandy Caverns, Crypt of the Dead, Hell's Gate, Crystal Spire: tiles, props, walls and washes) and the menu icons, so the game starts to read as one set. Cave blue, lava red and crypt green each get their own short ramp. No runtime cost: the art is the same size, only recoloured. The remaining caves and chrome move over in later updates.
 - Goal line now says "Buy TRAIN AP" (or the best track) as soon as your gold covers it and nothing else is waiting to be claimed.
 - Welcome Back now shows today's Daily quest with its progress and pay (gold and essence), so the reward is visible the moment the game opens.
