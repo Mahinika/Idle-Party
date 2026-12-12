@@ -29,6 +29,7 @@ import '../meta/save_transfer.dart';
 import '../shell/shell_layout.dart';
 import '../redeem_coupon_dialog.dart';
 import 'bag_cleanup_filters.dart';
+import 'dev_gear_dual_pipeline.dart';
 import 'dev_gear_lookbook.dart';
 import 'lpc_credits_screen.dart';
 import 'whats_new_overlay.dart';
@@ -802,6 +803,18 @@ class _SettingsOverlayState extends State<SettingsOverlay>
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const DevGearLookbook(),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 8),
+          GameButton(
+            label: 'DEV: GEAR PIPELINE COMPARE',
+            style: GameButtonStyle.grey,
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => DevGearDualPipelineScreen(director: director),
                 ),
               );
             },

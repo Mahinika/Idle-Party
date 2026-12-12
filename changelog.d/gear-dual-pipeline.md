@@ -1,0 +1,1 @@
+- Debug: MORE → SETTINGS → **DEV: GEAR PIPELINE COMPARE** shows the active party hero side by side — **Cutout** (live GEAR skeleton) and **LPC** (dungeon fight frame), same idle pose and worn gear. Player GEAR is unchanged.
