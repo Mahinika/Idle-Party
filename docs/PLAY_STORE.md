@@ -9,8 +9,8 @@ Package id: **`com.idleparty.app`**
 | Primary installs | ✅ Google Play | Store listing live; closed test for early builds |
 | Play Console app | ✅ Exists | `com.idleparty.app` — listing + closed Alpha + production |
 | Closed testing | ⏳ | Last Alpha upload **1.12.133 (163)** (2026-09-10). Production **187** was not mirrored to Alpha this round. |
-| Production | ✅ sent | **2026-12-06 ~18:33** (Europe/Stockholm): **1.16.0 (254)** sent as `completed` at **100%** (tag `v1.16.0`, main `4225ab9c`, Play Developer API edit `12445330141342768169` with the AAB and en-US / sv-SE notes). It replaces **1.15.0 (253)** (2026-11-30). Google review was pending at last check. |
-| Next release | ⏳ prep | **1.17** — no Play upload until the owner says yes (Sunday cadence). Release-flow work (internal track, staged rollout, preflight, RELEASE.md) is planned for this version. |
+| Production | ✅ sent | **2026-12-12 ~21:38** (Europe/Berlin): **1.17.0 (255)** sent as `completed` at **100%** (tag `v1.17.0`, main `8c9f735d`, GitHub Release AAB `app-prod-release.aab` sha256 `0f315aadbb1ed23a4970f8eb9391ebd2a8dadd039bcfc0f9ab899a55cf077bc7`, Play Developer API edit `04119799359849475076` via local `tool/play_upload.py` with en-US / sv-SE notes from `.github/play/`). Replaces **1.16.0 (254)** (2026-12-06). Google review pending at last check. |
+| Next release | ⏳ | **1.18+** — no Play upload until the owner says yes in that turn. Sunday staged rollout is optional after phone vitals on **255**. |
 | CI signing secrets | ✅ set 2026-11-01 | `KEYSTORE_BASE64` + `KEY_PROPERTIES` (`storeFile=../upload-keystore.jks`). Tag `v1.13.6` decoded them and signed `app-release.aab` with the upload cert (CN=Idle Party). `v1.13.2` and earlier GitHub AABs stayed debug-signed. |
 | Privacy URL opens in browser | ✅ | Console: `https://github.com/Mahinika/Idle-Party/blob/main/docs/PRIVACY.md` (fixed 2026-09-08; was wrongly on old `cursor/keystone-habit-b46b` branch). |
 | Data safety form | ⏳ review | Device or other IDs: collected and shared, optional, stored. Purposes **App functionality** (friend invite), **Analytics**, and **Advertising**. In the same review as Production **221** (Publishing overview **2026-09-29**). Matches [PRIVACY.md](PRIVACY.md). **Owner check outstanding:** new tutorial analytics events shipped in 1.16.0. |
@@ -19,7 +19,7 @@ Package id: **`com.idleparty.app`**
 | Store listing copy (EN + 10 locales) | ✅ sent | **2026-12-06 20:07** (Europe/Stockholm), Play edit `04533913435360983547`: fullDescription updated on all 11 locales to the 1.16 text (NEW IN 1.16, town signs QUESTS / CRAFT / MARKET / INN / VAULT, Ascend keeps Apex gear, "at least 11 abilities"). Titles and short descriptions unchanged from the 2026-11-30 send. Copy: [STORE_LISTING.md](STORE_LISTING.md). In-game UI stays English. A native-speaker check of the non-en/sv translations is still outstanding. |
 | Store contact email | ✅ | **cognifoxstudio@gmail.com** (Play Butiksinställningar; also in `docs/PRIVACY.md`). Login account may still be Robertjonsson90@gmail.com — that is Console login only, not public. |
 | Screenshots + feature graphic | ✅ sent | **8** en-US phone shots (1080×1920, 1.16.0 reshoot 2026-12-06, including shot 8 `08_feature_ashen_wave`) uploaded in Play edit `14087351658155973022`. They replace the 1.15.0 set. The 512 icon and feature graphic are still the **2026-10-28** set. Tablet slots stay empty. |
-| Listing assets freshness | shots 2026-12-06 @ 1.17.0 · video 2026-11-29 @ 1.17.0 · icon 2026-10-28 (unchanged) @ 1.17.0 · feature 2026-10-28 (unchanged) @ 1.17.0 | **Play still shows the 1.16.0 en-US phone set (sent 2026-12-06)** until a 1.17 listing send. The 1.16 preview film is recorded but Play still uses the 1.15.0 YouTube URL (`cxoaZ42VCbI`) until a new link is provided. Icon and feature graphic unchanged (2026-10-28). |
+| Listing assets freshness | shots 2026-12-06 @ 1.16.0 · video 2026-11-30 @ 1.15.0 URL · icon 2026-10-28 · feature 2026-10-28 | **Production ships 1.17.0 (255); listing unchanged.** Play still shows the **1.16.0** en-US phone set (sent 2026-12-06). Preview URL on all locales is still **1.15.0** YouTube (`cxoaZ42VCbI`). Icon and feature graphic unchanged (2026-10-28). A 1.16 film is recorded; swap waits on a new public YouTube URL. |
 | Preview video (YouTube) | ✅ sent | Every listing locale (11) still points at `https://www.youtube.com/watch?v=cxoaZ42VCbI` (1.15.0 film, sent **2026-11-30**). A 1.16 film is recorded and waits on a new public YouTube URL before a swap on all 11 locales. Previous: `cyBlN3HCR48` (2026-10-04), unlisted `UHLG28lHmPs`. `XfKog5CAiUs` stays unused (Play rejected that embed). |
 | Ads declaration | ✅ fixed | Was **No ads** (wrong). Set to **Yes, contains ads** 2026-09-08 (hub POWERUPS / AdMob). In review with Alpha **135**. |
 | Advertising ID | ✅ | Yes + advertising purpose; AD_ID in manifest. Cleared mistaken “disable AD_ID version errors” checkbox 2026-09-08. |
@@ -142,10 +142,10 @@ Notes sent with **1.14.0 (252)** on **2026-11-21**: the text that was in
 `.github/play/` at tag `v1.14.0` (role slots, icon HP strip, folded 1.13.18
 fixes).
 
-Notes for **1.16.0 (254)** (sent 2026-12-06) live in
+Notes for **1.17.0 (255)** (sent 2026-12-12) live in
 `.github/play/whatsnew-en-US` and `.github/play/whatsnew-sv-SE`. Each stays
-under 500 characters. Notes for **1.15.0 (253)** (sent 2026-11-30) are in
-git history.
+under 500 characters. Notes for **1.16.0 (254)** (sent 2026-12-06) and
+**1.15.0 (253)** (sent 2026-11-30) are in git history.
 
 ### Production AAB upload checklist (agent + owner)
 
