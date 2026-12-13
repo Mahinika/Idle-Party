@@ -1,0 +1,1 @@
+- Godot port: add `tool/port/` balance export and golden SpatialCombat traces (`docs/PORT_GODOT.md`, artifact tests tagged `artifact`).
