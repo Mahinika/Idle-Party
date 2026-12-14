@@ -708,7 +708,7 @@ class HubChase {
       return 'Month pass ready · +${essence}e · +5 Cinders · $progress.';
     }
     return 'Month pass ready · +${month.essenceReward}e · $progress. '
-        'Premium: +50% essence and +5 Cinders — open SHOP.';
+        'Premium: combat package + +50% essence and +5 Cinders on claim — open SHOP.';
   }
 
   /// Next KEY after endgame unlock, until preferred key hits the campaign stop.

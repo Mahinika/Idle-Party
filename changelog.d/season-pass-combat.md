@@ -1,0 +1,1 @@
+- **SHOP — Season pass premium:** one-time unlock now includes permanent +100% damage, +100% party XP, Fight speed 3×, and the same offline catch-up as Long Away (16h story cave, 24h hub chest). Month-pass claims still pay +50% essence and +5 Cinders. Long Away row copy clarifies offline-only.

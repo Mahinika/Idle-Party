@@ -7,6 +7,7 @@ import 'package:idle_party/core/game_director.dart';
 import 'package:idle_party/core/game_logic.dart';
 import 'package:idle_party/core/game_state.dart';
 import 'package:idle_party/models/hero_spec.dart';
+import 'package:idle_party/models/meta_depth.dart';
 
 void main() {
   final install = DateTime.utc(2026, 9, 12, 14, 0);
@@ -265,7 +266,7 @@ void main() {
     expect(hits, [FunnelAnalytics.startMenuShown]);
   });
 
-  test('fight speed is 1 or 2 and old saves stay at 1', () {
+  test('fight speed clamps to 1–2 or 1–3 with season pass', () {
     final fast = GameLogic.createInitialState().copyWith(combatPace: 2);
     expect(GameState.fromJson(fast.toJson()).combatPace, 2);
     final old = Map<String, dynamic>.from(fast.toJson())..remove('combatPace');
@@ -274,6 +275,12 @@ void main() {
       GameLogic.createInitialState().copyWith(combatPace: 9).combatPace,
       2,
     );
+    final triple = GameLogic.createInitialState().copyWith(
+      combatPace: 3,
+      metaDepth: MetaDepthState(paidSeasonPass: true),
+    );
+    expect(triple.combatPace, 3);
+    expect(GameState.fromJson(triple.toJson()).combatPace, 3);
   });
 
   test('AppAnalytics no-ops safely under flutter test', () async {

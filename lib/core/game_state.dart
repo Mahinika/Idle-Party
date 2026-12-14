@@ -24,6 +24,7 @@ import 'keystone.dart';
 import 'party_name_filter.dart';
 import 'party_role_slots.dart';
 import 'relics.dart';
+import 'season_pass_premium.dart';
 import 'run_bag.dart';
 import 'tutorial_progress.dart';
 
@@ -1039,6 +1040,9 @@ class GameState {
       auraBonus: casterAuraBonusFor(hero),
     );
     var atkPct = AdBoost.atkActive(metaDepth) ? AdBoost.attackPercent : 0;
+    if (metaDepth.paidSeasonPass) {
+      atkPct += SeasonPassPremium.attackPercent;
+    }
     atkPct += ((BlessingConstellation.atkMul(this) - 1.0) * 100).round();
     return sheet.withAttackPercent(atkPct);
   }
@@ -1374,7 +1378,10 @@ class GameState {
               ? this.vfxQuality
               : (reducedVfx ? VfxQuality.lite : VfxQuality.full)),
       vfxPinned: vfxPinned ?? this.vfxPinned,
-      combatPace: (combatPace ?? this.combatPace).clamp(1, 2),
+      combatPace: (combatPace ?? this.combatPace).clamp(
+        1,
+        SeasonPassPremium.maxCombatPace(metaDepth ?? this.metaDepth),
+      ),
       autoEquipUpgrades: autoEquipUpgrades ?? this.autoEquipUpgrades,
       autoCaveOnLeave: autoCaveOnLeave ?? this.autoCaveOnLeave,
       autoSellMaxPower: autoSellMaxPower ?? this.autoSellMaxPower,
@@ -1893,7 +1900,10 @@ class GameState {
         legacyReduced: json['reducedVfx'] as bool?,
       ),
       vfxPinned: (json['vfxPinned'] as bool?) ?? false,
-      combatPace: _jsonInt(json['combatPace'], 1).clamp(1, 2),
+      combatPace: _jsonInt(json['combatPace'], 1).clamp(
+        1,
+        SeasonPassPremium.maxCombatPace(metaDepth),
+      ),
       autoEquipUpgrades: (json['autoEquipUpgrades'] as bool?) ?? true,
       autoCaveOnLeave: (json['autoCaveOnLeave'] as bool?) ?? true,
       autoSellMaxPower: _jsonInt(json['autoSellMaxPower'], 48),

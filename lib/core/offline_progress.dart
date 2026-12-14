@@ -9,6 +9,7 @@ import 'game_logic.dart';
 import 'game_state.dart';
 import 'gold_income.dart';
 import 'offline_sim.dart';
+import 'season_pass_premium.dart';
 
 /// What the party did while the phone was in a pocket.
 ///
@@ -35,7 +36,8 @@ abstract final class OfflineProgress {
   /// Step budget after Long Away, so the longer clock still fights further.
   static const int offlineStepLongCap = 24000;
 
-  static bool longAwayOwned(GameState state) => state.metaDepth.shopLongAway;
+  static bool longAwayOwned(GameState state) =>
+      SeasonPassPremium.longAwayCaps(state.metaDepth);
 
   static int dungeonAwayCapSec(GameState state) =>
       longAwayOwned(state) ? dungeonAwayLongSec : dungeonAwayBaseSec;

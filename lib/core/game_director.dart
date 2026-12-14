@@ -40,6 +40,7 @@ import 'boss_hit_stop.dart';
 import 'combat_screen_punch.dart';
 import 'first_power_moment.dart';
 import 'fight_frame_budget.dart';
+import 'season_pass_premium.dart';
 import 'funnel_analytics.dart';
 import 'game_logic.dart';
 import 'game_state.dart';
@@ -662,14 +663,21 @@ class GameDirector extends ChangeNotifier {
 
   @visibleForTesting
   void debugSetCombatPace(int pace) {
-    _applyUpgrade(_state.copyWith(combatPace: pace.clamp(1, 2)));
+    _applyUpgrade(
+      _state.copyWith(
+        combatPace: SeasonPassPremium.clampCombatPace(_state.metaDepth, pace),
+      ),
+    );
   }
 
   void cycleCombatPace() {
-    final next = _state.combatPace >= 2 ? 1 : 2;
+    final max = SeasonPassPremium.maxCombatPace(_state.metaDepth);
+    final pace =
+        SeasonPassPremium.clampCombatPace(_state.metaDepth, _state.combatPace);
+    final next = pace >= max ? 1 : pace + 1;
     _applyUpgrade(_state.copyWith(combatPace: next));
     showToast(
-      next >= 2 ? 'Fight speed 2×' : 'Fight speed 1×',
+      SeasonPassPremium.combatPaceLabel(next),
       life: 1.4,
       replace: true,
     );

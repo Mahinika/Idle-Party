@@ -57,7 +57,10 @@ extension GameDirectorCombatLoop on GameDirector {
       _rebuildSpatial();
     }
 
-    final pace = _state.combatPace.clamp(1, 2);
+    final pace = SeasonPassPremium.clampCombatPace(
+      _state.metaDepth,
+      _state.combatPace,
+    );
     final catchUp = extraSteps.clamp(0, 1);
     final steps = FightFrameBudget.steps(
       pace: pace,
@@ -715,7 +718,7 @@ extension GameDirectorCombatLoop on GameDirector {
     DebugPlayLog.event(
       'fight',
       'sim=${_lastCombatTickMs}ms steps=$steps '
-          'pace=${_state.combatPace.clamp(1, 2)} vfx=${_state.vfxQuality.name}',
+          'pace=${SeasonPassPremium.clampCombatPace(_state.metaDepth, _state.combatPace)} vfx=${_state.vfxQuality.name}',
     );
   }
 

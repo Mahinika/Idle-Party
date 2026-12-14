@@ -48,10 +48,10 @@ Play shows the player a localized price; the game never hard-codes one.
 | SKU id | App kind | Play state | US | SE | Offer | Notes |
 |--------|----------|-----------|----|----|-------|-------|
 | `ad_free` | Non-consumable | ACTIVE | $2.99 | 36 SEK | Skips rewarded ads; each claim pays what a watch pays | On the shelf |
-| `long_away` | Non-consumable | ACTIVE | $4.99 | 59 SEK | Story-cave catch-up 16h (free 8h) and hub chest 24h (free 12h) | On the shelf. Gauntlet and rifts keep their short AFK caps |
+| `long_away` | Non-consumable | ACTIVE | $4.99 | 59 SEK | Offline only: story-cave catch-up 16h (free 8h) and hub chest 24h (free 12h) | On the shelf. No combat buffs — season pass premium includes the same offline plus fight perks. Gauntlet and rifts keep their short AFK caps |
 | `supporter_qol` | Non-consumable | ACTIVE | $4.99 | 59 SEK | +4 bag slots + 12h Scroll of Battle + thank-you | On the shelf. **No extra combat class** |
 | `cinder_pouch` | Consumable | ACTIVE | $1.99 | 25 SEK | 8 Cinders | First Play buy pays **×2** (16 total). Repeat buys grant 8. Shown once Play returns it |
-| `season_pass_premium` | Non-consumable | ACTIVE | $4.99 | 59 SEK | +50% essence and +5 Cinders on each month-pass claim | One-time unlock, not a subscription. New regions default to USD $4.99. Shown once Play returns it |
+| `season_pass_premium` | Non-consumable | ACTIVE | $4.99 | 59 SEK | Permanent +100% damage, +100% party XP, Fight speed 3×, Long Away–parity offline (16h cave / 24h hub); month-pass claim still +50% essence and +5 Cinders | One-time unlock, not a subscription. Same Play id — no new SKU. Stacks with SCROLLS timers on % only; offline caps OR with Long Away (not 32h). New regions default to USD $4.99. Shown once Play returns it |
 | `starter_boost_6h` | Non-consumable | ACTIVE | $0.99 | 12 SEK | +6h Full Boost | Legacy, restore only, never on the shelf |
 | `boost_12h` | Consumable | ACTIVE | $1.49 | 18 SEK | +12h Full Boost | Legacy, restore only. Play still lists $1.49 (see the 2026-09-12 note below) |
 | `day_boost_24h` | Consumable | ACTIVE | $2.99 | 36 SEK | +24h Full Boost | Legacy, restore only |

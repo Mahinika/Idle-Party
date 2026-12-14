@@ -7,6 +7,7 @@ import '../../core/ad_rewarded.dart';
 import '../../core/analytics_events.dart';
 import '../../core/chase_contract.dart';
 import '../../core/offline_progress.dart';
+import '../../core/season_pass_premium.dart';
 import '../../core/remote_tune.dart';
 import '../../core/today_board.dart';
 import '../../core/chase_dispatcher.dart';
@@ -147,7 +148,7 @@ Future<void> showOfflineProgressDialog(
   final longAwayUpsell =
       summary != null &&
       summary.hubChestStopped &&
-      !rewardState.metaDepth.shopLongAway;
+      !SeasonPassPremium.longAwayCaps(rewardState.metaDepth);
   final openGold =
       canSpend && MenuTabs.showGold(rewardState) && canBuy && !campBuy;
   final openEssence = canSpend && MenuTabs.showCamp(rewardState) && campBuy;
