@@ -577,9 +577,12 @@ abstract final class CombatFloaterLayout {
     return (g, x);
   }
 
-  /// Wall-clock merge window stays [mergeWindowSec] at 1× and 2× pace.
-  static double mergeWindowForPace(double combatPace) =>
-      mergeWindowSec * (combatPace >= 2 ? 2.0 : 1.0);
+  /// Wall-clock merge window scales with fight pace (1× / 2× / 3×).
+  static double mergeWindowForPace(double combatPace) {
+    if (combatPace >= 3) return mergeWindowSec * 3.0;
+    if (combatPace >= 2) return mergeWindowSec * 2.0;
+    return mergeWindowSec;
+  }
 
   /// Parses the combat value from spawn text **before** gutter initials are added.
   static int? parseSpawnAmount(

@@ -471,14 +471,14 @@ class _ShopRow extends StatelessWidget {
         '+${item.boostHours}h${item.oneTime ? ' · once' : ''}',
       ShopOfferKind.adFree => 'permanent',
       ShopOfferKind.vipPass => 'not for sale yet',
-      ShopOfferKind.longAway => '16h cave · 24h chest · once',
+      ShopOfferKind.longAway => 'offline · 16h cave · 24h chest',
       ShopOfferKind.starterPack => '48h after first boss · once',
       ShopOfferKind.monthPass => '30 days · no auto-renew',
       ShopOfferKind.supporterQol =>
         '+${item.bagSlots} bag · +${item.boostHours}h · once',
       ShopOfferKind.cinders =>
         cinderPouchDoubled ? '8 Cinders' : 'First buy ×2 (16)',
-      ShopOfferKind.seasonPass => 'month pass · once',
+      ShopOfferKind.seasonPass => 'combat · offline · month bonus',
       ShopOfferKind.permScroll =>
         item.permMask == AdBoost.permAll
             ? 'permanent · all seven · cheaper than each'

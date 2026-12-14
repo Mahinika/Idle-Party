@@ -251,8 +251,14 @@ abstract final class ShopCatalog {
       id: 'long_away',
       name: 'Long Away',
       description:
-          '16h cave catch-up (was 8h) and welcome-back gold for 24h (was 12h). '
-          'Gauntlet and rifts stay short. One purchase.',
+          'Offline only: 16h story-cave catch-up (free 8h) and welcome-back hub '
+          'gold for 24h (free 12h). Gauntlet and rifts stay short. No combat buffs. '
+          'Season pass premium includes the same offline plus fight perks. One purchase.',
+      shelfBullets: [
+        '16h cave catch-up',
+        '24h hub gold chest',
+        'Offline only · once',
+      ],
       kind: ShopOfferKind.longAway,
       oneTime: true,
     ),
@@ -268,8 +274,15 @@ abstract final class ShopCatalog {
       id: 'season_pass_premium',
       name: 'Season pass premium',
       description:
-          'One-time unlock. Every month-pass claim gives +50% essence '
-          'and +5 Cinders. Not a subscription.',
+          'One-time unlock. Permanent +100% damage and +100% party XP, Fight speed '
+          '3×, and the same offline as Long Away (16h cave, 24h hub chest). Every '
+          'month-pass claim still pays +50% essence and +5 Cinders. Not a subscription. '
+          'Separate from the 30-day pass.',
+      shelfBullets: [
+        '+100% damage · +100% XP',
+        'Fight speed 3× · 16h cave offline',
+        'Month claim +50% essence · +5 Cinders',
+      ],
       kind: ShopOfferKind.seasonPass,
       oneTime: true,
     ),

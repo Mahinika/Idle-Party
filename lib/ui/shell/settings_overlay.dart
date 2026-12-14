@@ -17,6 +17,7 @@ import '../../core/remote_tune.dart';
 import '../../core/tutorial_progress.dart';
 import '../../core/local_reminders.dart';
 import '../../core/game_state.dart';
+import '../../core/season_pass_premium.dart';
 import '../../core/nav_copy.dart';
 import '../../models/dungeon_zoom.dart';
 import '../game_icon.dart';
@@ -503,7 +504,9 @@ class _SettingsOverlayState extends State<SettingsOverlay>
         ),
         const SizedBox(height: 8),
         _SettingsCycle(
-          label: state.combatPace >= 2 ? 'Fight speed 2×' : 'Fight speed 1×',
+          label: SeasonPassPremium.combatPaceLabel(
+            SeasonPassPremium.clampCombatPace(state.metaDepth, state.combatPace),
+          ),
           hint:
               'How fast the cave plays. Gold while you are away does not change.',
           onCycle: director.cycleCombatPace,

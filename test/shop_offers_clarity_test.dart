@@ -103,7 +103,8 @@ void main() {
       metaDepth: state.metaDepth.copyWith(paidSeasonPass: false),
     );
     final freeChase = HubChase.forState(free);
-    expect(freeChase.detail, contains('Premium: +50% essence and +5 Cinders'));
+    expect(freeChase.detail, contains('combat package'));
+    expect(freeChase.detail, contains('+50% essence and +5 Cinders'));
     expect(freeChase.detail, contains('open SHOP'));
   });
 
@@ -111,6 +112,14 @@ void main() {
     final item = ShopCatalog.byId['season_pass_premium']!;
     expect(item.description, contains('Not a subscription'));
     expect(item.description, contains('+50% essence'));
+    expect(item.description, contains('+100% damage'));
+    expect(item.description, contains('3×'));
+  });
+
+  test('long away row copy is offline-only', () {
+    final item = ShopCatalog.byId['long_away']!;
+    expect(item.description, contains('Offline only'));
+    expect(item.description, contains('No combat buffs'));
   });
 
   testWidgets('Welcome Back upsells Long Away when hub chest capped', (
@@ -163,5 +172,57 @@ void main() {
 
     expect(find.textContaining('Chest filled at 12h'), findsOneWidget);
     expect(find.textContaining('Long Away fills 24h'), findsOneWidget);
+  });
+
+  testWidgets('Welcome Back skips Long Away upsell for season pass premium', (
+    tester,
+  ) async {
+    final director = GameDirector.preview(
+      initialState: GameLogic.createInitialState().copyWith(
+        bossVictories: 1,
+        homeLayout: HomeLayout.home,
+        metaDepth: MetaDepthState(paidSeasonPass: true),
+      ),
+    );
+    addTearDown(director.dispose);
+    final router = MenuRouter();
+    addTearDown(router.dispose);
+
+    director.uiFeedback.presentOffline(
+      OfflineProgressResult(
+        state: director.state,
+        secondsApplied: 12 * 3600,
+        secondsAway: 20 * 3600,
+        goldGained: 500,
+        essenceGained: 0,
+        roomsCleared: 0,
+        highestFloorDelta: 0,
+        bossDelta: 0,
+        hubChestCapSec: 24 * 3600,
+        wasInDungeon: false,
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => GameButton(
+              label: 'OPEN',
+              onPressed: () => showOfflineProgressDialog(
+                context,
+                director,
+                router: router,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('OPEN'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.textContaining('Long Away fills 24h'), findsNothing);
   });
 }

@@ -14,6 +14,7 @@ import 'gauntlet_anomaly.dart';
 import 'gauntlet_pact.dart';
 import 'game_state.dart';
 import 'farm_intensity.dart';
+import 'season_pass_premium.dart';
 import 'keystone.dart';
 import 'rift.dart';
 import 'greater_rift.dart';
@@ -232,7 +233,10 @@ abstract final class EncounterFactory {
     int? enemyLevel,
   }) {
     if (amount <= 0) return state;
-    final adXp = AdBoost.xpActive(state.metaDepth) ? AdBoost.xpPercent : 0;
+    var adXp = AdBoost.xpActive(state.metaDepth) ? AdBoost.xpPercent : 0;
+    if (state.metaDepth.paidSeasonPass) {
+      adXp += SeasonPassPremium.xpPercent;
+    }
     final farmMul = FarmIntensity.rewardMult(state);
     final boosted =
         ((amount * farmMul).round()) +

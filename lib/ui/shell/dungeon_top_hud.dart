@@ -9,6 +9,7 @@ import '../../core/farm_intensity.dart';
 import '../../core/game_director.dart';
 import '../../core/game_logic.dart';
 import '../../core/game_state.dart';
+import '../../core/season_pass_premium.dart';
 import '../../core/greater_rift.dart';
 import '../../core/keystone.dart';
 import '../../core/rift.dart';
@@ -880,12 +881,18 @@ class DungeonTopHud extends StatelessWidget {
                 ],
                 Expanded(
                   child: DungeonModeChip(
-                    label: state.combatPace >= 2 ? 'PACE 2×' : 'PACE 1×',
-                    selected: state.combatPace >= 2,
+                    label: SeasonPassPremium.paceChipLabel(
+                      SeasonPassPremium.clampCombatPace(
+                        state.metaDepth,
+                        state.combatPace,
+                      ),
+                    ),
+                    selected: state.combatPace > 1,
                     prominent: true,
                     expand: true,
-                    tip:
-                        'Fight speed. 2× plays the cave faster. Loot and time away stay the same.',
+                    tip: state.metaDepth.paidSeasonPass
+                        ? 'Fight speed 1×, 2×, or 3× with Season pass premium. Loot and time away stay the same.'
+                        : 'Fight speed 1× or 2×. Season pass premium unlocks 3×. Loot and time away stay the same.',
                     onTap: director.cycleCombatPace,
                   ),
                 ),

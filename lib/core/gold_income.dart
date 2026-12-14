@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'ad_boost.dart';
+import 'season_pass_premium.dart';
 import 'blessing_constellation.dart';
 import 'game_state.dart';
 import 'game_logic.dart';
@@ -60,7 +61,9 @@ abstract final class GoldIncome {
   static int get hubChestCapHours => hubChestCapSec ~/ 3600;
 
   static int hubChestCapSecFor(GameState state) =>
-      state.metaDepth.shopLongAway ? hubChestLongSec : hubChestCapSec;
+      SeasonPassPremium.longAwayCaps(state.metaDepth)
+          ? hubChestLongSec
+          : hubChestCapSec;
 
   static int hubChestCapHoursFor(GameState state) =>
       hubChestCapSecFor(state) ~/ 3600;
